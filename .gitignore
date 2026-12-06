@@ -1,0 +1,30 @@
+# Submission archives (built locally, uploaded to Moodle)
+*.zip
+*.z[0-9][0-9]
+*.7z
+
+# Raw videos go to YouTube (Unlisted), not to git
+*.mp4
+*.mov
+*.mkv
+
+# Office / editor temp files
+~$*
+.~lock.*
+.DS_Store
+
+# SUT clone (kept outside the submission)
+eshop-sut/
+
+# Course materials: the brief and its Markdown copies (not submitted)
+2026.HW06.*
+
+# Vietnamese reading copies (local only, for the student's review; never committed)
+*.vi.md
+*_Vi.md
+
+# Node / Python cache and local scratch output
+node_modules/
+__pycache__/
+scratch/
+newman/
