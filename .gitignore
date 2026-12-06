@@ -27,4 +27,4 @@ eshop-sut/
 node_modules/
 __pycache__/
 scratch/
-newman/
+/newman/
