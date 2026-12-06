@@ -33,8 +33,9 @@
 - [x] Repo git, nhánh `master`, remote `git@github-home:thhuon/hcmus-software-testing-hw06.git` (06/12). Để **PRIVATE** khi làm, chuyển **PUBLIC** lúc nộp (đề §14).
 - [x] SUT `eshop-sut/` chép từ week05 (upstream `85af3ba`, vẫn là HEAD ngày 06/12), DB về bản gốc, git-ignore.
 - [x] `CLAUDE.md`, `PLAN.md`, khung thư mục và file nộp.
-- [ ] Cài Newman + `newman-reporter-htmlextra` (`package.json`); SV cài Postman desktop, đăng nhập tài khoản Postman, tạo workspace HW06.
-- [ ] Chạy thử backend, gọi thử vài endpoint bằng `curl` / Postman.
+- [x] Cài Newman + `newman-reporter-htmlextra` (06/12: Newman 6.2.3, htmlextra 1.23.1, dev dependency trong `package.json`, chạy `npx newman`). `npm audit` báo 21 lỗ hổng gián tiếp; cách "sửa" là hạ xuống Newman 4.6.1 nên giữ bản mới nhất (chỉ chạy trên máy với `localhost`).
+- [ ] SV cài Postman desktop, đăng nhập tài khoản Postman, tạo workspace HW06.
+- [x] Chạy thử backend (06/12): khởi động → DB seed lại (2 tài khoản, 3 danh mục, 5 sản phẩm, coupon, 0 đơn); gọi bằng `curl` có `X-Student-Id`: `GET /api/products` 200, `GET /api/categories` 200, login user và admin 200, `GET /api/users/me` có token 200 / không token 401, `GET /api/admin/orders` và `GET /api/coupons` bằng token admin 200. Newman chạy thử collection tạm (không commit): pre-request script cấp collection gắn `X-Student-Id: 23120046`, 3/3 assertion pass, report htmlextra xuất được. Đã dừng backend theo PID.
 - [ ] Bài giảng API testing (nếu có) → `../materials/`, không commit.
 - [ ] Chọn 3 API (mục 1) → điền bảng "Selected APIs" trong `CLAUDE.md`, README §1.
 - [ ] (Tùy chọn) Đặc tả OpenAPI `spec/eshop-openapi.yaml` cho 3 API; nếu AI viết thì audit `spec/openapi_audit.md`.
