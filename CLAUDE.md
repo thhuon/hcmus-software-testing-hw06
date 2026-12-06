@@ -52,9 +52,9 @@ Each step is its own prompt (or several prompts for generation), its own commit,
 
 ## Postman / Newman
 
-- Tool: Postman + Newman (brief §8 default). Not installed yet: Newman and `newman-reporter-htmlextra` go into `package.json` (npm, Node v22.22.1); the Postman desktop app and the cloud features (workspace, monitor, mock server) are the student's, with their own Postman account.
+- Tool: Postman + Newman (brief §8 default). Newman 6.2.3 and `newman-reporter-htmlextra` 1.23.1 are dev dependencies in `package.json` (Node v22.22.1; `npm install`, run with `npx newman`). `npm audit` lists transitive advisories whose only "fix" is a downgrade to Newman 4.6.1: kept the latest versions (local tool against `localhost` only). The Postman desktop app and the cloud features (workspace, monitor, mock server) are the student's, with their own Postman account.
 - Collection `postman/HW06_EShop_API.postman_collection.json` (one folder per API, sub-folders per technique); environment `postman/environments/local.postman_environment.json` (`baseUrl`, `studentId`, tokens set by scripts); data files for data-driven runs `postman/data/`.
-- **`X-Student-Id`**: set in the **collection-level pre-request script** from the `studentId` variable and logged with `console.log` (brief §6.4, §11). Screenshot of the Postman Console (taken by the student) in `evidence/x-student-id/`.
+- **`X-Student-Id`**: set in the **collection-level pre-request script** from the `studentId` variable (`pm.request.headers.upsert`) and logged with `console.log` (brief §6.4, §11); log the resolved URL (`pm.variables.replaceIn(pm.request.url.toString())`), otherwise the console shows `{{baseUrl}}`. Smoke-tested with Newman on 06/12/2026. Screenshot of the Postman Console (taken by the student) in `evidence/x-student-id/`.
 - Newman: run against `http://localhost:3000` (brief §11), reports `reports/newman/<run>.html` (+ JSON / JUnit when CI needs them). Never edit a report by hand.
 - Postman features used: listed in `postman/POSTMAN_FEATURES.md` with evidence (screenshot or file) per feature, copied into the main report.
 
