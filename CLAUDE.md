@@ -8,7 +8,7 @@ Skills are generic (one per testing topic). Every value that belongs to this hom
 - Policies: `../___2026.Homework.Policies.md` (Task Complexity: a too-simple task caps the grade). Missing any required document = 0 points (brief §17); copying between students, prompts included = 0 for both.
 - Integrity (brief §11, verified by the TAs): the `X-Student-Id` console screenshot, the Newman run output (hostname `localhost` / `127.0.0.1`) and the test-generator diagram are real and the student's own. **The agent never draws the generator diagram** and never fabricates a run, a report or a screenshot.
 - Tester: **HỒ THÙY HƯƠNG – 23120046** (CQ2023/3). Machine `hostname` = `hg`. Header on every request: `X-Student-Id: 23120046`.
-- Lecture on API testing: not in the repo yet (student adds it to `../materials/` if needed; cite as `[SLIDE] p. N`, never commit it).
+- Lecture: `EN.API Testing (Redesigned) — Requirements, Techniques, Examples.pdf` (course material, git-ignored), cited as `[SLIDE] p. N`: what to assert on p. 6 (status, body, schema, headers, latency, side-effects), environment setup p. 8, functional technique p. 9 (positive / negative, EP and BVA, assert status + schema + value, read back side-effects), contract testing p. 10–13, the 9 NFRs p. 14–23 (security p. 17: auth matrix and BOLA; reliability / idempotency p. 19; rate limiting p. 20; error handling p. 22), HTTP status codes p. 24, OWASP API Security Top 10 (2023) p. 26, layered strategy p. 27, tools p. 28–32, CI/CD pipeline p. 33, AI-assisted API testing p. 34 (generate from spec = guide; fuzzing, triage = sensors), AI-generated tests are a draft to review p. 31.
 
 ## Language
 
