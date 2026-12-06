@@ -1,0 +1,86 @@
+# HW06 – API Testing: project profile for the testing skills
+
+Skills are generic (one per testing topic). Every value that belongs to this homework is here; a skill reads it from this file.
+
+## Assignment and policies
+
+- Brief: `2026.HW06.API Testing_En.md` (converted from the course PDF; course material, git-ignored, not submitted), cited as "brief §N". Vietnamese reading copy `2026.HW06.API Testing_Vi.md` (local only). Task list and execution order: `PLAN.md`. **Steps are named, never coded**: refer to a step by its name ("AI generates the domain-partition cases", "audit of API A"), not by short codes.
+- Policies: `../___2026.Homework.Policies.md` (Task Complexity: a too-simple task caps the grade). Missing any required document = 0 points (brief §17); copying between students, prompts included = 0 for both.
+- Integrity (brief §11, verified by the TAs): the `X-Student-Id` console screenshot, the Newman run output (hostname `localhost` / `127.0.0.1`) and the test-generator diagram are real and the student's own. **The agent never draws the generator diagram** and never fabricates a run, a report or a screenshot.
+- Tester: **HỒ THÙY HƯƠNG – 23120046** (CQ2023/3). Machine `hostname` = `hg`. Header on every request: `X-Student-Id: 23120046`.
+- Lecture on API testing: not in the repo yet (student adds it to `../materials/` if needed; cite as `[SLIDE] p. N`, never commit it).
+
+## Language
+
+- Skills, `CLAUDE.md`, scripts, Postman collection, reports, test cases and commit messages: English.
+- `PLAN.md`: Vietnamese (as HW02–HW05). The course AI forms (AI-02, AI-03, AI-05) stay in Vietnamese.
+- Temporary Vietnamese reading copies `<name>.vi.md`: only for the student's review, local only, git-ignored, never committed; kept in sync with the English file; deleted once the student says they read and approved it, all removed before submission.
+- Verbatim records stay as they are: prompts, AI output, requirement quotes, API messages.
+
+## System under test
+
+- EShop, local copy `eshop-sut/` (git-ignored; copied from `../week05/eshop-sut`, upstream `ttbhanh/eshop-sut` commit `85af3ba`, still the upstream HEAD on 06/12/2026). **Backend API `http://localhost:3000`** (the only component HW06 needs).
+- Test basis: API specification `eshop-sut/api_specification.md` ([API]); requirements and the security requirements **SEC-01–SEC-07** in `eshop-sut/README.md` ([SRS], section "Yêu cầu Bảo mật"; the brief §4 says the API spec defines them, but in this repo they are in the README). Backend code `eshop-sut/backend/server.js`, `database.js` (SQLite `backend/database.sqlite`).
+- Start the backend: `cd eshop-sut/backend` (own line), then `node server.js > /dev/null 2>&1 &` and `BPID=$!`; stop with `kill $BPID`. Never `cd … && node … &`, never a `pkill` pattern (other node apps run on this machine). Every start drops and re-seeds the database (seed accounts and data: read them from `eshop-sut/README.md` / `backend/database.js`, never invent them).
+- **Black-box generation:** in the generation steps the AI gets the test basis only (API spec + SRS + SEC list). It does not read `server.js` / `database.js` or the earlier bug reports (HW02–HW05 issues) there, so the audit and the "why the AI missed it" analysis stay honest. The code is read from the audit step onwards (expected results, root cause of a failure).
+
+## Selected APIs (brief §5)
+
+One API per pool (A, B, C), not the same set of three as another group member. **Not chosen yet**: the student decides; the group sheet / README section for HW06 does not exist yet (checked 06/12/2026).
+
+| Pool | Feature (FR) | Endpoint(s) | Folder |
+| --- | --- | --- | --- |
+| A | _TBD_ | _TBD_ | `apis/pool-a/` |
+| B | _TBD_ | _TBD_ | `apis/pool-b/` |
+| C | _TBD_ | _TBD_ | `apis/pool-c/` |
+
+## Pipeline per API (brief §6) and files
+
+Each step is its own prompt (or several prompts for generation), its own commit, pushed right away.
+
+| Step | File in `apis/pool-<x>/` | Content |
+| --- | --- | --- |
+| Generate | `01_generation.md` | The test basis given to the AI; one sub-step per prompt: input / output model of the endpoint → domain partitions on every parameter → state transitions (FR-10 order states, cancel rules, where the API touches them) → security (SEC-01–SEC-07: SQL injection, IDOR, role escalation, missing / forged token…) → schema validation of each response. AI output saved **verbatim** (≥ 35 cases per API, brief §6.1). |
+| Audit | `02_audit.md` | Every AI case labelled VALID / INVALID / INCOMPLETE with reasoning (cite [API], [SRS], SEC-xx, code line); corrected version of each INVALID / INCOMPLETE case. Labels are proposals until the student confirms. |
+| Extend | `03_extension.md` | ≥ 5 cases the AI missed (focus: security and state transitions), each with "why the AI missed it" (prompt quality / model limitation / API characteristic) — the student decides the reason. |
+| Execute | `04_execution.md` | Postman request per case, run command, result per case (pass / fail), link to the Newman HTML report and the failure → bug mapping. |
+| Bugs | `bugs/BUG_REPORT.md` | Genuine defects only, with a screenshot; issue on GitHub (see "Bug reports"). |
+
+- Test-case ID: `<pool>-<NNN>` for AI-generated cases (e.g. `A-001`), `<pool>-H<NN>` for the student's added cases (e.g. `A-H01`) — (proposed). Columns: ID · technique (domain partition / state transition / security / schema) · parameter or rule · preconditions · request (method, path, headers, body) · expected status and body · source (AI / human) · audit label · reasoning · Postman request name · actual · result · bug.
+- Excel deliverable (brief §14): `test-cases/HW06_Test_Cases.xlsx` (one sheet per API + Summary), built from the Markdown files by `scripts/build_test_cases_xlsx.py`, never edited by hand.
+- Optional OpenAPI spec (brief §14): `spec/eshop-openapi.yaml`; if the AI writes it, audit it in `spec/openapi_audit.md`.
+
+## Postman / Newman
+
+- Tool: Postman + Newman (brief §8 default). Not installed yet: Newman and `newman-reporter-htmlextra` go into `package.json` (npm, Node v22.22.1); the Postman desktop app and the cloud features (workspace, monitor, mock server) are the student's, with their own Postman account.
+- Collection `postman/HW06_EShop_API.postman_collection.json` (one folder per API, sub-folders per technique); environment `postman/environments/local.postman_environment.json` (`baseUrl`, `studentId`, tokens set by scripts); data files for data-driven runs `postman/data/`.
+- **`X-Student-Id`**: set in the **collection-level pre-request script** from the `studentId` variable and logged with `console.log` (brief §6.4, §11). Screenshot of the Postman Console (taken by the student) in `evidence/x-student-id/`.
+- Newman: run against `http://localhost:3000` (brief §11), reports `reports/newman/<run>.html` (+ JSON / JUnit when CI needs them). Never edit a report by hand.
+- Postman features used: listed in `postman/POSTMAN_FEATURES.md` with evidence (screenshot or file) per feature, copied into the main report.
+
+## CI/CD (brief §6)
+
+- GitHub Actions workflow `.github/workflows/api-tests.yml` in this repo: check out `ttbhanh/eshop-sut` at `85af3ba`, install the backend, start it on `localhost:3000`, run Newman, upload the HTML report as an artifact.
+- Two sample commits: one run with all API cases passing, one run with exactly one failing case. Report `ci/CI_REPORT.md` (configuration, both runs, screenshots `ci/screenshots/`, links to the runs).
+- Open question: cases that detect a genuine bug fail on every run — how the "all passing" run treats them is decided in the CI step (PLAN.md).
+
+## AI test generator (brief §7)
+
+- Design in `generator/`: `DESIGN.md` (decisions, inputs / outputs, pseudocode), `pseudocode.md` or `generator.py`, diagram `generator/diagram.png` (+ source file) **drawn by the student**; the agent may describe the components in text only.
+- Optional: implement it as an Agent Skill (`skills/`) and record a demo video (YouTube, unlisted) of it generating tests for one API.
+
+## Bug reports
+
+- Report `bugs/BUG_REPORT.md`; screenshots `bugs/screenshots/`.
+- Issue tracker: **not decided yet** (HW04 and HW05 used the HW02 group repo `angquoc/software-testing-2026-HW02-group`, `gh` account `thhuon`; the brief says "your GitHub Issues page"). The student decides before the first bug.
+- Proof for the submission: screenshot of the Issues page filtered to HW06 plus each issue.
+- Reporter line: `HỒ THÙY HƯƠNG – 23120046`.
+
+## Rules for this homework
+
+- **One step per prompt, one commit per step**, pushed right after the commit. Never several steps or several files of different purpose in one commit. The student's corrections are their own commits.
+- **Commit message format** (proposed, follows the group README §3 `[<scope>][<step>] <Verb> …`, English, imperative, no full stop): `[A-FRxx][generate|audit|extend|execute|bugs] …` per API (pool letter + FR of the chosen feature); otherwise `[setup]`, `[postman]`, `[ci]`, `[generator]`, `[skill]`, `[report]`, `[forms]` (AI-02, AI-03, AI-05, prompt log). **No `Co-Authored-By` trailer.** Remote `git@github-home:thhuon/hcmus-software-testing-hw06.git` (SSH alias `github-home`), branch `master`; private while working, public at submission.
+- **The student decides** every audit label, expected result, severity and "why the AI missed it"; agent proposals are marked `(proposed)` (`(đề xuất)` in AI-02). Every number or rule names its source ([API], [SRS], SEC-xx, code line, brief §) or is marked agent judgement.
+- **AI-02 row in the same turn as every artifact** (`AI-02_AI_Audit_Report.md` §3, Vietnamese), committed on its own (`[forms] Add AI-02 row for <artifact>`). Skill changes are `Artifact #Sn`. Small follow-up changes within one step go into that step's existing row.
+- Prompt log: `prompt_log.md`, filled with the `logging-ai-prompts` skill at the end of each work session.
+- Before submission: delete the Vietnamese copies and the course materials from the repo and the zip; export the PDFs (`pdf/`), `git_log.txt`, zip `23120046_HW06_AI_API_<grade>.zip`.
