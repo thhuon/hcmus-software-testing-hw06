@@ -1,0 +1,520 @@
+openapi: 3.0.3
+info:
+  title: EShop API – the three APIs under test in HW06
+  version: 0.1.0
+  description: |
+    OpenAPI description of the EShop backend endpoints used by the three selected APIs
+    (Pool A FR-03, Pool B FR-08, Pool C FR-15) and the support endpoints their tests need.
+
+    Written by an AI (Claude Code) from the test basis only:
+    - [API] `eshop-sut/api_specification.md` (EShop @ 85af3ba)
+    - [SRS] `eshop-sut/README.md` (functional requirements, SEC-01 to SEC-07)
+    - [SLIDE] API Testing lecture, p. 24 (HTTP status vocabulary), used only where [API] / [SRS] give no status code
+    The backend code was not read. Audit: `spec/openapi_audit.md`.
+
+    Extensions used for traceability:
+    - `x-source`: the line of [API] / [SRS] an element comes from
+    - `x-assumption`: a value [API] / [SRS] do not state, with the reason it was chosen
+    - `x-spec-gap`: something a test needs that [API] / [SRS] leave open
+servers:
+  - url: http://localhost:3000
+    description: Local EShop backend ([API] "Base URL")
+tags:
+  - name: A FR-03 Forgot and reset password
+  - name: B FR-08 Checkout
+  - name: C FR-15 Product management
+  - name: Support
+    description: Endpoints the tests call for setup or to read back side effects; not under test.
+
+paths:
+  /api/forgot-password:
+    post:
+      tags: [A FR-03 Forgot and reset password]
+      summary: Step 1 – request a password-reset code (OTP)
+      operationId: forgotPassword
+      x-source: "[API] §1.3; [SRS] FR-03 step 1; SEC-07"
+      description: |
+        [SRS] FR-03: the user enters a registered e-mail; the system generates a random 6-digit OTP and sends it by e-mail
+        (demo environment: shown directly on screen). [API] §1.3 returns the code in the response body.
+        SEC-07: the OTP must have enough entropy (at least 6 digits), expire, and be invalidated after use.
+      x-spec-gap: |
+        - Response for an unregistered e-mail or an invalid e-mail format is not specified (status, body, and whether it reveals that the account does not exist).
+        - OTP lifetime (SEC-07 "có thời hạn") has no value.
+        - What happens to an earlier OTP when a new one is requested is not specified.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ForgotPasswordRequest'
+            example:
+              email: test@domain.com
+      responses:
+        '200':
+          description: Reset code created ([API] §1.3)
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ForgotPasswordResponse'
+              example:
+                message: Mã đặt lại mật khẩu đã được tạo
+                resetToken: '123456'
+        '400':
+          description: Invalid input (e.g. e-mail missing or malformed)
+          x-assumption: "Status from [SLIDE] p. 24 (400 = malformed / invalid input); [API] / [SRS] give no error status or body."
+        '404':
+          description: E-mail not registered
+          x-assumption: "Status from [SLIDE] p. 24 (404 = resource does not exist); [SRS] FR-03 only says the e-mail must be registered. A generic 200 that does not reveal the account would also satisfy the SRS – decide in the audit."
+
+  /api/reset-password:
+    post:
+      tags: [A FR-03 Forgot and reset password]
+      summary: Step 2 – set a new password with the OTP
+      operationId: resetPassword
+      x-source: "[API] §1.4; [SRS] FR-03 step 2, FR-01 password rules; SEC-07"
+      description: |
+        [SRS] FR-03 step 2: OTP + new password (+ confirmation in the UI). The new password follows the FR-01 rules.
+        The OTP is valid only for the e-mail that requested it. SEC-07: the OTP expires and is invalidated after use.
+      x-spec-gap: |
+        - [API] §1.4 gives no success response (status or body).
+        - No error status / body for a wrong OTP, an OTP of another e-mail, an expired or reused OTP, or a weak password.
+        - [SRS] FR-03 requires "Xác nhận mật khẩu mới", but the [API] body has no confirmation field: the match check can only be a UI rule.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ResetPasswordRequest'
+            example:
+              email: test@domain.com
+              resetToken: '123456'
+              newPassword: NewPassword123!
+      responses:
+        '2XX':
+          description: Password changed; the old password no longer logs in, the new one does ([SRS] FR-03)
+          x-spec-gap: "Exact status and body not specified in [API] §1.4."
+        '400':
+          description: Invalid input – weak new password, wrong / expired / used OTP, OTP of another e-mail
+          x-assumption: "Status from [SLIDE] p. 24 (400 = invalid input); [API] / [SRS] give no error status or body."
+
+  /api/checkout:
+    post:
+      tags: [B FR-08 Checkout]
+      summary: Place an order from the current cart
+      operationId: checkout
+      x-source: "[API] §4.3, §4 header note; [SRS] FR-08, FR-10"
+      description: |
+        [SRS] FR-08: only a logged-in user can check out; the total is computed from the cart, and the backend must
+        recompute it and must not accept the client's `total_amount`; after a successful checkout the cart is emptied.
+        [SRS] FR-10: a new order starts in state `pending`.
+      x-spec-gap: |
+        - [API] §4.3 gives no success response (status, order id, status of the new order).
+        - Behaviour with an empty cart is not specified.
+        - Rules for `shipping_address` (required? length? format?) are not specified; FR-18 only says it must be displayed safely.
+        - How the order's stored total can be checked is not specified (needs an order-reading endpoint, e.g. [API] §4.4–4.5).
+      security:
+        - bearerAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CheckoutRequest'
+            example:
+              total_amount: 200000
+              shipping_address: 123 Le Loi, TP.HCM
+      responses:
+        '2XX':
+          description: Order created in state `pending` with the total recomputed from the cart; the cart is empty afterwards ([SRS] FR-08, FR-10)
+          x-spec-gap: "Exact status and body not specified in [API] §4.3."
+        '401':
+          description: Missing or invalid token
+          x-source: "[API] §4 (header required); [SRS] FR-08, SEC-02"
+          x-assumption: "Status 401 from [SLIDE] p. 24 (missing / invalid auth)."
+
+  /api/products:
+    get:
+      tags: [Support]
+      summary: List products, optional search by name (read-back for FR-15)
+      operationId: listProducts
+      x-source: "[API] §3.1; [SRS] FR-05"
+      parameters:
+        - name: search
+          in: query
+          required: false
+          schema:
+            type: string
+          x-source: "[API] §3.1 `?search=keyword`"
+      responses:
+        '200':
+          description: Product list
+          x-assumption: "200 from [SLIDE] p. 24; [API] §3.1 gives no response."
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/Product'
+    post:
+      tags: [C FR-15 Product management]
+      summary: Create a product (admin)
+      operationId: createProduct
+      x-source: "[API] §3.3; [SRS] FR-15, FR-12; SEC-02, SEC-03"
+      description: |
+        [SRS] FR-12: data-changing product APIs require a valid JWT with `role = 'admin'` in the token (SEC-03).
+        [SRS] FR-15: name required, at most 255 characters; price required, positive (> 0); category required, chosen from the existing list.
+      x-spec-gap: |
+        - [API] §3.3 names the endpoint as "Dành cho Admin" but does not show the Authorization header; the requirement comes from [SRS] FR-12.
+        - No success response (status, body, id of the new product).
+        - No error status / body for invalid input.
+      security:
+        - bearerAuth: []
+      x-required-role: admin
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ProductInput'
+            example:
+              name: Tên sản phẩm
+              price: 100000
+              description: Mô tả
+              imageUrl: http://...
+              category_id: 1
+      responses:
+        '2XX':
+          description: Product created; it appears in GET /api/products
+          x-spec-gap: "Exact status and body not specified in [API] §3.3."
+        '400':
+          description: Input breaks an FR-15 rule
+          x-assumption: "Status from [SLIDE] p. 24 (400 = invalid input)."
+        '401':
+          description: Missing or invalid token ([SRS] FR-12, SEC-02)
+          x-assumption: "Status from [SLIDE] p. 24."
+        '403':
+          description: Valid token without `role = 'admin'` ([SRS] FR-12, SEC-03)
+          x-assumption: "Status from [SLIDE] p. 24 (403 = authenticated, not allowed)."
+
+  /api/products/{id}:
+    parameters:
+      - $ref: '#/components/parameters/ProductId'
+    get:
+      tags: [Support]
+      summary: Product detail (read-back for FR-15)
+      operationId: getProduct
+      x-source: "[API] §3.2; [SRS] FR-06"
+      responses:
+        '200':
+          description: The product
+          x-assumption: "200 from [SLIDE] p. 24; [API] §3.2 gives no response."
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Product'
+        '404':
+          description: No product with this id
+          x-assumption: "Status from [SLIDE] p. 24 (404 = resource does not exist); not stated in [API] / [SRS]."
+    put:
+      tags: [C FR-15 Product management]
+      summary: Update a product (admin)
+      operationId: updateProduct
+      x-source: "[API] §3.3; [SRS] FR-15, FR-12; SEC-02, SEC-03"
+      description: |
+        Same input rules and admin requirement as POST. [SRS] FR-15: only the edited product changes; other products stay the same.
+      x-spec-gap: |
+        - Full replacement or partial update? [API] §3.3 shows one body for "Thêm/Sửa" and does not say whether missing fields are allowed.
+        - No success response; no status for an unknown id.
+      security:
+        - bearerAuth: []
+      x-required-role: admin
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ProductInput'
+      responses:
+        '2XX':
+          description: Product updated; GET returns the new values; other products unchanged
+          x-spec-gap: "Exact status and body not specified in [API] §3.3."
+        '400':
+          description: Input breaks an FR-15 rule
+          x-assumption: "Status from [SLIDE] p. 24."
+        '401':
+          description: Missing or invalid token
+          x-assumption: "Status from [SLIDE] p. 24."
+        '403':
+          description: Not an admin
+          x-assumption: "Status from [SLIDE] p. 24."
+        '404':
+          description: No product with this id
+          x-assumption: "Status from [SLIDE] p. 24."
+    delete:
+      tags: [C FR-15 Product management]
+      summary: Delete a product (admin)
+      operationId: deleteProduct
+      x-source: "[API] §3.3; [SRS] FR-15, FR-12; SEC-02, SEC-03"
+      x-spec-gap: |
+        - No success response; no status for an unknown or already deleted id.
+        - Effect on carts / orders that reference the product is not specified.
+      security:
+        - bearerAuth: []
+      x-required-role: admin
+      responses:
+        '2XX':
+          description: Product deleted; it no longer appears in GET /api/products
+          x-spec-gap: "Exact status and body not specified in [API] §3.3."
+        '401':
+          description: Missing or invalid token
+          x-assumption: "Status from [SLIDE] p. 24."
+        '403':
+          description: Not an admin
+          x-assumption: "Status from [SLIDE] p. 24."
+        '404':
+          description: No product with this id
+          x-assumption: "Status from [SLIDE] p. 24."
+
+  /api/categories:
+    get:
+      tags: [Support]
+      summary: Category list (valid values of `category_id`)
+      operationId: listCategories
+      x-source: "[API] §3.4; [SRS] FR-15 (category chosen from the existing list)"
+      responses:
+        '200':
+          description: Categories
+          x-assumption: "200 from [SLIDE] p. 24; [API] §3.4 gives no response."
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/Category'
+
+  /api/login:
+    post:
+      tags: [Support]
+      summary: Log in to get a JWT (user token for FR-08, admin token for FR-15)
+      operationId: login
+      x-source: "[API] §1.2; [SRS] FR-02"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/LoginRequest'
+      responses:
+        '200':
+          description: JWT `token` and `user` information ([API] §1.2)
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/LoginResponse'
+
+  /api/cart:
+    get:
+      tags: [Support]
+      summary: Current cart (FR-08 precondition and read-back)
+      operationId: getCart
+      x-source: "[API] §4.1"
+      security:
+        - bearerAuth: []
+      responses:
+        '200':
+          description: Items in the cart
+          x-assumption: "200 from [SLIDE] p. 24; [API] §4.1 gives no response."
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/CartItem'
+                x-assumption: "An array of the items added with POST /api/cart; [API] §4.1 gives no response shape."
+    post:
+      tags: [Support]
+      summary: Add an item to the cart (FR-08 precondition)
+      operationId: addToCart
+      x-source: "[API] §4.2; [SRS] FR-07"
+      security:
+        - bearerAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CartItem'
+            example:
+              id: 1
+              name: Sản phẩm A
+              price: 100000
+              quantity: 2
+      responses:
+        '2XX':
+          description: Item added; adding the same product again increases the quantity ([SRS] FR-07)
+          x-spec-gap: "Exact status and body not specified in [API] §4.2."
+
+components:
+  securitySchemes:
+    bearerAuth:
+      type: http
+      scheme: bearer
+      bearerFormat: JWT
+      x-source: "[API] §2 and §4 notes (`Authorization: Bearer <token>`); [SRS] FR-02; SEC-02"
+
+  parameters:
+    ProductId:
+      name: id
+      in: path
+      required: true
+      schema:
+        type: integer
+        minimum: 1
+      x-source: "[API] §3.2–3.3 `/api/products/:id`"
+      x-assumption: "Integer ≥ 1: the [API] examples use numeric ids (`category_id: 1`, `id: 1`); the id type is not stated."
+
+  schemas:
+    Email:
+      type: string
+      format: email
+      x-source: "[SRS] FR-01 (valid format `user@domain.com`)"
+
+    StrongPassword:
+      type: string
+      minLength: 8
+      pattern: '^(?=.*[a-z])(?=.*[A-Z])(?=.*[0-9])(?=.*[@$!%*?&]).{8,}$'
+      x-source: "[SRS] FR-01 (≥ 8 characters, 1 upper, 1 lower, 1 digit, 1 special of @ $ ! % * ? &), applied to FR-03 new password"
+      x-assumption: "Special characters outside the FR-01 list are neither required nor forbidden; FR-01 does not say. No maximum length is stated."
+
+    Otp:
+      type: string
+      pattern: '^[0-9]{6}$'
+      x-source: "[SRS] FR-03 (6 random digits); SEC-07 (at least 6 digits); [API] §1.3 example `\"123456\"` (a string)"
+
+    ForgotPasswordRequest:
+      type: object
+      required: [email]
+      properties:
+        email:
+          $ref: '#/components/schemas/Email'
+      x-source: "[API] §1.3"
+
+    ForgotPasswordResponse:
+      type: object
+      required: [message, resetToken]
+      properties:
+        message:
+          type: string
+        resetToken:
+          $ref: '#/components/schemas/Otp'
+      x-source: "[API] §1.3"
+      x-spec-gap: "Whether other fields may appear is not stated; additionalProperties left open."
+
+    ResetPasswordRequest:
+      type: object
+      required: [email, resetToken, newPassword]
+      properties:
+        email:
+          $ref: '#/components/schemas/Email'
+        resetToken:
+          $ref: '#/components/schemas/Otp'
+        newPassword:
+          $ref: '#/components/schemas/StrongPassword'
+      x-source: "[API] §1.4; [SRS] FR-03"
+      x-assumption: "All three fields required: FR-03 step 2 needs the OTP and the new password, and the OTP is tied to the e-mail."
+
+    LoginRequest:
+      type: object
+      required: [email, password]
+      properties:
+        email:
+          $ref: '#/components/schemas/Email'
+        password:
+          type: string
+      x-source: "[API] §1.2"
+
+    LoginResponse:
+      type: object
+      required: [token, user]
+      properties:
+        token:
+          type: string
+        user:
+          type: object
+          x-spec-gap: "Fields of `user` are not listed in [API] §1.2."
+      x-source: "[API] §1.2 (\"chuỗi JWT `token` và thông tin `user`\")"
+
+    CheckoutRequest:
+      type: object
+      properties:
+        total_amount:
+          type: number
+          description: Sent by the client but must NOT be used; the backend recomputes the total from the cart ([SRS] FR-08).
+        shipping_address:
+          type: string
+          description: Must be displayed safely, not rendered as HTML ([SRS] FR-18, SEC-04 – a UI rule).
+      x-source: "[API] §4.3; [SRS] FR-08, FR-18"
+      x-spec-gap: "Required fields are not stated; both appear in the [API] example."
+
+    CartItem:
+      type: object
+      properties:
+        id:
+          type: integer
+        name:
+          type: string
+        price:
+          type: number
+        quantity:
+          type: integer
+          minimum: 1
+          x-source: "[SRS] FR-06 (positive integer, at least 1)"
+      x-source: "[API] §4.2"
+      x-spec-gap: "Required fields not stated; whether the server trusts the client's `price` / `name` is not stated (FR-08 only says the total is recomputed)."
+
+    ProductInput:
+      type: object
+      required: [name, price, category_id]
+      properties:
+        name:
+          type: string
+          minLength: 1
+          maxLength: 255
+          x-source: "[SRS] FR-15 (required, at most 255 characters)"
+        price:
+          type: number
+          minimum: 0
+          exclusiveMinimum: true
+          x-source: "[SRS] FR-15 (required, positive > 0)"
+        description:
+          type: string
+          x-source: "[API] §3.3 (no rule in [SRS])"
+        imageUrl:
+          type: string
+          x-source: "[API] §3.3 (no rule in [SRS])"
+        category_id:
+          type: integer
+          x-source: "[SRS] FR-15 (required, chosen from the existing list = an id from GET /api/categories)"
+      x-source: "[API] §3.3; [SRS] FR-15"
+
+    Product:
+      allOf:
+        - type: object
+          required: [id]
+          properties:
+            id:
+              type: integer
+        - $ref: '#/components/schemas/ProductInput'
+      x-assumption: "Response shape = the [API] §3.3 input fields + `id`; [API] §3.1–3.2 do not show a product response. [SRS] FR-06 lists image, name, price, description, category."
+
+    Category:
+      type: object
+      properties:
+        id:
+          type: integer
+        name:
+          type: string
+          minLength: 1
+          x-source: "[SRS] FR-14 (name required, not empty)"
+      x-source: "[API] §3.4"
+      x-assumption: "Fields `id`, `name`: the list response is not shown in [API] §3.4."
