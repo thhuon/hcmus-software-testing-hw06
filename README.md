@@ -12,9 +12,11 @@
 
 | Pool | Feature | Endpoint(s) | Working files |
 | --- | --- | --- | --- |
-| A | _TBD_ | _TBD_ | [apis/pool-a/](apis/pool-a/) |
-| B | _TBD_ | _TBD_ | [apis/pool-b/](apis/pool-b/) |
-| C | _TBD_ | _TBD_ | [apis/pool-c/](apis/pool-c/) |
+| A | FR-03 Forgot password and reset (two steps) | `POST /api/forgot-password`, `POST /api/reset-password` | [apis/pool-a/](apis/pool-a/) |
+| B | FR-08 Checkout | `POST /api/checkout` | [apis/pool-b/](apis/pool-b/) |
+| C | FR-15 Product management (CRUD) | `POST /api/products`, `PUT /api/products/:id`, `DELETE /api/products/:id` | [apis/pool-c/](apis/pool-c/) |
+
+Chosen in the group allocation sheet (`HW06_Chon_feature_Nhom.xlsx`); no other member has the same set (brief §5). OpenAPI description of the three APIs: [spec/](spec/).
 
 ## 2. Test summary report
 

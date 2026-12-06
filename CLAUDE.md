@@ -26,13 +26,15 @@ Skills are generic (one per testing topic). Every value that belongs to this hom
 
 ## Selected APIs (brief §5)
 
-One API per pool (A, B, C), not the same set of three as another group member. **Not chosen yet**: the student decides; the group sheet / README section for HW06 does not exist yet (checked 06/12/2026).
+One API per pool (A, B, C), not the same set of three as another group member. **Chosen by the student on 06/12/2026** in the group sheet `HW06_Chon_feature_Nhom.xlsx` (2 CSV exports in the repo; group rule: one person per FR). Checked against the brief (`PLAN.md` §1): right pools, endpoints in [API], set differs from the other members, all four test groups of §6.1 coverable. FR-08 kept although its state transitions are moderate (student 06/12).
 
 | Pool | Feature (FR) | Endpoint(s) | Folder |
 | --- | --- | --- | --- |
-| A | _TBD_ | _TBD_ | `apis/pool-a/` |
-| B | _TBD_ | _TBD_ | `apis/pool-b/` |
-| C | _TBD_ | _TBD_ | `apis/pool-c/` |
+| A | FR-03 Forgot password and reset (two steps) | `POST /api/forgot-password`, `POST /api/reset-password` ([API] §1.3–1.4) | `apis/pool-a/` |
+| B | FR-08 Checkout (order creation, initial FR-10 state `pending`) | `POST /api/checkout` ([API] §4.3); setup: `POST /api/login`, `POST /api/cart` | `apis/pool-b/` |
+| C | FR-15 Product management (CRUD) | `POST /api/products`, `PUT /api/products/:id`, `DELETE /api/products/:id` ([API] §3.3); read-back: `GET /api/products/:id` | `apis/pool-c/` |
+
+Commit scopes: `[A-FR03]`, `[B-FR08]`, `[C-FR15]`. OpenAPI for the three APIs (brief §14, optional; student 06/12): `spec/`.
 
 ## Pipeline per API (brief §6) and files
 
@@ -79,7 +81,7 @@ Each step is its own prompt (or several prompts for generation), its own commit,
 ## Rules for this homework
 
 - **One step per prompt, one commit per step**, pushed right after the commit. Never several steps or several files of different purpose in one commit. The student's corrections are their own commits.
-- **Commit message format** (proposed, follows the group README §3 `[<scope>][<step>] <Verb> …`, English, imperative, no full stop): `[A-FRxx][generate|audit|extend|execute|bugs] …` per API (pool letter + FR of the chosen feature); otherwise `[setup]`, `[postman]`, `[ci]`, `[generator]`, `[skill]`, `[report]`, `[forms]` (AI-02, AI-03, AI-05, prompt log). **No `Co-Authored-By` trailer.** Remote `git@github-home:thhuon/hcmus-software-testing-hw06.git` (SSH alias `github-home`), branch `master`; private while working, public at submission.
+- **Commit message format** (proposed, follows the group README §3 `[<scope>][<step>] <Verb> …`, English, imperative, no full stop): `[A-FR03|B-FR08|C-FR15][generate|audit|extend|execute|bugs] …` per API, `[spec]` for the OpenAPI file and its audit; otherwise `[setup]`, `[postman]`, `[ci]`, `[generator]`, `[skill]`, `[report]`, `[forms]` (AI-02, AI-03, AI-05, prompt log). **No `Co-Authored-By` trailer.** Remote `git@github-home:thhuon/hcmus-software-testing-hw06.git` (SSH alias `github-home`), branch `master`; private while working, public at submission.
 - **The student decides** every audit label, expected result, severity and "why the AI missed it"; agent proposals are marked `(proposed)` (`(đề xuất)` in AI-02). Every number or rule names its source ([API], [SRS], SEC-xx, code line, brief §) or is marked agent judgement.
 - **AI-02 row in the same turn as every artifact** (`AI-02_AI_Audit_Report.md` §3, Vietnamese), committed on its own (`[forms] Add AI-02 row for <artifact>`). Skill changes are `Artifact #Sn`. Small follow-up changes within one step go into that step's existing row.
 - Prompt log: `prompt_log.md`, filled with the `logging-ai-prompts` skill at the end of each work session.

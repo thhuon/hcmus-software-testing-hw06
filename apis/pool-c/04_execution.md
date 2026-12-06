@@ -1,4 +1,4 @@
-# Pool C – <FR-xx> <feature>: execution with Postman + Newman
+# Pool C – FR-15 Product management (CRUD): execution with Postman + Newman
 
 <!-- Execution step (brief §6.4). Every request carries X-Student-Id: 23120046 (collection pre-request script).
      Results come from the Newman run only; never edit a report by hand. -->
