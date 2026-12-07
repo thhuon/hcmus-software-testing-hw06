@@ -101,7 +101,7 @@ The cases use the fixed case format of api-test-design. Each column maps to one 
 | --- | --- |
 | ID + Target | Request name `<ID> <short title>` |
 | Endpoint | Method, and URL `{{baseUrl}}<path>`, with path parameters from Request data |
-| Auth | `none`: no `Authorization` header. `<role> token`: `Bearer {{<role>Token}}` set by the setup folder. `expired` / `malformed` / `forged token`: a literal value from the collection design |
+| Auth | Sent the way the model's "Auth transport" row says (for example `Authorization: Bearer <token>`). `none`: no credential. `<role> token`: the token variable `{{<role>Token}}` set by the setup folder. `expired` / `malformed` / `forged token`: the sample value from the model, kept as a collection variable. A `header:` in Request data overrides the transport for that case only |
 | Request data | `path:` → URL, `query:` → params, `header:` → headers, `body:` → raw JSON body |
 | Preconditions | Setup requests or a folder order from the collection design. A precondition that cannot be set up makes the case `[BLOCKED]` |
 | Expected status | `pm.response.to.have.status(<code>)`, or for a class: `pm.expect(pm.response.code).to.be.within(400, 499)` |

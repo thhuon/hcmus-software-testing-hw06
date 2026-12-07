@@ -101,8 +101,8 @@ Each cell holds one kind of fact, written as below. This keeps the table easy to
 | Technique | `Domain partition`, `Boundary value`, `State transition`, `Security`, `Schema` or `Error handling` | `Boundary value` |
 | Target | The input, rule, transition or requirement ID the case exercises | `price > 0` |
 | Preconditions | Facts separated by `;`: the account, the data state, earlier calls. Name any shared data the case changes. `none` if there are none | `admin logged in; product 1 exists` |
-| Auth | `none`, `<role> token`, `other user's token`, `expired token`, `malformed token` or `forged token` | `admin token` |
-| Request data | Only the parts that exist, separated by `;`: `path: <name>=<value>`, `query: <name>=<value>`, `header: <Name>=<value>` (other than auth and content type), `body: <JSON on one line>`. `none` if there are none | `path: id=1; body: {"name": "A", "price": 0}` |
+| Auth | Only the role or state of the credential: `none`, `<role> token`, `other user's token`, `expired token`, `malformed token` or `forged token`. How it is sent (header, scheme) and the sample values are written once, in the model's "Auth transport" row, not here | `admin token` |
+| Request data | Only the parts that exist, separated by `;`: `path: <name>=<value>`, `query: <name>=<value>`, `header: <Name>=<value>`, `body: <JSON on one line>`. `none` if there are none. A `header:` for the credential appears only when the case sends it differently from the model's auth transport on purpose (another scheme, a cookie, two tokens) | `path: id=1; body: {"name": "A", "price": 0}` |
 | Expected status | A 3-digit code, or a class such as `4xx`. Nothing else in the cell | `4xx` |
 | Expected assertions | One check per line, separated by `<br>`, each in one of the forms below. Never empty | `body.message exists<br>no internal detail` |
 | Source | Where the endpoint, the input and every expected value come from | `[SPEC] §3.3; [REQ] FR-15` |
