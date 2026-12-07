@@ -1,0 +1,76 @@
+# Review rubric – API test design
+
+The shared rules (scoring, gate, output, process criteria) are in [../review-rubric-shared.md](../review-rubric-shared.md).
+
+Sources: [SPEC], [REQ], [PROJECT], [ISTQB-FL], [OWASP-API], [RFC9110], [OAS].
+
+## Contract (optional)
+
+| # | M/S | Criterion | How to check |
+| --- | --- | --- | --- |
+| 1 | M | Every element is traced | Each operation, response and schema has `x-source`, `x-assumption` (with a reason) or `x-spec-gap` |
+| 2 | M | No gap is filled from the code or from observed responses | Every schema field and status traces to [SPEC] / [REQ], or is marked as an assumption |
+| 3 | M | The file is structurally valid | It parses, every `$ref` resolves, `operationId`s are unique. A linter run is noted, or the reason it did not run |
+| 4 | M | Every element has an audit row | Contract audit: label, reason, fix commit. Labels are `(proposed)` until the human confirms |
+| 5 | S | Only the endpoints the tests need | Endpoints under test plus setup and read-back endpoints; no test-harness headers |
+
+## Generate: model and domain partitions
+
+| # | M/S | Criterion | How to check |
+| --- | --- | --- | --- |
+| 6 | M | Only the project's test basis was given to the AI | The generation file header lists the files. No code, old bug reports or unaudited AI files |
+| 7 | M | Every input of every endpoint is in the model | Path, query, headers, auth, body fields, state inputs. Each rule has a source |
+| 8 | M | UI-only rules and spec gaps are named | Listed in the model's open questions, not turned into API cases |
+| 9 | M | Every input has a class table | Columns input, class, valid?, representative, source |
+| 10 | M | One case per invalid class, single fault | Each negative case has exactly one invalid input |
+| 11 | M | Boundaries only where the test basis states a limit | Every boundary value cites its source; no invented limits |
+
+## Generate: state transitions
+
+| # | M/S | Criterion | How to check |
+| --- | --- | --- | --- |
+| 12 | M | The state table is sourced and has invalid transitions | Columns from, event, guard, to, source; refused calls and final states included |
+| 13 | M | Each transition case has a precondition and a read-back | The case says how the object reaches its state and how the new state is read |
+| 14 | S | Only transitions this API exposes | No transitions of other features' endpoints |
+
+## Generate: security
+
+| # | M/S | Criterion | How to check |
+| --- | --- | --- | --- |
+| 15 | M | Auth matrix per protected endpoint | No / malformed / expired or forged / wrong-role / right-role token |
+| 16 | M | Object-, property- and function-level cases where the endpoint takes them | BOLA / IDOR, mass assignment, data exposure, admin function |
+| 17 | M | Every security case cites a requirement ID | The project's security requirement ID or the protected requirement; OWASP code as a class only |
+
+## Generate: schema and error responses
+
+| # | M/S | Criterion | How to check |
+| --- | --- | --- | --- |
+| 18 | M | Schema cases only for documented responses | An undocumented response has one spec-gap case, no invented shape |
+| 19 | M | Every expected result is sourced and not status-only | Status + body checks (+ read-back for state changes), each with a source or `Spec gap` |
+| 20 | M | The coverage table is complete | Every model row has a case or a reason; count against the project's target |
+
+## Audit
+
+| # | M/S | Criterion | How to check |
+| --- | --- | --- | --- |
+| 21 | M | Every AI case has one row | IDs of the audit file = IDs of the generation file |
+| 22 | M | Each label has a sourced reason | Reason cites [SPEC] / [REQ] / requirement ID / standard |
+| 23 | M | INVALID and INCOMPLETE cases have a correction or `Dropped: <reason>` | `Field: value` pairs with known field names; the workbook script runs without error |
+| 24 | M | The generation file is unchanged | `git diff <generation commit> -- <generation file>` is empty |
+| 25 | M | Spec gaps have the human's decision | Gap table: decision and reason, or still `(proposed)` and listed under Decisions needed |
+| 26 | S | The checklist was applied | Reply names which checklist items were found |
+
+## Extend
+
+| # | M/S | Criterion | How to check |
+| --- | --- | --- | --- |
+| 27 | M | At least the project's number of added cases | Count in the extension file |
+| 28 | M | The cases and "why" are the human's | "Why the AI missed it" given by the human; agent hints marked as hints |
+| 29 | S | Focused where the project asks | Technique column against the project's focus |
+
+## Test case workbook
+
+| # | M/S | Criterion | How to check |
+| --- | --- | --- | --- |
+| 30 | M | Built by the script from the committed Markdown | The script ran without error; no hand edits |
+| 31 | M | The printed counts match the report's test summary | Same numbers in the README / report |

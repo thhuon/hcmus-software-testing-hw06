@@ -1,0 +1,231 @@
+---
+name: api-test-design
+description: Use when test cases for a REST API must be designed with an AI from the API specification and the requirements, step by step with a human review. Covers domain-partition and boundary cases for every parameter, state-transition cases, security cases (auth matrix, object-, property- and function-level authorization, injection) mapped to the project's security requirements, and schema and error-response cases. Also covers converting the specification to OpenAPI and auditing it, auditing AI-generated cases as VALID / INVALID / INCOMPLETE with a reason and a correction, adding the cases the AI missed with why it missed them, and building the Excel test case workbook and its summary.
+---
+
+# API Test Design
+
+**Topic:** Black-box test design for a REST API. An AI generates the cases and a human audits them.
+
+**Sources:** [SPEC], [REQ], [PROJECT], [REF], [ISTQB-FL] §4.2, [OWASP-API], [RFC9110], [OAS]. The codes are explained in `../SOURCES.md`.
+
+## Overview
+
+A suite generated from one prompt ("generate all API tests from the spec") looks complete but has the same defects every time. Each step below is built to prevent one of them:
+
+| Defect | How this skill prevents it |
+| --- | --- |
+| **Expected results invented where the specification is silent.** The AI picks a plausible status (404, 201), and the case then "fails" against a rule nobody wrote. | Every expected value cites its source. Where the specification is silent, the case records a **spec gap** and the human decides. |
+| **Status-only checks.** A `200` passes although the body or the stored state is wrong [REF]. | Every case names its body checks. A state-changing call also names the read-back request. |
+| **Inputs skipped.** Domain cases cover the obvious field and forget headers, path ids, the token, or state that acts as an input (an account's lock, a cart). | An input and output model lists every input first. The coverage table checks each one. |
+| **Security reduced to a few injection strings.** APIs usually break at authorization: whose object, which property, which function [OWASP-API]. | An auth matrix and authorization cases per endpoint, tied to the project's security requirement IDs. |
+| **Negative cases with several faults.** Two invalid inputs in one case hide which rule is enforced. | One invalid class per negative case. |
+| **UI rules tested through the API.** A "confirm password" box or the escaping of text on screen is not API behaviour. | The model marks where each rule lives. |
+
+| Step | Writes | Who decides |
+| --- | --- | --- |
+| Contract (optional) | OpenAPI file converted from the specification, and its audit | The human labels every element |
+| Generate: model and domain partitions | §1 of the API's generation file | Nothing yet. Open questions are listed |
+| Generate: state transitions | §2 | – |
+| Generate: security | §3 | – |
+| Generate: schema and error responses | §4, coverage table | – |
+| Audit | Audit file: label, reason and correction for every case | The human confirms every label and every spec-gap decision |
+| Extend | Extension file: the cases the AI missed, and why | The human writes or picks the cases and gives every "why" |
+| Test case workbook | Excel workbook built by a script | – |
+
+The **Generate** steps are the test generator: given the specification, they produce the cases in four sub-steps. Each sub-step is saved as generated, then audited by the human.
+
+After this skill: api-test-automation (requests, runs, CI). Failures caused by the product go to automation-bug-reporting.
+
+**Core rules:**
+
+- **One step per prompt** (one sub-step during Generate). Each starts from the committed output of the previous one.
+- **The test basis is only what the project names**: the specification, the requirements and the security requirements.
+  - During Generate the agent does not read the code, earlier bug reports, observed responses, or any AI-written file that is not yet audited (for example an OpenAPI conversion). The project's `CLAUDE.md` can widen or narrow this list.
+  - From the Audit step on, the code may be read to understand preconditions and failures. It never changes an expected result.
+- **The output of each Generate sub-step is committed as generated.** The audit never edits the generation file. It writes its corrections in the audit file.
+- **Every expected value cites its source:** `[SPEC] §x`, `[REQ] <requirement ID>`, or a security requirement ID.
+  - Where the specification gives no status for a rejection, write `4xx (class from [RFC9110]; exact code: spec gap)`.
+  - Where nothing gives the value, write `Spec gap: <what> – decided in the audit`.
+  - Never write a value without a source.
+- **Only what the test basis describes.** Do not add endpoints, fields, headers, limits or rules the specification and requirements do not mention. Test-harness headers the project requires on every request (an ID header, for example) belong to the automation step, not to the cases.
+
+## Project context (read first)
+
+Take these from the project's `CLAUDE.md` or its task description:
+
+- The test basis files, and the files the AI must **not** read during Generate.
+- The APIs under test: the endpoints per API, the folder of each API, the file names of the steps.
+- The targets: cases per API, added cases per API, and the techniques the project requires. Use only the targets the project states. This skill sets no number.
+- The test case ID scheme (AI cases and added cases), the audit labels, and the categories of "why the AI missed it".
+- Test data rules that affect other tests: accounts whose password or lock state changes, shared seed data, a database reset on restart.
+- The workbook path, the commit format and the AI-use log.
+
+If a value is missing, ask once and propose adding it to `CLAUDE.md`. When an API's first step starts, copy the templates from [templates/](templates/) into its folder.
+
+## Contract (optional)
+
+Convert the specification to OpenAPI 3.0 [OAS]. Cover the endpoints under test, plus the support endpoints the tests need for setup and read-back.
+
+- **Copy what the specification states.** Trace every element with `x-source`.
+  - A status or rule the specification does not give is `x-assumption`, with its reason and source.
+  - A missing response, error body or rule is `x-spec-gap`.
+  - A risk that a security requirement points to is `x-risk`.
+- **Never fill a gap from the code or from observed responses.** A schema case would then check the system against itself.
+- **Unspecified success codes stay `2XX`.** Do not add the project's test-harness headers to the contract.
+- **Audit the contract** with [templates/contract-audit.md](templates/contract-audit.md): one row per element (operation, response, schema), with a label (VALID / INVALID / INCOMPLETE), a reason and the commit of the fix.
+- **Review comments that do not apply yet** are listed under the API they belong to. Each API's elements are audited when its work starts.
+- **An AI-written contract is not test basis for Generate**, unless the project says so.
+
+## Generate
+
+Run one sub-step per prompt and write it into the API's generation file ([templates/generation.md](templates/generation.md)). The case table has the columns `ID | Technique | Target | Preconditions | Request | Expected | Source`. IDs continue across the sub-steps.
+
+- **Target:** the input, rule, transition or requirement ID the case exercises.
+- **Preconditions:** the state and test data the case needs. Name any shared data the case changes (for example "changes the password of account X").
+- **Request:** the method, path, the headers that matter (token, content type) and the body. Give enough to rebuild the call.
+- **Expected:** status, body checks and side effects. A state-changing call names its read-back (`read-back: GET … shows …`) [REF]. Never a status alone.
+- **Source:** where the expected result comes from.
+
+### Model and domain partitions
+
+**Model.** Before any case, model each endpoint of the API. No cases yet in this part.
+
+- **Every input,** with its type, its rules and the source of each rule: path, query, headers (authentication included), body fields, and state that acts as an input (the cart, the account's lock or reset state, the object's current status).
+- **Every documented response.**
+- **The state the call reads or changes,** and the side effects to read back.
+- **UI-only rules** (input boxes, display escaping). They cannot be tested through the API.
+- **Open questions:** gaps in the specification, and contradictions between the specification and the requirements.
+
+**Partitions.** For every input of the model, find the valid and invalid equivalence classes and the boundaries of ordered ranges (lengths, numbers, counts) [ISTQB-FL] §4.2.1–4.2.2. Write a class table per input (`Input | Class | Valid? | Representative | Source`). Then write the cases:
+
+- one case per valid class (several valid classes may share a case);
+- **one case per invalid class, with every other input valid** (single fault);
+- boundary values: 2-value (the boundary and its neighbour across it), or 3-value where the project asks;
+- presence and type classes, where the input exists: missing, `null`, wrong type, empty string.
+
+Only boundaries the test basis states are boundaries. A range with no stated limit gets no invented limit. An "upper bound" question goes to the open questions.
+
+### State transitions
+
+Model the states from the requirements: states, events (the calls), guards and final states [ISTQB-FL] §4.2.4. Write a state table (`From | Event | Guard | To | Source`). Include the **invalid** transitions: calls in a state where they must be refused, and calls on a final state.
+
+Cases cover:
+
+- every valid transition;
+- every invalid transition the API under test exposes;
+- short sequences (use → reuse; create → update → delete → read).
+
+Each case names the precondition that puts the object in its state, and the read-back that shows the new state.
+
+**When the API has no state machine of its own,** model the states it does touch: a resource's life cycle, a one-time token, an account's lock counter, or the state it leaves for the next call. Do not borrow transitions that belong to other features' endpoints.
+
+### Security
+
+Write cases per endpoint. Each case cites the project's security requirement ID it checks, or the requirement it protects. Use the [OWASP-API] code only to classify the case. Write a case only where the endpoint takes that input or the test basis sets the rule.
+
+- **Auth matrix** [REF]: no token, a malformed token, an expired or forged token, a valid token of the wrong role, a valid token of the right role. Missing or invalid credentials give 401; an authenticated caller who is not allowed gives 403 [RFC9110] §15.5.2, §15.5.4. Use them where the specification gives no status.
+- **Object level** (API1, BOLA / IDOR): user A acts on user B's object, through a path id, a body id or a user id sent by the client.
+- **Property level** (API3):
+  - Mass assignment: the client sends fields the server must ignore or reject, such as a role, a price, a total or an id.
+  - Data exposure: secrets in a response, such as password hashes, tokens or one-time codes.
+- **Function level** (API5): a user calls an admin function.
+- **Authentication flows** (API2): the rules the requirements set for one-time codes (length, expiry, single use), lockout, and whether the answer reveals that an account exists.
+- **Injection:** SQL metacharacters and HTML / script in each string input. The test basis decides whether stored HTML is an API issue or a UI issue.
+
+### Schema and error responses
+
+- **Schema:** for every response the specification documents, check the required fields, their types and formats, the absence of secret fields, and the content type.
+  - A response the specification does not document gets **one** case stating the spec gap. Do not invent a shape.
+  - Do not invent an error body schema. Error cases check the status class and the absence of internal detail.
+- **Errors:** one negative case per failure mode not yet covered [REF].
+  - The status class follows [RFC9110].
+  - The error body contains no stack trace and no internal detail ([OWASP-API] API8).
+- **Repeated calls:** only where the test basis states a rule (an idempotency key, "no duplicate order"). [RFC9110] §9.2.2 defines idempotent methods; it does not make POST idempotent.
+
+End the generation file with the **coverage table** (`Input / rule / transition / requirement | Cases`):
+
+- every row of the model has at least one case, or a reason why it has none;
+- the count of cases is set against the project's target.
+
+## Audit
+
+Every AI case gets one row in the audit file ([templates/audit.md](templates/audit.md)), with the columns `ID | Label | Reason | Correction`.
+
+| Label | When |
+| --- | --- |
+| VALID | Correct, testable through the API, expected result sourced. Used as generated |
+| INVALID | Wrong: the expected result contradicts the test basis or is not in it, the case tests a UI-only rule, duplicates another case, has two faults, or cannot be run. Corrected, or `Dropped: <reason>` when it cannot be made valid |
+| INCOMPLETE | Right idea, but something is missing: a status-only check, no read-back, no precondition / test data / state reset, no requirement ID, a vague request |
+
+- **Reason** cites the source: [SPEC], [REQ], a requirement ID, [ISTQB-FL], [OWASP-API] or [RFC9110].
+- **Correction:** `Field: new value` pairs separated by `<br>`. The fields are the case table columns. Changed words are in **bold**. Leave it empty for VALID.
+- **Spec gaps** found by the AI or by the auditor get one row each in the gap table of the audit file. The row records the human's decision: which expected result the case uses, and why. A gap is also a finding for the test report.
+- The code may be read here to learn how to reach a state or which test data a case needs. The expected result still comes from the test basis.
+- The counts per label go at the top of the file. Labels and gap decisions stay `(proposed)` until the human confirms them.
+
+**Checklist of what the AI usually gets wrong:**
+
+- status-only expected results;
+- 401 and 403 swapped;
+- expected statuses the specification does not give;
+- an invalid class with no case;
+- boundaries off by one;
+- cases that change shared test data without saying so;
+- security cases without a requirement ID;
+- schema cases for undocumented responses;
+- UI-only rules.
+
+## Extend
+
+Write the cases the AI missed in [templates/extension.md](templates/extension.md): the case columns plus `Why the AI missed it`. Add at least the number the project asks for, focused where the project asks.
+
+- **The cases are the human's.** The agent may list coverage holes as hints: rows of the coverage table, rules or transitions with no case, OWASP classes the endpoint takes. The human writes or picks the cases, and the agent formats them.
+- **"Why the AI missed it"** uses the project's categories and is written by the human. The agent leaves it empty.
+
+## Test case workbook
+
+Rebuild the workbook whenever a step changes the cases:
+
+```bash
+python3 <skill-dir>/scripts/build_test_cases_xlsx.py --api "<sheet name>=<api folder>" [--api …] --out <workbook.xlsx>
+```
+
+- The script reads the API folder's `*generation*.md`, `*audit*.md`, `*extension*.md` and `*execution*.md` files.
+- It builds one sheet per API:
+  - the generated cases, with the audit corrections applied;
+  - dropped cases, marked;
+  - the added cases;
+  - the execution results, when present.
+- A Summary sheet holds the counts as formulas, and the script prints the same counts.
+- It stops with an error when a correction names an unknown field, or an ID appears twice.
+- Never edit the workbook by hand: fix the Markdown and rebuild. The test summary of the report copies the printed counts.
+
+## Every reply has exactly this shape
+
+1. The step done, the API, the file and section, in one line.
+2. The content, or the path and the counts when it is long.
+3. **Decisions needed:** open questions, spec gaps, labels to confirm. For each: the issue, why the human decides, the options and a recommendation.
+4. **AI self-review:** score [../review-rubric-shared.md](../review-rubric-shared.md) and the step's table of [review-rubric.md](review-rubric.md), then end with `Gate: passed` or `Gate: blocked by <criterion>`.
+5. The commit made (or suggested) and the next step. Then stop.
+
+## Commits and AI-use log
+
+- **One commit per step**, in the project's message format (git-commit-conventions, or the project's own).
+- **Each Generate sub-step is its own commit,** saved as generated.
+- **The human's corrections are their own commits.**
+- **AI-use log:** if the project keeps an AI audit log or a prompt log, add the step's entry in the same turn.
+
+## Integrity
+
+| Excuse | Reality |
+| --- | --- |
+| "The spec says nothing, 404 is the obvious answer" | Write the spec gap and let the human decide. An invented status turns a spec gap into a false bug. |
+| "Read the code so the expected results are right" | The code is what is under test. Expected results come from the test basis. |
+| "Use the response the server gives as the schema" | Then the schema case checks the system against itself. An undocumented shape is a spec gap. |
+| "Fix the generated case in place, it is faster" | The generation file stays as generated. The correction goes in the audit file. |
+| "200 is enough for a happy path" | Body values and the read-back are part of the expected result. |
+| "Add an upper length limit, every API has one" | Only limits the test basis states. Ask instead. |
+| "I can write the missing cases myself" | Added cases and "why the AI missed it" are the human's work. List holes as hints only. |
+| "One prompt for all four sub-steps saves time" | Each sub-step is reviewed before the next. One prompt hides which technique produced which case. |
+| "The target count is not reached, pad with near-duplicates" | A duplicate is INVALID in the audit. Coverage of the model counts, not rows. |
