@@ -6,7 +6,7 @@
 | Why it is audited | Brief §14: an AI-generated OpenAPI file must be audited |
 | Test basis used for the audit | [API] `eshop-sut/api_specification.md`, [SRS] `eshop-sut/README.md` (FR-01 to FR-19, SEC-01 to SEC-07), [SLIDE] API Testing lecture p. 9–13, 22, 24, 26. The backend code was **not** read (black-box) |
 | Inputs to this audit | A first review of the file (15 comments) and a review of that review (both AI, pasted by the student on 07/12/2026); the student's decisions on 07/12/2026 |
-| Role of the file | Not given to the AI in the generation steps (student 07/12/2026); used from the audit step onwards as the schema reference |
+| Role of the file | Not given to the AI in the generation steps (student 07/12/2026). Never a source of truth: a friendly, easy-to-read view of [API] / [SRS] only (student 08/12/2026) |
 | Audit order (student 07/12/2026) | Pool A elements now (§1); pool B elements when pool B starts; pool C elements when pool C starts (§3) |
 | Structural check | YAML parses, every `$ref` resolves, `operationId`s unique (Python). The Spectral lint (`spectral:oas`) has not run yet: the `npx` call was refused by the tool permissions |
 
