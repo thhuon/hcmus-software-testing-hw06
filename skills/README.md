@@ -11,7 +11,7 @@ These are Claude Code skills in the Agent Skills format: one folder per skill, w
 | API test automation | [api-test-automation](api-test-automation/SKILL.md) | Collection design → Requests of one API → Review the requests → Run and triage → CI pipeline → Tool features | `templates/collection-design.md`, `templates/execution.md`, `templates/api-tests.yml`, `scripts/newman_results.py` |
 | Defect reporting for automated tests | [automation-bug-reporting](automation-bug-reporting/SKILL.md) | Match and write the entry → Send | `templates/bug-report.md`, `scripts/upload_attachments.js` |
 | Version control | [git-commit-conventions](git-commit-conventions/SKILL.md) | Which repository → Split work into commits → Message format → Commit and push | – |
-| Log of AI sessions | [ai-session-logging](ai-session-logging/SKILL.md) | Find the transcript → Preview → Append → Fill the context fields | `scripts/extract_prompts.py` |
+| Log of AI sessions | [ai-session-logging](ai-session-logging/SKILL.md) | Find the transcript → Preview → Append → Fill the context fields; a record per sub-agent run | `scripts/extract_prompts.py`, `scripts/extract_subagent_run.py` |
 
 ## Using the skills in a project
 

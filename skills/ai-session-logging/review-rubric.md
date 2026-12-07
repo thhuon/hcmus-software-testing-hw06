@@ -17,3 +17,4 @@ Sources: [PROJECT] (the log file and which interactions must be logged).
 | 9 | S | Task / step, Purpose and Used in are filled | No `TODO` left in new entries; step names match the project's files |
 | 10 | S | Entries for other tools have `TODO` placeholders | No prompt or output written from memory |
 | 11 | S | Commits separate the agent's entries from the human's edits | Agent commit before the human edits; messages describe the change |
+| 12 | M | Every sub-agent run has a record | `<NN>_<step>_brief.md` saved before launch; `<NN>_<step>_output.md` written by `extract_subagent_run.py` (tool calls + verbatim report); both linked from the prompt log and the AI audit log |

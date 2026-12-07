@@ -83,6 +83,23 @@ Times are shown in the machine's local time zone. Use `--tz <hours>` to set anot
 | Local commands that got no model output (`/fast` …) | Skipped and reported |
 | Two sessions send the same first line in the same minute | Kept apart. An entry counts as already logged only when the sent minute, the first prompt line, the received minute and the first output line all match |
 
+## Sub-agent runs
+
+The session transcript does not hold what a sub-agent was told or what it did: the script above skips sub-agent turns. Each sub-agent run therefore gets its own record, in the folder the project names (for example `<task folder>/agent-runs/`):
+
+1. **Before launching:** save the brief verbatim as `<NN>_<step>_brief.md`, with who sent it, when, and to which kind of agent. Launch the sub-agent with exactly that text.
+2. **After it finishes:** write the run record from its transcript (the output file the harness gives at launch):
+
+   ```bash
+   python3 <skill-dir>/scripts/extract_subagent_run.py <sub-agent transcript> --out <folder>/<NN>_<step>_output.md \
+     --title "<what the run did>" --brief <folder>/<NN>_<step>_brief.md
+   ```
+
+   The record holds the model, start and end time, every tool call the sub-agent made (so a reader can check which files it opened) and its final report verbatim.
+3. **Link both files** from the prompt log entry of the orchestrating prompt (its "Used in" field) and from the project's AI audit log, if there is one.
+
+Never retype a brief or a report, and never read the sub-agent transcript by hand.
+
 ## Other tools (ChatGPT, Gemini, Copilot web …)
 
 No transcript is available. Append an entry in the same format, with `TODO` in the time, prompt and output fields, and ask the human to paste them from the chat history or an export. **Never reconstruct a prompt or an output from memory.**
@@ -120,3 +137,4 @@ No transcript is available. Append an entry in the same format, with `TODO` in t
 | Summarising a long output | Keep the script's verbatim text |
 | Renumbering existing entries | `--log` continues after the last real entry |
 | `>>` redirect into the log | Use `--write`; `>>` keeps the empty template entry |
+| A sub-agent run with no record | Save the brief before launch; write the record with `extract_subagent_run.py` after it ends |
