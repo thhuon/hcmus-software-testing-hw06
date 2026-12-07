@@ -7,6 +7,8 @@ description: Use when a log of AI use must be filled from AI sessions, with the 
 
 **Topic:** A verbatim record of AI use, for projects that must show every prompt and output.
 
+**Read first:** [../shared-rules.md](../shared-rules.md). It holds the rules every step follows: facts and missing information, real runs and their evidence, skill updates.
+
 **Sources:** [PROJECT]: the log file, its entry format, which interactions must be logged. The codes are explained in `../SOURCES.md`.
 
 ## Overview

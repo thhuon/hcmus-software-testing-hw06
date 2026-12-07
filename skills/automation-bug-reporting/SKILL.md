@@ -7,6 +7,8 @@ description: Use when an automated test (UI script or API request) fails because
 
 **Topic:** Defect reporting for automated tests, when the tracker may already hold bugs from earlier test rounds.
 
+**Read first:** [../shared-rules.md](../shared-rules.md). It holds the rules every step follows: facts and missing information, real runs and their evidence, skill updates.
+
 **Sources:** [REQ], [TRACKER], [PROJECT]. The codes are explained in `../SOURCES.md`.
 
 **Input:** the failure triage of the automation step: test-automation for UI scripts, api-test-automation for API requests. Only failures the human confirmed as **product defects** come here.

@@ -25,6 +25,8 @@ These are Claude Code skills in the Agent Skills format: one folder per skill, w
 
 ## Shared rules of every skill
 
+The full text is in [shared-rules.md](shared-rules.md), and every skill reads it first. In short:
+
 - **One technique step per prompt.** Each step's input is the reviewed and committed output of the previous step. No single prompt generates and runs a whole suite.
 - **The specification is the oracle.** Expected results come from the specification and the requirements.
   - The code explains behaviour but never becomes the expected result.
@@ -33,5 +35,9 @@ These are Claude Code skills in the Agent Skills format: one folder per skill, w
 - **No fabricated evidence.**
   - The agent never writes results, reports, screenshots or diagrams it did not produce from a real run.
   - Evidence the project marks as the tester's own comes from the tester's machine and hand.
-- **Every number and rule names its source** (a code from [SOURCES.md](SOURCES.md), or a file and line), or it is marked as an assumption.
+- **Every number and rule names its source** (a code from [SOURCES.md](SOURCES.md), or a file and line). Otherwise it carries a marker:
+  - `[ASSUMPTION]`: no source, but a reasoned value lets the step go on;
+  - `[NEEDS_CONFIRMATION]`: the human must choose;
+  - `[BLOCKED]`: the step cannot go on without the missing input.
+  Nothing is filled silently.
 - **Commits** follow git-commit-conventions, or the project's own convention when it has one.

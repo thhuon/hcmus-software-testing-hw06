@@ -7,6 +7,8 @@ description: Use when audited API test cases must be turned into an automated Po
 
 **Topic:** Turning audited API test cases into an automated suite, running it and putting it in CI.
 
+**Read first:** [../shared-rules.md](../shared-rules.md). It holds the rules every step follows: facts and missing information, real runs and their evidence, skill updates.
+
 **Sources:** [POSTMAN], [NEWMAN], [GHA], [REF], [SPEC], [REQ], [PROJECT]. The codes are explained in `../SOURCES.md`.
 
 **Input:** the final cases of each API from the api-test-design skill: the generated cases with the audit corrections, plus the added cases.

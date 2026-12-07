@@ -7,6 +7,8 @@ description: Use when changes are about to be committed or pushed — deciding h
 
 **Topic:** Version control practice for step-by-step, AI-assisted work. The history is evidence: each commit shows one step and who made it.
 
+**Read first:** [../shared-rules.md](../shared-rules.md). It holds the rules every step follows: facts and missing information, real runs and their evidence, skill updates.
+
 ## Overview
 
 **Core rule: one commit = one meaningful change. Small changes with the same purpose may go into one commit; changes with different purposes never share a commit. The message says what changed, nothing else.**

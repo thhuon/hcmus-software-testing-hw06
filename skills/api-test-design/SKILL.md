@@ -7,6 +7,8 @@ description: Use when test cases for a REST API must be designed with an AI from
 
 **Topic:** Black-box test design for a REST API. An AI generates the cases and a human audits them.
 
+**Read first:** [../shared-rules.md](../shared-rules.md). It holds the rules every step follows: facts and missing information, real runs and their evidence, skill updates.
+
 **Sources:** [SPEC], [REQ], [PROJECT], [REF], [ISTQB-FL] §4.2, [OWASP-API], [RFC9110], [OAS]. The codes are explained in `../SOURCES.md`.
 
 ## Overview
