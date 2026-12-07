@@ -225,10 +225,11 @@ End the generation file with two coverage tables.
 
 Before a reply asks the human to review cases, run this check. It applies after every Generate sub-step, after the audit corrections and after the Extend step.
 
-1. **Mechanical check.** Run the script and keep its output for the reply:
+1. **Mechanical check.** Run the script with `--out`, so its whole output and exit code are saved in the API's self-verification log:
 
    ```bash
-   python3 <skill-dir>/scripts/check_cases.py <api folder> --spec <specification file> [--generated-only]
+   python3 <skill-dir>/scripts/check_cases.py <api folder> --spec <specification file> [--generated-only] [--partial] \
+     [--ids <first>..<last>] --out <api folder>/checks/<sub-step or step>_<YYYYMMDD-HHMM>.md
    ```
 
    - During Generate: `--generated-only --partial`, plus `--ids <first>..<last>` for the batch just written. Coverage categories that later sub-steps will fill show as "not yet". The last sub-step (schema and error responses) runs without `--partial`, so missing coverage is an error there.
@@ -243,12 +244,11 @@ Before a reply asks the human to review cases, run this check. It applies after 
    - **Errors:** fix them all. A fix that needs a fact the sources do not give becomes a marker, not a guess.
    - **Warnings:** fix each one, or write one line on why it is right (for example "unknown field on purpose: mass assignment").
 2. **Reading check.** The script cannot judge meaning. Go through the self-verification checklist in [review-rubric.md](review-rubric.md) for every case. Fix what fails.
-3. **Report in the reply:**
-   - the script's counts (errors, warnings);
-   - the warnings kept, each with its reason;
-   - the open markers;
-   - the coverage matrix;
-   - the checklist items that failed and how they were fixed.
+3. **Report in the reply,** in the reply section "Self-verification (raw output)" (below). The output is pasted, never summarised:
+   - the command and the log file path;
+   - the exit code;
+   - copied verbatim from the log: the "Cases checked" line, the Errors table and the Warnings table;
+   - under the pasted output: the warnings kept (each with its reason) and the reading-check items that failed (and how they were fixed).
 
 The human is asked to review only after the script shows 0 errors.
 
@@ -311,9 +311,10 @@ python3 <skill-dir>/scripts/build_test_cases_xlsx.py --api "<sheet name>=<api fo
 1. The step done, the API, the file and section, in one line.
 2. The content, or the path and the counts when it is long.
 3. **Decisions needed:** every marker raised in the step (`[BLOCKED]` first, then `[NEEDS_CONFIRMATION]`, then `[ASSUMPTION]`), with its location, plus the open questions and the labels to confirm. For each: the issue, why the human decides, the options and a recommendation.
-4. **AI self-review:** score [../review-rubric-shared.md](../review-rubric-shared.md) and the step's table of [review-rubric.md](review-rubric.md), then end with `Gate: passed` or `Gate: blocked by <criterion>`.
-5. **Skill update proposals** ([../shared-rules.md](../shared-rules.md) §3), or "none". Each proposal names the concrete defect it comes from.
-6. The commit made (or suggested) and the next step. Then stop.
+4. **Self-verification (raw output):** the command, the log file path, the exit code, and the verbatim "Cases checked" line, Errors table and Warnings table from the log, followed by the kept warnings and the reading-check fixes. A step that wrote no cases (model, class table) says "no cases – not run". A step that should have run it but did not says `Not verified: self-verification – <why>`, and the gate is blocked.
+5. **AI self-review:** score [../review-rubric-shared.md](../review-rubric-shared.md) and the step's table of [review-rubric.md](review-rubric.md), then end with `Gate: passed` or `Gate: blocked by <criterion>`.
+6. **Skill update proposals** ([../shared-rules.md](../shared-rules.md) §3), or "none". Each proposal names the concrete defect it comes from.
+7. The commit made (or suggested) and the next step. Then stop.
 
 ## Commits and AI-use log
 
@@ -333,6 +334,7 @@ python3 <skill-dir>/scripts/build_test_cases_xlsx.py --api "<sheet name>=<api fo
 | "200 is enough for a happy path" | Body values and the read-back are part of the expected result. |
 | "Add an upper length limit, every API has one" | Only limits the test basis states. Ask instead. |
 | "I can write the missing cases myself" | Added cases and "why the AI missed it" are the human's work. List holes as hints only. |
+| "0 errors, no need to paste the log" | The reply pastes the log's counts and tables verbatim, and the log file is committed. A claim with no log is `Not verified`. |
 | "The script passed, so the cases are right" | The script checks form and traceability. Meaning (is this the right expected result?) is the reading check and the human's review. |
 | "One prompt for all six sub-steps saves time" | Each sub-step is reviewed before the next. One prompt hides which technique produced which case. |
 | "All the cases of this endpoint fit in one long prompt" | Long outputs lose their end: classes are dropped and columns slip. Write in batches, each with its check table. |

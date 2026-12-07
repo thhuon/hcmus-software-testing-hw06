@@ -112,5 +112,5 @@ The agent goes through it after `check_cases.py` shows 0 errors. A case passes o
 
 | # | M/S | Criterion | How to check |
 | --- | --- | --- | --- |
-| 38 | M | The self-verification ran before the review request | `check_cases.py` output in the reply: 0 errors, every warning fixed or explained; reading checklist done |
+| 38 | M | The self-verification ran before the review request, and its output is real | The log file `checks/…` exists and is committed with the step. The reply's "Self-verification (raw output)" section pastes its "Cases checked" line, Errors and Warnings tables verbatim, with the same numbers and exit code as the file. Every warning is fixed or explained; the reading checklist is done. No log, no score |
 

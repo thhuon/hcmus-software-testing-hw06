@@ -36,7 +36,7 @@ Sources: [POSTMAN], [NEWMAN], [GHA], [SPEC], [REQ], [PROJECT].
 | --- | --- | --- | --- |
 | 12 | M | The run is real and fresh | Evidence folder from this run: `command.txt`, `environment.txt`, `console.log`, `exit_code.txt`, reports; system started as the project says |
 | 13 | M | A run that could not be made was raised in the same reply | `[BLOCKED] run` with the error text and the command for the human; no result written |
-| 14 | M | The evidence is easy to check | `README.md` summary: counts with their file, failures first with `console.log` line, cases not run, anything not verified |
+| 14 | M | The evidence is easy to check, and the reply shows it verbatim | `README.md` summary: counts with their file, failures first with `console.log` line, cases not run, anything not verified. The reply's "Run evidence" section pastes the counts and failed rows of `results.md` verbatim, with the same exit code |
 | 15 | M | The results table comes from the script | Execution file rows equal `newman_results.py` output; no hand-typed result |
 | 16 | M | Every failed case has a triage verdict | Verdict `(proposed)` until the human confirms; product defects linked to a bug entry |
 | 17 | M | No case without assertions | Script reports 0 "without assertions" |
