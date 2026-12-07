@@ -114,3 +114,4 @@ Every reply that delivers a step's result ends, just before the commit line, wit
 - **At most two regenerations** of the same output in one step. A regeneration needs new input: a human decision, a corrected rule, or a source fact not used before. Regenerating with the same input is not allowed.
 - **Each round reports** the open issues before and after it. A round that does not reduce them ends the loop.
 - **When the loop ends with issues still open,** they go to the human as `[NEEDS_CONFIRMATION]`, each with what was tried. They are not regenerated again.
+- **The same limit applies to fix rounds after a self-check** (a skill's script or checklist): at most two rounds before the output is committed. An error still open after them gets a `[BLOCKED]` marker on its item; it is not fixed by guessing.

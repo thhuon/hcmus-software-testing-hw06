@@ -47,7 +47,7 @@ After this skill: api-test-automation (requests, runs, CI). Failures caused by t
 - **The test basis is only what the project names**: the specification, the requirements and the security requirements.
   - During Generate the agent does not read the code, earlier bug reports, observed responses, or any AI-written file that is not yet audited (for example an OpenAPI conversion). The project's `CLAUDE.md` can widen or narrow this list.
   - From the Audit step on, the code may be read to understand preconditions and failures. It never changes an expected result.
-- **The output of each Generate sub-step is committed as generated.** The audit never edits the generation file. It writes its corrections in the audit file.
+- **Each Generate sub-step (or batch) is committed once, after its self-verification.** From that commit on, its part of the generation file is **locked**: neither the audit, nor the human, nor a later fix edits it. Every later change is a correction in the audit file. The model's raw output from before the self-verification stays verbatim in the prompt log. The full order is in "Self-verification before review".
 - **Every expected value cites its source:** `[SPEC] §x`, `[REQ] <requirement ID>`, or a security requirement ID.
   - Where the specification gives no status for a rejection, write `4xx` in Expected status (the class comes from [RFC9110]). If the project names a source for exact codes, use it and flag the code as `[ASSUMPTION]`. Otherwise flag `[NEEDS_CONFIRMATION] exact status code`.
   - Where nothing gives the value, flag the case `[NEEDS_CONFIRMATION] <what is missing>`. A case that cannot be written without the value is `[BLOCKED]` ([../shared-rules.md](../shared-rules.md) §1).
@@ -223,7 +223,19 @@ End the generation file with two coverage tables.
 
 ## Self-verification before review
 
-Before a reply asks the human to review cases, run this check. It applies after every Generate sub-step, after the audit corrections and after the Extend step.
+Before a reply asks the human to review cases, run this check. It applies after every Generate sub-step (or batch), after the audit corrections and after the Extend step.
+
+**Order of work for a Generate sub-step.** This keeps "committed once, then locked" and "fix the errors" from conflicting:
+
+| # | Work | What is changed | Commit |
+| --- | --- | --- | --- |
+| 1 | The AI writes the sub-step (or batch) into the generation file | The working copy only | – |
+| 2 | Self-verification (below), then fix the draft | The same part of the working copy | – |
+| 3 | At most **two** fix rounds ([../shared-rules.md](../shared-rules.md) §3). An error still open after them is not fixed by guessing: its case gets `[BLOCKED] check: <the error>` in Flag, and the check is run once more to make the log final | The same part of the working copy | – |
+| 4 | Commit the sub-step and its log file together. One purpose: one sub-step and its own check | Generation file + `checks/…` | **One commit** |
+| 5 | That part of the generation file is now locked. Later fixes, from the human or found later, are corrections in the audit file | Audit file | One commit per correction |
+
+For the audit and the Extend step the order is the same, except that the file being written (audit or extension file) is the one fixed in rounds 2–3.
 
 1. **Mechanical check.** Run the script with `--out`, so its whole output and exit code are saved in the API's self-verification log:
 
@@ -241,7 +253,7 @@ Before a reply asks the human to review cases, run this check. It applies after 
      - sources and markers;
      - duplicates;
      - the coverage checklist of every endpoint.
-   - **Errors:** fix them all. A fix that needs a fact the sources do not give becomes a marker, not a guess.
+   - **Errors:** fix them in the draft, in at most two rounds (the order above). A fix that needs a fact the sources do not give becomes a marker, not a guess.
    - **Warnings:** fix each one, or write one line on why it is right (for example "unknown field on purpose: mass assignment").
 2. **Reading check.** The script cannot judge meaning. Go through the self-verification checklist in [review-rubric.md](review-rubric.md) for every case. Fix what fails.
 3. **Report in the reply,** in the reply section "Self-verification (raw output)" (below). The output is pasted, never summarised:
@@ -250,7 +262,7 @@ Before a reply asks the human to review cases, run this check. It applies after 
    - copied verbatim from the log: the "Cases checked" line, the Errors table and the Warnings table;
    - under the pasted output: the warnings kept (each with its reason) and the reading-check items that failed (and how they were fixed).
 
-The human is asked to review only after the script shows 0 errors.
+The human is asked to review only when the final log shows 0 errors, or when every error still open has become `[BLOCKED] check: …` and is listed under Decisions needed.
 
 ## Audit
 
@@ -319,7 +331,7 @@ python3 <skill-dir>/scripts/build_test_cases_xlsx.py --api "<sheet name>=<api fo
 ## Commits and AI-use log
 
 - **One commit per step**, in the project's message format (git-commit-conventions, or the project's own).
-- **Each Generate sub-step is its own commit,** saved as generated.
+- **Each Generate sub-step (or batch) is one commit:** its output after the self-verification, plus its log file. No commit for the draft before the check.
 - **The human's corrections are their own commits.**
 - **AI-use log:** if the project keeps an AI audit log or a prompt log, add the step's entry in the same turn.
 
@@ -330,7 +342,8 @@ python3 <skill-dir>/scripts/build_test_cases_xlsx.py --api "<sheet name>=<api fo
 | "The spec says nothing, 404 is the obvious answer" | Write the spec gap and let the human decide. An invented status turns a spec gap into a false bug. |
 | "Read the code so the expected results are right" | The code is what is under test. Expected results come from the test basis. |
 | "Use the response the server gives as the schema" | Then the schema case checks the system against itself. An undocumented shape is a spec gap. |
-| "Fix the generated case in place, it is faster" | The generation file stays as generated. The correction goes in the audit file. |
+| "Fix the generated case in place, it is faster" | After its commit the generation file is locked. The correction goes in the audit file. |
+| "A third fix round will get it to 0 errors" | Two rounds at most. What is still open becomes `[BLOCKED] check: …` for the human. |
 | "200 is enough for a happy path" | Body values and the read-back are part of the expected result. |
 | "Add an upper length limit, every API has one" | Only limits the test basis states. Ask instead. |
 | "I can write the missing cases myself" | Added cases and "why the AI missed it" are the human's work. List holes as hints only. |
