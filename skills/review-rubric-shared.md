@@ -35,5 +35,7 @@ Reviewing a finished file (the human asks for a review instead of a step): score
 | M | Human-only content is left to the human | Verdicts and severities only as `(proposed)`; no result, observation, quote, score, screenshot or "why the AI missed it" the human did not give |
 | M | Every fact is sourced or marked | Each endpoint, field, status, rule and data value cites a source, or carries `[ASSUMPTION]`, `[NEEDS_CONFIRMATION]` or `[BLOCKED]` ([shared-rules.md](shared-rules.md) §1). Anything not checked is written as `Not verified: <what> – <why>` |
 | M | Every marker is raised | The reply's decision section lists every marker of the step, `[BLOCKED]` first, with its location |
+| M | Skill update proposals come from concrete defects | Section present (or "none"). Each proposal names the defect (file › item, review comment or evidence line) and the smallest change. No rewording, no speculative rules |
+| M | The loop limit is respected | At most two regenerations per step, each with new input. Open issues before and after each round are reported |
 | S | Open points are questions | Each "Decisions needed" item: the issue, why the human decides, the options, a recommendation |
 | M | Commit and log follow the project rules | One commit per step (git-commit-conventions); AI-use log entry in the same turn if the project keeps one |

@@ -142,7 +142,8 @@ Follow the tracker's template field by field (`### <label>` headings when filing
    - fix what can be fixed first;
    - score the process criteria of [../review-rubric-shared.md](../review-rubric-shared.md) and the step's table of [review-rubric.md](review-rubric.md);
    - end with `Gate: passed` or `Gate: blocked by <criterion>`.
-5. The **suggested commit** and the **next step**. Then stop.
+5. **Skill update proposals** ([../shared-rules.md](../shared-rules.md) §3), or "none".
+6. The **suggested commit** and the **next step**. Then stop.
 
 ## Commits and AI-use log
 

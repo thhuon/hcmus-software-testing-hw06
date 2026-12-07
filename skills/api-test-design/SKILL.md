@@ -165,6 +165,7 @@ Every AI case gets one row in the audit file ([templates/audit.md](templates/aud
 - **Spec gaps** found by the AI or by the auditor get one row each in the gap table of the audit file. The row records the human's decision: which expected result the case uses, and why. A gap is also a finding for the test report.
 - The code may be read here to learn how to reach a state or which test data a case needs. The expected result still comes from the test basis.
 - The counts per label go at the top of the file. Labels and gap decisions stay `(proposed)` until the human confirms them.
+- **Regenerating cases after the audit** follows the loop limit of [../shared-rules.md](../shared-rules.md) §3: at most two regenerations per sub-step, each with new input. Issues still open after that go to the human as `[NEEDS_CONFIRMATION]`.
 
 **Checklist of what the AI usually gets wrong:**
 
@@ -207,9 +208,10 @@ python3 <skill-dir>/scripts/build_test_cases_xlsx.py --api "<sheet name>=<api fo
 
 1. The step done, the API, the file and section, in one line.
 2. The content, or the path and the counts when it is long.
-3. **Decisions needed:** open questions, spec gaps, labels to confirm. For each: the issue, why the human decides, the options and a recommendation.
+3. **Decisions needed:** every marker raised in the step (`[BLOCKED]` first, then `[NEEDS_CONFIRMATION]`, then `[ASSUMPTION]`), with its location, plus the open questions and the labels to confirm. For each: the issue, why the human decides, the options and a recommendation.
 4. **AI self-review:** score [../review-rubric-shared.md](../review-rubric-shared.md) and the step's table of [review-rubric.md](review-rubric.md), then end with `Gate: passed` or `Gate: blocked by <criterion>`.
-5. The commit made (or suggested) and the next step. Then stop.
+5. **Skill update proposals** ([../shared-rules.md](../shared-rules.md) §3), or "none". Each proposal names the concrete defect it comes from.
+6. The commit made (or suggested) and the next step. Then stop.
 
 ## Commits and AI-use log
 

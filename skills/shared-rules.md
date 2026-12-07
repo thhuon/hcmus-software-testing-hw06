@@ -90,3 +90,27 @@ Write it so the human can check the result in about a minute:
 4. **Anything `Not verified`.**
 
 Every number and verdict in the reply or in the project files points to the evidence file it comes from. Anything not in the evidence is not reported. Evidence is committed as produced and never edited.
+
+## 3. Improving the skills, and when to stop iterating
+
+### Skill update proposals
+
+Every reply that delivers a step's result ends, just before the commit line, with a **Skill update proposals** section. It may say "none".
+
+- A proposal is allowed only for a **concrete defect that happened in this step's result.** Examples: a case with an invented status, a missing precondition the self-verification found, a review comment from the human, a failure seen in the run evidence.
+- Each proposal has three lines:
+
+  | Item | Content |
+  | --- | --- |
+  | Defect observed | What went wrong, and where: file › item ID, the review comment, or the evidence file and line |
+  | Rule that allowed it | Skill file › section, or "no rule covers it" |
+  | Smallest change | The sentence or check to add or change |
+
+- **Not allowed:** rewording or polishing, rules for things that did not happen, or changes based only on the agent's judgement.
+- A proposal is applied only after the human approves it. Each approved change is its own commit, and the commit message names the defect.
+
+### Loop limit: generate → review → regenerate
+
+- **At most two regenerations** of the same output in one step. A regeneration needs new input: a human decision, a corrected rule, or a source fact not used before. Regenerating with the same input is not allowed.
+- **Each round reports** the open issues before and after it. A round that does not reduce them ends the loop.
+- **When the loop ends with issues still open,** they go to the human as `[NEEDS_CONFIRMATION]`, each with what was tried. They are not regenerated again.

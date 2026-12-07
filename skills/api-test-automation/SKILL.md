@@ -180,9 +180,10 @@ List the tool features the suite really uses, each with its evidence: a file, a 
 
 1. The step done, the API, the files, in one line.
 2. The content, or the paths and the counts when it is long.
-3. **Decisions needed:** for each, the issue, why the human decides, the options and a recommendation.
+3. **Decisions needed:** every marker raised in the step (`[BLOCKED]` first, then `[NEEDS_CONFIRMATION]`, then `[ASSUMPTION]`), with its location, plus the open questions and the labels to confirm. For each: the issue, why the human decides, the options and a recommendation.
 4. **AI self-review:** score [../review-rubric-shared.md](../review-rubric-shared.md) and the step's table of [review-rubric.md](review-rubric.md), then end with `Gate: passed` or `Gate: blocked by <criterion>`.
-5. The commit made (or suggested) and the next step. Then stop.
+5. **Skill update proposals** ([../shared-rules.md](../shared-rules.md) §3), or "none". Each proposal names the concrete defect it comes from.
+6. The commit made (or suggested) and the next step. Then stop.
 
 ## Commits and AI-use log
 
