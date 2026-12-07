@@ -22,7 +22,22 @@ Skills are generic (one per testing topic). Every value that belongs to this hom
 - EShop, local copy `eshop-sut/` (git-ignored; copied from `../week05/eshop-sut`, upstream `ttbhanh/eshop-sut` commit `85af3ba`, still the upstream HEAD on 06/12/2026). **Backend API `http://localhost:3000`** (the only component HW06 needs).
 - Test basis: API specification `eshop-sut/api_specification.md` ([API]); requirements and the security requirements **SEC-01–SEC-07** in `eshop-sut/README.md` ([SRS], section "Yêu cầu Bảo mật"; the brief §4 says the API spec defines them, but in this repo they are in the README). Backend code `eshop-sut/backend/server.js`, `database.js` (SQLite `backend/database.sqlite`).
 - Start the backend: `cd eshop-sut/backend` (own line), then `node server.js > /dev/null 2>&1 &` and `BPID=$!`; stop with `kill $BPID`. Never `cd … && node … &`, never a `pkill` pattern (other node apps run on this machine). Every start drops and re-seeds the database (seed accounts and data: read them from `eshop-sut/README.md` / `backend/database.js`, never invent them).
-- **Black-box generation:** in the generation steps the AI gets the test basis only (API spec + SRS + SEC list). It does not read `server.js` / `database.js` or the earlier bug reports (HW02–HW05 issues) there, so the audit and the "why the AI missed it" analysis stay honest. The code is read from the audit step onwards (expected results, root cause of a failure). **The OpenAPI file `spec/eshop-openapi.yaml` is not given to the AI in the generation steps either** (student 07/12/2026): it is itself AI-written and holds assumed status codes, so it would leak into the expected results. It is used from the audit step onwards, as the schema reference.
+- **Black-box generation:** in the generation steps the AI gets the test basis only (API spec + SRS + SEC list). It does not read `server.js` / `database.js` or the earlier bug reports (HW02–HW05 issues) there, so the audit and the "why the AI missed it" analysis stay honest. The code is read from the audit step onwards (expected results, root cause of a failure). **The OpenAPI file `spec/eshop-openapi.yaml` is not given to the AI in the generation steps either** (student 07/12/2026): it is itself AI-written and holds assumed status codes, so it would leak into the expected results. It is never a source of truth: a friendly, easy-to-read view of [API] / [SRS] only (student 08/12/2026); every fact taken from it is cited from [API] / [SRS].
+
+## Source of truth (student 08/12/2026)
+
+Generic rule and table: `skills/SOURCES.md` › "Source of truth by kind of fact". The project's files:
+
+| Kind of fact | Source of truth in this project |
+| --- | --- |
+| Endpoint, request fields, success status, response shape | [API] `eshop-sut/api_specification.md` (`check_cases.py --spec eshop-sut/api_specification.md`). Success status is stated only for `POST /api/register`, `/api/login`, `/api/forgot-password` ("200 OK", §1.1–1.3) |
+| Error status codes | Neither [API] nor [SRS] states any 4xx code (checked with grep on 07/12/2026). **Exact codes are taken from the lecture's status code table, [SLIDE] p. 24, marked `[ASSUMPTION]`; the student audits them later** (decision 1). A case that fails only on an assumed code is a spec-gap finding, not a bug |
+| Business rules, validation, order states | [SRS] `eshop-sut/README.md`, FR-xx |
+| Security rules | [SRS] SEC-01–SEC-07: **mandatory requirements** although the README section is titled "Tham khảo", because brief §6.1 requires them (decision 2) |
+| Test accounts and seed data | [SRS] §1 (admin and test accounts), FR-09 coupon table |
+| Technique, what to assert | [SLIDE] (the skills' `[REF]`), ISTQB |
+| Targets, deliverables, evidence | brief (wins over this file) |
+| Not a source | `spec/eshop-openapi.yaml` (a friendly, easy-to-read view only, decision 3), the backend code, observed responses |
 
 ## Selected APIs (brief §5)
 
@@ -50,7 +65,7 @@ Each step is its own prompt (or several prompts for generation), its own commit,
 
 - Test-case ID: `<pool>-<NNN>` for AI-generated cases (e.g. `A-001`), `<pool>-H<NN>` for the student's added cases (e.g. `A-H01`) — (proposed). Columns: ID · technique (domain partition / state transition / security / schema) · parameter or rule · preconditions · request (method, path, headers, body) · expected status and body · source (AI / human) · audit label · reasoning · Postman request name · actual · result · bug.
 - Excel deliverable (brief §14): `test-cases/HW06_Test_Cases.xlsx` (one sheet per API + Summary), built from the Markdown files by `scripts/build_test_cases_xlsx.py`, never edited by hand.
-- Optional OpenAPI spec (brief §14): `spec/eshop-openapi.yaml`; AI-written, so audited in `spec/openapi_audit.md` (one row per element: VALID / INVALID / INCOMPLETE, reason, fix). Audit order (student 07/12): pool A elements now; pool B elements when pool B starts; pool C elements when pool C starts. A response shape the spec leaves open stays an `x-spec-gap` and becomes an audit finding: never fill it from the code or from observed responses (a schema case would then check the system against itself).
+- Optional OpenAPI spec (brief §14): `spec/eshop-openapi.yaml`, a readable view of [API] / [SRS], never a source of truth (student 08/12/2026); AI-written, so audited in `spec/openapi_audit.md` (one row per element: VALID / INVALID / INCOMPLETE, reason, fix). Audit order (student 07/12): pool A elements now; pool B elements when pool B starts; pool C elements when pool C starts. A response shape the spec leaves open stays an `x-spec-gap` and becomes an audit finding: never fill it from the code or from observed responses (a schema case would then check the system against itself).
 
 ## Postman / Newman
 
