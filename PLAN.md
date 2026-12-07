@@ -13,7 +13,7 @@
 
 1. Mỗi API (pool A, B, C) đi trọn 5 bước của đề §6: **Sinh bằng AI → Audit → Mở rộng → Thực thi → Báo bug**. Làm trọn API A trước (rút kinh nghiệm prompt), sau đó B và C.
 2. **Sinh bằng AI chia nhiều prompt** (đề §6.1 cấm một prompt chung): mô hình input / output của endpoint → phân hoạch miền từng tham số → chuyển trạng thái → bảo mật SEC-01–SEC-07 → schema response. Mỗi prompt một commit; output AI lưu **nguyên văn**.
-3. **Sinh kiểu hộp đen**: lúc sinh, AI chỉ được xem đặc tả API + README (SRS, SEC-01–SEC-07), không đọc code backend hay issue cũ — để phần audit và "vì sao AI bỏ sót" có giá trị. Từ bước Audit trở đi mới đọc code.
+3. **Sinh kiểu hộp đen**: lúc sinh, AI chỉ được xem đặc tả API + README (SRS, SEC-01–SEC-07), không đọc code backend hay issue cũ — để phần audit và "vì sao AI bỏ sót" có giá trị. Từ bước Audit trở đi mới đọc code. **File OpenAPI cũng không đưa cho AI lúc sinh** (SV 07/12): file do AI viết, có mã trạng thái giả định, sẽ lọt vào kết quả mong đợi; chỉ dùng từ bước Audit, làm căn cứ kiểm schema.
 4. Mỗi bước một commit, push ngay; SV sửa thì commit riêng. Dòng AI-02 ghi cùng lượt với mỗi artifact. Chạy `prompt_log` cuối mỗi buổi.
 5. Các mục chống gian lận (đề §11) **SV tự làm**: ảnh console `X-Student-Id`, lần chạy Newman trên máy mình, **sơ đồ bộ sinh test tự vẽ** (agent không vẽ).
 
@@ -38,7 +38,7 @@
 - [x] Chạy thử backend (06/12): khởi động → DB seed lại (2 tài khoản, 3 danh mục, 5 sản phẩm, coupon, 0 đơn); gọi bằng `curl` có `X-Student-Id`: `GET /api/products` 200, `GET /api/categories` 200, login user và admin 200, `GET /api/users/me` có token 200 / không token 401, `GET /api/admin/orders` và `GET /api/coupons` bằng token admin 200. Newman chạy thử collection tạm (không commit): pre-request script cấp collection gắn `X-Student-Id: 23120046`, 3/3 assertion pass, report htmlextra xuất được. Đã dừng backend theo PID.
 - [ ] Bài giảng API testing (nếu có) → `../materials/`, không commit.
 - [x] Chọn 3 API (mục 1) → điền bảng "Selected APIs" trong `CLAUDE.md`, README §1 (06/12: FR-03, FR-08, FR-15).
-- [ ] (Tùy chọn) Đặc tả OpenAPI `spec/eshop-openapi.yaml` cho 3 API; nếu AI viết thì audit `spec/openapi_audit.md`.
+- [x] (Tùy chọn) Đặc tả OpenAPI `spec/eshop-openapi.yaml` cho 3 API (06/12, AI viết) → audit `spec/openapi_audit.md` theo thứ tự SV duyệt 07/12: phần tử pool A ngay; pool B, pool C khi bắt đầu pool đó (danh sách nhận xét chờ ở cuối file audit).
 
 ## 3. Giai đoạn 1–3 – Từng API (lặp cho A, B, C)
 
