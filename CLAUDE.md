@@ -31,7 +31,7 @@ Generic rule and table: `skills/SOURCES.md` › "Source of truth by kind of fact
 | Kind of fact | Source of truth in this project |
 | --- | --- |
 | Endpoint, request fields, success status, response shape | [API] `eshop-sut/api_specification.md` (`check_cases.py --spec eshop-sut/api_specification.md`). Success status is stated only for `POST /api/register`, `/api/login`, `/api/forgot-password` ("200 OK", §1.1–1.3) |
-| Error status codes | Neither [API] nor [SRS] states any 4xx code (checked with grep on 07/12/2026). **Exact codes are taken from the lecture's status code table, [SLIDE] p. 24, marked `[ASSUMPTION]`; the student audits them later** (decision 1). A case that fails only on an assumed code is a spec-gap finding, not a bug |
+| Error status codes | Neither [API] nor [SRS] states any 4xx or 5xx code (grep on 08/12/2026: the only 3-digit match is the price "500,000 ₫", README line 133). **Exact codes are taken from the lecture's status code table, [SLIDE] p. 24, marked `[ASSUMPTION]`; the student audits them later** (decision 1). A case that fails only on an assumed code is a spec-gap finding, not a bug |
 | Business rules, validation, order states | [SRS] `eshop-sut/README.md`, FR-xx |
 | Security rules | [SRS] SEC-01–SEC-07: **mandatory requirements** although the README section is titled "Tham khảo", because brief §6.1 requires them (decision 2) |
 | Test accounts and seed data | [SRS] §1 (admin and test accounts), FR-09 coupon table |
