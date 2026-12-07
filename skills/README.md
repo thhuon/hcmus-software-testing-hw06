@@ -1,28 +1,37 @@
-# Testing skills – API testing
+# Testing skills
 
-Claude Code skills (Agent Skills format: one folder per skill, `SKILL.md` with `name` / `description` frontmatter). One skill per testing topic; each skill holds the whole technique as named steps, run one step per prompt. The skills hold no project values, so they can be reused on other APIs and projects.
+These are Claude Code skills in the Agent Skills format: one folder per skill, with a `SKILL.md` that holds `name` and `description` frontmatter.
+
+- **One skill per topic.** Each skill holds the whole technique as named steps, run one step per prompt.
+- **No project values.** The skills can be reused on other APIs and projects.
 
 | Topic | Skill | Steps | Supporting files |
 | --- | --- | --- | --- |
-| API test design with an AI | [api-testing](api-testing/SKILL.md) | Contract (optional) → Generate (input / output model → domain partitions → state transitions → security → schema and errors) → Audit → Extend → Test case workbook | `templates/` (generation, audit, extension, contract audit), `scripts/build_test_cases_xlsx.py` |
-| API test automation | [api-test-automation](api-test-automation/SKILL.md) | Collection design → Requests of one API → Review the requests → Run → CI pipeline → Tool features | `templates/collection-design.md`, `templates/api-tests.yml`, `scripts/newman_results.py` |
+| API test design with an AI | [api-test-design](api-test-design/SKILL.md) | Contract (optional) → Generate (domain partitions → state transitions → security → schema and error responses) → Audit → Extend → Test case workbook | `templates/` (generation, audit, extension, contract audit), `scripts/build_test_cases_xlsx.py` |
+| API test automation | [api-test-automation](api-test-automation/SKILL.md) | Collection design → Requests of one API → Review the requests → Run and triage → CI pipeline → Tool features | `templates/collection-design.md`, `templates/api-tests.yml`, `scripts/newman_results.py` |
 | Defect reporting for automated tests | [automation-bug-reporting](automation-bug-reporting/SKILL.md) | Match and write the entry → Send | `templates/bug-report.md`, `scripts/upload_attachments.js` |
-| Version control | [git-commit-conventions](git-commit-conventions/SKILL.md) | Which repository → split work into commits → message format → commit and push | – |
-
-Reused from earlier work: automation-bug-reporting (from the automation-testing homework, extended with API evidence), git-commit-conventions (unchanged), logging-ai-prompts (prompt log from the session transcript, kept with the earlier skills).
+| Version control | [git-commit-conventions](git-commit-conventions/SKILL.md) | Which repository → Split work into commits → Message format → Commit and push | – |
+| Log of AI sessions | [ai-session-logging](ai-session-logging/SKILL.md) | Find the transcript → Preview → Append → Fill the context fields | `scripts/extract_prompts.py` |
 
 ## Using the skills in a project
 
-Install by symlink, either per project in `<project>/.claude/skills/<name>` or for every project in `~/.claude/skills/<name>`, pointing to the skill folder. Each skill reads its "Project context" from the project's `CLAUDE.md`; a value that is missing is asked once, and the agent proposes adding it to `CLAUDE.md`.
+**Install** by symlink: point `<project>/.claude/skills/<name>` (one project) or `~/.claude/skills/<name>` (every project) to the skill folder.
 
-Knowledge sources and their codes: [SOURCES.md](SOURCES.md).
+**Project context.** Each skill reads it from the project's `CLAUDE.md`. If a value is missing, the agent asks for it once and proposes adding it to `CLAUDE.md`.
 
-Every skill has a `review-rubric.md`: one table per step, criteria numbered 1, 2, 3 …, each M (must) or S (should) with how to check it. Scoring, the gate and the process criteria shared by all skills are in [review-rubric-shared.md](review-rubric-shared.md).
+**Sources.** The knowledge sources and their codes are in [SOURCES.md](SOURCES.md).
+
+**Rubrics.** Every skill has a `review-rubric.md` with one table per step. Its criteria are numbered 1, 2, 3 …, each marked M (must) or S (should), with how to check it. Scoring, the gate and the process criteria shared by all skills are in [review-rubric-shared.md](review-rubric-shared.md).
 
 ## Shared rules of every skill
 
 - **One technique step per prompt.** Each step's input is the reviewed and committed output of the previous step. No single prompt generates and runs a whole suite.
-- **The specification is the oracle.** Expected results come from the specification and requirements. The code explains behaviour but never becomes the expected result; a gap in the specification is a finding, not something to fill from the running system.
-- **The human decides** every audit label, expected result left open by the specification, severity, "why the AI missed it" and tracker action. The agent writes proposals marked `(proposed)`.
-- **No fabricated evidence.** Runs, reports, console screenshots and diagrams the assignment marks as the tester's own come from the tester's machine and hand.
-- **Commits** follow git-commit-conventions.
+- **The specification is the oracle.** Expected results come from the specification and the requirements.
+  - The code explains behaviour but never becomes the expected result.
+  - A gap in the specification is a finding. It is never filled from the running system.
+- **The human decides** every audit label, every expected result the specification leaves open, the severity, "why the AI missed it" and every tracker action. The agent writes proposals marked `(proposed)`.
+- **No fabricated evidence.**
+  - The agent never writes results, reports, screenshots or diagrams it did not produce from a real run.
+  - Evidence the project marks as the tester's own comes from the tester's machine and hand.
+- **Every number and rule names its source** (a code from [SOURCES.md](SOURCES.md), or a file and line), or it is marked as an assumption.
+- **Commits** follow git-commit-conventions, or the project's own convention when it has one.
