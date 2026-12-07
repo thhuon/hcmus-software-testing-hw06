@@ -3,10 +3,16 @@
 
 Usage:
   python3 check_cases.py <api folder> --spec <specification.md> [--spec <file>]... [--generated-only]
+                         [--partial] [--ids <first ID>..<last ID>] [--out <log file>]
 
 Reads the cases the same way as build_test_cases_xlsx.py (generation + audit corrections + extension; dropped
 cases are skipped). --generated-only checks the generation file as generated, without the audit corrections.
 --spec: the specification file(s) the project names as the source of truth for endpoints, fields and statuses.
+--partial: during Generate, before the last sub-step. Missing coverage categories are shown as "not yet" in the
+  matrix and are not errors (later sub-steps write them). Every other check stays an error.
+--ids A-016..A-030: check only the cases of one batch (in file order, both ends included); the open markers
+  are those of the batch. Duplicates are still searched against all cases; the coverage matrix covers all cases.
+--out <file>: also write the whole output, followed by the exit code, to <file> (the self-verification log).
 
 ERRORS (fix before asking for a review; exit code 1):
   - a required cell is empty (every column of the fixed case format except Flag)
@@ -118,7 +124,16 @@ def main():
     ap.add_argument("folder")
     ap.add_argument("--spec", action="append", required=True)
     ap.add_argument("--generated-only", action="store_true")
+    ap.add_argument("--partial", action="store_true")
+    ap.add_argument("--ids", help="first..last case ID of one batch")
+    ap.add_argument("--out", help="write the output and the exit code to this file too")
     a = ap.parse_args()
+    lines = []
+
+    def out(*args):
+        text = " ".join(str(x) for x in args)
+        lines.append(text)
+        print(text)
 
     try:
         cases = generated_only(a.folder) if a.generated_only else wb.load_api(a.folder)
@@ -127,8 +142,16 @@ def main():
     cases = [c for c in cases if c.get("Status") != "Dropped"]
     sections = spec_sections(a.spec)
     errors, warnings = [], []
+    selected = cases
+    if a.ids:
+        first, _, last = a.ids.partition("..")
+        order = [c["ID"] for c in cases]
+        if first not in order or last not in order or order.index(first) > order.index(last):
+            sys.exit(f"error: --ids {a.ids}: both IDs must exist, the first before the last")
+        selected = cases[order.index(first): order.index(last) + 1]
+    selected_ids = {c["ID"] for c in selected}
 
-    for c in cases:
+    for c in selected:
         cid = c["ID"]
         for col in REQUIRED:
             if not c.get(col, "").strip():
@@ -178,7 +201,7 @@ def main():
                     for k in ("Endpoint", "Auth", "Request data", "Preconditions"))
         seen.setdefault(key, []).append(c["ID"])
     for ids in seen.values():
-        if len(ids) > 1:
+        if len(ids) > 1 and selected_ids.intersection(ids):
             warnings.append((", ".join(ids), "same endpoint, auth, request data and preconditions"))
 
     by_id = {c["ID"]: c for c in cases}
@@ -189,51 +212,61 @@ def main():
                          and c.get("Category") == cat] for cat in CATEGORIES} for ep in endpoints}
     for r in rows:
         for cid in r["cases"]:
+            if a.ids and cid not in selected_ids:
+                continue
             c = by_id.get(cid)
             if not c:
                 errors.append((cid, "named in the coverage checklist but no such case"))
             elif re.sub(r"\s+", " ", c["Endpoint"].strip("` ")) != r["endpoint"] or c["Category"] != r["category"]:
                 errors.append((cid, f"checklist row says {r['endpoint']} / {r['category']}, the case says "
                                     f"{c['Endpoint']} / {c['Category']}"))
-    for ep in endpoints:
+    for ep in endpoints if not a.partial else []:
         for cat in CATEGORIES:
             if not matrix[ep][cat] and not any(r["endpoint"] == ep and r["category"] == cat and r["na"]
                                                for r in rows):
                 errors.append((ep, f"no case and no N/A or marker row for category `{cat}`"))
 
-    print(f"# Self-verification of `{a.folder}` ({'as generated' if a.generated_only else 'final cases'})\n")
-    print(f"Cases checked: {len(cases)} · errors: {len(errors)} · warnings: {len(warnings)}\n")
+    mode = ("as generated" if a.generated_only else "final cases") + (", partial" if a.partial else "")
+    batch = f", batch {a.ids}" if a.ids else ""
+    out(f"# Self-verification of `{a.folder}` ({mode}{batch})\n")
+    out(f"Command: `{' '.join(sys.argv)}`\n")
+    out(f"Cases checked: {len(selected)} · errors: {len(errors)} · warnings: {len(warnings)}\n")
     for title, items in (("Errors", errors), ("Warnings", warnings)):
-        print(f"## {title}\n")
+        out(f"## {title}\n")
         if not items:
-            print("None.\n")
+            out("None.\n")
             continue
-        print("| Where | Problem |\n| --- | --- |")
+        out("| Where | Problem |\n| --- | --- |")
         for where, msg in items:
-            print("| " + where + " | " + esc(msg) + " |")
-        print()
-    marks = [(c["ID"], c["Flag"]) for c in cases if c.get("Flag", "").strip()]
+            out("| " + where + " | " + esc(msg) + " |")
+        out()
+    marks = [(c["ID"], c["Flag"]) for c in selected if c.get("Flag", "").strip()]
     order = {"[BLOCKED]": 0, "[NEEDS_CONFIRMATION]": 1, "[ASSUMPTION]": 2}
     marks.sort(key=lambda x: min((v for k, v in order.items() if k in x[1]), default=3))
-    print("## Open markers (raise them in the reply)\n")
+    out("## Open markers (raise them in the reply)\n")
     if not marks:
-        print("None.\n")
+        out("None.\n")
     else:
-        print("| Case | Marker |\n| --- | --- |")
+        out("| Case | Marker |\n| --- | --- |")
         for cid, flag in marks:
-            print("| " + cid + " | " + esc(flag) + " |")
-        print()
-    print("## Coverage matrix (case IDs)\n")
-    print("| Endpoint | " + " | ".join(CATEGORIES) + " |")
-    print("| --- |" + " --- |" * len(CATEGORIES))
+            out("| " + cid + " | " + esc(flag) + " |")
+        out()
+    out("## Coverage matrix (case IDs)\n")
+    out("| Endpoint | " + " | ".join(CATEGORIES) + " |")
+    out("| --- |" + " --- |" * len(CATEGORIES))
     for ep in endpoints:
         cells = []
         for cat in CATEGORIES:
             ids = matrix[ep][cat]
             na = next((r["na"] for r in rows if r["endpoint"] == ep and r["category"] == cat and r["na"]), "")
-            cells.append(", ".join(ids) if ids else (esc(na) or "**missing**"))
-        print(f"| `{ep}` | " + " | ".join(cells) + " |")
-    sys.exit(1 if errors else 0)
+            cells.append(", ".join(ids) if ids else (esc(na) or ("not yet" if a.partial else "**missing**")))
+        out(f"| `{ep}` | " + " | ".join(cells) + " |")
+    code = 1 if errors else 0
+    out(f"\nExit code: {code}")
+    if a.out:
+        os.makedirs(os.path.dirname(os.path.abspath(a.out)), exist_ok=True)
+        open(a.out, "w", encoding="utf-8").write("\n".join(lines) + "\n")
+    sys.exit(code)
 
 
 if __name__ == "__main__":

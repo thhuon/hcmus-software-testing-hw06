@@ -231,7 +231,8 @@ Before a reply asks the human to review cases, run this check. It applies after 
    python3 <skill-dir>/scripts/check_cases.py <api folder> --spec <specification file> [--generated-only]
    ```
 
-   - Use `--generated-only` during Generate. Use the default (final cases) after the audit and the Extend step.
+   - During Generate: `--generated-only --partial`, plus `--ids <first>..<last>` for the batch just written. Coverage categories that later sub-steps will fill show as "not yet". The last sub-step (schema and error responses) runs without `--partial`, so missing coverage is an error there.
+   - After the audit and after the Extend step: the default (final cases), without `--partial`.
    - It checks every case against the fixed format, and against the specification itself:
      - the endpoint exists as written;
      - the status codes stated for that endpoint;
