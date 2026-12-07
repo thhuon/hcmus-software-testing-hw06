@@ -1,7 +1,19 @@
-# Sub-agent output – pool A, Generate sub-step 1: input and output model
+# Sub-agent run – pool A, Generate sub-step 1: input and output model
 
-Brief: [01_model_brief.md](01_model_brief.md). Sub-agent model: claude-opus-5-5. Started 02:43 08/12/2026, finished 02:46 08/12/2026 (local time, from the sub-agent transcript).
-The final report below is copied verbatim from the transcript by a script, not retyped.
+Brief: [01_model_brief.md](01_model_brief.md). Model: claude-opus-5-5. Started 02:43 08/12/2026, finished 02:46 08/12/2026 (from the sub-agent transcript).
+Written by `extract_subagent_run.py`: the commands and the report are copied from the transcript, not retyped.
+
+## Tool calls of the sub-agent
+
+1. `Bash: grep -n '^#' skills/shared-rules.md | head -40; grep -n '^#\|Core rules' skills/api-test-design/SKILL.md; grep -n '^#' skills/SOURCES.md CLAUDE.md; wc -l eshop-sut/api_specification.md eshop-sut/READM`
+2. `Bash: sed -n 5,30p skills/shared-rules.md; echo =====; sed -n 44,56p skills/api-test-design/SKILL.md; echo ====; sed -n 88,153p skills/api-test-design/SKILL.md; echo ====; sed -n '29,$p' skills/SOURCES.md; `
+3. `Bash: cat -n eshop-sut/api_specification.md`
+4. `Bash: cat -n eshop-sut/README.md`
+5. `Bash: cat -n apis/pool-a/01_generation.md`
+6. `Bash: cat > /tmp/claude-1000/s/511220597062/scratchpad/model.md <<'EOF'`
+7. `Bash: sed -n '/^### 1.1/,/^### 1.2/p' apis/pool-a/01_generation.md | head -n -1 > /tmp/claude-1000/s/511220597062/scratchpad/final11.md; wc -l /tmp/claude-1000/s/511220597062/scratchpad/final11.md; grep -c `
+
+## Final report (verbatim)
 
 ---
 
