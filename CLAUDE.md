@@ -101,6 +101,27 @@ Generic skills: no homework, course or student names, no slide pages. Values com
 - `[REF]` in the skills = the lecture (`[SLIDE]`, page map above).
 - Vietnamese reading copies `skills/*/SKILL.vi.md`: local only, deleted once the student approves each skill.
 
+## Orchestration (student 08/12/2026)
+
+- Rules: `orchestration-rules.md`. An orchestrator agent runs the whole flow (§8: design → audit → extend → automation → runs → triage → documents → bug reports last) with one sub-agent per sub-step or batch, reviews every sub-agent output (§7) and stops at every pause point.
+- **Sub-agent logging (option A):**
+  - The brief is saved verbatim as `apis/pool-<x>/agent-runs/<NN>_<step>_brief.md` before launch.
+  - The run record `<NN>_<step>_output.md` is written by `skills/ai-session-logging/scripts/extract_subagent_run.py`: tool calls plus the final report, verbatim.
+  - Both are linked from the orchestrating prompt's `prompt_log.md` entry and from its AI-02 row.
+- **Human-owned items in this project** (§9.4). The agent prepares the frame and collects; it does not write them as final:
+
+  | Item | Source |
+  | --- | --- |
+  | Audit labels, expected results left open, severity, "why the AI missed it", triage verdicts | Rules below |
+  | The ≥ 5 added cases per API ("Add at least five test cases of your own") | Brief §6.3. The agent may list coverage holes as hints and format the student's cases |
+  | The `X-Student-Id` console screenshot, the official Newman run output, the generator diagram | Brief §11 |
+  | Postman cloud features (workspace, monitor, mock server) | The student's own account |
+  | Column 5 of AI-02 ("Bản SV sửa") | AI-02 form |
+
+- `[NEEDS_CONFIRMATION]` Two items the brief does not settle:
+  - **AI Critique** (brief §10: "Write a paragraph of 200–300 words critiquing the AI"): may the agent draft it for the student to rewrite, or is it written by the student only?
+  - **Self-assessed grades** in README (brief §14–15): the agent can draft the evidence per criterion, but may it propose the grades?
+
 ## Bug reports
 
 - Report `bugs/BUG_REPORT.md`; screenshots `bugs/screenshots/`.
