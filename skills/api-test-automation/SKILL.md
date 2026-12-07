@@ -93,6 +93,23 @@ Write one request per final case, or one data-file row per case.
 - **Dropped cases get no request.** Cases that cannot be automated get a line in the execution file with the reason.
 - **Write the collection as a Postman Collection v2.1 JSON file.** The human imports it into Postman when they want to use the app.
 
+### From the case format to a request
+
+The cases use the fixed case format of api-test-design. Each column maps to one part of the request:
+
+| Case column | Postman |
+| --- | --- |
+| ID + Target | Request name `<ID> <short title>` |
+| Endpoint | Method, and URL `{{baseUrl}}<path>`, with path parameters from Request data |
+| Auth | `none`: no `Authorization` header. `<role> token`: `Bearer {{<role>Token}}` set by the setup folder. `expired` / `malformed` / `forged token`: a literal value from the collection design |
+| Request data | `path:` → URL, `query:` → params, `header:` → headers, `body:` → raw JSON body |
+| Preconditions | Setup requests or a folder order from the collection design. A precondition that cannot be set up makes the case `[BLOCKED]` |
+| Expected status | `pm.response.to.have.status(<code>)`, or for a class: `pm.expect(pm.response.code).to.be.within(400, 499)` |
+| Expected assertions | One `pm.test` per line, named `<ID> <the line>`. `read-back:` becomes a following request `<ID> read-back` |
+| Flag | `[BLOCKED]` or `[NEEDS_CONFIRMATION]`: not automated until resolved (listed under "Cases not automated"). `[ASSUMPTION]`: automated, and the test name ends with `(assumption)` |
+
+A line of Expected assertions that does not fit a form of the case format goes back to the audit. It is not guessed into a test.
+
 ## Review the requests
 
 Review in a separate prompt, with findings first, then fixes as their own commit.

@@ -47,8 +47,8 @@ After this skill: api-test-automation (requests, runs, CI). Failures caused by t
   - From the Audit step on, the code may be read to understand preconditions and failures. It never changes an expected result.
 - **The output of each Generate sub-step is committed as generated.** The audit never edits the generation file. It writes its corrections in the audit file.
 - **Every expected value cites its source:** `[SPEC] §x`, `[REQ] <requirement ID>`, or a security requirement ID.
-  - Where the specification gives no status for a rejection, write `4xx (class from [RFC9110]; exact code: spec gap)`.
-  - Where nothing gives the value, write `Spec gap: <what> – decided in the audit`.
+  - Where the specification gives no status for a rejection, write `4xx` in Expected status (the class comes from [RFC9110]). If the project names a source for exact codes, use it and flag the code as `[ASSUMPTION]`. Otherwise flag `[NEEDS_CONFIRMATION] exact status code`.
+  - Where nothing gives the value, flag the case `[NEEDS_CONFIRMATION] <what is missing>`. A case that cannot be written without the value is `[BLOCKED]` ([../shared-rules.md](../shared-rules.md) §1).
   - Never write a value without a source.
 - **Only what the test basis describes.** Do not add endpoints, fields, headers, limits or rules the specification and requirements do not mention. Test-harness headers the project requires on every request (an ID header, for example) belong to the automation step, not to the cases.
 
@@ -81,13 +81,46 @@ Convert the specification to OpenAPI 3.0 [OAS]. Cover the endpoints under test, 
 
 ## Generate
 
-Run one sub-step per prompt and write it into the API's generation file ([templates/generation.md](templates/generation.md)). The case table has the columns `ID | Technique | Target | Preconditions | Request | Expected | Source`. IDs continue across the sub-steps.
+Run one sub-step per prompt and write it into the API's generation file ([templates/generation.md](templates/generation.md)). IDs continue across the sub-steps.
 
-- **Target:** the input, rule, transition or requirement ID the case exercises.
-- **Preconditions:** the state and test data the case needs. Name any shared data the case changes (for example "changes the password of account X").
-- **Request:** the method, path, the headers that matter (token, content type) and the body. Give enough to rebuild the call.
-- **Expected:** status, body checks and side effects. A state-changing call names its read-back (`read-back: GET … shows …`) [REF]. Never a status alone.
-- **Source:** where the expected result comes from.
+### Case format (fixed)
+
+Every case table, in every file of this skill, has these columns in this order:
+
+`ID | Endpoint | Category | Technique | Target | Preconditions | Auth | Request data | Expected status | Expected assertions | Source | Flag`
+
+Each cell holds one kind of fact, written as below. This keeps the table easy to read and lets each column map to one part of an automated request (see api-test-automation).
+
+| Column | Write | Example |
+| --- | --- | --- |
+| ID | The project's scheme | `A-007` |
+| Endpoint | `METHOD /path`, copied exactly from the specification, with path parameters as written there. One endpoint per case | `PUT /api/products/:id` |
+| Category | One coverage category: `Happy path`, `Validation & bad input`, `AuthN / AuthZ`, `State & data errors` | `Validation & bad input` |
+| Technique | `Domain partition`, `Boundary value`, `State transition`, `Security`, `Schema` or `Error handling` | `Boundary value` |
+| Target | The input, rule, transition or requirement ID the case exercises | `price > 0` |
+| Preconditions | Facts separated by `;`: the account, the data state, earlier calls. Name any shared data the case changes. `none` if there are none | `admin logged in; product 1 exists` |
+| Auth | `none`, `<role> token`, `other user's token`, `expired token`, `malformed token` or `forged token` | `admin token` |
+| Request data | Only the parts that exist, separated by `;`: `path: <name>=<value>`, `query: <name>=<value>`, `header: <Name>=<value>` (other than auth and content type), `body: <JSON on one line>`. `none` if there are none | `path: id=1; body: {"name": "A", "price": 0}` |
+| Expected status | A 3-digit code, or a class such as `4xx`. Nothing else in the cell | `4xx` |
+| Expected assertions | One check per line, separated by `<br>`, each in one of the forms below. Never empty | `body.message exists<br>no internal detail` |
+| Source | Where the endpoint, the input and every expected value come from | `[SPEC] §3.3; [REQ] FR-15` |
+| Flag | Empty, or the markers of [../shared-rules.md](../shared-rules.md) §1: `[ASSUMPTION] …`, `[NEEDS_CONFIRMATION] …`, `[BLOCKED] …` | `[ASSUMPTION] 400 – based on [REF]` |
+
+Forms of an assertion (one per line):
+
+- `body.<path> == <value>`
+- `body.<path> exists`
+- `body.<path> absent`
+- `body.<path> matches <regex>`
+- `body is <array | object | empty>`
+- `header <Name> == <value>`
+- `schema: <response named in the specification>`
+- `no internal detail` (no stack trace, query or file path in the body)
+- `read-back: <METHOD /path> → <one of the forms above>`
+
+Values are copied verbatim from the source. Write a `|` inside a cell as `\|`.
+
+**One case = one request + its read-back.** A case that needs two different actions is two cases. A sequence (use → reuse) is written as a precondition of the later case.
 
 ### Model and domain partitions
 
@@ -138,7 +171,7 @@ Write cases per endpoint. Each case cites the project's security requirement ID 
 ### Schema and error responses
 
 - **Schema:** for every response the specification documents, check the required fields, their types and formats, the absence of secret fields, and the content type.
-  - A response the specification does not document gets **one** case stating the spec gap. Do not invent a shape.
+  - A response the specification does not document gets **one** case flagged `[NEEDS_CONFIRMATION] response shape not specified`. Do not invent a shape.
   - Do not invent an error body schema. Error cases check the status class and the absence of internal detail.
 - **Errors:** one negative case per failure mode not yet covered [REF].
   - The status class follows [RFC9110].

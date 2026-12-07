@@ -1,7 +1,8 @@
 # <API name>: AI-generated test cases
 
 <!-- Generate step of api-test-design. One sub-step per prompt, one commit per sub-step, saved as generated.
-     The AI gets the test basis only. The audit never edits this file. -->
+     The AI gets the test basis only. The audit never edits this file.
+     Case tables use the fixed case format of the skill (SKILL.md › Case format). -->
 
 | Item | Value |
 | --- | --- |
@@ -10,16 +11,7 @@
 | Not given to the AI | <code, earlier bug reports, unaudited AI-written files> |
 | AI tool | <tool and model> |
 | Cases generated | 0 (target: <project target>) |
-
-Case table columns, the same in every section:
-
-- **ID:** the project's scheme.
-- **Technique:** domain partition, boundary value, state transition, security or schema.
-- **Target:** the input, rule, transition or requirement.
-- **Preconditions:** the state and test data, including any shared data the case changes.
-- **Request:** the method, path, the headers that matter and the body.
-- **Expected:** status, body checks and the read-back. Never a status alone.
-- **Source:** [SPEC] / [REQ] / requirement ID, `assumption: <reason>`, or `Spec gap: <what>`.
+| Open markers | `[BLOCKED]` 0 · `[NEEDS_CONFIRMATION]` 0 · `[ASSUMPTION]` 0 |
 
 ## 1. Model and domain partitions
 
@@ -36,7 +28,7 @@ Case table columns, the same in every section:
 
 UI-only rules (not testable through the API):
 
-Open questions (spec gaps, contradictions):
+Open questions (each with its marker):
 
 ### 1.2 Equivalence classes and boundaries
 
@@ -45,26 +37,26 @@ Open questions (spec gaps, contradictions):
 
 ### 1.3 Cases
 
-| ID | Technique | Target | Preconditions | Request | Expected | Source |
-| --- | --- | --- | --- | --- | --- | --- |
+| ID | Endpoint | Category | Technique | Target | Preconditions | Auth | Request data | Expected status | Expected assertions | Source | Flag |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 
 ## 2. State transitions
 
 | From | Event (call) | Guard | To | Source |
 | --- | --- | --- | --- | --- |
 
-| ID | Technique | Target | Preconditions | Request | Expected | Source |
-| --- | --- | --- | --- | --- | --- | --- |
+| ID | Endpoint | Category | Technique | Target | Preconditions | Auth | Request data | Expected status | Expected assertions | Source | Flag |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 
 ## 3. Security
 
-| ID | Technique | Target | Preconditions | Request | Expected | Source |
-| --- | --- | --- | --- | --- | --- | --- |
+| ID | Endpoint | Category | Technique | Target | Preconditions | Auth | Request data | Expected status | Expected assertions | Source | Flag |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 
 ## 4. Schema and error responses
 
-| ID | Technique | Target | Preconditions | Request | Expected | Source |
-| --- | --- | --- | --- | --- | --- | --- |
+| ID | Endpoint | Category | Technique | Target | Preconditions | Auth | Request data | Expected status | Expected assertions | Source | Flag |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 
 ## 5. Coverage
 

@@ -5,13 +5,15 @@ Usage:
   python3 build_test_cases_xlsx.py --api "<sheet name>=<api folder>" [--api ...] --out <workbook.xlsx>
 
 Each API folder holds (file names are matched by these words, case-insensitive):
-  *generation*.md  required  case tables: header with "ID", "Request" and "Expected"
+  *generation*.md  required  case tables in the skill's fixed format (header with "ID", "Request data", "Expected status")
   *audit*.md       optional  table with "ID" and "Label" (+ "Reason", "Correction")
   *extension*.md   optional  table with "ID" and "Why the AI missed it" (cases added by the human)
   *execution*.md   optional  table with "ID" and "Result" (+ a column whose name contains "request", one with "bug")
 
-Correction cell: "Field: new value" pairs separated by <br>; the field is a case column
-(Technique, Target, Preconditions, Request, Expected, Source); ** marks are removed.
+Correction cell: "Field: new value" pairs separated by <br>; the field is a column of the fixed case format
+(Endpoint, Category, Technique, Target, Preconditions, Auth, Request data, Expected status, Expected assertions,
+Source, Flag); ** marks are removed. Lines after "Expected assertions:" that do not start with a field name
+are further checks of that list. "Flag:" with nothing after it clears the flag.
 "Dropped: <reason>" marks the case as dropped. An unknown field or a duplicated ID stops the build.
 
 The workbook gets one sheet per API and a Summary sheet whose counts are formulas.
@@ -28,11 +30,13 @@ from openpyxl import Workbook
 from openpyxl.styles import Alignment, Font, PatternFill
 from openpyxl.utils import get_column_letter, quote_sheetname
 
-CASE_FIELDS = ["Technique", "Target", "Preconditions", "Request", "Expected", "Source"]
+CASE_FIELDS = ["Endpoint", "Category", "Technique", "Target", "Preconditions", "Auth", "Request data",
+               "Expected status", "Expected assertions", "Source", "Flag"]
 COLUMNS = ["ID", "Origin", *CASE_FIELDS, "Audit label", "Audit reason", "Correction", "Status",
            "Why the AI missed it", "Automated request", "Result", "Bug"]
 COL = {name: get_column_letter(i + 1) for i, name in enumerate(COLUMNS)}
 LABELS = ("VALID", "INVALID", "INCOMPLETE")
+MULTILINE = "Expected assertions"  # in a correction, lines after it without a field name belong to it
 
 
 class BuildError(Exception):
@@ -101,8 +105,8 @@ def clean(value):
 
 def case_tables(text):
     for header, rows in tables(text):
-        if find_col(header, "ID") == 0 and find_col(header, "request") is not None \
-                and find_col(header, "expected") is not None:
+        if find_col(header, "ID") == 0 and find_col(header, "request data") is not None \
+                and find_col(header, "expected status") is not None:
             yield header, rows
 
 
@@ -153,16 +157,21 @@ def load_api(folder):
                 if re.match(r"^\**dropped\b", corr, re.I):
                     c["Status"] = "Dropped"
                     continue
+                last = None
                 for part in re.split(r"<br\s*/?>", corr):
                     part = part.replace("**", "").strip()
                     if not part:
                         continue
                     m = re.match(r"^([A-Za-z ]+):\s*(.*)$", part, re.S)
                     field = next((f for f in CASE_FIELDS if m and f.lower() == m.group(1).strip().lower()), None)
+                    if not field and last == MULTILINE:
+                        c[last] += "\n" + part  # next check of a multi-line assertion list
+                        continue
                     if not field:
                         raise BuildError(f"{folder}: correction of {cid} has an unknown field: {part[:60]!r} "
                                          f"(known: {', '.join(CASE_FIELDS)})")
                     c[field] = m.group(2).strip()
+                    last = field
 
     ext = one_file(folder, "extension", False)
     if ext:
@@ -218,6 +227,8 @@ def counts(cases):
     k["Executed"] = k["Passed"] + k["Failed"]
     k["Not run"] = k["Final cases"] - k["Executed"]
     k["Cases linked to a bug"] = sum(bool(c.get("Bug")) for c in final)
+    k["Open markers"] = sum(("[NEEDS_CONFIRMATION]" in c.get("Flag", "") or "[BLOCKED]" in c.get("Flag", ""))
+                            for c in final)
     return k
 
 
@@ -236,6 +247,8 @@ def formulas(sheet, n):
     f["Executed"] = None
     f["Not run"] = None
     f["Cases linked to a bug"] = f'=COUNTIFS({rng("Status")},"Final",{rng("Bug")},"?*")'
+    f["Open markers"] = (f'=COUNTIFS({rng("Status")},"Final",{rng("Flag")},"*[NEEDS_CONFIRMATION]*")'
+                         f'+COUNTIFS({rng("Status")},"Final",{rng("Flag")},"*[BLOCKED]*")')
     return f
 
 
@@ -258,8 +271,9 @@ def build(apis, out):
         for row in ws.iter_rows(min_row=2):
             for cell in row:
                 cell.alignment = Alignment(wrap_text=True, vertical="top")
-        widths = {"ID": 10, "Origin": 8, "Technique": 16, "Target": 24, "Preconditions": 30, "Request": 40,
-                  "Expected": 45, "Source": 24, "Audit label": 14, "Audit reason": 40, "Correction": 40,
+        widths = {"ID": 10, "Origin": 8, "Endpoint": 26, "Category": 18, "Technique": 16, "Target": 24,
+                  "Preconditions": 30, "Auth": 14, "Request data": 40, "Expected status": 10,
+                  "Expected assertions": 45, "Source": 24, "Flag": 30, "Audit label": 14, "Audit reason": 40, "Correction": 40,
                   "Status": 9, "Why the AI missed it": 35, "Automated request": 30, "Result": 9, "Bug": 12}
         for col, w in widths.items():
             ws.column_dimensions[COL[col]].width = w

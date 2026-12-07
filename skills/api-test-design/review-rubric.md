@@ -46,31 +46,32 @@ Sources: [SPEC], [REQ], [PROJECT], [ISTQB-FL], [OWASP-API], [RFC9110], [OAS].
 | # | M/S | Criterion | How to check |
 | --- | --- | --- | --- |
 | 18 | M | Schema cases only for documented responses | An undocumented response has one spec-gap case, no invented shape |
-| 19 | M | Every expected result is sourced and not status-only | Status + body checks (+ read-back for state changes), each with a source or `Spec gap` |
-| 20 | M | The coverage table is complete | Every model row has a case or a reason; count against the project's target |
+| 19 | M | Every case follows the fixed case format | 12 columns in order; Endpoint copied from the specification; Category, Technique and Auth from their lists; Expected status a code or class only; each assertion in one of the forms |
+| 20 | M | Every expected result is sourced and not status-only | Status + body checks (+ read-back for state changes), each with a source or `Spec gap` |
+| 21 | M | The coverage table is complete | Every model row has a case or a reason; count against the project's target |
 
 ## Audit
 
 | # | M/S | Criterion | How to check |
 | --- | --- | --- | --- |
-| 21 | M | Every AI case has one row | IDs of the audit file = IDs of the generation file |
-| 22 | M | Each label has a sourced reason | Reason cites [SPEC] / [REQ] / requirement ID / standard |
-| 23 | M | INVALID and INCOMPLETE cases have a correction or `Dropped: <reason>` | `Field: value` pairs with known field names; the workbook script runs without error |
-| 24 | M | The generation file is unchanged | `git diff <generation commit> -- <generation file>` is empty |
-| 25 | M | Spec gaps have the human's decision | Gap table: decision and reason, or still `(proposed)` and listed under Decisions needed |
-| 26 | S | The checklist was applied | Reply names which checklist items were found |
+| 22 | M | Every AI case has one row | IDs of the audit file = IDs of the generation file |
+| 23 | M | Each label has a sourced reason | Reason cites [SPEC] / [REQ] / requirement ID / standard |
+| 24 | M | INVALID and INCOMPLETE cases have a correction or `Dropped: <reason>` | `Field: value` pairs with known field names; the workbook script runs without error |
+| 25 | M | The generation file is unchanged | `git diff <generation commit> -- <generation file>` is empty |
+| 26 | M | Spec gaps have the human's decision | Gap table: decision and reason, or still `(proposed)` and listed under Decisions needed |
+| 27 | S | The checklist was applied | Reply names which checklist items were found |
 
 ## Extend
 
 | # | M/S | Criterion | How to check |
 | --- | --- | --- | --- |
-| 27 | M | At least the project's number of added cases | Count in the extension file |
-| 28 | M | The cases and "why" are the human's | "Why the AI missed it" given by the human; agent hints marked as hints |
-| 29 | S | Focused where the project asks | Technique column against the project's focus |
+| 28 | M | At least the project's number of added cases | Count in the extension file |
+| 29 | M | The cases and "why" are the human's | "Why the AI missed it" given by the human; agent hints marked as hints |
+| 30 | S | Focused where the project asks | Technique column against the project's focus |
 
 ## Test case workbook
 
 | # | M/S | Criterion | How to check |
 | --- | --- | --- | --- |
-| 30 | M | Built by the script from the committed Markdown | The script ran without error; no hand edits |
-| 31 | M | The printed counts match the report's test summary | Same numbers in the README / report |
+| 31 | M | Built by the script from the committed Markdown | The script ran without error; no hand edits |
+| 32 | M | The printed counts match the report's test summary | Same numbers in the README / report |
