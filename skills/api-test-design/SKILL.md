@@ -231,7 +231,7 @@ Before a reply asks the human to review cases, run this check. It applies after 
 | --- | --- | --- | --- |
 | 1 | The AI writes the sub-step (or batch) into the generation file | The working copy only | – |
 | 2 | Self-verification (below), then fix the draft | The same part of the working copy | – |
-| 3 | At most **two** fix rounds ([../shared-rules.md](../shared-rules.md) §3). An error still open after them is not fixed by guessing: its case gets `[BLOCKED] check: <the error>` in Flag, and the check is run once more to make the log final | The same part of the working copy | – |
+| 3 | At most **two** fix rounds ([../shared-rules.md](../shared-rules.md) §3). An error still open after them is not fixed by guessing: its case gets `[BLOCKED] check: <the error>` in Flag, and the check is run once more to make the log final (the script lists these as "Blocked errors", which do not count for its exit code) | The same part of the working copy | – |
 | 4 | Commit the sub-step and its log file together. One purpose: one sub-step and its own check | Generation file + `checks/…` | **One commit** |
 | 5 | That part of the generation file is now locked. Later fixes, from the human or found later, are corrections in the audit file | Audit file | One commit per correction |
 
@@ -259,7 +259,7 @@ For the audit and the Extend step the order is the same, except that the file be
 3. **Report in the reply,** in the reply section "Self-verification (raw output)" (below). The output is pasted, never summarised:
    - the command and the log file path;
    - the exit code;
-   - copied verbatim from the log: the "Cases checked" line, the Errors table and the Warnings table;
+   - copied verbatim from the log: the "Cases checked" line, the Errors table, the Blocked errors table and the Warnings table;
    - under the pasted output: the warnings kept (each with its reason) and the reading-check items that failed (and how they were fixed).
 
 The human is asked to review only when the final log shows 0 errors, or when every error still open has become `[BLOCKED] check: …` and is listed under Decisions needed.
@@ -323,7 +323,7 @@ python3 <skill-dir>/scripts/build_test_cases_xlsx.py --api "<sheet name>=<api fo
 1. The step done, the API, the file and section, in one line.
 2. The content, or the path and the counts when it is long.
 3. **Decisions needed:** every marker raised in the step (`[BLOCKED]` first, then `[NEEDS_CONFIRMATION]`, then `[ASSUMPTION]`), with its location, plus the open questions and the labels to confirm. For each: the issue, why the human decides, the options and a recommendation.
-4. **Self-verification (raw output):** the command, the log file path, the exit code, and the verbatim "Cases checked" line, Errors table and Warnings table from the log, followed by the kept warnings and the reading-check fixes. A step that wrote no cases (model, class table) says "no cases – not run". A step that should have run it but did not says `Not verified: self-verification – <why>`, and the gate is blocked.
+4. **Self-verification (raw output):** the command, the log file path, the exit code, and the verbatim "Cases checked" line, Errors, Blocked errors and Warnings tables from the log, followed by the kept warnings and the reading-check fixes. A step that wrote no cases (model, class table) says "no cases – not run". A step that should have run it but did not says `Not verified: self-verification – <why>`, and the gate is blocked.
 5. **AI self-review:** score [../review-rubric-shared.md](../review-rubric-shared.md) and the step's table of [review-rubric.md](review-rubric.md), then end with `Gate: passed` or `Gate: blocked by <criterion>`.
 6. **Skill update proposals** ([../shared-rules.md](../shared-rules.md) §3), or "none". Each proposal names the concrete defect it comes from.
 7. The commit made (or suggested) and the next step. Then stop.

@@ -28,6 +28,8 @@ WARNINGS (read each one; fix it or say why it is right):
   - two cases with the same endpoint, auth, request data and preconditions
   - a body field that the endpoint's section of the specification does not mention
   - a state-changing happy path without a read-back
+Errors of a case whose Flag starts with "[BLOCKED] check:" (left open after two fix rounds) are listed apart as
+"Blocked errors" and do not count for the exit code: the human decides them.
 Then it lists every open marker ([BLOCKED] first) and the coverage matrix, endpoint × category.
 """
 import argparse
@@ -230,8 +232,12 @@ def main():
     batch = f", batch {a.ids}" if a.ids else ""
     out(f"# Self-verification of `{a.folder}` ({mode}{batch})\n")
     out(f"Command: `{' '.join(sys.argv)}`\n")
-    out(f"Cases checked: {len(selected)} · errors: {len(errors)} · warnings: {len(warnings)}\n")
-    for title, items in (("Errors", errors), ("Warnings", warnings)):
+    blocked_ids = {c["ID"] for c in cases if c.get("Flag", "").strip().startswith("[BLOCKED] check:")}
+    blocked = [e for e in errors if e[0] in blocked_ids]
+    errors = [e for e in errors if e[0] not in blocked_ids]
+    out(f"Cases checked: {len(selected)} · errors: {len(errors)} · blocked errors: {len(blocked)} · "
+        f"warnings: {len(warnings)}\n")
+    for title, items in (("Errors", errors), ("Blocked errors (for the human)", blocked), ("Warnings", warnings)):
         out(f"## {title}\n")
         if not items:
             out("None.\n")
@@ -261,7 +267,7 @@ def main():
             na = next((r["na"] for r in rows if r["endpoint"] == ep and r["category"] == cat and r["na"]), "")
             cells.append(", ".join(ids) if ids else (esc(na) or ("not yet" if a.partial else "**missing**")))
         out(f"| `{ep}` | " + " | ".join(cells) + " |")
-    code = 1 if errors else 0
+    code = 1 if errors else 0  # errors here exclude the blocked ones (split off before printing)
     out(f"\nExit code: {code}")
     if a.out:
         os.makedirs(os.path.dirname(os.path.abspath(a.out)), exist_ok=True)
