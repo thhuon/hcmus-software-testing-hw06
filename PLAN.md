@@ -58,6 +58,7 @@ Mục tiêu: **≥ 35 test case AI sinh / API** (đề §6.1) + ≥ 5 test case 
 
 ## 4. Giai đoạn 4 – Postman, CI/CD
 
+- [ ] **Dữ liệu test giữa các pool** (ghi 07/12, từ review OpenAPI): ca reset-password của pool A đổi mật khẩu tài khoản bị reset → không dùng tài khoản seed `test@eshop.com` / `admin@eshop.com` cho pool A, đăng ký tài khoản riêng; đăng nhập sai 3 lần liên tiếp khóa tài khoản 30 giây ([SRS] FR-02) → ca login sai không dùng tài khoản mà pool B, C cần lấy token; khởi động lại backend (DB seed lại) trước mỗi lượt chạy chính thức; thứ tự folder trong collection: lấy token trước, các ca làm đổi trạng thái tài khoản chạy sau cùng.
 - [ ] Collection-level pre-request script đặt `X-Student-Id` + `console.log`; **SV chụp Postman Console** → `evidence/x-student-id/`.
 - [ ] Tính năng Postman (đề §6): workspace, collection, folder, biến (collection / environment / global), environment, pre-request + test script, Collection Runner với file dữ liệu (`postman/data/`), monitor, mock server, … → `postman/POSTMAN_FEATURES.md` kèm ảnh / file.
 - [ ] Newman HTML report (`reports/newman/`), hostname `localhost` / `127.0.0.1` (đề §11).
