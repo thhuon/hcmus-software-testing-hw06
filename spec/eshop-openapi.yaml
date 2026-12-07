@@ -53,6 +53,7 @@ paths:
       responses:
         '200':
           description: Reset code created ([API] §1.3)
+          x-risk: "SEC-07: returning the OTP in the response body is allowed only because [SRS] FR-03 lets the demo show it on screen. In production anyone who knows an e-mail could reset its password; the OTP must go by e-mail only. Pool A tests read the OTP from this body."
           content:
             application/json:
               schema:
