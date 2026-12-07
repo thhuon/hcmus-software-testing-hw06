@@ -38,7 +38,8 @@ paths:
         (demo environment: shown directly on screen). [API] §1.3 returns the code in the response body.
         SEC-07: the OTP must have enough entropy (at least 6 digits), expire, and be invalidated after use.
       x-spec-gap: |
-        - Response for an unregistered e-mail or an invalid e-mail format is not specified (status, body, and whether it reveals that the account does not exist).
+        - Response for an invalid e-mail format is not specified (status, body).
+        - Response for an unregistered e-mail is not specified. [SRS] FR-03 step 1 only says the user enters a registered e-mail; it does not say whether the answer may reveal that the account does not exist (the "không để lộ chi tiết nguyên nhân" rule is in FR-02, login). A 404 would reveal it, a generic 200 would not. The expected result is decided by the student in the pool A audit.
         - OTP lifetime (SEC-07 "có thời hạn") has no value.
         - What happens to an earlier OTP when a new one is requested is not specified.
       requestBody:
@@ -62,9 +63,6 @@ paths:
         '400':
           description: Invalid input (e.g. e-mail missing or malformed)
           x-assumption: "Status from [SLIDE] p. 24 (400 = malformed / invalid input); [API] / [SRS] give no error status or body."
-        '404':
-          description: E-mail not registered
-          x-assumption: "Status from [SLIDE] p. 24 (404 = resource does not exist); [SRS] FR-03 only says the e-mail must be registered. A generic 200 that does not reveal the account would also satisfy the SRS – decide in the audit."
 
   /api/reset-password:
     post:
