@@ -17,6 +17,8 @@
 
 ### 1.1 Input and output model
 
+<!-- Sub-step 1. No cases. Reviewed by the human before 1.2. -->
+
 | Endpoint | Input | Where (path / query / header / body / state) | Type and rules | Source |
 | --- | --- | --- | --- | --- |
 
@@ -26,19 +28,31 @@
 | Endpoint | State read or changed | Side effect to read back | Read-back request |
 | --- | --- | --- | --- |
 
+| Endpoint | Auth transport (header, scheme) | Sample malformed / forged token | How an expired token is obtained | Source / marker |
+| --- | --- | --- | --- | --- |
+
 UI-only rules (not testable through the API):
 
 Open questions (each with its marker):
 
 ### 1.2 Equivalence classes and boundaries
 
+<!-- Sub-step 2. No cases. Reviewed by the human before 1.3. -->
+
 | Input | Class | Valid? | Representative | Source |
 | --- | --- | --- | --- | --- |
 
-### 1.3 Cases
+### 1.3 Domain cases
+
+<!-- Sub-step 3, one batch per prompt (at most 5 inputs or 15 cases per batch). Copy the batch block for each batch. -->
+
+#### 1.3.a <endpoint> – <inputs of this batch>
 
 | ID | Endpoint | Category | Technique | Target | Preconditions | Auth | Request data | Expected status | Expected assertions | Source | Flag |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+
+| Class or item from §1.2 | Case IDs |
+| --- | --- |
 
 ## 2. State transitions
 

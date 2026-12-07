@@ -57,7 +57,7 @@ Each step is its own prompt (or several prompts for generation), its own commit,
 
 | Step | File in `apis/pool-<x>/` | Content |
 | --- | --- | --- |
-| Generate | `01_generation.md` | The test basis given to the AI; four sub-steps of `api-test-design`, one per prompt: model of the endpoint and domain partitions on every parameter → state transitions (FR-10 order states, cancel rules, where the API touches them) → security (SEC-01–SEC-07: SQL injection, IDOR, role escalation, missing / forged token…) → schema and error responses + coverage table. Sections follow the skill's `templates/generation.md` (copied over the skeleton when the API starts). AI output saved **verbatim** (≥ 35 cases per API, brief §6.1). |
+| Generate | `01_generation.md` | The test basis given to the AI; six sub-steps of `api-test-design`, one per prompt (cases in batches of at most 5 inputs or 15 cases, student 08/12/2026; the student reviews the model and the class table before cases are written): input and output model → equivalence classes and boundaries → domain cases on every parameter → state transitions (FR-10 order states, cancel rules, where the API touches them) → security (SEC-01–SEC-07: SQL injection, IDOR, role escalation, missing / forged token…) → schema and error responses + coverage table. Sections follow the skill's `templates/generation.md` (copied over the skeleton when the API starts). AI output saved **verbatim** (≥ 35 cases per API, brief §6.1). |
 | Audit | `02_audit.md` | Every AI case labelled VALID / INVALID / INCOMPLETE with reasoning (cite [API], [SRS], SEC-xx, code line); corrected version of each INVALID / INCOMPLETE case. Labels are proposals until the student confirms. |
 | Extend | `03_extension.md` | ≥ 5 cases the AI missed (focus: security and state transitions), each with "why the AI missed it" (prompt quality / model limitation / API characteristic) — the student decides the reason. |
 | Execute | `04_execution.md` | Postman request per case, run command, result per case (pass / fail), link to the Newman HTML report and the failure → bug mapping. |
@@ -92,7 +92,7 @@ Generic skills: no homework, course or student names, no slide pages. Values com
 
 | Step | Skill |
 | --- | --- |
-| OpenAPI audit, generate, audit, extend, Excel workbook | `api-test-design` (its four Generate sub-steps are the AI test generator of brief §7) |
+| OpenAPI audit, generate, audit, extend, Excel workbook | `api-test-design` (its six Generate sub-steps are the AI test generator of brief §7) |
 | Postman collection, requests, review, Newman run and triage, CI, Postman features | `api-test-automation` |
 | Bug report and GitHub issues | `automation-bug-reporting` |
 | Commits | `git-commit-conventions` (this file's message format wins) |

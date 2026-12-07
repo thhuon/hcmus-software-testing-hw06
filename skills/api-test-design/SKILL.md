@@ -27,15 +27,17 @@ A suite generated from one prompt ("generate all API tests from the spec") looks
 | Step | Writes | Who decides |
 | --- | --- | --- |
 | Contract (optional) | OpenAPI file converted from the specification, and its audit | The human labels every element |
-| Generate: model and domain partitions | §1 of the API's generation file | Nothing yet. Open questions are listed |
-| Generate: state transitions | §2 | – |
-| Generate: security | §3 | – |
-| Generate: schema and error responses | §4, coverage table | – |
+| Generate: input and output model | §1.1 of the API's generation file. No cases | The human reviews the model before the next sub-step |
+| Generate: equivalence classes and boundaries | §1.2. No cases | The human reviews the class table before any case is written |
+| Generate: domain cases, in batches | §1.3.a, §1.3.b …: one batch per prompt | – |
+| Generate: state transitions | §2 (in batches if long) | – |
+| Generate: security | §3 (in batches if long) | – |
+| Generate: schema and error responses | §4 (in batches if long), coverage tables | – |
 | Audit | Audit file: label, reason and correction for every case | The human confirms every label and every spec-gap decision |
 | Extend | Extension file: the cases the AI missed, and why | The human writes or picks the cases and gives every "why" |
 | Test case workbook | Excel workbook built by a script | – |
 
-The **Generate** steps are the test generator: given the specification, they produce the cases in four sub-steps. Each sub-step is saved as generated, then audited by the human.
+The **Generate** steps are the test generator: given the specification, they produce the cases in six sub-steps. The first two write no cases, and the human reviews them before cases are written on top of them. Each sub-step is saved as generated (after its self-verification), then audited by the human.
 
 After this skill: api-test-automation (requests, runs, CI). Failures caused by the product go to automation-bug-reporting.
 
@@ -122,24 +124,40 @@ Values are copied verbatim from the source. Write a `|` inside a cell as `\|`.
 
 **One case = one request + its read-back.** A case that needs two different actions is two cases. A sequence (use → reuse) is written as a precondition of the later case.
 
-### Model and domain partitions
+### Batches
 
-**Model.** Before any case, model each endpoint of the API. No cases yet in this part.
+A prompt that has to write many cases tends to shorten the end of its output: invalid classes get dropped and columns slip. Every sub-step that writes cases therefore works in **batches**.
 
-- **Every input,** with its type, its rules and the source of each rule: path, query, headers (authentication included), body fields, and state that acts as an input (the cart, the account's lock or reset state, the object's current status).
+- **One batch** = one group of inputs (or transitions, or security items) of one endpoint, with at most **5 inputs or 15 cases**. This limit is agent judgement and provisional: the project may change it after the first API.
+- **One batch per prompt,** written into its own subsection (`§1.3.a`, `§1.3.b` …). IDs continue across batches.
+- **Each batch ends with its own check table** (`Class or item from §1.2 | Case IDs`). Every class or item the batch covers points to at least one case, so a class left out shows up in that batch.
+- A small API (a few inputs per endpoint) may need only one batch per sub-step. Batching adds prompts only where the output would be long.
+
+### Input and output model
+
+Model each endpoint of the API. This sub-step writes **no cases**. The human reviews the model before the next sub-step, because every later sub-step is built on it.
+
+- **Every input,** with its type, its rules and the source of each rule: path, query, headers, body fields, and state that acts as an input (the cart, the account's lock or reset state, the object's current status).
+- **Auth transport:** how the credential is sent (header name and scheme), with its source. Also the sample values used for `malformed token` and `forged token`, and how an `expired token` is obtained. If the specification does not say how a token expires, write `[NEEDS_CONFIRMATION] how to obtain an expired token`. Where an endpoint's section does not state the transport, write it as `[ASSUMPTION]`, based on the sections that do.
 - **Every documented response.**
 - **The state the call reads or changes,** and the side effects to read back.
 - **UI-only rules** (input boxes, display escaping). They cannot be tested through the API.
-- **Open questions:** gaps in the specification, and contradictions between the specification and the requirements.
+- **Open questions:** gaps in the specification, and contradictions between the specification and the requirements, each with its marker.
 
-**Partitions.** For every input of the model, find the valid and invalid equivalence classes and the boundaries of ordered ranges (lengths, numbers, counts) [ISTQB-FL] §4.2.1–4.2.2. Write a class table per input (`Input | Class | Valid? | Representative | Source`). Then write the cases:
+### Equivalence classes and boundaries
+
+For every input of the reviewed model, find the valid and invalid equivalence classes and the boundaries of ordered ranges [ISTQB-FL] §4.2.1–4.2.2. Write a class table per input (`Input | Class | Valid? | Representative | Source`). This sub-step writes **no cases**. The human reviews the class table before the cases are written.
+
+- Presence and type classes, where the input exists: missing, `null`, wrong type, empty string.
+- **Only boundaries the test basis states are boundaries.** A range with no stated limit gets no invented limit. An "upper bound" question goes to the open questions.
+
+### Domain cases
+
+Write the cases from the reviewed class table, batch by batch:
 
 - one case per valid class (several valid classes may share a case);
 - **one case per invalid class, with every other input valid** (single fault);
-- boundary values: 2-value (the boundary and its neighbour across it), or 3-value where the project asks;
-- presence and type classes, where the input exists: missing, `null`, wrong type, empty string.
-
-Only boundaries the test basis states are boundaries. A range with no stated limit gets no invented limit. An "upper bound" question goes to the open questions.
+- boundary values: 2-value (the boundary and its neighbour across it), or 3-value where the project asks.
 
 ### State transitions
 
@@ -315,5 +333,6 @@ python3 <skill-dir>/scripts/build_test_cases_xlsx.py --api "<sheet name>=<api fo
 | "Add an upper length limit, every API has one" | Only limits the test basis states. Ask instead. |
 | "I can write the missing cases myself" | Added cases and "why the AI missed it" are the human's work. List holes as hints only. |
 | "The script passed, so the cases are right" | The script checks form and traceability. Meaning (is this the right expected result?) is the reading check and the human's review. |
-| "One prompt for all four sub-steps saves time" | Each sub-step is reviewed before the next. One prompt hides which technique produced which case. |
+| "One prompt for all six sub-steps saves time" | Each sub-step is reviewed before the next. One prompt hides which technique produced which case. |
+| "All the cases of this endpoint fit in one long prompt" | Long outputs lose their end: classes are dropped and columns slip. Write in batches, each with its check table. |
 | "The target count is not reached, pad with near-duplicates" | A duplicate is INVALID in the audit. Coverage of the model counts, not rows. |

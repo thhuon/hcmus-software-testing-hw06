@@ -14,68 +14,82 @@ Sources: [SPEC], [REQ], [PROJECT], [ISTQB-FL], [OWASP-API], [RFC9110], [OAS].
 | 4 | M | Every element has an audit row | Contract audit: label, reason, fix commit. Labels are `(proposed)` until the human confirms |
 | 5 | S | Only the endpoints the tests need | Endpoints under test plus setup and read-back endpoints; no test-harness headers |
 
-## Generate: model and domain partitions
+## Generate: input and output model
 
 | # | M/S | Criterion | How to check |
 | --- | --- | --- | --- |
 | 6 | M | Only the project's test basis was given to the AI | The generation file header lists the files. No code, old bug reports or unaudited AI files |
 | 7 | M | Every input of every endpoint is in the model | Path, query, headers, auth, body fields, state inputs. Each rule has a source |
-| 8 | M | UI-only rules and spec gaps are named | Listed in the model's open questions, not turned into API cases |
-| 9 | M | Every input has a class table | Columns input, class, valid?, representative, source |
-| 10 | M | One case per invalid class, single fault | Each negative case has exactly one invalid input |
-| 11 | M | Boundaries only where the test basis states a limit | Every boundary value cites its source; no invented limits |
+| 8 | M | The auth transport is stated per endpoint | Header and scheme with a source, or `[ASSUMPTION]`; sample malformed / forged tokens; how an expired token is obtained, or `[NEEDS_CONFIRMATION]` |
+| 9 | M | UI-only rules and spec gaps are named | Listed in the model's open questions with markers, not turned into API cases |
+| 10 | M | No cases in this sub-step; the human reviewed the model before the next one | Generation file §1.1 only; review recorded before the commit of §1.2 |
+
+## Generate: equivalence classes and boundaries
+
+| # | M/S | Criterion | How to check |
+| --- | --- | --- | --- |
+| 11 | M | Every input has a class table | Columns input, class, valid?, representative, source |
+| 12 | M | Boundaries only where the test basis states a limit | Every boundary value cites its source; no invented limits |
+| 13 | M | No cases in this sub-step; the human reviewed the class table before any case | Generation file §1.2 only |
+
+## Generate: domain cases
+
+| # | M/S | Criterion | How to check |
+| --- | --- | --- | --- |
+| 14 | M | One case per invalid class, single fault | Each negative case has exactly one invalid input |
+| 15 | M | Batches stay within the limit and each has its check table | At most 5 inputs or 15 cases per batch (or the project's limit); every class of the batch points to a case |
 
 ## Generate: state transitions
 
 | # | M/S | Criterion | How to check |
 | --- | --- | --- | --- |
-| 12 | M | The state table is sourced and has invalid transitions | Columns from, event, guard, to, source; refused calls and final states included |
-| 13 | M | Each transition case has a precondition and a read-back | The case says how the object reaches its state and how the new state is read |
-| 14 | S | Only transitions this API exposes | No transitions of other features' endpoints |
+| 16 | M | The state table is sourced and has invalid transitions | Columns from, event, guard, to, source; refused calls and final states included |
+| 17 | M | Each transition case has a precondition and a read-back | The case says how the object reaches its state and how the new state is read |
+| 18 | S | Only transitions this API exposes | No transitions of other features' endpoints |
 
 ## Generate: security
 
 | # | M/S | Criterion | How to check |
 | --- | --- | --- | --- |
-| 15 | M | Auth matrix per protected endpoint | No / malformed / expired or forged / wrong-role / right-role token |
-| 16 | M | Object-, property- and function-level cases where the endpoint takes them | BOLA / IDOR, mass assignment, data exposure, admin function |
-| 17 | M | Every security case cites a requirement ID | The project's security requirement ID or the protected requirement; OWASP code as a class only |
+| 19 | M | Auth matrix per protected endpoint | No / malformed / expired or forged / wrong-role / right-role token |
+| 20 | M | Object-, property- and function-level cases where the endpoint takes them | BOLA / IDOR, mass assignment, data exposure, admin function |
+| 21 | M | Every security case cites a requirement ID | The project's security requirement ID or the protected requirement; OWASP code as a class only |
 
 ## Generate: schema and error responses
 
 | # | M/S | Criterion | How to check |
 | --- | --- | --- | --- |
-| 18 | M | Schema cases only for documented responses | An undocumented response has one spec-gap case, no invented shape |
-| 19 | M | Every case follows the fixed case format | 12 columns in order; Endpoint copied from the specification; Category, Technique and Auth from their lists; Expected status a code or class only; each assertion in one of the forms |
-| 20 | M | Every expected result is sourced and not status-only | Status + body checks (+ read-back for state changes), each with a source or `Spec gap` |
-| 21 | M | The coverage checklist is complete for every endpoint | Every endpoint × checklist item has case IDs, `N/A` with reason and source, or a marker; no case written only to fill a cell |
-| 22 | M | The model coverage is complete | Every model row has a case or a reason; count against the project's target |
+| 22 | M | Schema cases only for documented responses | An undocumented response has one spec-gap case, no invented shape |
+| 23 | M | Every case follows the fixed case format | 12 columns in order; Endpoint copied from the specification; Category, Technique and Auth from their lists; Expected status a code or class only; each assertion in one of the forms |
+| 24 | M | Every expected result is sourced and not status-only | Status + body checks (+ read-back for state changes), each with a source or `Spec gap` |
+| 25 | M | The coverage checklist is complete for every endpoint | Every endpoint × checklist item has case IDs, `N/A` with reason and source, or a marker; no case written only to fill a cell |
+| 26 | M | The model coverage is complete | Every model row has a case or a reason; count against the project's target |
 
 ## Audit
 
 | # | M/S | Criterion | How to check |
 | --- | --- | --- | --- |
-| 23 | M | Every AI case has one row | IDs of the audit file = IDs of the generation file |
-| 24 | M | Each label has a sourced reason | Reason cites [SPEC] / [REQ] / requirement ID / standard |
-| 25 | M | INVALID and INCOMPLETE cases have a correction or `Dropped: <reason>` | `Field: value` pairs with known field names; the workbook script runs without error |
-| 26 | M | The generation file is unchanged | `git diff <generation commit> -- <generation file>` is empty |
-| 27 | M | Spec gaps have the human's decision | Gap table: decision and reason, or still `(proposed)` and listed under Decisions needed |
-| 28 | S | The checklist was applied | Reply names which checklist items were found |
+| 27 | M | Every AI case has one row | IDs of the audit file = IDs of the generation file |
+| 28 | M | Each label has a sourced reason | Reason cites [SPEC] / [REQ] / requirement ID / standard |
+| 29 | M | INVALID and INCOMPLETE cases have a correction or `Dropped: <reason>` | `Field: value` pairs with known field names; the workbook script runs without error |
+| 30 | M | The generation file is unchanged | `git diff <generation commit> -- <generation file>` is empty |
+| 31 | M | Spec gaps have the human's decision | Gap table: decision and reason, or still `(proposed)` and listed under Decisions needed |
+| 32 | S | The checklist was applied | Reply names which checklist items were found |
 
 ## Extend
 
 | # | M/S | Criterion | How to check |
 | --- | --- | --- | --- |
-| 29 | M | At least the project's number of added cases | Count in the extension file |
-| 30 | M | The cases and "why" are the human's | "Why the AI missed it" given by the human; agent hints marked as hints |
-| 31 | S | Focused where the project asks | Technique column against the project's focus |
+| 33 | M | At least the project's number of added cases | Count in the extension file |
+| 34 | M | The cases and "why" are the human's | "Why the AI missed it" given by the human; agent hints marked as hints |
+| 35 | S | Focused where the project asks | Technique column against the project's focus |
 
 ## Test case workbook
 
 | # | M/S | Criterion | How to check |
 | --- | --- | --- | --- |
-| 32 | M | Built by the script from the committed Markdown | The script ran without error; no hand edits |
-| 33 | M | The printed counts match the report's test summary | Same numbers in the README / report |
+| 36 | M | Built by the script from the committed Markdown | The script ran without error; no hand edits |
+| 37 | M | The printed counts match the report's test summary | Same numbers in the README / report |
 
 ## Self-verification checklist (every case, before the human reviews)
 
@@ -98,5 +112,5 @@ The agent goes through it after `check_cases.py` shows 0 errors. A case passes o
 
 | # | M/S | Criterion | How to check |
 | --- | --- | --- | --- |
-| 34 | M | The self-verification ran before the review request | `check_cases.py` output in the reply: 0 errors, every warning fixed or explained; reading checklist done |
+| 38 | M | The self-verification ran before the review request | `check_cases.py` output in the reply: 0 errors, every warning fixed or explained; reading checklist done |
 
