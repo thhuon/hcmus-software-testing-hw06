@@ -48,7 +48,9 @@ AUTH = re.compile(r"^(none|[\w' -]+ token)$", re.I)
 STATUS = re.compile(r"^([1-5]\d\d|[1-5]xx)$")
 MARKERS = ("[ASSUMPTION]", "[NEEDS_CONFIRMATION]", "[BLOCKED]")
 CHECK = r"(body\.\S+ (==|matches) .+|body\.\S+ (exists|absent)|body is (array|object|empty)|header \S+ == .+" \
-        r"|schema: .+|no internal detail)"
+        r"|schema: .+|no internal detail|body(\.\S+)? length (==|>=|<=) \d+" \
+        r"|(every|some|none) body(\.\S+)?\[\*\]\.\S+ (==|contains|matches|>=|<=) .+" \
+        r"|body(\.\S+)? sorted by \S+ (asc|desc))"
 ASSERTION = re.compile(rf"^({CHECK}|read-back: (GET|POST|PUT|PATCH|DELETE) /\S* → {CHECK})$")
 CITATION = re.compile(r"\[[A-Z][A-Z0-9-]*\]|\b[A-Z]{2,}-\d+\b")
 METHOD_PATH = re.compile(r"\b(GET|POST|PUT|PATCH|DELETE)\s+(/[^\s`*)\]]*)")

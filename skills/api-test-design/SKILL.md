@@ -118,7 +118,14 @@ Forms of an assertion (one per line):
 - `header <Name> == <value>`
 - `schema: <response named in the specification>`
 - `no internal detail` (no stack trace, query or file path in the body)
+- `body[.<path>] length == <n>` (also `>=`, `<=`); `length == 0` is an empty result
+- `every body[.<path>][*].<field> <op> <value>`: every item meets it, for example search results. `<op>` is `==`, `contains`, `matches`, `>=` or `<=`
+- `some body[.<path>][*].<field> == <value>`: at least one item, for example the object just created
+- `none body[.<path>][*].<field> == <value>`: no item, for example the object just deleted
+- `body[.<path>] sorted by <field> <asc | desc>`: only where the specification states an order
 - `read-back: <METHOD /path> → <one of the forms above>`
+
+Write list checks (length, order, paging) only for what the specification states. A list endpoint whose order or page size is not specified gets no `sorted by` or exact `length` check beyond what the test data itself fixes.
 
 Values are copied verbatim from the source. Write a `|` inside a cell as `\|`.
 

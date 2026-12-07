@@ -105,7 +105,7 @@ The cases use the fixed case format of api-test-design. Each column maps to one 
 | Request data | `path:` → URL, `query:` → params, `header:` → headers, `body:` → raw JSON body |
 | Preconditions | Setup requests or a folder order from the collection design. A precondition that cannot be set up makes the case `[BLOCKED]` |
 | Expected status | `pm.response.to.have.status(<code>)`, or for a class: `pm.expect(pm.response.code).to.be.within(400, 499)` |
-| Expected assertions | One `pm.test` per line, named `<ID> <the line>`. `read-back:` becomes a following request `<ID> read-back` |
+| Expected assertions | One `pm.test` per line, named `<ID> <the line>`. `read-back:` becomes a following request `<ID> read-back`. List forms: `length` → `pm.expect(list).to.have.lengthOf(n)` (or a comparison); `every` / `some` / `none` → `list.every(…)`, `list.some(…)`, `!list.some(…)` inside one `pm.expect`; `sorted by` → compare each item with the next |
 | Flag | `[BLOCKED]` or `[NEEDS_CONFIRMATION]`: not automated until resolved (listed under "Cases not automated"). `[ASSUMPTION]`: automated, and the test name ends with `(assumption)` |
 
 A line of Expected assertions that does not fit a form of the case format goes back to the audit. It is not guessed into a test.
