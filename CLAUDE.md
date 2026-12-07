@@ -71,6 +71,21 @@ Each step is its own prompt (or several prompts for generation), its own commit,
 - Design in `generator/`: `DESIGN.md` (decisions, inputs / outputs, pseudocode), `pseudocode.md` or `generator.py`, diagram `generator/diagram.png` (+ source file) **drawn by the student**; the agent may describe the components in text only.
 - Optional: implement it as an Agent Skill (`skills/`) and record a demo video (YouTube, unlisted) of it generating tests for one API.
 
+## Skills (`skills/`, student approved the five skills on 07/12/2026)
+
+Generic skills: no homework, course or student names, no slide pages. Values come from this file. Every pipeline step of every pool uses them:
+
+| Step | Skill |
+| --- | --- |
+| OpenAPI audit, generate, audit, extend, Excel workbook | `api-test-design` (its four Generate sub-steps are the AI test generator of brief §7) |
+| Postman collection, requests, review, Newman run and triage, CI, Postman features | `api-test-automation` |
+| Bug report and GitHub issues | `automation-bug-reporting` |
+| Commits | `git-commit-conventions` (this file's message format wins) |
+| Prompt log | `ai-session-logging` |
+
+- `[REF]` in the skills = the lecture (`[SLIDE]`, page map above).
+- Vietnamese reading copies `skills/*/SKILL.vi.md`: local only, deleted once the student approves each skill.
+
 ## Bug reports
 
 - Report `bugs/BUG_REPORT.md`; screenshots `bugs/screenshots/`.
@@ -84,5 +99,5 @@ Each step is its own prompt (or several prompts for generation), its own commit,
 - **Commit message format** (proposed, follows the group README §3 `[<scope>][<step>] <Verb> …`, English, imperative, no full stop): `[A-FR03|B-FR08|C-FR15][generate|audit|extend|execute|bugs] …` per API, `[spec]` for the OpenAPI file and its audit; otherwise `[setup]`, `[postman]`, `[ci]`, `[generator]`, `[skill]`, `[report]`, `[forms]` (AI-02, AI-03, AI-05, prompt log). **No `Co-Authored-By` trailer.** Remote `git@github-home:thhuon/hcmus-software-testing-hw06.git` (SSH alias `github-home`), branch `master`; private while working, public at submission.
 - **The student decides** every audit label, expected result, severity and "why the AI missed it"; agent proposals are marked `(proposed)` (`(đề xuất)` in AI-02). Every number or rule names its source ([API], [SRS], SEC-xx, code line, brief §) or is marked agent judgement.
 - **AI-02 row in the same turn as every artifact** (`AI-02_AI_Audit_Report.md` §3, Vietnamese), committed on its own (`[forms] Add AI-02 row for <artifact>`). Skill changes are `Artifact #Sn`. Small follow-up changes within one step go into that step's existing row.
-- Prompt log: `prompt_log.md`, filled with the `logging-ai-prompts` skill at the end of each work session.
+- Prompt log: `prompt_log.md`, filled with the `ai-session-logging` skill at the end of each work session.
 - Before submission: delete the Vietnamese copies and the course materials from the repo and the zip; export the PDFs (`pdf/`), `git_log.txt`, zip `23120046_HW06_AI_API_<grade>.zip`.
