@@ -1,7 +1,8 @@
 # Pool A – FR-03 Forgot password and reset: cases the AI missed
 
-<!-- Extension step (brief §6.3). At least 5 cases, focused on security and state transitions.
-     "Why the AI missed it": prompt quality / model limitation / characteristic of the API — decided by the student. -->
+<!-- Extend step of api-test-design. The cases and "Why the AI missed it" are the human's.
+     Same fixed case format as the generation file, plus "Why the AI missed it":
+     prompt quality / model limitation / characteristic of the API (brief §6.3), plus one sentence. -->
 
-| ID | Technique | Case | Expected | Why the AI missed it |
-| --- | --- | --- | --- | --- |
+| ID | Endpoint | Category | Technique | Target | Preconditions | Auth | Request data | Expected status | Expected assertions | Source | Flag | Why the AI missed it |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
