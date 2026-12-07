@@ -25,3 +25,33 @@ The code explains behaviour. It never replaces the specification as the expected
 | [GHA] | GitHub Actions documentation: <https://docs.github.com/actions> | Workflow syntax (`on`, `jobs`, `steps`, `if`, `continue-on-error`). `actions/checkout` (`repository`, `ref`, `path`), `actions/setup-node`, `actions/upload-artifact` | api-test-automation |
 | [CODE] | The system under test's source code (paths in `CLAUDE.md`) | Read only from the audit step on: how to reach a state, the cause of a failure. Never the expected result | api-test-design, api-test-automation |
 | [TRACKER] | The project's issue tracker conventions | Title, labels, template, rules for already-reported defects | automation-bug-reporting |
+
+## Source of truth by kind of fact
+
+Each kind of fact has exactly one place it may come from. A fact that this place does not give gets a marker ([shared-rules.md](shared-rules.md) §1); it is never taken from another place.
+
+| Kind of fact | Source of truth | If the source does not give it |
+| --- | --- | --- |
+| Endpoint (method and path) | [SPEC] | No case. `[BLOCKED]` |
+| Request field names, types, example bodies | [SPEC], the endpoint's section | `[NEEDS_CONFIRMATION]`. A case that sends an unknown field on purpose (mass assignment) says so in its Target |
+| Success status | [SPEC] | `2xx` + `[NEEDS_CONFIRMATION]` |
+| Error status | [SPEC] or [REQ] | The source the project names for exact codes, marked `[ASSUMPTION]`. If the project names none: `4xx` + `[NEEDS_CONFIRMATION]` |
+| Response shape | [SPEC] | `[NEEDS_CONFIRMATION] response shape not specified` |
+| Business rules, validation rules, states and transitions | [REQ] | `[NEEDS_CONFIRMATION]` |
+| Security rules | [REQ], the security requirement list | `[NEEDS_CONFIRMATION]` |
+| Test accounts and seed data | The system's documentation, as named in the project | Never invented. `[BLOCKED]` |
+| Test technique and what to assert on | [REF], [ISTQB-FL], [OWASP-API], [RFC9110] | Agent judgement, marked `[ASSUMPTION]` |
+| Targets, deliverables, evidence rules | [PROJECT] | Ask the human |
+| Tool behaviour | The tool's official documentation, and `--help` of the installed version | `Not verified` |
+
+**Never a source of truth for an expected result:**
+
+- the system's code;
+- responses observed from the running system;
+- any AI-written derivative of the specification (an OpenAPI conversion, a summary, a table). Such a file is a reading aid only: every fact in it is cited from [SPEC] or [REQ].
+
+**Conflicts:**
+
+- The project's task description beats the project's `CLAUDE.md`, because `CLAUDE.md` is derived from it.
+- [SPEC] against [REQ] is always `[NEEDS_CONFIRMATION]`. Never pick one silently.
+
