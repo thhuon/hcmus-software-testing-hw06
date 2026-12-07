@@ -3,6 +3,7 @@
 
 Usage:
   python3 newman_results.py <newman report.json> [--id-pattern REGEX] [--id-from request|assertion]
+                            [--console console.log]
 
 Run Newman with the json reporter first, e.g.
   newman run <collection> -e <environment> -r cli,json,htmlextra \
@@ -23,6 +24,10 @@ Result of one request:
   Pass          at least one assertion and none failed
   No assertions the request ran but checked nothing: not a test, fix the request
 A case fails when any of its requests fails. The report is only read; nothing is changed.
+
+--console <file>  the saved CLI output of the same run (console.log of the evidence folder): adds a
+                  "Console line" column with the line where each case's first request starts, so a
+                  reader can jump to the raw output of that case.
 """
 import argparse
 import json
@@ -41,6 +46,7 @@ def main():
     ap.add_argument("report")
     ap.add_argument("--id-pattern", default=r"^\s*([A-Za-z]+-[A-Za-z]*\d+)\b")
     ap.add_argument("--id-from", choices=["request", "assertion"], default="request")
+    ap.add_argument("--console", help="CLI output of the same run, for the Console line column")
     a = ap.parse_args()
     pattern = re.compile(a.id_pattern)
 
@@ -100,8 +106,19 @@ def main():
           f"{stats['iterations']['total']} iteration(s), {stats['requests']['total']} request(s), "
           f"{stats['assertions']['total']} assertion(s), {stats['assertions']['failed']} failed.\n")
 
-    print("| Case ID | Requests | Status codes | Assertions failed / total | Result | First failure |")
-    print("| --- | --- | --- | ---: | --- | --- |")
+    console = open(a.console, encoding="utf-8", errors="replace").read().splitlines() if a.console else None
+
+    def console_line(names):
+        # the cli reporter starts each request with a line "→ <request name>"
+        for n in names:
+            for i, line in enumerate(console):
+                if line.strip().lstrip("→").strip() == n:
+                    return str(i + 1)
+        return "not found"
+
+    extra = " Console line |" if console else ""
+    print("| Case ID | Requests | Status codes | Assertions failed / total | Result | First failure |" + extra)
+    print("| --- | --- | --- | ---: | --- | --- |" + (" ---: |" if console else ""))
     tally = {"Pass": 0, "Fail": 0, "No assertions": 0}
     for cid, exs in cases.items():
         results = {x["result"] for x in exs}
@@ -113,7 +130,8 @@ def main():
         req = "<br>".join(cell(n) for n in names) + (f" ({iters} iterations)" if iters > 1 else "")
         first = next((x["first"] for x in exs if x["first"]), "")
         print(f"| {cid} | {req} | {', '.join(codes)} | {sum(x['failed'] for x in exs)} / "
-              f"{sum(x['total'] for x in exs)} | {res} | {cell(first)} |")
+              f"{sum(x['total'] for x in exs)} | {res} | {cell(first)} |"
+              + (f" {console_line(list(names))} |" if console else ""))
 
     print(f"\nCases: {len(cases)} executed, {tally['Pass']} passed, {tally['Fail']} failed, "
           f"{tally['No assertions']} without assertions.")

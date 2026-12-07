@@ -110,28 +110,43 @@ Review in a separate prompt, with findings first, then fixes as their own commit
 
 ## Run and triage
 
-1. **Start the system as the project says.** If a start reseeds the data, restart it before each official run. Stop only the process you started (by its PID).
-2. **Run Newman** [NEWMAN]:
+Follow [../shared-rules.md](../shared-rules.md) §2 (real runs and their evidence) for every run, including runs made only to review the requests.
+
+1. **Run plan** in the reply: the command, the system commit and base URL, who runs it, the pre-checks and the evidence folder.
+   - Pre-checks: `newman --version`, and the system answers (for example `curl -s -o /dev/null -w "%{http_code}" <base URL><path>`).
+   - If the project requires the human's own run, or the agent cannot run it, stop with `[BLOCKED] run – <reason>` and give the human the full command below.
+2. **Start the system as the project says.**
+   - If a start reseeds the data, restart it before each official run.
+   - Stop only the process you started (by its PID).
+3. **Run Newman through the evidence wrapper** [NEWMAN], with the reports written into the evidence folder:
 
    ```bash
-   newman run <collection> -e <environment> [--folder <folder>]… [-d <data file>] \
-     -r cli,json,htmlextra \
-     --reporter-json-export <reports>/<run>.json --reporter-htmlextra-export <reports>/<run>.html
+   <skills>/scripts/run_with_evidence.sh <evidence folder>/<YYYYMMDD-HHMM>_<scope> --run-by <agent|human> \
+     --info "base URL=<url>" --info "system commit=<hash>" --version-cmd "npx newman --version" -- \
+     npx newman run <collection> -e <environment> [--folder <folder>]… [-d <data file>] \
+       -r cli,json,htmlextra \
+       --reporter-json-export <evidence folder>/<run>/report.json \
+       --reporter-htmlextra-export <evidence folder>/<run>/report.html
    ```
 
-   Check the installed flags with `newman run --help`. The exit code is non-zero when an assertion fails.
-3. **Results table:**
+   - Check the installed flags with `newman run --help`.
+   - The exit code is non-zero when an assertion fails. That is a result, not a reason to stop collecting evidence.
+4. **Results table:**
 
    ```bash
-   python3 <skill-dir>/scripts/newman_results.py <reports>/<run>.json [--id-from assertion]
+   python3 <skill-dir>/scripts/newman_results.py <run>/report.json --console <run>/console.log [--id-from assertion] > <run>/results.md
    ```
 
-   It prints one row per case (requests, status codes, failed / total assertions, result, first failure) and the counts. Copy it into the API's execution file ([templates/execution.md](templates/execution.md)). Never type a result by hand. A case "without assertions" is a defect of the request: fix it.
-4. **Triage every failed case** and record the proposed verdict:
+   - The table has one row per case: the requests, the status codes, failed / total assertions, the result, the first failure, and the `console.log` line where the case starts. The counts follow the table.
+   - Add the summary to the run's `README.md` (shared rules §2): counts, failures first, cases not run, anything not verified.
+   - Copy the table into the API's execution file ([templates/execution.md](templates/execution.md)), with a link to the evidence folder.
+   - Never type a result by hand.
+   - A case "without assertions" is a defect of the request: fix it.
+5. **Triage every failed case** and record the proposed verdict. Cite the evidence line it rests on.
    - **Product defect:** the system breaks a requirement. It goes to automation-bug-reporting.
-   - **Test defect:** a wrong request or assertion. Fix it and rerun.
-   - **Environment:** the system was not started or not reset. Fix it and rerun.
-   - **Spec gap:** the expected result has no source. Back to the audit.
+   - **Test defect:** a wrong request or assertion. Fix it and rerun into a new evidence folder.
+   - **Environment:** the system was not started or not reset. Fix it and rerun into a new evidence folder.
+   - **Spec gap:** the expected result has no source, or rests on an `[ASSUMPTION]`. Back to the audit.
 
    The verdict is the human's. The code may be read here to explain a failure, never to change the expected result.
 
@@ -184,5 +199,6 @@ List the tool features the suite really uses, each with its evidence: a file, a 
 | "The case fails, relax the assertion" | A failing case is a finding. Triage it; never weaken it to get green. |
 | "Mark the case passed, the response looked right" | Only the Newman report says passed. No report, no result. |
 | "Edit the HTML report to remove the setup noise" | Reports are never edited. Filter with `--folder` and run again. |
+| "The run is blocked, write the expected outcome for now" | Raise `[BLOCKED] run` in the same reply and give the human the command. No result without a run. |
 | "Generate the console screenshot / the run output for the human" | Evidence the project marks as the tester's own comes from the tester's run. |
 | "List every Postman feature, the grader will not check" | Only features with evidence. |

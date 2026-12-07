@@ -7,8 +7,8 @@
 | --- | --- |
 | Collection folder | <folder> |
 | Newman command | `<command>` |
-| Run | <date and time>, commit `<hash>`, system restarted before the run: <yes / no> |
-| Reports | <html path> · <json path> |
+| Run | <date and time>, run by <agent / human>, system commit `<hash>`, restarted before the run: <yes / no> |
+| Evidence folder | <path> (README.md index, command, environment, console.log, report.json, report.html, results.md) |
 | Cases executed / passed / failed | 0 / 0 / 0 |
 
 ## 1. Results
@@ -23,5 +23,5 @@
 
 ## 3. Failure triage
 
-| ID | First failure | Verdict (proposed) | Reason | Action |
-| --- | --- | --- | --- | --- |
+| ID | First failure | Evidence (file, line) | Verdict (proposed) | Reason | Action |
+| --- | --- | --- | --- | --- | --- |

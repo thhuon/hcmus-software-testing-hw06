@@ -62,6 +62,8 @@ Take these from the project's `CLAUDE.md` or its task description:
      - the failed assertion's expected and received values from the Newman report;
      - a screenshot of the report or of the response, taken from the run. A `curl` command that reproduces the call may be added. It is optional.
 
+   All of these come from the run's evidence folder ([../shared-rules.md](../shared-rules.md) §2). Cite the file and line, for example `console.log` line 12 or `report.json`. If a piece is missing from the evidence, raise `[NEEDS_CONFIRMATION]` and do not rebuild it.
+
    Copy the screenshot to `bugs/screenshots/<case ID>[_<browser>].png`.
 2. **Match.** Search the earlier bug report and the tracker:
 
@@ -89,7 +91,7 @@ Take these from the project's `CLAUDE.md` or its task description:
 - **Where:** <browsers with ✗ / ✓> or <base URL, system commit>
 - **Request:** `<METHOD> <path>` · body `<body, secrets masked>`            (API tests)
 - **Assertion:** expected `<value quoted from the requirement>` – received `<value>`
-- **Report:** `<report path>` (run <ISO timestamp>, commit `<hash>`)
+- **Evidence:** `<evidence folder>` (run <ISO timestamp>, run by <agent / human>, system commit `<hash>`; `console.log` line <n>)
 - **Difference from this issue:** <none – same behaviour | what differs>
 - **Screenshot:** <image>
 
