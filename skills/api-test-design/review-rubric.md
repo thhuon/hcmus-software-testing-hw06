@@ -76,3 +76,27 @@ Sources: [SPEC], [REQ], [PROJECT], [ISTQB-FL], [OWASP-API], [RFC9110], [OAS].
 | --- | --- | --- | --- |
 | 32 | M | Built by the script from the committed Markdown | The script ran without error; no hand edits |
 | 33 | M | The printed counts match the report's test summary | Same numbers in the README / report |
+
+## Self-verification checklist (every case, before the human reviews)
+
+The agent goes through it after `check_cases.py` shows 0 errors. A case passes only when every row holds.
+
+| # | Check | Fails when |
+| --- | --- | --- |
+| 1 | Precondition | The state or test data needed is not named, or shared data the case changes is not named |
+| 2 | Input | Request data is not concrete enough to send as written: a placeholder with no rule for filling it, or "some invalid value" |
+| 3 | Expected status | The code has no source and no marker, or 401 and 403 are swapped |
+| 4 | Expected assertions | Only a status, or a check that cannot fail (`body exists`), or no read-back after a state change |
+| 5 | One fault | A negative case has more than one invalid input |
+| 6 | Matches the specification | A field name, type or response shape differs from the endpoint's section of the specification |
+| 7 | Not a meaningless duplicate | Another case has the same equivalence class and the same expected result |
+| 8 | Category and technique | They do not match what the case does |
+| 9 | Source | The citation does not support the expected value when the cited place is opened |
+| 10 | Marker | A value rests on an inference but carries no `[ASSUMPTION]`, `[NEEDS_CONFIRMATION]` or `[BLOCKED]` |
+
+## Self-verification of the step
+
+| # | M/S | Criterion | How to check |
+| --- | --- | --- | --- |
+| 34 | M | The self-verification ran before the review request | `check_cases.py` output in the reply: 0 errors, every warning fixed or explained; reading checklist done |
+

@@ -203,6 +203,36 @@ End the generation file with two coverage tables.
 - every row of the model has at least one case, or a reason why it has none;
 - the number of cases is compared with the project's target.
 
+## Self-verification before review
+
+Before a reply asks the human to review cases, run this check. It applies after every Generate sub-step, after the audit corrections and after the Extend step.
+
+1. **Mechanical check.** Run the script and keep its output for the reply:
+
+   ```bash
+   python3 <skill-dir>/scripts/check_cases.py <api folder> --spec <specification file> [--generated-only]
+   ```
+
+   - Use `--generated-only` during Generate. Use the default (final cases) after the audit and the Extend step.
+   - It checks every case against the fixed format, and against the specification itself:
+     - the endpoint exists as written;
+     - the status codes stated for that endpoint;
+     - the body field names;
+     - sources and markers;
+     - duplicates;
+     - the coverage checklist of every endpoint.
+   - **Errors:** fix them all. A fix that needs a fact the sources do not give becomes a marker, not a guess.
+   - **Warnings:** fix each one, or write one line on why it is right (for example "unknown field on purpose: mass assignment").
+2. **Reading check.** The script cannot judge meaning. Go through the self-verification checklist in [review-rubric.md](review-rubric.md) for every case. Fix what fails.
+3. **Report in the reply:**
+   - the script's counts (errors, warnings);
+   - the warnings kept, each with its reason;
+   - the open markers;
+   - the coverage matrix;
+   - the checklist items that failed and how they were fixed.
+
+The human is asked to review only after the script shows 0 errors.
+
 ## Audit
 
 Every AI case gets one row in the audit file ([templates/audit.md](templates/audit.md)), with the columns `ID | Label | Reason | Correction`.
@@ -284,5 +314,6 @@ python3 <skill-dir>/scripts/build_test_cases_xlsx.py --api "<sheet name>=<api fo
 | "200 is enough for a happy path" | Body values and the read-back are part of the expected result. |
 | "Add an upper length limit, every API has one" | Only limits the test basis states. Ask instead. |
 | "I can write the missing cases myself" | Added cases and "why the AI missed it" are the human's work. List holes as hints only. |
+| "The script passed, so the cases are right" | The script checks form and traceability. Meaning (is this the right expected result?) is the reading check and the human's review. |
 | "One prompt for all four sub-steps saves time" | Each sub-step is reviewed before the next. One prompt hides which technique produced which case. |
 | "The target count is not reached, pad with near-duplicates" | A duplicate is INVALID in the audit. Coverage of the model counts, not rows. |
