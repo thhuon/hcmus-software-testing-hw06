@@ -16,6 +16,7 @@ info:
     - `x-source`: the line of [API] / [SRS] an element comes from
     - `x-assumption`: a value [API] / [SRS] do not state, with the reason it was chosen
     - `x-spec-gap`: something a test needs that [API] / [SRS] leave open
+    - `x-risk`: behaviour the spec allows that a security requirement (SEC-xx) flags as a risk
 servers:
   - url: http://localhost:3000
     description: Local EShop backend ([API] "Base URL")
