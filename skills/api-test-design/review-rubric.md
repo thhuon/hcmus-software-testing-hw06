@@ -29,7 +29,7 @@ Sources: [SPEC], [REQ], [PROJECT], [ISTQB-FL], [OWASP-API], [RFC9110], [OAS].
 | # | M/S | Criterion | How to check |
 | --- | --- | --- | --- |
 | 11 | M | Every input has a class table | Columns input, class, valid?, representative, source |
-| 12 | M | Boundaries only where the test basis states a limit | Every boundary value cites its source; no invented limits |
+| 12 | M | Boundaries only where the test basis states a limit, by type | Every boundary value cites its source; no invented limits; string limits are tested on length (min−1 / min / max / max+1), with the length unit stated or marked |
 | 13 | M | No cases in this sub-step; the human reviewed the class table before any case | Generation file §1.2 only |
 
 ## Generate: domain cases

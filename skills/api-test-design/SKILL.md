@@ -158,6 +158,18 @@ For every input of the reviewed model, find the valid and invalid equivalence cl
 - Presence and type classes, where the input exists: missing, `null`, wrong type, empty string.
 - **Only boundaries the test basis states are boundaries.** A range with no stated limit gets no invented limit. An "upper bound" question goes to the open questions.
 
+**Boundaries by type.** Boundary value analysis applies to ordered partitions [ISTQB-FL] §4.2.2. For a string, the ordered attribute is its **length**, not its content. Use this table only where the test basis states the limit:
+
+| Type | Boundary values (2-value; 3-value where the project asks) | Classes to consider as well |
+| --- | --- | --- |
+| String | Length: min−1, min / max, max+1 (3-value adds min+1 and max−1) | Empty string; whitespace only; multi-byte characters (for example letters with diacritics) at the maximum length |
+| Number | min−1, min / max, max+1 in the stated step (1 for integers; the stated precision for decimals) | 0, a negative value, a decimal where an integer is stated, a numeric string |
+| Date and time | One unit (the stated precision) before and after each stated limit (an expiry date, a time window) | Wrong format, a date that does not exist, a time zone where one is stated |
+| Array | 0, 1 item; max, max+1 where a maximum is stated | Wrong item type |
+
+- **String length unit.** Count in characters unless the test basis says bytes. If the unit matters (multi-byte input) and the test basis does not say, write `[NEEDS_CONFIRMATION] length unit: characters or bytes`.
+- **The classes in the last column** are written only where the input takes them. An unstated rule, such as whether spaces are trimmed, is an open question with its marker; it is not an expected result.
+
 ### Domain cases
 
 Write the cases from the reviewed class table, batch by batch:
