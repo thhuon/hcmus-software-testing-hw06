@@ -77,6 +77,7 @@ The agent must pause and hand control back to the user at the following checkpoi
 * **After initial modeling / partitioning** (before generating bulk test cases), to confirm input understanding, state models, scope, and open questions.
 * **Whenever human decisions are required:** specification gaps, conflicting documents, design trade-offs, or label/decision confirmations.
 * **At human-owned workflow stages** (such as auditing generated cases or authoring missed extension cases).
+* **At every pause point of the end-to-end flow** (Section 8), including the review of run results and triage before any bug report is written, and the review of every drafted document.
 * **When a blocking condition occurs** that prevents reliable progression without user input.
 
 ### 5.2. Handoff Presentation
@@ -88,9 +89,96 @@ The agent must pause and hand control back to the user at the following checkpoi
 
 ## 6. Startup Sequence for a New Task
 
-When assigned to orchestrate test case design for a new API or functional pool, execute in order:
+When assigned to orchestrate test case design (or the whole flow of Section 8) for a new API or functional pool, execute in order:
 
 1. **Load Configuration and Rules:** Read the project instructions, shared skill rules, and primary skill documentation to determine file paths, ID conventions, batch thresholds, validation commands, and response formatting rules.
 2. **Establish Scope and Sources:** Identify the target API/endpoints, permitted test basis documents, and source-access boundaries for each phase.
 3. **Execute Initial Step:** Run the first step in sequence, capturing all open questions and missing information explicitly.
 4. **Pause at Checkpoint:** Stop at the designated checkpoint and report clearly for user approval before advancing to bulk generation.
+5. **Continue Phase by Phase:** After each approval, run the next phase of Section 8 up to its next pause point. Never run two phases in one step, and never skip a pause point.
+
+---
+
+## 7. Orchestrator Review of Sub-agent Output
+
+A sub-agent reviews its own output first (the project's validation tool and the skill's reading checklist). The orchestrator then reviews that output **before** it is committed or shown to the human. This review is an AI review: it never replaces the human's audit and never confirms a label or a decision.
+
+1. **Do not trust the report; re-check it:**
+   * Re-run the project's validation tool on the same files, and compare its numbers with the sub-agent's report. A mismatch is a defect of the run.
+   * Check the scope: the change touches only the assigned section, batch or ID range.
+   * Check the access: the sub-agent's tool calls, from its run record, opened only the files permitted for the phase.
+2. **Check the facts against the sources:**
+   * Open the cited location of every citation that sets an expected status, an expected body check or a business rule.
+   * Open at least one citation per table for the other facts.
+   * A citation that does not support its fact is a finding.
+3. **Check the meaning:** apply the skill's reading checklist and rubric to every item of the batch. Look for:
+   * cases the sub-agent marked as passing but whose expected result is not supported;
+   * duplicates across batches;
+   * classes or checklist items left without a case.
+4. **Record the findings** in a table (`Item | Finding | Evidence | Action`), kept in the reply and in the run record. An action is one of:
+   * returned to a sub-agent with the same scope;
+   * fixed by the orchestrator in the uncommitted draft;
+   * turned into a marker for the human.
+5. **Respect the limits:** these fix rounds count toward the project's retry limit (Section 4.2). What is still open after it goes to the human as a marker.
+6. **Then follow the project's order:** validation log, commit, lock. A finding about an output that is already committed is never fixed in place: it goes into the place the project uses for revisions (for example the audit file).
+
+---
+
+## 8. End-to-End Flow: From Design to Test Run
+
+The orchestrator runs the whole flow for each API or pool, one phase at a time.
+
+* **Who executes:** sub-agents do the execution. Each run has a brief and a run record, kept as the project's logging rules say.
+* **Orchestrator review:** after every phase or batch that produces an artifact (Section 7).
+* **"Pause":** stop and hand over (Section 5.2).
+
+| # | Phase | Executed by | Orchestrator review | Human checkpoint |
+| ---: | --- | --- | --- | --- |
+| 1 | Contract conversion (optional) | Sub-agent | Yes | **Pause:** element labels |
+| 2 | Generate: input and output model | Sub-agent | Yes | **Pause:** model, scope, open questions |
+| 3 | Generate: equivalence classes and boundaries | Sub-agent | Yes | **Pause:** class table |
+| 4 | Generate: case sub-steps (domain cases, state transitions, security, schema and errors), batch by batch | One sub-agent per batch | Yes, per batch | **Pause** when all case sub-steps are done, or earlier on a `[BLOCKED]` item |
+| 5 | Audit: proposed labels, reasons, corrections, spec-gap decisions | Sub-agent or orchestrator (proposals only) | Yes | **Pause:** the human confirms labels and decisions |
+| 6 | Extend: cases the AI missed | The human authors or picks the cases; the agent gives coverage hints, formats and validates | Format and traceability only | **Pause:** human-owned |
+| 7 | Test case workbook | Script | Counts match the validation logs | – |
+| 8 | Automation design (collection, variables, test data, reset strategy) | Sub-agent | Yes | **Pause:** test data and reset strategy |
+| 9 | Automated requests, folder by folder | One sub-agent per folder or batch | Yes, with the skill's request review | – |
+| 10 | Runs: pre-runs by the agent; official runs as the project's evidence rules say | Agent, or the human where the project requires it | Evidence folder complete and consistent | **Pause** if the human must run |
+| 11 | Results and failure triage (proposed verdicts) | Script for results; orchestrator for proposed verdicts | Every verdict cites an evidence line | **Pause:** the human confirms verdicts |
+| 12 | CI pipeline and its sample runs | Sub-agent drafts the workflow; real runs | Evidence and links | **Pause:** treatment of known-defect cases; the human's screenshots |
+| 13 | Documents (Section 9) | Agent drafts | Numbers match the evidence and scripts | **Pause:** the human reviews each document |
+| 14 | Bug reporting (Section 10) | Agent drafts | Match check against the tracker | **Pause:** the human approves each tracker action |
+
+Rules of the flow:
+
+* A phase starts only from the committed, human-reviewed output of the phases it depends on.
+* The test run (phases 10–11) comes before any bug report. Bug reporting is the last phase.
+* When a later phase finds a defect in an earlier, locked output, the fix follows the project's revision rules (for example an audit correction). The earlier phase is not re-run silently.
+
+---
+
+## 9. Documents: the Agent Drafts, the Human Reviews
+
+1. **The agent drafts every document the project requires**, so the human does not write them by hand. This includes:
+   * reports and test summaries, run evidence indexes and the CI report;
+   * the list of tool features used;
+   * AI audit log rows and the prompt log;
+   * the bug report.
+2. **Numbers in a document** come only from the validation logs, the run evidence and the project's scripts. Each number names its source.
+3. **The human reviews every document.** The human's corrections are their own commits.
+4. **Human-owned content is the exception.** It is the content the project's instructions mark as the human's own work or own evidence: decisions and labels, cases the human must author, text written in the human's own voice, the human's own run output and screenshots, diagrams the human must draw.
+   * The agent does not write such content as final.
+   * The agent prepares the frame (templates, commands, hints, the list of open items), then collects, names and indexes what the human provides.
+   * The project lists these items. When the project does not say whether an item is human-owned, raise it as needing confirmation.
+
+---
+
+## 10. Bug Reporting (Final Phase)
+
+1. **Start** only after the human has confirmed the triage verdicts of phase 11. Only confirmed product defects are reported.
+2. **Draft** each bug entry and its tracker text with the project's bug-reporting skill.
+   * Every fact of the entry comes from the run's evidence folder.
+   * A missing piece of evidence is raised, never rebuilt.
+3. **Send** each tracker action (a new issue or a comment) only after the human approves its exact text.
+4. **Write back** the issue links into the bug report and the triage table, then hand the report over for the human's review (Section 9).
+
