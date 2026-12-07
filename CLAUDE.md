@@ -26,7 +26,7 @@ Skills are generic (one per testing topic). Every value that belongs to this hom
 
 ## Selected APIs (brief §5)
 
-One API per pool (A, B, C), not the same set of three as another group member. **Chosen by the student on 06/12/2026** in the group sheet `HW06_Chon_feature_Nhom.xlsx` (2 CSV exports in the repo; group rule: one person per FR). Checked against the brief (`PLAN.md` §1): right pools, endpoints in [API], set differs from the other members, all four test groups of §6.1 coverable. FR-08 kept although its state transitions are moderate (student 06/12).
+One API per pool (A, B, C), not the same set of three as another group member. **Chosen by the student on 06/12/2026** in the group sheet `HW06_Chon_feature_Nhom.xlsx` (group rule: one person per FR; the sheet's CSV exports were removed from the repo on 07/12/2026 once the choice was final; other members then: Ngọc FR-01 / FR-07 / FR-18, An not chosen yet). Checked against the brief (`PLAN.md` §1): right pools, endpoints in [API], set differs from the other members, all four test groups of §6.1 coverable. FR-08 kept although its state transitions are moderate (student 06/12).
 
 | Pool | Feature (FR) | Endpoint(s) | Folder |
 | --- | --- | --- | --- |
