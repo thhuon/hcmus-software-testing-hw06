@@ -60,6 +60,15 @@ Open questions (each with its marker):
 
 ## 5. Coverage
 
+### 5.1 Checklist per endpoint
+
+Every endpoint × every checklist item of the skill: case IDs, `N/A – <reason and source>`, or a marker.
+
+| Endpoint | Category | Checklist item | Cases | Not applicable / marker |
+| --- | --- | --- | --- | --- |
+
+### 5.2 Model coverage
+
 | Input / rule / transition / requirement | Cases |
 | --- | --- |
 

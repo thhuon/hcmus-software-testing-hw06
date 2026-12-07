@@ -178,10 +178,30 @@ Write cases per endpoint. Each case cites the project's security requirement ID 
   - The error body contains no stack trace and no internal detail ([OWASP-API] API8).
 - **Repeated calls:** only where the test basis states a rule (an idempotency key, "no duplicate order"). [RFC9110] §9.2.2 defines idempotent methods; it does not make POST idempotent.
 
-End the generation file with the **coverage table** (`Input / rule / transition / requirement | Cases`):
+### Coverage checklist per endpoint
+
+End the generation file with two coverage tables.
+
+**1. The checklist** (`Endpoint | Category | Checklist item | Cases | Not applicable / marker`). Every endpoint under test gets every item below, each with one of three answers:
+
+- the IDs of its cases;
+- `N/A – <reason, with the source that shows it does not apply>`, for example "public endpoint, [SPEC] §1.3 gives no auth header";
+- a marker from [../shared-rules.md](../shared-rules.md) §1.
+
+| Category | Checklist items |
+| --- | --- |
+| Happy path | A valid request with every required input · each documented success response · the read-back of each side effect (state-changing endpoints) |
+| Validation & bad input | A missing required field (each one) · a wrong type · below and above each stated boundary · an empty string · special characters and injection strings · `null` · an unknown or extra field |
+| AuthN / AuthZ | No token · an expired token · a malformed or forged token · a valid token of the wrong role (function level) · another user's object (object level) · fields the client must not set (property level) |
+| State & data errors | Resource not found · conflict or duplicate · a call in a state where it must be refused (invalid transition) · a repeated call, only where the test basis states a rule · failure of a dependency, only where the test environment can cause it |
+
+- **Status codes follow the source rules** of [Case format](#case-format-fixed) and [../shared-rules.md](../shared-rules.md) §1. For example, "resource not found" is a 404 only where a source gives 404. Otherwise the case expects `4xx` and carries its marker.
+- **Do not write a case just to fill a cell.** An item that does not apply is `N/A` with its source. That is a complete answer.
+
+**2. Model coverage** (`Input / rule / transition / requirement | Cases`):
 
 - every row of the model has at least one case, or a reason why it has none;
-- the count of cases is set against the project's target.
+- the number of cases is compared with the project's target.
 
 ## Audit
 
