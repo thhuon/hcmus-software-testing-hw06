@@ -27872,6 +27872,130 @@
           ]
         },
         {
+          "name": "FR-15 POST rejections (data-driven)",
+          "description": "Order 10 (COLLECTION_DESIGN.md §10.1, §10.4 D1): one POST per data row of postman/data/fr15_post_rejections.json (C-002..C-006, C-009, C-013, C-014, C-016..C-025, C-034, C-088..C-092, C-115..C-117, C-127, C-130: 29 rows), then the full-list read-back. Run only with -d and --folder \"FR-15 Setup\". Every test name starts with the row's caseId (newman_results.py --id-from assertion).",
+          "item": [
+            {
+              "name": "FR-15 POST rejections case request",
+              "event": [
+                {
+                  "listen": "prerequest",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "['cSetupId', 'cSetup2Id', 'cNewId', 'cLongName'].forEach(k => pm.collectionVariables.unset(k)); // no stale values from the previous case (COLLECTION_DESIGN.md §10.2)",
+                      "const caseId = pm.iterationData.get('caseId');",
+                      "// body of the row: the template with its markers replaced (COLLECTION_DESIGN.md §10.4 D1, §10.5 placeholders)",
+                      "// <NAME_256>: p = 'HW06-C <ID> ' + cRunId + ' ', padded with 'x' to 256 characters (C-009 Request data; §10.5 name rule)",
+                      "const runId = String(pm.collectionVariables.get('cRunId') || '');",
+                      "const p = 'HW06-C ' + caseId + ' ' + runId + ' ';",
+                      "const name256 = p + 'x'.repeat(Math.max(0, 256 - p.length));",
+                      "const values = { '<RUN_ID>': runId, '<CATEGORY_ID>': String(pm.collectionVariables.get('cCategoryId') || ''), '<CATEGORY_NOT_IN_LIST>': String(pm.collectionVariables.get('cCategoryNotInList') || ''), '<NAME_256>': name256 };",
+                      "const tpl = String(pm.iterationData.get('body'));",
+                      "const used = Object.keys(values).filter(m => tpl.includes(m));",
+                      "const cBody = Object.keys(values).reduce((s, m) => s.split(m).join(values[m]), tpl);",
+                      "pm.variables.set('cBody', cBody);",
+                      "// precondition: every marker of the row got a value, none is left in the body, and the <NAME_256> rule gives 256 characters",
+                      "pm.test(caseId + ' precondition: body markers resolved (' + (used.join(', ') || 'none') + '), <NAME_256> rule gives 256 characters', () => {",
+                      "  used.forEach(m => pm.expect(values[m], m + ' value').to.not.be.empty);",
+                      "  pm.expect(/<(RUN_ID|CATEGORY_ID|CATEGORY_NOT_IN_LIST|NAME_256)>/.test(cBody), 'marker left in the body').to.eql(false);",
+                      "  pm.expect([...name256].length).to.eql(256);",
+                      "});",
+                      "// Authorization from the auth column (COLLECTION_DESIGN.md §10.5); none: no Authorization header at all",
+                      "const tokenVar = { admin: 'cAdminToken', user: 'cUserToken', malformed: 'cMalformedToken', forged: 'cForgedToken', expired: 'cExpiredToken', none: null };",
+                      "const auth = pm.iterationData.get('auth');",
+                      "if (!(auth in tokenVar)) { throw new Error(caseId + ': unknown auth value \"' + auth + '\" in the data row'); }",
+                      "if (tokenVar[auth] !== null) { pm.request.headers.upsert({ key: 'Authorization', value: 'Bearer ' + pm.collectionVariables.get(tokenVar[auth]) }); }",
+                      "console.log(caseId, pm.iterationData.get('title'), '| auth:', auth, '| body:', cBody);"
+                    ]
+                  }
+                },
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "const caseId = pm.iterationData.get('caseId');",
+                      "const expectedStatus = Number(pm.iterationData.get('expectedStatus'));",
+                      "const statusName = caseId + ' status ' + expectedStatus + (pm.iterationData.get('statusAssumption') === true ? ' (assumption)' : '');",
+                      "// precondition: the credential sent is the one of the auth column (an empty token would test the malformed class instead)",
+                      "const authSent = pm.request.headers.get('Authorization');",
+                      "const tokenVars = { admin: 'cAdminToken', user: 'cUserToken', malformed: 'cMalformedToken', forged: 'cForgedToken', expired: 'cExpiredToken' };",
+                      "const auth = pm.iterationData.get('auth');",
+                      "pm.test(caseId + ' precondition: Authorization sent as the auth column says (' + auth + ')', () => {",
+                      "  const token = auth === 'none' ? null : pm.collectionVariables.get(tokenVars[auth]);",
+                      "  pm.expect(auth === 'none' || (typeof token === 'string' && token.length > 0), 'token variable of the auth column is set').to.eql(true);",
+                      "  pm.expect(authSent, 'Authorization header sent').to.eql(auth === 'none' ? undefined : 'Bearer ' + token);",
+                      "});",
+                      "pm.test(statusName, () => pm.response.to.have.status(expectedStatus));",
+                      "const patterns = {",
+                      "  'stack-frame line': /\\bat\\s+(?:\\S+\\s+\\()?\\/?[^\\s()]+:\\d+:\\d+/,",
+                      "  'node_modules': /node_modules/,",
+                      "  'absolute file path': /(?:^|[\\s\"'(=])(?:\\/(?:home|usr|var|opt|root|tmp|srv|app|Users)\\/[^\\s\"'<>]+|\\/(?:[\\w.-]+\\/)+[\\w.-]+\\.(?:js|mjs|cjs|ts|json|sqlite|db)\\b|[A-Za-z]:\\\\[^\\s\"'<>]+)/,",
+                      "  'SQLite name': /sqlite/i,",
+                      "  'SQL statement': /\\b(SELECT|INSERT|UPDATE|DELETE)\\b[\\s\\S]{0,200}\\b(FROM|INTO|SET|WHERE)\\b/i,",
+                      "  'Error: followed by a stack': /Error:[^\\n]*(?:\\n|<br\\s*\\/?>)\\s*(?:&nbsp;|\\s)*at\\s/",
+                      "};",
+                      "const found = Object.keys(patterns).filter((name) => patterns[name].test(pm.response.text()));",
+                      "pm.test(caseId + ' no internal detail', () => {",
+                      "  pm.expect(found, 'internal detail patterns found').to.eql([]);",
+                      "});"
+                    ]
+                  }
+                }
+              ],
+              "request": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "url": "{{baseUrl}}/api/products",
+                "body": {
+                  "mode": "raw",
+                  "raw": "{{cBody}}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                },
+                "description": "POST rejection of ## 0 (apis/pool-c/01_generation.md): body = the row's template with <RUN_ID>, <CATEGORY_ID>, <CATEGORY_NOT_IN_LIST>, <NAME_256> replaced, sent as raw text (C-115 invalid JSON, C-116 array, C-117 double-encoded string: pre-run P2, P7). Authorization from the auth column (COLLECTION_DESIGN.md §10.5)."
+              }
+            },
+            {
+              "name": "FR-15 POST rejections read-back",
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "const caseId = pm.iterationData.get('caseId');",
+                      "let body; try { body = pm.response.json(); } catch (e) { body = null; }",
+                      "const runId = pm.collectionVariables.get('cRunId');",
+                      "const tpl = String(pm.iterationData.get('readBackDescription'));",
+                      "const description = tpl.split('<RUN_ID>').join(runId);",
+                      "pm.test(caseId + ' read-back: GET /api/products → none body[*].description == \"' + tpl.split('<RUN_ID>').join('<run id>') + '\" (assumption)', () => {",
+                      "  pm.expect(body).to.be.an('array');",
+                      "  pm.expect(body.some(p => p !== null && typeof p === 'object' && p[\"description\"] === description), 'some item has description === sent').to.eql(false);",
+                      "});"
+                    ]
+                  }
+                }
+              ],
+              "request": {
+                "method": "GET",
+                "header": [],
+                "url": "{{baseUrl}}/api/products",
+                "description": "Read-back of the row: GET /api/products (full list), no token (decision §1.1 Q18, Q21): no product holds the description sent."
+              }
+            }
+          ]
+        },
+        {
           "name": "FR-15 DELETE rejections (data-driven)",
           "description": "Order 12 (COLLECTION_DESIGN.md §10.1, §10.4 D3): one DELETE per data row of postman/data/fr15_delete_rejections.json (C-077..C-080, C-098..C-102). Run only with -d and --folder \"FR-15 Setup\". Every test name starts with the row's caseId (newman_results.py --id-from assertion).",
           "item": [
