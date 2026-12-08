@@ -1606,7 +1606,7 @@ Tiếp theo là rubric và các template của `api-testing`.
 ## Prompt020 – Claude Code (claude-opus-5-5)
 
 - **Prompt sent:** 02:35 08/12/2026
-- **Output received:** 02:41 08/12/2026 (UNFINISHED – run the skill again after this turn to complete)
+- **Output received:** 02:48 08/12/2026
 - **Task / step:** Skills – apply the review fixes; prompt log; start pool A
 - **Purpose:** Apply the approved fixes (batch limit, review stops, committed self-check logs), log the prompts
 - **Prompt (verbatim):**
@@ -1657,8 +1657,2771 @@ Bash Preview and append prompt log entries from this session
 Bash Check existing prompt log entries before this write
 Bash Inspect pre-existing Prompt001 and Prompt002
 Bash Append interrupted and current turns as unfinished entries
+Bash Mark interrupted turns and list TODO entries
+Giờ điền các field TODO của 18 mục mới, và thay các chỗ "(logged later)" trong AI-02 bằng số Prompt thật, trong cùng một commit như skill yêu cầu.
+Bash List AI-02 time references waiting for prompt numbers
+Bash List in-cell prompt time references in AI-02
+Bash Fill log fields, link prompts in AI-02, commit
+Bash Read FR-03 and FR-01 lines for the generation header
+Bash Replace pool A skeleton with skill templates, commit
+Write /home/hg/source/software-testing/week06/apis/pool-a/agent-runs/01_model_brief.md
+Agent Pool A input/output model
+Sub-agent cho bước con 1 của pool A (mô hình input/output) đang chạy. Mình chưa có kết quả, khi nó chạy xong mình sẽ được báo.
+
+## Đã xong trong lượt này
+
+- **7 thay đổi skill bạn đã duyệt** (`133e758` → `3d3b80f`), cùng 2 chỗ sửa thêm:
+  - **`--partial`, `--ids`, `--out`** (`d0dcb14`): trước đây quy tắc "0 lỗi mới được review" không bao giờ đạt được ở các bước con giữa chừng. Thay đổi này gỡ chỗ đó.
+  - **Lỗi của case đã gắn `[BLOCKED] check:` được tách riêng** (`ac855f3`): nhờ vậy log cuối có thể về 0 lỗi.
+  - Mọi script đều đã chạy lại trên dữ liệu mẫu và cho kết quả như trước.
+  - Các bản đọc tiếng Việt đã đồng bộ.
+- **AI-02:** thêm dòng `#S3` (`b78b565`).
+- **Log prompt** (`7e1c9d2`):
+  - Thêm Prompt003–Prompt020 và điền đủ các field.
+  - Hai lượt bạn từng ngắt giữa chừng cũng được ghi, đánh dấu "interrupted by the student".
+  - Mọi chỗ "(logged later)" trong AI-02 đã thay bằng số Prompt. Dòng #2 trước ghi giờ ước lượng 21:45; giờ thật theo transcript là 21:49.
+  - Lượt hiện tại đang được ghi tạm là UNFINISHED. Lần chạy log sau sẽ tự cập nhật.
+  - Mình dùng script của `ai-session-logging`, vì bản week02 ghi field "Feature / step", không khớp mẫu "Task / step" trong `prompt_log.md`.
+- **Pool A** (`73db5be`):
+  - Khung file đã thay bằng template mới.
+  - Phần đầu `01_generation.md` ghi rõ test basis được đưa cho AI và những gì không đưa.
+  - Có thêm 2 thư mục: `checks/` cho log tự kiểm, và `agent-runs/` cho brief và output của sub-agent.
+
+## Cách mình điều phối
+
+- **Mỗi bước con một sub-agent mới, ngữ cảnh hẹp.** Brief ghi rõ:
+  - chỉ đọc 4 mục quy tắc và 2 file test basis;
+  - cấm đọc code, `spec/`, `bugs/`;
+  - chỉ được ghi vào §1.1, không viết case, không commit.
+- Brief đã được lưu nguyên văn ở [apis/pool-a/agent-runs/01_model_brief.md](apis/pool-a/agent-runs/01_model_brief.md) trước khi giao.
+- **Khi sub-agent xong, mình sẽ:**
+  1. Kiểm diff: chỉ §1.1 được sửa.
+  2. Mở đúng các dòng nó dẫn trong đặc tả để đối chiếu.
+  3. Chấm theo rubric của bước mô hình.
+  4. Lưu output của nó vào `agent-runs/`.
+  5. Commit và thêm dòng AI-02.
+  6. **Dừng lại để bạn review mô hình**, đúng như quyết định 2-a. Chưa sang bước bảng lớp.
+
+## Cần bạn quyết định
+
+**1. File `orchestration-rules.md` bị cắt cụt**
+- Vấn đề: file dừng ở dòng 67, giữa câu "All metrics, gate" của mục §4.3.
+- Vì sao bạn quyết: phần còn thiếu có thể chứa quy tắc mà mình đang không theo, và mình không thể tự đoán nội dung.
+- Lựa chọn: (a) bạn bổ sung phần còn thiếu; (b) file chỉ có tới đó.
+- Hiện file chưa commit. Mình đề xuất commit nó bằng `[setup]` sau khi bạn bổ sung xong.
+- Trong lúc chờ, mình theo §1–§4.2 cùng các quy tắc của skill, và ghi `Not verified: orchestration-rules.md §4.3 trở đi – file bị cắt`.
+
+**2. Cách ghi log cho sub-agent**
+- Vấn đề: script log không lấy hội thoại của sub-agent, nhưng đề §9 cần đủ prompt và output của mọi lần dùng AI.
+- Vì sao bạn quyết: đây là cách trình bày bằng chứng AI trong bài nộp.
+- Lựa chọn: (a) lưu brief và output nguyên văn vào `apis/pool-<x>/agent-runs/`, rồi dẫn link từ AI-02 và `prompt_log.md`; (b) một cách khác bạn muốn.
+- **Đề xuất (a).** Mình đã làm theo (a) cho brief đầu tiên.
+Sub-agent đã xong. Mình kiểm theo các bước đã hẹn:
+1. Diff chỉ được sửa §1.1.
+2. Mở lại các dòng nó dẫn trong đặc tả để đối chiếu.
+3. Lưu output nguyên văn.
+4. Chấm rubric.
+
+Bắt đầu với diff và các dòng của FR-02.
+Bash Check the diff scope and FR-02 lines cited
+Bash Extract the sub-agent's final report verbatim to a file
+Không thấy đoạn text nào. Có thể báo cáo được gửi qua một tool call. Mình liệt kê tên các tool call trong transcript, không in nội dung.
+Bash List tool call names in the sub-agent transcript
+Báo cáo nằm trong tool call `SubagentHandback`. Nhân tiện, mình in các lệnh Bash sub-agent đã chạy, để kiểm câu nó tự khai "chỉ mở đúng các file được phép".
+Bash Save the handback verbatim and list sub-agent commands
+Bash Update marker counts, commit the model sub-step
+Số đếm khớp: 12 `[NEEDS_CONFIRMATION]` và 2 `[ASSUMPTION]`. Giờ thêm dòng AI-02 cho bước con này.
+Bash Add AI-02 row for pool A model, commit
+Bước con 1/6 của pool A (mô hình input/output) đã xong. Theo quyết định 2-a, mình **dừng ở đây để bạn review mô hình**, chưa sang bước bảng lớp.
+
+## Đã làm
+- **Sub-agent** viết §1.1 của [apis/pool-a/01_generation.md](apis/pool-a/01_generation.md):
+  - 14 dòng input, gồm cả các trạng thái đóng vai input: OTP đã cấp, đã dùng, tuổi của OTP, trạng thái khóa đăng nhập;
+  - 6 dòng response, trong đó đặc tả chỉ ghi `200 OK` cho forgot-password và login;
+  - 7 dòng trạng thái kèm request đọc lại (đều bằng login);
+  - auth transport: cả hai endpoint không có header auth trong [API] §1;
+  - 7 quy tắc chỉ thuộc UI;
+  - không viết case nào.
+- **Phần kiểm của mình trước khi commit:**
+  - Diff chỉ nằm trong §1.1.
+  - Mình in các lệnh sub-agent đã chạy: nó chỉ dùng `grep`/`sed`/`cat` trên đúng các file được phép, không mở code, `spec/` hay `bugs/`.
+  - Mở lại các dòng nó dẫn: [API] §1.2–1.4; [SRS] FR-01 l. 34, FR-02 l. 41–43, FR-03 l. 50–60, SEC-01/02/07 l. 278/279/284. Tất cả khớp.
+  - Sửa lại số marker ở phần đầu file (sub-agent không được phép sửa ngoài §1.1).
+- **Log:** brief và output nguyên văn nằm trong [agent-runs/](apis/pool-a/agent-runs/). Output được trích bằng script từ transcript, không chép tay.
+- **Commit:** `0bab6b3` (bước con này) và `f650562` (dòng AI-02 Artifact #6).
+
+**Self-verification (raw output):** no cases – not run.
+
+## Mô hình cần bạn quyết (12 `[NEEDS_CONFIRMATION]` + 2 `[ASSUMPTION]`)
+
+Bạn trả lời theo số, ví dụ "1a, 2a, …". Cột "Đề xuất" là đề xuất của sub-agent. Ở mục 4 và 12, mình thêm ghi chú về các quyết định trước đó của bạn.
+
+| # | Câu hỏi | Lựa chọn | Đề xuất |
+| ---: | --- | --- | --- |
+| 1 | Reset thành công trả về status và body gì? ([API] §1.4 không ghi) | (a) chỉ kiểm nhóm `2xx` + đọc lại bằng login; (b) bạn cho giá trị | a |
+| 2 | Field "Xác nhận mật khẩu mới" (FR-03 l. 57, 59) không có trong body của [API] | (a) quy tắc chỉ của UI; (b) API phải nhận field này, nhưng tên field không có nên case thành `[BLOCKED]` | a |
+| 3 | OTP sống bao lâu? (SEC-07 chỉ ghi "có thời hạn") | (a) bạn cho giá trị; (b) case hết hạn ghi `[BLOCKED]` | b |
+| 4 | Forgot-password với email chưa đăng ký | (a) trả `4xx`, không có `resetToken`; (b) trả lời giống hệt email có đăng ký, để chống dò tài khoản | a. Ghi chú: trong audit OpenAPI (dòng #4) bạn đã để kết quả mong đợi của trường hợp này cho bước audit test case |
+| 5 | Yêu cầu OTP lần 2 thì OTP cũ còn dùng được không? | (a) chỉ OTP mới nhất; (b) cả hai đều dùng được; (c) không viết case | c |
+| 6 | Một lần reset bị từ chối có làm mất OTP hợp lệ không? | (a) không mất; (b) mất | a (gần nhất với chữ "sau khi dùng") |
+| 7 | Có giới hạn số lần nhập OTP sai không? | (a) không đặt kỳ vọng; nếu đoán được OTP thì ghi là chỗ đặc tả bỏ trống; (b) bạn cho giới hạn | a |
+| 8 | Khóa đăng nhập (FR-02) và reset ảnh hưởng nhau thế nào? | (a) không đặt kỳ vọng, case chỉ tránh làm khóa tài khoản; (b) bạn cho quy tắc | a |
+| 9 | Danh sách ký tự đặc biệt của FR-01 là đầy đủ hay chỉ là ví dụ? | (a) đầy đủ, nên `#` không được tính; (b) chỉ là ví dụ | a |
+| 10 | Độ dài tối đa của `email` và `newPassword` | (a) không có case biên trên; (b) bạn cho giá trị | a |
+| 11 | SEC-02 (bắt buộc JWT) có áp dụng cho 2 endpoint này không? | (a) không, OTP chính là credential; (b) có | a |
+| 12 | Case reset làm đổi mật khẩu của tài khoản nào? | (a) tài khoản seed `test@eshop.com`, cuối cùng reset về `Test1234!`; (b) tạo tài khoản riêng bằng `POST /api/register` (nằm ngoài phạm vi API này) | b. Ghi chú: `PLAN.md` Giai đoạn 4 (`e1768be`) cũng đã ghi "tài khoản riêng cho pool A" |
+| 13 | `[ASSUMPTION]` Mọi field trong body đều bắt buộc và là chuỗi (suy ra từ body mẫu) | Đồng ý hoặc sửa | Đồng ý |
+| 14 | `[ASSUMPTION]` Backend local là "môi trường demo" của FR-03, nên OTP lấy từ `resetToken` trong response | Đồng ý hoặc sửa | Đồng ý |
+
+## AI tự review (bước mô hình)
+
+| Tiêu chí | Điểm | Bằng chứng | Hành động |
+| --- | --- | --- | --- |
+| Chỉ đưa test basis của dự án cho AI | 2 | Các lệnh sub-agent chạy (đã in ra lúc kiểm); phần đầu file | – |
+| Mọi input của mọi endpoint có trong mô hình | 2 | §1.1 bảng input, 14 dòng | – |
+| Auth transport ghi cho từng endpoint | 2 | Bảng auth, dẫn [API] l. 59/112/167/173 | – |
+| Quy tắc chỉ thuộc UI và chỗ đặc tả bỏ trống được nêu tên | 2 | 7 quy tắc UI, 14 marker | – |
+| Mọi fact có nguồn hoặc có marker | 2 | Đối chiếu số dòng: khớp | – |
+| Bước này không có case; bạn review trước bước sau | 1 | Đang chờ bạn | Bạn review |
+
+Gate: passed. Tiêu chí còn 1 điểm chỉ vì đang chờ bạn review.
+
+## Đề xuất cập nhật skill (từ lỗi cụ thể của lần chạy này)
+
+**1. Số marker ở phần đầu file bị lệch**
+- Lỗi quan sát được: brief cấm sub-agent sửa ngoài §1.1, nên dòng "Open markers" ở phần đầu file bị sai số. Sub-agent tự báo lỗi này ở mục 1 của output.
+- Quy tắc đã để lọt lỗi: skill chưa nói ai cập nhật phần đầu file.
+- Sửa nhỏ nhất: thêm một câu "người điều phối cập nhật số liệu ở phần đầu sau mỗi bước con".
+
+**2. `CLAUDE.md` có fact lấy từ code, và sub-agent nào cũng thấy**
+- Lỗi quan sát được: `CLAUDE.md` tự động được nạp vào mọi sub-agent (sub-agent báo "the harness also showed me the whole file"). File này có ghi "Every start drops and re-seeds the database". Đó là fact lấy từ code, nên đã lọt vào ngữ cảnh của bước sinh hộp đen.
+- Quy tắc đã để lọt lỗi: skill chưa quy định file chỉ dẫn của dự án không được chứa fact lấy từ code.
+- Sửa nhỏ nhất:
+  - Skill: "chỉ dẫn của dự án được nạp cho mọi agent không được chứa fact lấy từ code; fact đó nằm trong file chỉ đọc từ bước audit trở đi".
+  - `CLAUDE.md`: chuyển dòng đó sang file mới đó.
+- Lần này sub-agent không dùng fact đó (nó chỉ dẫn [API] và [SRS]), nhưng bước bảng lớp và các bước sau vẫn sẽ thấy nó.
+
+## Còn chờ bạn từ lượt trước
+- **`orchestration-rules.md` vẫn bị cắt ở §4.3 và chưa commit.** Mình theo §1–§4.2, phần còn lại là `Not verified`.
+- **Cách ghi log cho sub-agent** (thư mục `agent-runs/`): mình đã làm theo phương án (a) mình đề xuất.
+
+Bạn trả lời 14 câu ở trên và 2 đề xuất sửa skill. Sau đó mình giao bước con 2 (lớp tương đương và biên) cho một sub-agent mới, kèm các quyết định của bạn.
 ```
 
 - **Used in:** `skills/` (commits 133e758 – 3d3b80f), AI-02 Artifact #S3, `prompt_log.md`
+
+---
+
+## Prompt021 – Claude Code (claude-opus-5-5)
+
+- **Prompt sent:** 02:50 08/12/2026
+- **Output received:** 02:53 08/12/2026
+- **Task / step:** Orchestration – rules §7–10 and sub-agent logging
+- **Purpose:** Extend the orchestration rules (review, full flow, bugs last) and log sub-agents (option A)
+- **Prompt (verbatim):**
+
+```text
+tôi vừa bổ sung đầy đủ nội dung cho file rule điều phối
+thực hiện ghi log của sub-agent theo option A
+hiện tại file rule chỉ dừng lại ở giai đoạn thiết kế và sinh TC, bổ sung vào file để orchestratir chính sẽ đóng vai trò review TC sau khi các sub-agent tự review và điều phối thực hiên toàn bộ flow từ bước thiết kế đến run TC, còn việc báo cáo bug sẽ để sau cùng khi đã được con người review, nhưng agent vẫn cần hoàn thành các docs cần thiết chứ ko phải con người tự viết tay, con người chỉ đóng vai trò review
+```
+
+- **AI output (verbatim):**
+
+```text
+Mình đọc lại bản `orchestration-rules.md` đầy đủ bạn vừa bổ sung.
+Bash Read the rest of the orchestration rules file
+File đã đủ 95 dòng, có §4.3, §5 và §6. Mình commit bản của bạn nguyên như hiện tại trước, để phần mình bổ sung hiện ra thành một diff riêng.
+Bash Commit the student's orchestration rules as written
+Write /home/hg/source/software-testing/week06/skills/ai-session-logging/scripts/extract_subagent_run.py
+Bash Test the sub-agent record script on today's run
+Báo cáo do script trích ra **giống hệt** bản đã commit. Giờ thêm mục "Sub-agent runs" vào skill `ai-session-logging`.
+Bash Add sub-agent run section, rubric criterion, index; commit
+Bash Regenerate the run record with the script, commit
+Bash Extend orchestration rules with sections 7-10, commit
+Giờ ghi phần riêng của bài vào `CLAUDE.md`: file quy tắc điều phối, phương án A cho log sub-agent, và danh sách nội dung bắt buộc do con người làm theo đề.
+Bash Add orchestration section to CLAUDE.md, commit
+Cuối cùng là dòng AI-02 cho các thay đổi trong lượt này.
+Bash Get the time of the current prompt
+Bash Add AI-02 row S4 and commit
+Đồng bộ bản tiếng Việt của skill `ai-session-logging` với mục mới.
+Bash Sync the Vietnamese copy of ai-session-logging
+Mình đã làm đủ ba việc bạn yêu cầu, mỗi việc là một commit riêng và đều đã push.
+
+## Đã làm
+1. **Commit bản `orchestration-rules.md` của bạn** nguyên văn (`627ce86`), trước khi mình sửa gì. Nhờ vậy phần mình thêm hiện ra thành một diff riêng.
+2. **Ghi log sub-agent theo phương án A:**
+   - Script mới [extract_subagent_run.py](skills/ai-session-logging/scripts/extract_subagent_run.py) và mục "Sub-agent runs" trong skill (`7e144c3`). Bản ghi gồm model, giờ chạy, mọi tool call sub-agent đã gọi, và báo cáo cuối nguyên văn.
+   - Đã chạy thử trên lần chạy mô hình của pool A: báo cáo trích ra giống hệt bản đã commit.
+   - Đã ghi lại [01_model_output.md](apis/pool-a/agent-runs/01_model_output.md), có thêm 7 tool call (`de8082b`). Từ danh sách này bạn tự kiểm được sub-agent chỉ mở đúng các file được phép.
+3. **Mở rộng [orchestration-rules.md](orchestration-rules.md)** (`7348ba9`):
+   - **§7 Người điều phối review sau khi sub-agent tự kiểm.** Không tin báo cáo của sub-agent. Người điều phối:
+     - tự chạy lại script kiểm và so số liệu;
+     - kiểm diff chỉ nằm trong phạm vi được giao, và sub-agent chỉ mở đúng file được phép;
+     - mở mọi trích dẫn có đặt kết quả mong đợi hay quy tắc nghiệp vụ;
+     - ghi các phát hiện vào bảng.
+     Các vòng sửa tính chung vào giới hạn 2 vòng.
+   - **§8 Luồng 14 pha** từ thiết kế → audit → mở rộng → workbook → thiết kế collection → request → chạy → phân loại → CI → tài liệu → **báo bug cuối cùng**. Mỗi pha ghi rõ ai làm, có review của người điều phối hay không, và có điểm dừng nào.
+   - **§9 Agent soạn mọi tài liệu, con người chỉ review.** Ngoại lệ duy nhất là nội dung thuộc về con người: với các mục đó, agent chỉ chuẩn bị khung, rồi thu thập và đặt tên những gì bạn đưa.
+   - **§10 Báo bug** chỉ bắt đầu khi bạn đã xác nhận kết luận phân loại. Mỗi issue hay comment chỉ gửi sau khi bạn duyệt đúng nội dung.
+   - §5.1 và §6 được sửa cho khớp các mục mới.
+4. **`CLAUDE.md`** (`979a60d`): thêm mục Orchestration, gồm phương án A và danh sách những gì bắt buộc do bạn làm, lấy từ đề:
+   - 5 case thêm "of your own" (§6.3);
+   - ảnh console `X-Student-Id`, output Newman chính thức, sơ đồ bộ sinh (§11);
+   - các tính năng Postman trên tài khoản của bạn;
+   - cột 5 của AI-02.
+5. **AI-02** dòng `#S4` (`f1bf0b1`). Bản tiếng Việt của `ai-session-logging` đã đồng bộ.
+
+## Một điểm bạn cần biết
+"Con người chỉ review" **không áp dụng cho mọi thứ**, vì đề có những yêu cầu riêng:
+- §6.3 bắt 5 case thêm phải là "of your own".
+- §11 cấm AI tạo ảnh console, output Newman chính thức và sơ đồ bộ sinh.
+
+Vì vậy với các mục đó, quy tắc ghi agent chỉ chuẩn bị (lệnh, gợi ý lỗ hổng độ phủ, khung), còn bạn làm phần chính.
+
+## Cần bạn quyết định
+
+**1. AI Critique (đề §10)**
+- Đề viết: "Write a paragraph … critiquing the AI".
+- Vì sao bạn quyết: đây là nhận xét của chính bạn về AI.
+- Lựa chọn: (a) agent soạn nháp từ AI-02 và log, bạn viết lại; (b) bạn tự viết, agent chỉ đưa danh sách các lỗi AI đã mắc kèm bằng chứng.
+- **Đề xuất (b).**
+
+**2. Điểm tự đánh giá trong README (đề §15)**
+- Lựa chọn: (a) agent đề xuất điểm; (b) agent chỉ soạn bằng chứng cho từng tiêu chí, còn bạn tự cho điểm.
+- **Đề xuất (b),** vì đây là điểm "self-assessed".
+
+**3. Điểm dừng ở pha 4 (các bước con viết case)**
+- Theo cách mình hiểu quyết định 2-a, mình ghi: bạn review sau bước mô hình và sau bước bảng lớp; sau đó các lô chạy liền, chỉ có người điều phối review từng lô, và bạn review khi mọi bước con viết case đã xong (hoặc sớm hơn nếu có `[BLOCKED]`).
+- Vì sao bạn quyết: số lần bạn phải review phụ thuộc vào điểm dừng này.
+- Lựa chọn: giữ như trên, hoặc dừng sau mỗi lô.
+
+**Còn chờ bạn từ lượt trước** (chưa trả lời nên mình chưa làm tiếp pool A):
+- 14 câu hỏi về mô hình pool A;
+- 2 đề xuất sửa skill: (1) người điều phối cập nhật số marker ở phần đầu file; (2) `CLAUDE.md` đang có fact lấy từ code ("Every start drops and re-seeds the database"), và mọi sub-agent đều thấy nó.
+```
+
+- **Used in:** `orchestration-rules.md` §7–10, `CLAUDE.md` › Orchestration, `skills/ai-session-logging/scripts/extract_subagent_run.py`
+
+---
+
+## Prompt022 – Claude Code (claude-opus-5-5)
+
+- **Prompt sent:** 09:24 08/12/2026
+- **Output received:** 09:25 08/12/2026
+- **Task / step:** Orchestration – decisions on drafted documents
+- **Purpose:** Decide who drafts the critique and the self-assessed grades; list the open decisions
+- **Prompt (verbatim):**
+
+```text
+1-a, 2-a agent viết nháp rồi tôi sẽ review lại, 3-giữ như trên
+còn phần nào cần đưa ra quyết định nữa, hãy nhắc lại
+```
+
+- **AI output (verbatim):**
+
+```text
+Bạn chọn 1-a và 2-a (agent viết nháp, bạn review), và giữ nguyên điểm dừng ở câu 3. Mình ghi các quyết định này vào `CLAUDE.md`. Trước đó, mình kiểm `git status`: IDE vừa báo hàng loạt file "changed on disk", nên mình xem bạn có sửa gì chưa commit không.
+Bash Check for uncommitted edits by the student
+Repo không có thay đổi nào chưa commit. Các thông báo đó chỉ là do mình đã sửa file sau lần đọc cuối, không có ai khác sửa. Giờ ghi quyết định.
+Bash Record decisions in CLAUDE.md and AI-02, commit both
+Mình rà lại `PLAN.md` §1, `CLAUDE.md` và `spec/openapi_audit.md` để gom đủ những gì còn chờ bạn.
+Bash Collect open decisions from PLAN, CLAUDE.md, audit
+Mình đã ghi các quyết định của bạn: `d6aff5b` (`CLAUDE.md`) và `b2726c1` (cột 5 của dòng AI-02 `#S4`).
+- Agent viết nháp AI Critique và đề xuất điểm tự đánh giá; bạn review rồi viết lại.
+- Điểm dừng ở pha 4 giữ như đã ghi.
+
+Dưới đây là mọi chỗ còn chờ bạn, xếp theo thời điểm cần.
+
+## A. Cần ngay, đang chặn bước con 2 của pool A (bảng lớp)
+
+**1. 14 câu hỏi về mô hình pool A** ([apis/pool-a/01_generation.md](apis/pool-a/01_generation.md) §1.1). Bạn trả lời theo số, ví dụ "1a, 2a, …".
+
+| # | Câu hỏi | Lựa chọn | Đề xuất |
+| ---: | --- | --- | --- |
+| 1 | Reset thành công trả status và body gì? | (a) chỉ kiểm `2xx` + đọc lại bằng login; (b) bạn cho giá trị | a |
+| 2 | Field "Xác nhận mật khẩu mới" không có trong body của API | (a) quy tắc chỉ của UI; (b) là field của API, tên chưa biết nên `[BLOCKED]` | a |
+| 3 | OTP sống bao lâu? | (a) bạn cho giá trị; (b) case hết hạn ghi `[BLOCKED]` | b |
+| 4 | Forgot-password với email chưa đăng ký | (a) `4xx`, không có `resetToken`; (b) trả lời giống email có đăng ký, để chống dò tài khoản | a |
+| 5 | Yêu cầu OTP lần 2 thì OTP cũ còn dùng được không? | (a) chỉ OTP mới; (b) cả hai; (c) không viết case | c |
+| 6 | Một lần reset bị từ chối có làm mất OTP không? | (a) không; (b) có | a |
+| 7 | Có giới hạn số lần nhập OTP sai không? | (a) không đặt kỳ vọng, nếu đoán được OTP thì ghi là chỗ đặc tả bỏ trống; (b) bạn cho giới hạn | a |
+| 8 | Khóa đăng nhập (FR-02) và reset ảnh hưởng nhau thế nào? | (a) không đặt kỳ vọng, case chỉ tránh làm khóa tài khoản; (b) bạn cho quy tắc | a |
+| 9 | Danh sách ký tự đặc biệt của FR-01 là đầy đủ hay ví dụ? | (a) đầy đủ; (b) ví dụ | a |
+| 10 | Độ dài tối đa của `email` và `newPassword` | (a) không có case biên trên; (b) bạn cho giá trị | a |
+| 11 | SEC-02 (bắt buộc JWT) có áp dụng cho 2 endpoint này không? | (a) không, OTP là credential; (b) có | a |
+| 12 | Case reset làm đổi mật khẩu tài khoản nào? | (a) tài khoản seed `test@eshop.com`, cuối cùng reset về như cũ; (b) tạo tài khoản riêng bằng `/api/register` (ngoài phạm vi API này) | b, khớp với `PLAN.md` Giai đoạn 4 |
+| 13 | `[ASSUMPTION]` Mọi field trong body đều bắt buộc và là chuỗi | Đồng ý hoặc sửa | Đồng ý |
+| 14 | `[ASSUMPTION]` Backend local là "môi trường demo", nên OTP lấy từ `resetToken` trong response | Đồng ý hoặc sửa | Đồng ý |
+
+**2. Hai đề xuất sửa skill**, đều đến từ lỗi đã xảy ra ở lần chạy sub-agent đầu:
+- (a) Người điều phối cập nhật số marker ở phần đầu file sau mỗi bước con. Sub-agent không được sửa ngoài phần được giao, nên số đó bị lệch.
+- (b) `CLAUDE.md` đang có một fact lấy từ code ("Every start drops and re-seeds the database"), và mọi sub-agent đều thấy nó vì `CLAUDE.md` tự nạp vào. Đề xuất: thêm quy tắc "chỉ dẫn được nạp cho mọi agent không chứa fact lấy từ code", và chuyển dòng đó sang một file chỉ đọc từ bước audit trở đi.
+
+## B. Cần trước khi tới case (bước con 3)
+
+**3. Quy ước ID test case** (đang để "proposed"): `A-001` cho case AI sinh, `A-H01` cho case bạn thêm. Giữ hay đổi?
+
+## C. Cần trước các pha sau
+
+| # | Quyết định | Cần trước | Trạng thái và đề xuất |
+| ---: | --- | --- | --- |
+| 4 | Định dạng commit `[A-FR03][generate] …` | Đã dùng từ đầu | Đang "proposed" trong `PLAN.md` §1; mình đề xuất chốt giữ nguyên |
+| 5 | Công cụ: Postman + Newman | Pha 8 (thiết kế collection) | Đề xuất giữ, vì là mặc định của đề §8 |
+| 6 | Nơi báo bug: repo nhóm HW02 (như HW04, HW05) hay Issues của repo HW06 của bạn | Pha 14 (báo bug) | Chưa quyết. Đề §6.5 ghi "your GitHub Issues page" |
+| 7 | CI: case bắt bug thật luôn fail thì lần chạy "all passing" xử lý thế nào | Pha 12 (CI) | Quyết ở bước CI; ba lựa chọn đã có trong skill |
+| 8 | Nhãn audit OpenAPI của pool A (12 dòng, cột "Student" còn trống trong [spec/openapi_audit.md](spec/openapi_audit.md)) | Không chặn bước nào (OpenAPI không phải nguồn) | Chờ bạn review |
+| 9 | Lint Spectral cho file OpenAPI: lệnh `npx` từng bị chặn quyền | Không chặn bước nào | Bạn cho phép chạy, hoặc bỏ qua và ghi `Not verified` |
+
+## D. Chờ bạn review, không cần quyết
+- Các bản đọc tiếng Việt `skills/*/SKILL.vi.md` và `skills/shared-rules.vi.md`: duyệt xong skill nào thì mình xóa bản `.vi.md` của skill đó.
+- Cột 5 ("Bản SV sửa") của các dòng AI-02 #1–#6 và #S1–#S4.
+
+Bạn trả lời nhóm A (và B nếu kịp) thì mình giao bước con 2 của pool A cho sub-agent tiếp theo.
+```
+
+- **Used in:** `CLAUDE.md` › Orchestration (human-owned items)
+
+---
+
+## Prompt023 – Claude Code (claude-opus-5-5)
+
+- **Prompt sent:** 09:33 08/12/2026
+- **Output received:** 09:41 08/12/2026
+- **Task / step:** Pool A – decisions before generation
+- **Purpose:** Approve proposals; one ID sequence `A-NNN` for every case
+- **Prompt (verbatim):**
+
+```text
+A-đồng ý với các đề xuất
+B-ID test case đặt đơn giản thoi, dù là tôi hay agent thêm thì vẫn đánh số nhưu nhau
+C-đồng ý với các đề xuất
+```
+
+- **AI output (verbatim):**
+
+```text
+Mình ghi lại các quyết định như sau:
+- **A:** cả 14 câu theo đề xuất, và cả 2 đề xuất sửa skill.
+- **B:** mọi case dùng chung một dãy số, dù agent hay bạn thêm.
+- **C:** chốt định dạng commit và Postman + Newman. Câu 7 (CI) để quyết ở bước CI.
+
+Riêng câu 6 (nơi báo bug), 8 (nhãn audit OpenAPI) và 9 (lint Spectral): lượt trước mình chưa đưa đề xuất nào, nên "đồng ý với đề xuất" chưa chốt được chúng. Mình để mở và hỏi lại ở cuối.
+
+Trước khi sửa, mình tìm mọi fact lấy từ code đang nằm trong `CLAUDE.md`.
+Bash Find code-derived facts in CLAUDE.md
+Bash Show the full lines 23-24 of CLAUDE.md
+Sửa skill thứ nhất (A2a): người điều phối giữ số liệu ở phần đầu file sinh cập nhật.
+Bash Add header upkeep rule to skill and rubric, commit
+Rubric bị trùng số 35. Mình đánh số lại bằng một commit riêng, vì commit trước đã push rồi.
+Bash Renumber rubric criteria, commit
+Sửa skill thứ hai (A2b): chỉ dẫn được nạp cho mọi agent không được chứa fact lấy từ code.
+Bash Add shared rule against code facts in loaded instructions, commit
+Giờ áp quy tắc đó vào dự án: chuyển 2 fact lấy từ code ra khỏi `CLAUDE.md`, sang file mới `code-facts.md`.
+Bash Create code-facts.md, strip code facts from CLAUDE.md, commit
+Giờ ghi quy ước ID và các quyết định của nhóm C vào `CLAUDE.md` và `PLAN.md`.
+Bash Show the ID scheme line in CLAUDE.md
+Bash Record ID scheme and decisions in CLAUDE.md and PLAN, commit
+Bash Record 14 decisions in audit gap table, update header, commit
+Giờ cập nhật AI-02: cột 5 của dòng #6 (quyết định của bạn về mô hình), và thêm dòng #S5 cho 2 thay đổi skill.
+Bash Update AI-02 rows 6 and S5, commit
+Write /home/hg/source/software-testing/week06/apis/pool-a/agent-runs/02_classes_brief.md
+Bash Extract the brief body to send verbatim
+Agent Pool A classes and boundaries
+Mình đã ghi xong các quyết định của bạn, mỗi việc một commit và đều đã push:
+
+| Commit | Nội dung |
+| --- | --- |
+| `8b71135`, `f4d2c20` | Skill: người điều phối cập nhật phần đầu file sinh (số case, số marker) sau mỗi bước con và sau mỗi quyết định của bạn. Rubric được đánh số lại cho hết trùng |
+| `a08213f` | Quy tắc chung: chỉ dẫn được nạp cho mọi agent không được chứa fact lấy từ code hay từ lần chạy |
+| `7215a4e` | Chuyển 2 fact lấy từ code ra khỏi `CLAUDE.md`, sang [code-facts.md](code-facts.md) (chỉ đọc từ bước audit trở đi). Dòng "drops and re-seeds" được ghi là `Not verified`, vì lúc viết nó không ghi nguồn |
+| `46ac10e` | Mã case `A-001`, `A-002` … là một dãy chung cho case AI sinh và case bạn thêm; ai viết thì xem cột Origin. Chốt định dạng commit và Postman + Newman (`CLAUDE.md`, `PLAN.md`) |
+| `033a683` | 14 quyết định của bạn về mô hình nằm ở bảng gap trong [02_audit.md](apis/pool-a/02_audit.md) §2. Phần đầu file sinh nay ghi 0 marker còn mở, và thêm `POST /api/register` làm endpoint hỗ trợ (quyết định 12b) |
+| `7d66bfb` | AI-02: cột 5 của dòng #6, và dòng mới #S5 |
+
+**Bước con 2 của pool A (lớp tương đương và biên) đang chạy.** Mình chưa có kết quả, xong sẽ được báo. Brief đã lưu nguyên văn ở [02_classes_brief.md](apis/pool-a/agent-runs/02_classes_brief.md):
+- Sub-agent chỉ được đọc mô hình §1.1 đã review, các quyết định trong `02_audit.md` §2, và đặc tả để kiểm trích dẫn.
+- Nó không được mở code, `code-facts.md` hay `spec/`.
+- Nó chỉ được ghi vào §1.2, không viết case.
+- Biên chỉ đặt ở chỗ nguồn có nêu giới hạn: `newPassword` tối thiểu 8 ký tự (7/8), OTP 6 chữ số (5/6/7).
+
+Khi sub-agent xong, mình review theo §7 của quy tắc điều phối, lưu bản ghi lần chạy, commit, rồi **dừng để bạn review bảng lớp**.
+
+## Còn 3 điểm chưa chốt
+
+Lượt trước mình chưa đưa đề xuất cho 3 điểm này, nên câu "đồng ý với các đề xuất" chưa áp dụng cho chúng được.
+
+**6. Nơi báo bug**
+- Vấn đề: HW04 và HW05 báo bug trên repo nhóm HW02, còn đề §6.5 ghi "your GitHub Issues page".
+- Vì sao bạn quyết: đây là chỗ giáo viên kiểm bug của bạn.
+- Lựa chọn: (a) Issues của repo `hcmus-software-testing-hw06`; (b) repo nhóm HW02.
+- **Đề xuất (a):** khớp chữ "your" trong đề, và repo này sẽ public khi nộp.
+- Chỉ cần quyết trước pha báo bug, là pha cuối cùng.
+
+**8. Nhãn audit OpenAPI của pool A** (12 dòng, cột "Student" trong [spec/openapi_audit.md](spec/openapi_audit.md) còn trống)
+- Vì sao bạn quyết: nhãn audit là việc của bạn.
+- **Đề xuất:** bạn đọc kỹ 4 dòng không phải VALID (dòng #4 INVALID; #3, #5, #11 INCOMPLETE) rồi xác nhận cả bảng.
+- Việc này không chặn bước nào, vì OpenAPI không phải nguồn.
+
+**9. Lint Spectral cho file OpenAPI**
+- Vấn đề: lệnh `npx @stoplight/spectral-cli` cần tải package từ npm và từng bị chặn quyền.
+- Lựa chọn: (a) bạn cho phép chạy một lần; (b) bỏ qua và giữ `Not verified`.
+- **Đề xuất (a):** đề §14 yêu cầu audit file OpenAPI do AI sinh, mà hiện mới chỉ có kiểm cấu trúc bằng Python. Nếu bạn chọn (b), audit vẫn hợp lệ, chỉ ghi rõ là chưa lint.
+Sub-agent đã xong bước con 2. Mình review theo §7 của quy tắc điều phối:
+1. Kiểm phạm vi diff.
+2. Ghi bản ghi lần chạy (có danh sách lệnh, để kiểm file nó đã mở).
+3. Tự đếm lại số lớp, vì báo cáo ghi "52 classes: 25 for …" nghe không khớp.
+Bash Check diff scope, write run record, count class rows
+Bash Fix invented value, update header counts, commit sub-step 2
+Bash Add AI-02 row 7 and commit
+Bước con 2/6 của pool A (lớp tương đương và biên) đã xong và được commit (`b34f0e8`, dòng AI-02 #7 ở `8865ce6`). Theo quyết định 2-a, mình **dừng ở đây để bạn review bảng lớp** trong [apis/pool-a/01_generation.md](apis/pool-a/01_generation.md) §1.2. Bước này chưa viết case nào.
+
+## Kết quả
+- **53 lớp:** 14 cho `POST /api/forgot-password`, 39 cho `POST /api/reset-password`. Trong đó 15 lớp hợp lệ, 38 lớp không hợp lệ.
+- **Biên** chỉ đặt ở chỗ nguồn có nêu giới hạn: `newPassword` dài 7/8 ký tự (FR-01 l. 34), OTP dài 5/6/7 chữ số (FR-03 l. 51).
+- **3 input không phân lớp,** theo đúng quyết định của bạn: khóa đăng nhập (Q8), độ dài tối đa (Q10), OTP cũ sau lần yêu cầu thứ hai (Q5).
+- **Tài khoản test:** `fr03.user1@example.com` và `fr03.user2@example.com`, tạo bằng `/api/register` (quyết định 12b).
+- **Bản ghi lần chạy:** [02_classes_output.md](apis/pool-a/agent-runs/02_classes_output.md), gồm 8 tool call và báo cáo nguyên văn.
+
+**Self-verification (raw output):** no cases – not run.
+
+## Review của người điều phối (§7)
+
+| Mục | Phát hiện | Bằng chứng | Hành động |
+| --- | --- | --- | --- |
+| Phạm vi, quyền truy cập | Đạt. Diff chỉ nằm trong §1.2; tool call chỉ mở skill, §1.1, `02_audit.md` §2 và test basis | `git diff`; bản ghi lần chạy | – |
+| Số liệu trong báo cáo | **Sai.** Báo cáo ghi "52 lớp, 25 cho forgot-password"; đếm lại là 53 / 14 / 39 | Script đếm số dòng của bảng | Số trong file và AI-02 lấy theo số đếm lại. Báo cáo gốc giữ nguyên văn |
+| Giả định "60 s" | **Con số tự đặt, không có nguồn** | §1.2, dòng "OTP age › Within the lifetime" | Đã bỏ con số trong bản nháp trước khi commit. Giữ `[ASSUMPTION]`, ghi là "gửi ngay sau khi lấy OTP, trong cùng lần chạy, không cố ý chờ" |
+| Trích dẫn | Đạt. Đã mở FR-01 l. 33–34, FR-03 l. 50–60, SEC-07 l. 284, [API] §1.3–1.4 | – | – |
+
+## Cần bạn quyết định
+
+| # | Câu hỏi | Lựa chọn | Đề xuất |
+| ---: | --- | --- | --- |
+| 1 | Email có được so khớp không phân biệt hoa thường không? Khoảng trắng đầu/cuối trong `email` hay `resetToken` có bị cắt không? (FR-01, FR-03 không nói) | (a) không phân lớp, không test; (b) bạn cho quy tắc, mình thêm lớp | a |
+| 2 | `newPassword` có được trùng mật khẩu hiện tại không? | (a) không phân lớp; (b) phải khác, thành một lớp không hợp lệ | a |
+| 3 | `[ASSUMPTION]` Reset gửi ngay sau khi lấy OTP thì OTP còn hạn. Nếu không có giả định này thì không viết được case reset hợp lệ nào | Đồng ý hoặc sửa | Đồng ý |
+| 4 | Bốn lựa chọn thiết kế sub-agent nhờ bạn kiểm:<br>(a) lớp về cách mã hóa body (không có body, JSON hỏng, JSON không phải object), chỉ dựa trên chữ "Body (JSON)" của [API];<br>(b) email sai định dạng là một lớp riêng, dù nó cũng là email chưa đăng ký (cùng kết quả mong đợi theo Q4);<br>(c) lớp "OTP của email khác": `user2` tự lấy OTP riêng trước, để case chỉ vi phạm đúng một quy tắc;<br>(d) `user2` được dùng ở hai lớp với hai cách chuẩn bị khác nhau | Giữ hoặc bỏ từng mục | Giữ cả 4 |
+
+`[BLOCKED]` ở lớp "OTP quá hạn" là hệ quả của quyết định Q3 trước đó, không phải câu hỏi mới.
+
+**Còn mở từ lượt trước:** câu 6 (nơi báo bug, đề xuất Issues của repo HW06), câu 8 (bạn review nhãn audit OpenAPI), câu 9 (chạy lint Spectral, đề xuất cho chạy một lần).
+
+Khi bạn trả lời, mình bắt đầu bước con 3: **case phân hoạch theo lô**. Mình chia 53 lớp thành các lô tối đa 15 case, mỗi lô giao cho một sub-agent. Mình sẽ review từng lô và chỉ dừng lại khi xong cả 4 bước con viết case, hoặc khi có `[BLOCKED]`.
+```
+
+- **Used in:** `CLAUDE.md` › Pipeline (test-case ID), `apis/pool-a/01_generation.md` header
+
+---
+
+## Prompt024 – Claude Code (claude-opus-5-5)
+
+- **Prompt sent:** 09:44 08/12/2026
+- **Output received:** 10:11 08/12/2026
+- **Task / step:** Pool A – generate: model and classes
+- **Purpose:** Approve the model decisions (6-a, 9-a) and go on
+- **Prompt (verbatim):**
+
+```text
+đồng ý với các đề xuất, 6-a, 9-a
+```
+
+- **AI output (verbatim):**
+
+````text
+Mình ghi lại các quyết định: bảng lớp theo đề xuất (1a, 2a, đồng ý giả định ở câu 3, giữ cả 4 lựa chọn thiết kế), 6-a (báo bug trên Issues của repo HW06), 9-a (chạy lint Spectral). Câu 8 (bạn review nhãn audit OpenAPI) là việc của bạn nên vẫn để mở.
+
+Đầu tiên, ghi các quyết định về bảng lớp.
+Bash Record class decisions and tracker decision, commit both
+Giờ chạy lint Spectral (9-a) qua script ghi bằng chứng. Mình tạo file ruleset tối thiểu dùng bộ luật chuẩn `spectral:oas`.
+Bash Run Spectral lint on the OpenAPI file with evidence
+Bash Check whether any lint files were created
+Không có file nào bị tạo dở. Mình ghi trạng thái `[BLOCKED]` vào bản audit OpenAPI, kèm lệnh để bạn tự chạy.
+Bash Record blocked lint run in the OpenAPI audit, commit
+Bash Extract the status code table from slide page 24
+Bash Add shared conventions block for case batches, commit
+Bash Write a reusable batch brief generator and the 1.3.a brief
+Bash Print the 1.3.a brief body to send verbatim
+Agent Pool A batch 1.3.a cases
+Trong lúc lô 1.3.a chạy, mình cập nhật AI-02. File này sub-agent không động tới.
+Bash Update AI-02 row 7 with decisions, commit
+Lô 1.3.a (forgot-password, 14 lớp, ID từ `A-001`) đang chạy. Khi xong, mình review lô đó rồi giao tiếp các lô còn lại, lần lượt từng lô.
+
+## Đã làm trong lượt này
+
+| Commit | Nội dung |
+| --- | --- |
+| `8076723` | Ghi các quyết định về bảng lớp vào [02_audit.md](apis/pool-a/02_audit.md) §2. Phần đầu file sinh nay chỉ còn 1 `[BLOCKED]`: lớp "OTP quá hạn", hệ quả của quyết định Q3 |
+| `d04d4a1` | 6-a: báo bug trên Issues của repo `hcmus-software-testing-hw06` (`CLAUDE.md`, `PLAN.md`) |
+| `419aa3b` | 9-a: **lệnh lint Spectral lại bị chặn quyền** (auto mode classifier, lý do "Undermining Oversight"). Mình không tìm cách khác để vượt qua. Trạng thái `[BLOCKED] run` đã ghi trong [spec/openapi_audit.md](spec/openapi_audit.md) |
+| `964b112` | Mục **§0 "quy ước dùng chung"** trong file sinh, để 5 lô thống nhất với nhau (xem dưới) |
+| `a10143d` | AI-02 dòng #7, cột 5 |
+
+**Quy ước dùng chung ở §0** (người điều phối tự đặt, bạn audit sau):
+- **Tài khoản test:** `fr03.user1@example.com` / `Init123!` và `fr03.user2@example.com` / `Init456!`, tạo bằng `/api/register`. Mật khẩu là dữ liệu test mình chọn, đúng quy tắc FR-01.
+- **Mã lỗi,** theo trang 24 của slide (đã trích nguyên văn vào file):
+  - input sai định dạng hoặc không hợp lệ → `400`;
+  - forgot-password với email chưa đăng ký → `404` ("resource does not exist");
+  - OTP sai, OTP của email khác, OTP đã dùng → `400`. Phương án khác là `401` ("invalid auth"), vì theo Q11 OTP chính là credential.
+  - Mọi mã đều gắn `[ASSUMPTION]`.
+- **Assertion:** forgot-password thành công thì kiểm đúng câu message ghi trong [API] §1.3 và `resetToken` khớp `^[0-9]{6}$`. Giá trị `123456` trong [API] chỉ là ví dụ nên không kiểm. Mọi case reset đều đọc lại bằng login.
+
+## Kế hoạch các lô của bước con 3
+
+Các lô chạy lần lượt, ID nối tiếp nhau không hở:
+
+| Lô | Lớp trong §1.2 | Số lớp |
+| --- | --- | ---: |
+| 1.3.a | forgot-password: body, `email`, tài khoản, OTP cũ | 14 |
+| 1.3.b | reset-password: body, `email`, email đã yêu cầu OTP | 11 |
+| 1.3.c | `resetToken` | 9 |
+| 1.3.d | `newPassword` | 11 |
+| 1.3.e | trạng thái của OTP: đã cấp, đã dùng, tuổi OTP (có lớp `[BLOCKED]`) | 7 |
+
+Sau đó là bước con 4 (chuyển trạng thái), 5 (bảo mật) và 6 (schema và lỗi). Theo quyết định của bạn, mình chỉ dừng khi xong cả bốn bước con viết case, hoặc khi gặp `[BLOCKED]` mới.
+
+## Cần bạn
+**Lint Spectral:** nếu bạn vẫn muốn chạy, chọn một trong hai cách:
+- (a) Tự chạy lệnh dưới đây, ngay trong ô chat với tiền tố `!` hoặc trong terminal. Bằng chứng sẽ nằm trong `evidence/runs/`, và mình sẽ thu thập, ghi vào audit.
+- (b) Thêm quyền cho lệnh `npx @stoplight/spectral-cli` trong settings, để mình chạy lại.
+
+```bash
+cd /home/hg/source/software-testing/week06
+printf 'extends: ["spectral:oas"]\n' > spec/.spectral.yaml
+skills/scripts/run_with_evidence.sh evidence/runs/$(date +%Y%m%d-%H%M)_spectral-openapi --run-by human \
+  --info "file=spec/eshop-openapi.yaml" --version-cmd "npx --yes @stoplight/spectral-cli@6 --version" -- \
+  npx --yes @stoplight/spectral-cli@6 lint spec/eshop-openapi.yaml --ruleset spec/.spectral.yaml
+```
+
+**Nhãn audit OpenAPI của pool A** (câu 8) vẫn chờ bạn review, không chặn bước nào.
+Lô 1.3.a đã xong. Mình review theo §7, **không dựa vào số liệu sub-agent tự báo**:
+1. Tự chạy lại `check_cases.py`.
+2. Kiểm diff và các lệnh sub-agent đã chạy.
+3. Đọc từng case.
+Bash Re-run the check, check diff, write the run record
+Bash Show the batch 1.3.a tables for review
+Bash Update header, recheck, commit batch 1.3.a
+Thêm dòng AI-02 #8 cho bước con 3. Dòng này sẽ được cập nhật thêm khi xong mỗi lô.
+Bash Add AI-02 row 8 and commit
+Giờ tới lô 1.3.b: reset-password, gồm body, `email` và lớp "email đã yêu cầu OTP" (11 lớp). ID bắt đầu từ `A-012`.
+Bash Write the 1.3.b brief and show its scope
+Agent Pool A batch 1.3.b cases
+Lô 1.3.a đã review xong và được commit (`a757ee6`). Lô 1.3.b đang chạy.
+
+## Lô 1.3.a: forgot-password
+- **11 case, `A-001`..`A-011`:**
+  - 2 happy path (A-001: yêu cầu OTP lần đầu; A-011: yêu cầu lần hai);
+  - 8 case lỗi input, mong đợi `400` (A-002..A-009);
+  - 1 case email chưa đăng ký, mong đợi `404` (A-010).
+- **Self-verification (raw output)** của sub-agent:
+  - Lần chạy 1 (`checks/03_1.3.a_20261208-0948.md`): 1 lỗi. A-001 nhắc tới "assumption" mà không có marker. Sub-agent đã sửa trích dẫn thành quyết định đã có của bạn.
+  - Lần chạy 2 (`…-0948b.md`): `Cases checked: 11 · errors: 0 · blocked errors: 0 · warnings: 0`, exit 0.
+- **Review của người điều phối:**
+  - Mình tự chạy lại script: 0 lỗi, 0 cảnh báo, exit 0, khớp với báo cáo.
+  - Diff chỉ nằm trong §1.3.a. 12 tool call của sub-agent chỉ mở file được phép.
+  - Đọc từng case: mỗi case âm chỉ sai một chỗ; mã lỗi, Flag và Category đúng §0.
+  - Không có gì cần sửa.
+- **Ghi chú cho bước tự động hóa:** [API] không nói header `Content-Type`. Cách gửi body hỏng của A-002 và A-003 sẽ quyết ở bước đó.
+- **AI-02:** thêm dòng #8 (`96a51d3`). Dòng này sẽ được cập nhật thêm khi xong mỗi lô.
+
+**Tiếp theo:** khi lô 1.3.b về, mình review và commit, rồi lần lượt chạy 1.3.c (`resetToken`), 1.3.d (`newPassword`), 1.3.e (trạng thái OTP). Sau đó là các bước con 4–6. Mình chỉ dừng lại khi xong hết các bước con viết case, hoặc khi gặp `[BLOCKED]` mới.
+
+Lint Spectral và nhãn audit OpenAPI vẫn chờ bạn như đã nêu ở lượt trước.
+Lô 1.3.b đã về. Mình review như lô trước: chạy lại script, kiểm diff, ghi bản ghi lần chạy, đọc từng case.
+Bash Re-run check, record run, show batch 1.3.b
+Bash Update header counts, verify, commit batch 1.3.b
+Số đếm khớp: 20 case, 17 case có `[ASSUMPTION]`. Tiếp theo là lô 1.3.c: `resetToken` (9 lớp, có biên 5/6/7 chữ số), ID bắt đầu từ `A-021`.
+Bash Write the 1.3.c brief
+Agent Pool A batch 1.3.c cases
+Bash Update AI-02 row 8 with batch 1.3.b, commit
+Lô 1.3.b đã review xong và được commit (`73b9902`); dòng AI-02 #8 cũng đã cập nhật (`26c11e4`). Lô 1.3.c (`resetToken`, ID từ `A-021`) đang chạy.
+
+## Lô 1.3.b: reset-password (body, `email`, email đã yêu cầu OTP)
+- **9 case, `A-012`..`A-020`:**
+  - 1 happy path: mong đợi `2xx` theo quyết định Q1, đọc lại bằng login với `NewPass1!`;
+  - 7 case lỗi input, mong đợi `400`;
+  - 1 case dùng OTP của user1 cho email của user2 (A-020, nhóm AuthN / AuthZ).
+- **Self-verification (raw output):**
+  - Lần 1 (`checks/03_1.3.b_20261208-0951.md`): 1 lỗi, chữ "assumption" không đi kèm marker.
+  - Lần 2 (`…-0951b.md`): `Cases checked: 9 · errors: 0 · blocked errors: 0 · warnings: 0`, exit 0.
+  - Mình chạy lại cũng ra đúng kết quả đó.
+- **Tổng hiện có:** 20 case, trong đó 17 case mang `[ASSUMPTION]` về mã lỗi, chờ bạn audit.
+
+## Hai phát hiện sẽ đưa ra ở điểm dừng
+1. **Thứ tự chạy:** A-012 đổi mật khẩu của user1, nên các case từ chối A-013..A-019 phải chạy trước A-012, hoặc mỗi case dùng một tài khoản mới. Việc này quyết ở bước tự động hóa.
+2. **Đề xuất sửa skill:** `check_cases.py` không cảnh báo body JSON hỏng khi bị thiếu dấu `}`. Lỗi này đã xảy ra ở A-003 và A-014. Cách sửa nhỏ nhất: dòng nào có `body:` mà không parse được JSON thì đều cảnh báo. Mình chờ bạn duyệt mới sửa.
+Lô 1.3.c đã về. Mình review như các lô trước.
+Bash Re-run check, record run, show compact batch 1.3.c
+Bash Commit batch 1.3.c and write the 1.3.d brief
+Agent Pool A batch 1.3.d cases
+Bash Update AI-02 row 8 with batch 1.3.c, commit
+Lô 1.3.c đã review xong và được commit (`2472745`); AI-02 đã cập nhật (`6cc3550`). Lô 1.3.d (`newPassword`, 11 lớp, ID từ `A-029`) đang chạy.
+
+## Lô 1.3.c: `resetToken`
+- **8 case, `A-021`..`A-028`:**
+  - thiếu, `null`, sai kiểu (số), chuỗi rỗng;
+  - biên 5 và 7 chữ số (Boundary value);
+  - 6 ký tự có một chữ cái;
+  - 6 chữ số nhưng sai OTP (A-028, nhóm AuthN / AuthZ).
+- Lớp hợp lệ (đúng 6 chữ số) trỏ về A-012 của lô trước, nên không viết thêm case trùng.
+- **Self-verification (raw output):** `Cases checked: 8 · errors: 0 · blocked errors: 0 · warnings: 1`, exit 0 (`checks/03_1.3.c_20261208-0953.md`).
+  - Cảnh báo duy nhất: A-023 "the body is not valid JSON". Cái này có chủ đích: OTP được gửi dạng số, không có ngoặc kép.
+  - Mình chạy lại cũng ra đúng kết quả đó.
+- **Review của người điều phối:** diff chỉ nằm trong §1.3.c; tool call chỉ mở file được phép; mỗi case chỉ sai một chỗ. Không có gì cần sửa.
+- **Tổng hiện có:** 28 case, trong đó 25 case mang `[ASSUMPTION]` về mã lỗi.
+
+**Tiếp theo:** khi xong lô 1.3.d, mình giao lô 1.3.e (trạng thái OTP, có lớp `[BLOCKED]` "OTP quá hạn"). Sau đó là bước con 4 (chuyển trạng thái).
+Lô 1.3.d đã về, và có 2 phát hiện thật:
+1. **Lỗi của chính mình:** brief ghi `newPassword` có 11 lớp, nhưng §1.2 có 12. Mình đếm sót lớp hợp lệ. Sub-agent tự phát hiện và trỏ lớp đó về A-012.
+2. **Lỗi của script:** `check_cases.py` đổi Request data sang chữ thường trước khi so trùng, nên báo nhầm A-035 (`newpass1!`) và A-036 (`NEWPASS1!`) là case trùng. Hai giá trị này khác nhau đúng ở chữ hoa/thường, và đó chính là thứ hai lớp đang kiểm. Đây là đề xuất sửa skill thứ hai.
+
+Mình review như các lô trước.
+Bash Re-run check, record run, show compact batch 1.3.d
+Bash Commit batch 1.3.d, write 1.3.e brief, verify class count
+Lần này mình kiểm lại số lớp trước khi gửi: đúng 7 lớp trạng thái OTP của reset-password (2 + 3 + 2). Giao lô 1.3.e.
+Bash Show the scope part of the 1.3.e brief
+Agent Pool A batch 1.3.e cases
+Bash Update AI-02 row 8 with batch 1.3.d, commit
+Lô 1.3.d đã review xong và được commit (`5991d9a`); AI-02 đã cập nhật (`0fda508`). Lô cuối của bước con 3 là 1.3.e (trạng thái OTP, 7 lớp, ID từ `A-040`), đang chạy.
+
+## Lô 1.3.d: `newPassword`
+- **11 case, `A-029`..`A-039`:**
+  - thiếu, `null`, sai kiểu (số), chuỗi rỗng;
+  - biên 7 ký tự (lỗi) và 8 ký tự (hợp lệ, A-034, mong đợi `2xx`);
+  - thiếu chữ hoa, thiếu chữ thường, thiếu số, thiếu ký tự đặc biệt;
+  - ký tự đặc biệt nằm ngoài danh sách của FR-01, ví dụ `#` (quyết định Q9).
+- **Self-verification (raw output):**
+  - Lần 1 (`checks/03_1.3.d_20261208-0955.md`): 1 lỗi, chữ "assumption" không đi kèm marker.
+  - Lần 2 (`…-0956.md`): `Cases checked: 11 · errors: 0 · blocked errors: 0 · warnings: 1`, exit 0. Mình chạy lại cũng ra đúng kết quả đó.
+- **Tổng hiện có:** 39 case (đã vượt chỉ tiêu ≥ 35), trong đó 35 case mang `[ASSUMPTION]` về mã lỗi.
+
+## Hai lỗi thật phát hiện ở lô này
+1. **Lỗi của mình (người điều phối):** brief ghi `newPassword` có 11 lớp, nhưng §1.2 có 12. Sub-agent tự phát hiện và trỏ lớp hợp lệ còn lại về A-012. Ở brief lô 1.3.e, mình đã đếm lại số lớp bằng script trước khi gửi.
+2. **Lỗi của script:** `check_cases.py` dòng 204 đổi Request data sang chữ thường trước khi so trùng, nên báo nhầm A-035 (`newpass1!`) và A-036 (`NEWPASS1!`) là trùng.
+   - Lỗi này sẽ vào mục đề xuất sửa skill ở điểm dừng, cùng với lỗi "không cảnh báo body JSON hỏng thiếu `}`".
+   - Mình chưa sửa script vì còn chờ bạn duyệt.
+Lô 1.3.e đã về. Sub-agent nêu một thiếu sót **của mình**: bảng mã lỗi ở §0 không có dòng cho "OTP quá hạn". Nó xử lý đúng: ghi `4xx` kèm `[NEEDS_CONFIRMATION]`, không tự đoán. Case A-043 vốn đã `[BLOCKED]` theo Q3, nên câu hỏi về mã chỉ là phụ. Mình review như các lô trước.
+Bash Re-run check, record run, show batch 1.3.e
+Bash Update header, verify counts, commit batch 1.3.e
+Write /home/hg/source/software-testing/week06/apis/pool-a/agent-runs/04_states_brief.md
+Bash Adjust the read-back rule in the sub-step 4 brief
+Agent Pool A state transition cases
+Bash Update AI-02 row 8 with batch 1.3.e, commit
+**Bước con 3 (case phân hoạch) đã xong: 43 case, `A-001`..`A-043`, phủ đủ 53 lớp.** Lô cuối 1.3.e được commit ở `c375c3f`, AI-02 cập nhật ở `10d95c1`. Bước con 4 (chuyển trạng thái, ID từ `A-044`) đang chạy.
+
+## Lô 1.3.e: trạng thái OTP
+- **4 case:**
+  - A-040: chưa từng cấp OTP cho email đó → `400`.
+  - A-041: OTP chỉ từng gửi trong một lần reset bị từ chối thì vẫn dùng được → `2xx` (quyết định Q6).
+  - A-042: OTP đã dùng → `400`.
+  - A-043: OTP quá hạn → `[BLOCKED]` theo Q3.
+- **Self-verification (raw output):** `Cases checked: 4 · errors: 0 · blocked errors: 0 · warnings: 0`, exit 0 (`checks/03_1.3.e_20261208-0958.md`). Mình chạy lại cũng ra đúng kết quả đó.
+- **Lỗi của mình:** bảng mã lỗi ở §0 thiếu dòng cho "OTP quá hạn". Sub-agent ghi `[NEEDS_CONFIRMATION]` cho A-043 thay vì đoán. Câu hỏi này sẽ đưa ra ở điểm dừng.
+
+## Bước con 4: chuyển trạng thái
+- Brief: [04_states_brief.md](apis/pool-a/agent-runs/04_states_brief.md).
+- Sub-agent mô hình 2 đối tượng: OTP (chưa có → đã cấp → đã dùng / quá hạn) và mật khẩu (ban đầu → sau khi reset).
+- Nó chỉ viết case cho những chuyển trạng thái **chưa** có trong A-001..A-043. Ví dụ: sau khi reset thì mật khẩu cũ không đăng nhập được nữa.
+- Không mô hình phần khóa đăng nhập (Q8) và OTP cũ sau lần yêu cầu thứ hai (Q5), đúng như bạn đã quyết.
+- **Một sửa đổi trước khi gửi:** "mật khẩu cũ không đăng nhập được" được viết thành một dòng read-back của chính case reset (`read-back: POST /api/login → body.token absent`), không thành case riêng của `POST /api/login`. Nếu thành case riêng, bước kiểm độ phủ cuối cùng sẽ đòi đủ 4 nhóm cho cả endpoint hỗ trợ này.
+
+Sau bước con 4 là bước con 5 (bảo mật) và 6 (schema và lỗi), rồi mới dừng để bạn review.
+Bước con 4 đã về. Mình review như trước, và có 2 phát hiện:
+1. **Sub-agent đọc ra ngoài danh sách được phép:** nó `grep` một dòng trong `check_cases.py` để hiểu lỗi. Đây là công cụ kiểm của dự án, không phải code hay test basis của hệ thống, nên không ảnh hưởng tính hộp đen. Nhưng nó vẫn nằm ngoài brief, nên mình ghi lại.
+2. **Lỗi lặp lại lần thứ 4:** script báo lỗi khi Source có chữ "assumption", kể cả khi đó là giả định bạn **đã** quyết. Lỗi này xảy ra ở 1.3.a, 1.3.b, 1.3.d và bước 4. Mình thêm vào §0 (phần người điều phối giữ) một quy tắc: trích giả định đã quyết theo số dòng trong bảng gap, không dùng chữ "assumption". Như vậy các bước sau không lặp lỗi này.
+Bash Re-run check, record run, show sub-step 4 cases
+Bash Commit sub-step 4, then add the citation rule to §0
+Write /home/hg/source/software-testing/week06/apis/pool-a/agent-runs/05_security_brief.md
+Agent Pool A security cases
+Bash Add AI-02 row 9 for state transitions, commit
+Bước con 4 (chuyển trạng thái) đã review xong và được commit (`d7407fb`); dòng AI-02 #9 ở `ba44589`. Bước con 5 (bảo mật, ID từ `A-051`) đang chạy.
+
+## Bước con 4: chuyển trạng thái
+- **Bảng trạng thái 15 dòng** (8 hợp lệ, 7 không hợp lệ) cho 2 đối tượng: OTP của một email, và mật khẩu của tài khoản. Có 3 dòng `[BLOCKED]` liên quan tới OTP quá hạn, đều do quyết định Q3.
+- **7 case mới, `A-044`..`A-050`**, chỉ gồm những gì §1.3 chưa có:
+  - chuỗi đầy đủ đăng ký → lấy OTP → reset → login, kèm kiểm **mật khẩu cũ không còn dùng được**;
+  - lấy OTP mới sau khi đã reset, rồi reset lần hai;
+  - lấy OTP hai lần rồi reset bằng OTP mới nhất;
+  - OTP của hai email độc lập với nhau;
+  - reset bị từ chối (sai email, sai OTP) xong vẫn reset được bằng đúng OTP.
+- **Self-verification (raw output):**
+  - Lần 1 (`checks/04_states_20261208-1002.md`): 7 lỗi, đều do chữ "assumption".
+  - Lần 2 (`…-1003.md`): `Cases checked: 7 · errors: 0 · blocked errors: 0 · warnings: 0`, exit 0. Mình chạy lại cũng ra đúng kết quả đó.
+- **Tổng hiện có:** 50 case.
+
+## Phát hiện ở bước này
+1. **Sub-agent đọc ngoài danh sách được phép:** nó `grep` một dòng trong `check_cases.py` để hiểu lỗi. Đây là công cụ của dự án, không phải code hay test basis của hệ thống, nên không ảnh hưởng tính hộp đen. Brief của bước 5 đã ghi rõ cấm mở mọi file script.
+2. **Lỗi chữ "assumption" xảy ra lần thứ 4.** Mình đã thêm vào §0 quy tắc trích quyết định của bạn theo số câu hoặc số dòng (`9a978f8`), để bước 5 và 6 không lặp lại.
+
+**Sẽ đưa ra ở điểm dừng (sau bước con 6):**
+- 3 đề xuất sửa skill, đều từ lỗi đã xảy ra: (1) không cảnh báo body JSON hỏng thiếu `}`; (2) so trùng sau khi đổi sang chữ thường; (3) báo lỗi khi gặp chữ "assumption" dù điểm đó đã được quyết.
+- Câu hỏi mã lỗi cho A-043 (OTP quá hạn).
+Bước con 5 đã về: 15 case. Mình review như trước, và xem kỹ các case có marker mới.
+Bash Re-run check, record run, show security cases
+Bash Update header counts and commit the security cases
+Write /home/hg/source/software-testing/week06/apis/pool-a/agent-runs/06_schema-coverage_brief.md
+Agent Pool A schema and coverage
+Bash Add AI-02 row 10 for security cases, commit
+Bước con 5 (bảo mật) đã review xong và được commit (`b2c7aca`); dòng AI-02 #10 ở `902abc0`. **Bước con 6, bước cuối** (schema, response lỗi, hai bảng độ phủ, ID từ `A-066`) đang chạy.
+
+## Bước con 5: bảo mật
+- **15 case, `A-051`..`A-065`:**
+  - **SQL injection và HTML/script:**
+    - trong `email` và `resetToken`: đây là input sai định dạng, nên mong đợi `400`;
+    - trong `newPassword`: các giá trị `Pass1!'--` và `<b>Pass1!</b>` vẫn đúng quy tắc FR-01, nên mong đợi `2xx` và sau đó **đăng nhập được bằng chính chuỗi đó**. Như vậy kiểm được chuỗi đặc biệt bị lưu như dữ liệu, không bị thực thi (SEC-05).
+  - **Mass assignment:** tự gửi `resetToken` ở bước 1; gửi `id` của user2 ở bước 2. Cả hai đều gắn `[NEEDS_CONFIRMATION]`, vì không nguồn nào nói field lạ bị bỏ qua hay bị từ chối.
+  - **IDOR:** dùng OTP của user1 để chiếm tài khoản user2 khi user2 chưa có OTP.
+  - **Lộ dữ liệu:** response không chứa `password` / `newPassword`. Kỳ vọng này chỉ dựa vào OWASP API3, nên gắn `[ASSUMPTION]`.
+  - **OTP ngẫu nhiên:** hai tài khoản nhận hai OTP khác nhau (`[ASSUMPTION]`).
+  - **Dò OTP:** 10 lần đoán sai liên tiếp. Con số 10 là đánh giá của sub-agent và đã ghi rõ; theo Q7, không đặt kỳ vọng về giới hạn số lần.
+- **Bảng kiểm SEC:** SEC-01, 02, 03, 04, 06 được ghi "không áp dụng", mỗi cái kèm nguồn. Những gì đã có case (A-010, A-020, A-028, A-042) được trỏ về, không viết lại.
+- **Self-verification (raw output):** `Cases checked: 15 · errors: 0 · blocked errors: 0 · warnings: 1` (`checks/05_security_20261208-1009b.md`). Cảnh báo duy nhất có chủ đích: `id` để dạng số. Mình chạy lại cũng ra đúng kết quả đó.
+- **Tổng hiện có:** 65 case, trong đó 48 case mang `[ASSUMPTION]`, cùng 3 `[NEEDS_CONFIRMATION]` và 1 `[BLOCKED]`.
+
+## Thêm một điểm sẽ hỏi ở điểm dừng
+Các giá trị `<script>` và `<b>` được để nguyên trong bảng, để body đúng là giá trị cần gửi. Hệ quả: bản xem trước Markdown có thể ẩn chúng đi, còn khi xem file text thì thấy bình thường.
+````
+
+- **Used in:** `apis/pool-a/01_generation.md` §0, §1.1–1.2, `02_audit.md` §2
+
+---
+
+## Prompt025 – Claude Code (claude-opus-5-5)
+
+- **Prompt sent:** 10:13 08/12/2026
+- **Output received:** 10:14 08/12/2026
+- **Task / step:** Pool A – generate: case batches
+- **Purpose:** Start the case sub-steps
+- **Prompt (verbatim):**
+
+```text
+ok tiếp tục đi
+```
+
+- **AI output (verbatim):**
+
+```text
+Bước con 6 (schema, response lỗi, hai bảng độ phủ) vẫn đang chạy, mình chưa có kết quả. Sub-agent xong thì mình được báo ngay, không cần bạn nhắc.
+
+Khi có kết quả, mình sẽ:
+1. Review theo §7 như các bước trước, gồm cả việc tự chạy lại **lần kiểm cuối cho toàn bộ file** (không có `--partial`). Ở lần kiểm này, endpoint nào còn thiếu nhóm độ phủ sẽ bị tính là lỗi.
+2. Commit, lưu bản ghi lần chạy, cập nhật AI-02.
+3. **Dừng để bạn review toàn bộ phần sinh case của pool A**, vì bốn bước con viết case đã xong. Ở điểm dừng đó mình gom lại:
+   - các marker còn mở: `[BLOCKED]` A-043, cùng các `[NEEDS_CONFIRMATION]` của A-043, A-053, A-063 và của bước 6 nếu có;
+   - 3 đề xuất sửa `check_cases.py`, đều từ lỗi đã xảy ra;
+   - cách hiển thị `<script>` / `<b>` trong bảng;
+   - bước tiếp theo là audit, nơi mình đề xuất nhãn còn bạn xác nhận.
+```
+
+- **Used in:** `apis/pool-a/01_generation.md` §1.3, `agent-runs/03_*`
+
+---
+
+## Prompt026 – Claude Code (claude-opus-5-5)
+
+- **Prompt sent:** 10:14 08/12/2026
+- **Output received:** 10:17 08/12/2026
+- **Task / step:** Pool A – generate: case batches
+- **Purpose:** Wait for the sub-agents and report
+- **Prompt (verbatim):**
+
+```text
+ok đợi sub-agent xong rồi báo tôi
+```
+
+- **AI output (verbatim):**
+
+````text
+Được, mình đợi sub-agent của bước con 6 chạy xong rồi báo bạn. Mình sẽ review và commit, sau đó dừng ở điểm review toàn bộ phần sinh case của pool A.
+Bước con 6 đã về. Mình review lần cuối cho cả file: tự chạy lại lần kiểm toàn bộ, kiểm phạm vi diff, lưu bản ghi lần chạy, và xem 4 case mới.
+Bash Final re-check, record run, show sub-step 6 cases
+Bash Update header with final counts, compute stats, commit
+Bash Add AI-02 row 11 and commit
+Sub-agent của bước con 6 đã xong. **Cả 6 bước con sinh case của pool A đã hoàn tất.** Theo điểm dừng của pha 4, mình dừng ở đây để bạn review.
+
+## Kết quả pool A (FR-03)
+- **69 case, `A-001`..`A-069`** (chỉ tiêu của đề là ≥ 35), trong [apis/pool-a/01_generation.md](apis/pool-a/01_generation.md):
+
+| Theo bước con | Số case |
+| --- | ---: |
+| §1.3 Phân hoạch và biên (5 lô) | 43 |
+| §2 Chuyển trạng thái | 7 |
+| §3 Bảo mật | 15 |
+| §4 Schema và lỗi | 4 |
+
+| Theo nhóm độ phủ | forgot-password | reset-password |
+| --- | --- | --- |
+| Happy path | 6 | 12 |
+| Validation & bad input | 11 | 29 |
+| AuthN / AuthZ | 1 | 5 |
+| State & data errors | 1 | 4 |
+
+- **Bảng kiểm độ phủ (§5.1):** 42 dòng (21 mục × 2 endpoint). Trong đó 15 dòng là "N/A", mỗi dòng có nguồn hoặc quyết định đi kèm (ví dụ các mục về token là N/A theo Q11).
+- **Bảng độ phủ mô hình (§5.2):** 64 dòng.
+- **Marker:** 50 `[ASSUMPTION]` (chủ yếu là mã lỗi lấy từ slide, chờ bạn audit), 5 `[NEEDS_CONFIRMATION]`, 1 `[BLOCKED]`.
+
+**Self-verification (raw output)**, lần kiểm cuối cho toàn bộ file, không có `--partial` (`checks/06_final_20261208-1015b.md`). Mình chạy lại cũng ra đúng kết quả này:
+
+```
+Cases checked: 69 · errors: 0 · blocked errors: 0 · warnings: 6
+| A-023 | the body is not valid JSON |                       ← OTP gửi dạng số, có chủ đích
+| A-063 | the body is not valid JSON |                       ← id gửi dạng số, có chủ đích
+| A-067 | body field `note` is not in the specification … |  ← field lạ, có chủ đích
+| A-068 | body field `note` is not in the specification … |  ← field lạ, có chủ đích
+| A-035, A-036 | same endpoint, auth, request data … |      ← script báo nhầm (đề xuất 2 bên dưới)
+| A-054, A-066 | same endpoint, auth, request data … |      ← cùng request, khác kết quả mong đợi
+```
+
+**Review của người điều phối:** cả 10 lần chạy sub-agent (mô hình, bảng lớp, 5 lô case, 3 bước con sau) đều được kiểm diff, kiểm tool call và chạy lại script. Có 11 commit cho phần sinh, mỗi bước con hoặc mỗi lô một commit. Mọi brief, bản ghi lần chạy và log tự kiểm nằm trong `agent-runs/` và `checks/`. AI-02 dòng #6–#11.
+
+## Cần bạn quyết định
+
+**1. Mã lỗi khi gửi OTP đã quá hạn (A-043)**
+- Vấn đề: bảng mã lỗi ở §0 (mình viết) không có dòng này. Case vốn đã `[BLOCKED]` vì thiếu thời hạn OTP (Q3).
+- Lựa chọn: (a) `400`, giống các OTP không hợp lệ khác; (b) `401`.
+- **Đề xuất (a).**
+
+**2. Field lạ trong body bị bỏ qua hay bị từ chối** (A-053, A-063, A-067, A-068)
+- Vấn đề: không nguồn nào nói.
+- Lựa chọn: (a) bỏ qua, request vẫn thành công; (b) từ chối với `400`.
+- **Đề xuất (a).** Hiện cả 4 case đang viết theo (a).
+
+**3. Cách hiển thị `<script>`, `<b>` trong bảng** (A-052, A-057, A-059, A-061)
+- Vấn đề: bản xem trước Markdown sẽ ẩn các thẻ này đi.
+- Lựa chọn: (a) giữ nguyên, để body đúng là giá trị cần gửi; (b) đổi thành `&lt;`, nhưng khi tự động hóa phải đổi ngược lại.
+- **Đề xuất (a):** xem file dạng text vẫn thấy đúng.
+
+## Đề xuất cập nhật skill (từ lỗi cụ thể đã xảy ra)
+
+| # | Lỗi quan sát được | Quy tắc đã để lọt lỗi | Sửa nhỏ nhất |
+| ---: | --- | --- | --- |
+| 1 | Không cảnh báo body JSON hỏng thiếu `}` (A-003, A-014) | `check_cases.py` chỉ nhận ra JSON khi chuỗi có đủ cặp ngoặc | Dòng nào có `body:` mà không parse được JSON thì đều cảnh báo |
+| 2 | Báo nhầm A-035 `newpass1!` và A-036 `NEWPASS1!` là trùng | Dòng 204 đổi Request data sang chữ thường trước khi so | Giữ nguyên chữ hoa/thường của Request data khi so trùng |
+| 3 | Lỗi "mentions an assumption" xảy ra 4 lần, dù điểm đó đã được bạn quyết | Skill chưa nói cách trích một quyết định | Thêm vào mô tả cột Source: "trích quyết định theo số câu hoặc số dòng, không dùng chữ assumption hay spec gap". Quy tắc này đã có trong §0 của pool A |
+| 4 | `SEC-07` trong cột Cases của bảng độ phủ bị đọc thành ID case (log `06_final_…-1015.md`) | Dòng 121: regex khớp cả `SEC-07`, `FR-03` | Chỉ coi là ID case những chuỗi có cùng dạng với ID trong bảng case |
+
+Ngoài ra có 3 lỗi của chính mình khi điều phối. Đây là lỗi trong brief và §0, không phải lỗi của skill:
+- brief lô 1.3.d đếm thiếu một lớp;
+- §0 thiếu dòng mã lỗi cho OTP quá hạn;
+- §0 thiếu nhóm Category cho field lạ.
+
+## Bước tiếp theo, sau khi bạn trả lời
+**Pha 5: audit.** Sub-agent đề xuất nhãn VALID / INVALID / INCOMPLETE kèm lý do cho 69 case, theo lô. Mình review từng lô, rồi bạn xác nhận nhãn. 50 mã lỗi gắn `[ASSUMPTION]` cũng được bạn chốt ở pha này.
+
+Lint Spectral và nhãn audit OpenAPI vẫn còn chờ bạn như trước.
+````
+
+- **Used in:** `apis/pool-a/01_generation.md` §1.3–§5, `agent-runs/03_*`–`06_*`
+
+---
+
+## Prompt027 – Claude Code (claude-opus-5-5)
+
+- **Prompt sent:** 10:29 08/12/2026
+- **Output received:** 10:43 08/12/2026
+- **Task / step:** Pool A – audit
+- **Purpose:** Approve the generation and start the audit
+- **Prompt (verbatim):**
+
+```text
+đồng ý với các đề xuất, tiếp tục audit
+```
+
+- **AI output (verbatim):**
+
+````text
+Bạn đồng ý: 1-a (OTP quá hạn → `400`), 2-a (field lạ bị bỏ qua), 3-a (giữ nguyên `<script>`, `<b>` trong bảng), và cả 4 đề xuất sửa skill. Thứ tự làm:
+1. Ghi quyết định.
+2. Sửa skill, mỗi đề xuất một commit, có chạy thử.
+3. Bắt đầu audit.
+
+Đầu tiên, ghi quyết định vào bảng gap, vào §0 và phần đầu file.
+Bash Record case-review decisions in audit, §0 and header
+Giờ sửa skill. **Đề xuất 1:** cảnh báo khi body JSON hỏng thiếu `}`.
+Bash Show the body_keys function
+Bash Fix malformed-body detection, unit-test it, re-run on pool A
+Bash Commit fix 1, then fix case-sensitive duplicates and commit
+Bash Restrict checklist IDs to the case ID shape and test on a copy
+Bash Commit fix 4, then apply fix 3 to skill and script message
+Đồng bộ bản tiếng Việt cho thay đổi ở cột Source.
+Bash Sync the Source row in the Vietnamese copy
+Bash Write the audit brief generator and batch 1 brief
+Bash Check the start of the audit brief body
+Agent Pool A audit batch 1
+Trong lúc lô audit 1 chạy, mình cập nhật AI-02: thêm dòng #S6 cho 4 sửa đổi skill, và ghi quyết định của bạn vào cột 5 của dòng #11.
+Bash Add AI-02 row S6 and decisions, commit
+Mình đã ghi quyết định của bạn và sửa 4 lỗi của skill. Lô audit 1 (`A-001`..`A-023`) đang chạy, mình chưa có kết quả.
+
+## Đã làm
+- **Ghi quyết định** (`8cbec2e`):
+  - OTP quá hạn: `400`, có thêm dòng này trong §0.
+  - Field lạ trong body: bị bỏ qua.
+  - Giữ nguyên `<script>` / `<b>` trong bảng.
+  - Cả 3 điểm đã vào bảng gap của [02_audit.md](apis/pool-a/02_audit.md) §2. Phần đầu file sinh nay ghi 0 `[NEEDS_CONFIRMATION]` còn mở. Các Flag trong case sẽ được đổi qua bản sửa của audit, vì file sinh đã khóa.
+- **4 sửa đổi skill**, mỗi cái một commit, đều đã chạy thử:
+
+| Commit | Sửa | Kết quả chạy thử |
+| --- | --- | --- |
+| `d8913c9` | Cảnh báo mọi body không phải JSON hợp lệ | 6 bài thử nhỏ đạt; A-003, A-014 nay có cảnh báo đúng |
+| `6c7d782` | So trùng có phân biệt chữ hoa/thường | Cảnh báo nhầm A-035 / A-036 đã hết |
+| `ee10654` | Bảng độ phủ chỉ coi là ID case những chuỗi cùng dạng với ID của bảng case | Thử trên bản sao: `SEC-07` được bỏ qua, `A-999` vẫn bị báo |
+| `3aeda5a` | Cột Source: trích quyết định theo số câu hoặc số dòng | Câu báo lỗi của script cũng nói rõ cách này |
+
+  Kiểm toàn bộ pool A sau khi sửa: 69 case, 0 lỗi, 7 cảnh báo, tất cả đều đã giải thích.
+- **AI-02:** dòng #S6, và cột 5 của dòng #11 (`a7f08ff`).
+
+## Audit đang chạy
+- **3 lô, chạy lần lượt:** `A-001`..`A-023` (đang chạy), `A-024`..`A-046`, `A-047`..`A-069`.
+- Mỗi lô nhận brief riêng ([07_audit-1_brief.md](apis/pool-a/agent-runs/07_audit-1_brief.md)). Sub-agent đề xuất nhãn kèm lý do có nguồn, chỉ dựa trên test basis, không đọc code.
+- **Bản sửa của audit áp các quyết định vừa chốt:** A-043 thành `400` (vẫn `[BLOCKED]` vì thiếu thời hạn OTP); A-053, A-063, A-067, A-068 bỏ `[NEEDS_CONFIRMATION]`.
+- **Sub-agent không đụng tới 50 mã lỗi gắn `[ASSUMPTION]`.** Bạn sẽ chốt một lần cho cả bảng mã ở §0 khi audit xong.
+- **Tự kiểm của mỗi lô:**
+  - `check_cases.py` ở chế độ "case cuối cùng", tức là sau khi áp bản sửa của audit;
+  - `build_test_cases_xlsx.py`, để bắt bản sửa có field sai hoặc case bị audit hai lần.
+
+Khi cả 3 lô xong, mình review, commit, rồi dừng để bạn xác nhận nhãn và bảng mã lỗi.
+Lô audit 1 đã về: 12 VALID, 11 INCOMPLETE, 0 INVALID. Cả 11 INCOMPLETE đều chỉ vì **câu chữ trích dẫn**: Source ghi "assumption 13" cho một điểm bạn đã quyết, trong khi quy tắc mới (`3aeda5a`) yêu cầu ghi "row 13". Kết quả mong đợi của các case này vẫn đúng.
+
+Đây là điểm cần bạn quyết ở checkpoint. Quy tắc này được thêm **sau khi** các case đã sinh xong, và định nghĩa INCOMPLETE của skill không nhắc tới lỗi câu chữ. Để 3 lô thống nhất, mình cho các lô sau xử lý giống lô 1. Ở checkpoint bạn chọn một lần cho tất cả, đổi lại cũng dễ.
+
+Trước hết, mình review lô 1.
+Bash Re-check audit batch 1, record run, list unusual tool calls
+Bash Commit audit batch 1 and write batch 2 brief
+Bash Print the batch 2 audit brief body
+Agent Pool A audit batch 2
+Lô audit 1 đã review xong và được commit (`d67c0bb`). Lô 2 (`A-024`..`A-046`) đang chạy.
+
+## Lô audit 1: `A-001`..`A-023`
+- **12 VALID, 11 INCOMPLETE, 0 INVALID** (đều là đề xuất).
+- **Self-verification (raw output):** `Cases checked: 23 · errors: 0 · blocked errors: 0 · warnings: 3` (`checks/07_audit-1_20261208-1033.md`). Ba cảnh báo A-003, A-014, A-023 đều là body cố ý viết hỏng. `build_test_cases_xlsx.py` áp đủ các bản sửa mà không báo lỗi.
+- **Review của người điều phối:** mình chạy lại cả 2 script, kết quả khớp. Tool call chỉ đọc file được phép.
+
+## Điểm sẽ hỏi bạn ở checkpoint
+**11 case INCOMPLETE chỉ vì câu chữ trích dẫn**, không vì kết quả mong đợi sai. Danh sách: A-005..A-008, A-016..A-019, A-021..A-023.
+- Cột Source của các case này ghi "assumption 13" cho một điểm bạn đã quyết. Bản sửa đổi thành "row 13".
+- Quy tắc trích theo số dòng được thêm vào skill **sau khi** các case đã sinh. Định nghĩa INCOMPLETE của skill cũng không nhắc tới lỗi câu chữ.
+- Hai cách xử lý:
+  - (a) Giữ INCOMPLETE kèm bản sửa.
+  - (b) Đổi thành VALID, không sửa gì. Khi đó thống kê AI-02 phản ánh đúng chất lượng kết quả mong đợi.
+- Mình nghiêng về (b), nhưng đây là quyết định về nhãn audit nên mình để bạn chọn. Để 3 lô thống nhất, lô 2 và 3 cũng xử lý như lô 1. Ở checkpoint bạn chọn một lần cho tất cả.
+Lô audit 2 đã về. Mình review như lô 1: chạy lại cả 2 script và ghi bản ghi lần chạy.
+Bash Re-check audit batch 2, record run, show A-043 row
+Bash Commit audit batch 2 and write the final batch brief
+Agent Pool A audit batch 3
+Lô audit 2 đã review xong và được commit (`7ead4da`). Lô cuối 3 (`A-047`..`A-069`) đang chạy.
+
+## Lô audit 2: `A-024`..`A-046`
+- **17 VALID, 6 INCOMPLETE, 0 INVALID** (đề xuất):
+  - **5 case chỉ sai câu chữ trích dẫn** (A-024, A-029..A-032), xử lý giống lô 1.
+  - **A-043:** bản sửa áp đúng quyết định của bạn. Expected status thành `400`; vẫn giữ `[BLOCKED]` vì thiếu thời hạn OTP; `[NEEDS_CONFIRMATION]` được bỏ.
+- **Self-verification (raw output):** `Cases checked: 23 · errors: 0 · blocked errors: 0 · warnings: 0` (`checks/07_audit-2_20261208-1036.md`).
+- Mình chạy lại cả 2 script và kết quả khớp. Cộng dồn sau 2 lô: 29 VALID, 17 INCOMPLETE, còn 23 case chưa audit.
+
+**Lô 3** gồm chuyển trạng thái, bảo mật, schema và lỗi. Nó áp bản sửa bỏ `[NEEDS_CONFIRMATION]` cho A-053, A-063, A-067, A-068. Lần kiểm của lô này không có `--partial`, nên độ phủ của các case cuối cùng cũng được kiểm.
+
+Khi lô 3 xong, mình review, commit, rồi dừng để bạn quyết các điểm sau:
+1. 22 case chỉ sai câu chữ trích dẫn: giữ INCOMPLETE hay đổi thành VALID.
+2. Bảng mã lỗi ở §0: chốt một lần cho cả 50 case gắn `[ASSUMPTION]`.
+3. Xác nhận nhãn audit.
+Lô audit cuối đã về. Ngoài các bản sửa theo quyết định, sub-agent còn tìm được **một lỗi thật của case**: A-063 đổi mật khẩu của user1 nhưng không đọc lại mật khẩu mới. Mình review như các lô trước.
+Bash Final re-check, record run, count INCOMPLETE kinds
+Bash Commit batch 3 with label counts, add AI-02 row 12
+Pha audit của pool A đã xong: cả 69 case đều có nhãn đề xuất. Mình dừng ở đây để bạn xác nhận. Commit: `d67c0bb`, `7ead4da`, `f116af3`; dòng AI-02 #12 ở `6e33a27`.
+
+## Kết quả audit đề xuất ([apis/pool-a/02_audit.md](apis/pool-a/02_audit.md) §1)
+
+| Nhãn | Số case | Ghi chú |
+| --- | ---: | --- |
+| VALID | 48 | Kết quả mong đợi có nguồn, đúng định dạng |
+| INVALID | 0 | – |
+| INCOMPLETE | 21 | 16 case chỉ sai câu chữ trích dẫn; 5 case có lý do thực chất (bảng dưới) |
+
+| Case | Vì sao INCOMPLETE | Bản sửa |
+| --- | --- | --- |
+| A-043 | Mã lỗi viết trước khi bạn quyết | Expected status → `400`; vẫn `[BLOCKED]` vì thiếu thời hạn OTP |
+| A-053, A-067, A-068 | Còn `[NEEDS_CONFIRMATION]` về field lạ, dù bạn đã quyết "bỏ qua" | Bỏ marker, trích dẫn quyết định |
+| A-063 | Như trên, **và thiếu read-back mật khẩu mới của user1**. Đây là lỗi thật của AI lúc sinh case | Thêm dòng read-back thứ hai |
+
+**Self-verification (raw output)**, lần cuối cho toàn bộ case sau khi áp bản sửa của audit (`checks/07_audit-3_20261208-1042.md`):
+
+```
+Cases checked: 23 · errors: 0 · blocked errors: 0 · warnings: 4   (lô 3)
+```
+
+Lần chạy lại của mình cho cả file, không `--partial`: `Cases checked: 69 · errors: 0 · blocked errors: 0 · warnings: 7`, độ phủ đủ. `build_test_cases_xlsx.py` ra 48 / 0 / 21, 0 case chưa audit.
+
+**Một chỗ mình sửa lại:** lượt trước mình viết "22 case chỉ sai câu chữ". Con số đúng là **16** (11 ở lô 1, 5 ở lô 2). Lô 3 không có case nào như vậy.
+
+## Cần bạn quyết định
+
+**1. 16 case chỉ sai câu chữ trích dẫn** (A-005..A-008, A-016..A-019, A-021..A-024, A-029..A-032)
+- Vấn đề: cột Source ghi "assumption 13" cho một điểm bạn đã quyết. Kết quả mong đợi vẫn đúng.
+- Lựa chọn: (a) giữ INCOMPLETE kèm bản sửa; (b) đổi thành VALID, không sửa.
+- **Đề xuất (b).** Quy tắc trích dẫn ra đời sau khi các case đã sinh, và định nghĩa INCOMPLETE của skill không nhắc tới câu chữ. Chọn (b) thì thống kê AI-02 phản ánh đúng chất lượng kết quả mong đợi: 64 VALID, 5 INCOMPLETE.
+
+**2. Bảng mã lỗi ở §0** (50 case gắn `[ASSUMPTION]`)
+
+| Trường hợp | Mã đề xuất |
+| --- | --- |
+| Input sai định dạng hoặc không hợp lệ | `400` |
+| Forgot-password với email chưa đăng ký | `404` |
+| OTP sai, OTP của email khác, OTP chưa cấp, OTP đã dùng, OTP quá hạn | `400` (phương án khác: `401`) |
+
+- Lựa chọn: (a) chốt cả bảng như trên; (b) sửa từng dòng.
+- **Đề xuất (a).** Sau khi chốt, marker `[ASSUMPTION]` vẫn giữ, vì đặc tả thật sự không ghi mã nào. Case nào chỉ fail vì sai mã sẽ được ghi là phát hiện về chỗ đặc tả bỏ trống, không báo bug, đúng quyết định source of truth số 1 của bạn.
+
+**3. Các kỳ vọng chỉ dựa vào OWASP/RFC** (A-054, A-055, A-064, A-065, A-066: không trả về mật khẩu, OTP ngẫu nhiên, `Content-Type`)
+- Lựa chọn: (a) giữ là `[ASSUMPTION]`, nếu fail thì ghi là phát hiện bảo mật hoặc chỗ đặc tả bỏ trống; (b) coi là yêu cầu, nếu fail thì báo bug.
+- **Đề xuất (a),** vì SEC-01–07 không nói trực tiếp những điểm này.
+
+**4. Xác nhận nhãn của 69 case**, sau khi áp quyết định ở câu 1.
+
+## Bước tiếp theo
+**Pha 6: mở rộng** (≥ 5 case của bạn, theo đề §6.3; đây là nội dung thuộc về bạn). Mình sẽ đưa danh sách lỗ hổng độ phủ làm gợi ý, rồi định dạng và kiểm các case bạn viết. Sau đó là workbook Excel và pha tự động hóa.
+
+Lint Spectral và nhãn audit OpenAPI vẫn còn chờ bạn.
+````
+
+- **Used in:** `apis/pool-a/02_audit.md`, `agent-runs/07_*`
+
+---
+
+## Prompt028 – Claude Code (claude-opus-5-5)
+
+- **Prompt sent:** 10:46 08/12/2026
+- **Output received:** 10:52 08/12/2026
+- **Task / step:** Pool A – extend: coverage hints
+- **Purpose:** Approve the audit and start the extension
+- **Prompt (verbatim):**
+
+```text
+đồng ý với các đề xuất, tiếp tục mở rộng
+```
+
+- **AI output (verbatim):**
+
+```text
+Bạn đồng ý cả 4 đề xuất:
+1. 16 case chỉ sai câu chữ → VALID, không sửa.
+2. Chốt bảng mã lỗi ở §0 (giữ marker `[ASSUMPTION]`).
+3. Giữ các kỳ vọng dựa vào OWASP/RFC là `[ASSUMPTION]`.
+4. Xác nhận nhãn.
+
+Mình ghi các quyết định này vào file audit trước, rồi chuyển sang pha mở rộng.
+Bash Apply the label decisions, verify with scripts, commit
+Workbook nay đếm 64 VALID, 0 INVALID, 5 INCOMPLETE. Kiểm toàn bộ: 0 lỗi. Commit `10cd442`. Mình cập nhật cột 5 của dòng AI-02 #12.
+Bash Record confirmed labels in AI-02, show extension file
+Write /home/hg/source/software-testing/week06/apis/pool-a/agent-runs/08_extension-hints_brief.md
+Agent Pool A extension hints
+Mình đã ghi các quyết định về audit. Sub-agent soạn gợi ý cho pha mở rộng đang chạy.
+
+## Đã làm
+- **`10cd442`:**
+  - 16 case chỉ sai câu chữ → VALID, không sửa.
+  - Bảng mã lỗi ở §0 được chốt; marker `[ASSUMPTION]` vẫn giữ vì đặc tả không có mã nào.
+  - Các kỳ vọng chỉ dựa vào OWASP/RFC vẫn là `[ASSUMPTION]`.
+  - Nhãn đã xác nhận: **64 VALID, 0 INVALID, 5 INCOMPLETE**.
+  - Cả 4 quyết định đã vào bảng gap §2.
+  - Kiểm lại sau khi ghi: `build_test_cases_xlsx.py` ra 64 / 0 / 5; `check_cases.py` ra 69 case, 0 lỗi.
+- **`d490679`:** AI-02 dòng #12, cột 5.
+
+## Pha mở rộng: đang soạn gợi ý
+- Brief: [08_extension-hints_brief.md](apis/pool-a/agent-runs/08_extension-hints_brief.md).
+- Sub-agent liệt kê **tối đa 12 hành vi chưa có case nào kiểm**. Ít nhất 2/3 số gợi ý thuộc bảo mật và chuyển trạng thái, đúng trọng tâm của đề §6.3.
+- Mỗi gợi ý ghi:
+  - vì sao có thể quan trọng (dẫn FR, SEC hoặc OWASP);
+  - case gần nhất đã có và còn thiếu điều gì.
+- **Gợi ý không có kết quả mong đợi**, vì kết quả mong đợi là phần bạn quyết.
+- Những gì bạn đã loại trừ (Q5, Q8, Q10, chữ hoa/thường, khoảng trắng) không được đưa thành gợi ý. Nếu sub-agent thấy một quyết định vẫn để hở rủi ro, nó ghi riêng một dòng `[NEEDS_CONFIRMATION]`.
+
+Khi gợi ý về, mình review rồi dừng để bạn:
+1. Chọn hoặc tự nghĩ **ít nhất 5 case**: hành vi, kết quả mong đợi của bạn, và lý do "vì sao AI bỏ sót".
+2. Gửi cho mình. Mình định dạng theo bảng case cố định, chạy `check_cases.py`, rồi bạn xác nhận.
+Gợi ý đã về: 12 hành vi chưa được kiểm, trong đó 9 thuộc bảo mật hoặc chuyển trạng thái. Mình review như các lần trước:
+1. Kiểm diff: chỉ được thêm phần gợi ý, bảng case phải giữ nguyên.
+2. Ghi bản ghi lần chạy.
+3. Mở lại vài dòng nó trích dẫn mà mình chưa từng kiểm.
+Bash Check diff, verify cited lines, record the hints run
+Bash Commit hints, add AI-02 row 13
+Phần gợi ý cho pha mở rộng đã có (commit `a9ecb49`, dòng AI-02 #13 ở `3f002c6`). Mình dừng ở đây, vì **các case mở rộng là phần của bạn** (đề §6.3: "test cases of your own").
+
+## 12 gợi ý ([apis/pool-a/03_extension.md](apis/pool-a/03_extension.md) › Coverage hints)
+
+Mỗi gợi ý trong file đều có nguồn và case gần nhất đã có. Không gợi ý nào ghi kết quả mong đợi.
+
+| # | Nhóm | Hành vi chưa được kiểm | Case gần nhất còn thiếu gì |
+| ---: | --- | --- | --- |
+| 1 | Trạng thái | Hai lần reset **đồng thời** bằng cùng một OTP, với hai mật khẩu khác nhau (SEC-07 "dùng một lần") | A-042 chỉ dùng lại OTP sau khi lần đầu đã xong |
+| 2 | Bảo mật | JWT lấy được **trước** khi reset có còn dùng được sau khi reset không (`GET /api/users/me`) | Chưa case nào giữ token cũ; cần thêm endpoint ngoài phạm vi Q12 |
+| 3 | Bảo mật | SQL injection **vẫn giữ dạng email** (`a'OR'1'='1'--@example.com`), để giá trị thật sự đi tới câu truy vấn (SEC-05) | A-051 và A-056 không có `@`, nên có thể bị chặn bởi kiểm định dạng trước khi tới truy vấn |
+| 4 | Bảo mật | `resetToken` kiểu `true`, `{}`, `["<OTP>"]`: nhầm lẫn kiểu dữ liệu ở chỗ so OTP | Mới kiểm kiểu số (A-023) |
+| 5 | Trạng thái | OTP đã dùng, sau đó lấy OTP mới, rồi gửi lại **OTP cũ** | A-042 không có bước lấy OTP mới; không xung đột với Q5 |
+| 6 | Bảo mật | So sánh câu trả lời bước 2 cho: email có tài khoản + OTP sai / chưa cấp OTP / email chưa đăng ký (dò tài khoản) | A-028, A-040, A-069 kiểm từng trường hợp riêng, không so với nhau |
+| 7 | Trạng thái | OTP vẫn sống sau khi tài khoản bị admin xóa rồi đăng ký lại cùng email | Cần endpoint admin, ngoài phạm vi |
+| 8 | Bảo mật | Gửi dồn nhiều yêu cầu forgot-password (OWASP API4) | Mới có tối đa 2 yêu cầu |
+| 9 | Bảo mật | Gửi OTP và mật khẩu qua **query string** thay vì body | Chưa có |
+| 10 | Lỗi | Body JSON đúng nhưng `Content-Type` là `text/plain` hoặc dạng form | Mới đổi body, chưa đổi Content-Type |
+| 11 | Validation | Mật khẩu 7 **ký tự** nhưng ≥ 8 **byte** (`Mậtkh1!`) | Các giá trị đại diện đều là ASCII |
+| 12 | Validation | Mật khẩu đúng FR-01 nhưng có khoảng trắng | Quyết định về cắt khoảng trắng chỉ áp cho `email` và `resetToken` |
+
+**Lưu ý khi chọn:**
+- Newman chạy request lần lượt, nên **gợi ý 1 (đồng thời) không chạy được bằng Newman thuần**; sẽ cần thêm công cụ.
+- Gợi ý 2 và 7 cần mở rộng phạm vi endpoint, nên bạn quyết.
+
+## Bạn cần làm
+**Viết ít nhất 5 case.** Bạn có thể chọn từ các gợi ý trên hoặc tự nghĩ. Mỗi case chỉ cần ghi ngắn bằng tiếng Việt:
+- hành vi;
+- **kết quả mong đợi của bạn**;
+- **vì sao AI bỏ sót**: prompt quality, model limitation, hoặc đặc điểm của API (đề §6.3).
+
+Mình sẽ đưa chúng về bảng case cố định, đánh ID nối tiếp từ `A-070`, chạy `check_cases.py`, rồi bạn xác nhận.
+
+## Cần bạn quyết định (3 điểm sub-agent nêu)
+
+**1. Chiếm tài khoản qua OTP nằm trong response** (dòng 14 + Q11)
+- Vấn đề: ai biết email cũng reset được mật khẩu, kể cả `admin@eshop.com`. A-001 đã cho thấy đường đi này.
+- Lựa chọn: (a) không ghi gì; (b) ghi thành **phát hiện bảo mật** trong báo cáo, dẫn A-001 làm bằng chứng, không chạy thử trên tài khoản admin.
+- **Đề xuất (b).**
+
+**2. Q5 cộng Q7**
+- Vấn đề: nếu OTP cũ vẫn còn sống, mỗi lần lấy OTP mới lại thêm một OTP hợp lệ, nên đoán trúng dễ hơn.
+- Lựa chọn: (a) giữ Q5 như cũ và nêu rủi ro này trong phân tích; (b) mở lại Q5 và thêm một case.
+- **Đề xuất (a).**
+
+**3. Dò tài khoản ở bước 1** (A-010 trả `404` khác với email có đăng ký)
+- Lựa chọn: (a) giữ Q4, không ghi gì; (b) giữ Q4 và ghi thành phát hiện bảo mật, không báo bug.
+- **Đề xuất (b).**
+```
+
+- **Used in:** `apis/pool-a/03_extension.md` › Coverage hints, `agent-runs/08_*`
+
+---
+
+## Prompt029 – Claude Code (claude-opus-5-5)
+
+- **Prompt sent:** 11:02 08/12/2026
+- **Output received:** 11:05 08/12/2026
+- **Task / step:** Pool A – extend: the student's cases
+- **Purpose:** Give the seven missing cases of the student
+- **Prompt (verbatim):**
+
+```text
+đồng ý với các đề xuất
+dứoi đây là 5 TC mà tôi nhận thấy là còn thiếu, dựa vào các mô tả này hãy hoàn chỉnh và bổ sung vào docs
+1. đặt mật khẩu trùng hệt mật khẩu cũ: người dùng bấm quên mật khẩu nhưng cuối cùng lại nhập đúng mật khẩu hiện tại, kiểm tra xem hệ thống cho phép hay chặn/cảnh báo sơ hở này chưa
+2. copy paste dính khoảng trắng đầu hoặc cuối ở email, reset code: người dùng bôi đen email hoặc mã OTP khi copy bị dư dấu cách ở đầu/cuối -> cần kiểm tra có xử lý input như trim hay báo lỗi rõ ràng chưa
+3. bấm gửi liên tục / double-click nút xác nhận: người dùng mạng chậm bấm 2 hoặc nhiều lần liên tiếp cùng một request đổi mật khẩu/gửi OTP
+4. đổi mật khẩu khi tài khoản đang bị khóa / chưa kích hoạt / vô hiệu hóa: tài khoản có trạng thái bất thường nhưng vẫn gọi API reset mật khẩu hoặc dùng token cũ
+5. dùng reset code của user A để đổi mật khẩu cho email của user B: việc này gây nên do nhầm lẫn hoặc cố tình ghép cặp token của một tài khoản với email của tài khoản khác -> cần handle sơ hỏ này nếu API nhận cả email và resetToken
+6. đổi mật khẩu thành công nhưng thiếu/sai thông báo xác nhận hoặc không ép đăng xuất phiên cũ -> cần đứng ở góc nhìn người dùng sau khi đổi mật khẩu thành công, kiểm tra hành vi phiên đăng nhập/token cũ hoặc trạng thái tài khoản sau đó điều chỉnh/ thêm TC thích hợp nếu chưa có
+7. gửi request thiếu `Content-Type` hoàn toàn (không có header `Content-Type`): khác với sai Content-Type (text/plain), nhiều client/script gửi thiếu hẳn header này khi có body
+```
+
+- **AI output (verbatim):**
+
+````text
+Bạn đồng ý cả 3 đề xuất về phát hiện bảo mật (1b, 2a, 3b). Mình ghi các quyết định này trước, rồi xử lý danh sách case của bạn.
+
+Bạn ghi "5 TC" nhưng gửi **7 mục**. Mình đã đối chiếu từng mục với 69 case hiện có và các quyết định trước:
+
+| Mục của bạn | Đối chiếu |
+| --- | --- |
+| 1. Mật khẩu mới trùng mật khẩu hiện tại | Chưa có case. Trước đây §1.2 quyết "không phân lớp"; nay bạn thêm case, nên quyết định đó được thay |
+| 2. Khoảng trắng ở email / OTP | Chưa có case. Tương tự, thay quyết định §1.2 về cắt khoảng trắng |
+| 3. Bấm gửi nhiều lần | A-042 gửi lại OTP đã dùng nhưng với **mật khẩu khác**. Gửi đúng request đó hai lần liền thì chưa có. Bản **đồng thời** không chạy được bằng Newman |
+| 4. Tài khoản bị khóa / chưa kích hoạt / vô hiệu hóa | "Bị khóa" có thật (FR-02: khóa 30 s). [SRS] **không có** trạng thái "chưa kích hoạt" hay "vô hiệu hóa", nên hai trạng thái này không test được. Mục này thay quyết định Q8 |
+| 5. OTP của A dùng cho email của B | **Đã có:** A-020 (B có OTP riêng) và A-062 (B chưa có OTP). Không phải case AI bỏ sót |
+| 6. Sau khi reset: thông báo xác nhận, phiên cũ | Phần "thông báo" viết được thành case. Phần "token cũ" cần thêm `GET /api/users/me` vào phạm vi |
+| 7. Thiếu hẳn header `Content-Type` | Chưa có case |
+
+Mình ghi các quyết định trước.
+Bash Record security finding and reopened decisions, commit
+Bash Add the student's cases to the extension file and run the check
+Bash Full check, workbook counts, commit the added cases
+Bash Update AI-02 row 13 with the added cases, commit
+Mình đã đưa các mục của bạn vào [apis/pool-a/03_extension.md](apis/pool-a/03_extension.md): **7 case mới, `A-070`..`A-076`** (commit `f0127bf`, dòng AI-02 #13 ở `699be35`). Các quyết định về phát hiện bảo mật đã ghi vào audit §2 (`8f9c350`).
+
+## 7 case đã thêm
+
+| ID | Mục của bạn | Kết quả mong đợi đang ghi | Vì sao AI bỏ sót (mình đề xuất) |
+| --- | --- | --- | --- |
+| A-070 | 1. Mật khẩu mới trùng mật khẩu hiện tại | `2xx`, đăng nhập được: không yêu cầu nào cấm | Prompt quality: quyết định §1.2 đã loại lớp này |
+| A-071 | 2. Khoảng trắng quanh `email` (forgot) | `400` + `body.message exists`, không có `resetToken` | Prompt quality: quyết định §1.2 về cắt khoảng trắng |
+| A-072 | 2. Khoảng trắng quanh OTP (reset) | `400` + `body.message exists`, mật khẩu cũ vẫn dùng được | như A-071 |
+| A-073 | 3. Gửi cùng một request reset hai lần liền | Lần 2: `400`; mật khẩu `NewPass1!` của lần 1 vẫn đăng nhập được | Model limitation: AI kiểm "OTP đã dùng" như một quy tắc (A-042), không nghĩ tới thao tác của người dùng |
+| A-074 | 4. Reset khi tài khoản đang bị khóa 30 s | `2xx`, đăng nhập bằng mật khẩu mới sau khi hết khóa | Prompt quality: quyết định Q8 đã loại tương tác này |
+| A-075 | 6. Có thông báo xác nhận khi reset thành công | `2xx` + `body.message exists` | Characteristic of the API: [API] §1.4 không ghi response thành công |
+| A-076 | 7. Thiếu hẳn header `Content-Type` | `400`, không có `resetToken` | Prompt quality: skill có quy tắc "không thêm header mà đặc tả không nhắc" |
+
+**Không thêm:**
+- **Mục 5** (OTP của A dùng cho email của B): đã có ở A-020 (B có OTP riêng) và A-062 (B chưa có OTP).
+- **Mục 4:** "chưa kích hoạt" và "vô hiệu hóa" không phải trạng thái có trong [SRS]. Chỉ "bị khóa" là có thật.
+- **Mục 3:** bản **đồng thời** không chạy được bằng Newman, vì Newman gửi request lần lượt.
+
+**Self-verification (raw output)** (`checks/09_extend_20261208-1104.md`):
+
+```
+Cases checked: 7 · errors: 0 · blocked errors: 0 · warnings: 0
+```
+
+Kiểm toàn bộ: 76 case, 0 lỗi. Workbook: 69 case AI sinh, 7 case bạn thêm, tổng 76 case cuối cùng.
+
+## Cần bạn xác nhận (các case này là của bạn)
+
+**1. Kết quả mong đợi ở 5 case còn `[NEEDS_CONFIRMATION]`**
+
+| Case | (a) đang ghi, mình đề xuất | (b) |
+| --- | --- | --- |
+| A-070 | Chấp nhận mật khẩu trùng (`2xx`) | Từ chối (`4xx`) |
+| A-071, A-072 | Từ chối kèm thông báo rõ ràng (`400`) | Tự cắt khoảng trắng rồi xử lý thành công |
+| A-074 | Cho reset khi đang bị khóa (`2xx`) | Từ chối khi đang khóa |
+| A-076 | Từ chối body không có `Content-Type` (`400`) | Vẫn đọc body và thành công (`200`) |
+
+Bạn trả lời theo dạng "A-070 a, A-071 b, …". Lưu ý: không nguồn nào quy định các hành vi này, nên case nào fail sẽ được ghi là **phát hiện về chỗ đặc tả bỏ trống**, không báo bug.
+
+**2. Cột "Vì sao AI bỏ sót" cho 7 case** (bảng trên): đồng ý hay sửa? Cột này là phần của bạn theo đề §6.3.
+
+**3. Nửa còn lại của mục 6: token cũ sau khi reset**
+- Vấn đề: muốn kiểm thì phải thêm `GET /api/users/me` ([API] §2.1) vào phạm vi, dùng JWT lấy được trước khi reset.
+- Lựa chọn: (a) thêm vào phạm vi, kỳ vọng token cũ bị từ chối (`401`, gắn `[ASSUMPTION]` vì không nguồn nào yêu cầu token cũ hết hiệu lực); (b) không thêm, chỉ nêu trong phân tích "AI bỏ sót gì".
+- **Đề xuất (b).** Thêm endpoint mới thì phải bổ sung bảng độ phủ cho endpoint đó, trong khi kỳ vọng `401` không có nguồn.
+
+Sau khi bạn trả lời, mình chuyển sang workbook Excel rồi pha tự động hóa (thiết kế collection Postman).
+````
+
+- **Used in:** `apis/pool-a/03_extension.md` (A-070..A-075)
+
+---
+
+## Prompt030 – Claude Code (claude-opus-5-5)
+
+- **Prompt sent:** 11:08 08/12/2026
+- **Output received:** 11:09 08/12/2026
+- **Task / step:** Pool A – extend: check of the student's cases
+- **Purpose:** Check the student's cases against the feature before editing the docs
+- **Prompt (verbatim):**
+
+```text
+trước khi sửa vào docs, cần check xem các TC mà tôi đề ra có hợp lý, đúng với các chức năng hiện tại đang cần design TC ko, nếu đã ok rồi thì làm việc trên workbook
+```
+
+- **AI output (verbatim):**
+
+```text
+Mình rà lại 7 case, so với phạm vi đang thiết kế (FR-03: `POST /api/forgot-password` và `POST /api/reset-password`) và với 69 case hiện có. Có một điểm phải nói trước: **7 case này đã được ghi vào `03_extension.md` ở lượt trước** (commit `f0127bf`), trước khi bạn yêu cầu kiểm. Case nào không ổn, mình sẽ sửa bằng commit mới.
+
+Trước khi kết luận, mình so A-073 với A-042, vì hai case trông giống nhau.
+Bash Compare A-042 with the student's A-073
+Kết quả kiểm từng case:
+
+| Case | Đúng chức năng đang thiết kế? | Hợp lý? | Kết luận |
+| --- | --- | --- | --- |
+| A-070 mật khẩu mới trùng mật khẩu cũ | Có: input `newPassword` của reset | Có. Không yêu cầu nào cấm, nên nếu fail thì là phát hiện về đặc tả, không phải bug | **Ổn** |
+| A-071 khoảng trắng quanh `email` | Có: input của forgot-password | Có. Đây là lớp mới (khoảng trắng), khác A-009 (thiếu `@`) | **Ổn** |
+| A-072 khoảng trắng quanh OTP | Có: input của reset-password | Có. Lớp mới, khác A-025..A-027 (độ dài, có chữ cái) | **Ổn** |
+| A-073 gửi cùng request reset hai lần | Có: SEC-07 "dùng một lần" | **Không như đang viết.** Xem phân tích bên dưới | **Cần bạn quyết** |
+| A-074 reset khi đang bị khóa | Có. Trạng thái khóa thuộc FR-02, nhưng nó là điều kiện ban đầu của chính luồng FR-03; "quên mật khẩu vì bị khóa" là kịch bản rất thường gặp | Có | **Ổn** |
+| A-075 thông báo xác nhận khi reset xong | Có: response của reset | Có. Khác các case reset thành công khác vì kiểm thêm `body.message` | **Ổn** |
+| A-076 thiếu hẳn `Content-Type` | Có: cách gửi request tới forgot-password | Có. Khác A-002 (không có body) | **Ổn** |
+| Mục 5 (OTP của A dùng cho email B) | – | Đã có ở A-020, A-062 | Không thêm (đúng) |
+| Mục 6, phần "token cũ" | **Không:** cần `GET /api/users/me`, nằm ngoài 2 endpoint đang thiết kế | – | Chờ bạn quyết phạm vi (câu 3 của lượt trước) |
+
+## Vấn đề ở A-073
+So với A-042, hai case trùng ở các điểm chính:
+
+| | A-042 (AI sinh) | A-073 (bạn thêm) |
+| --- | --- | --- |
+| Lớp | OTP đã dùng | OTP đã dùng |
+| Request | Gửi lại OTP với `NewPass2@` | Gửi lại OTP với chính `NewPass1!` |
+| Kết quả mong đợi | `400`; đăng nhập bằng `NewPass1!` được | `400`; đăng nhập bằng `NewPass1!` được |
+
+- Theo rubric, đây là **case trùng vô nghĩa**: cùng lớp tương đương, cùng kết quả mong đợi.
+- A-073 còn **yếu hơn** A-042. Vì lần 2 gửi đúng mật khẩu cũ, bước đọc lại không phân biệt được lần 2 có bị chấp nhận hay không. A-042 dùng `NewPass2@` nên phân biệt được.
+- Phần đáng giá trong ý của bạn là bản **đồng thời**: hai request tới cùng lúc, kiểm OTP có bị dùng hai lần không. Newman gửi lần lượt nên không làm được bản này.
+
+**Lựa chọn:**
+- (a) Bỏ A-073. Còn 6 case, vẫn đạt ≥ 5. Rủi ro "gửi đồng thời" được nêu trong phân tích "AI bỏ sót gì" như một rủi ro chưa kiểm.
+- (b) Viết lại thành bản đồng thời, chạy bằng script riêng ngoài Newman (hai lệnh `curl` song song, qua `run_with_evidence.sh`). Hệ quả: case này không có trong report Newman.
+- **Đề xuất (a).**
+
+## Hai điều nên biết
+1. **Ở 4/7 case (A-070, A-071, A-072, A-074), AI không tự bỏ sót.** Chính các quyết định trước đây của bạn (§1.2, Q8) đã loại các lớp này khỏi brief. Cột "vì sao AI bỏ sót" vì thế mình ghi là "Prompt quality". Khi viết báo cáo nên nói thẳng điều này; nó cũng là một bài học đáng đưa vào AI Critique: quyết định thu hẹp phạm vi làm mất độ phủ.
+2. **Khả thi khi tự động hóa** (`Not verified`, sẽ kiểm ở pha tự động hóa):
+   - A-074 cần chờ 30 s. Có thể dùng `setTimeout` trong script hoặc `--delay-request` của Newman.
+   - A-076: Postman và Newman có thể tự thêm `Content-Type` cho body JSON, nên có thể không gửi được request thiếu hẳn header này.
+
+## Cần bạn trả lời trước khi làm workbook
+1. **A-073:** (a) bỏ, hay (b) viết lại bản đồng thời?
+2. **Kết quả mong đợi** của A-070, A-071, A-072, A-074, A-076: giữ phương án (a) đang ghi, hay đổi?
+3. **Cột "vì sao AI bỏ sót":** đồng ý với đề xuất của mình, hay sửa?
+4. **Token cũ sau reset:** (b) không thêm vào phạm vi, hay (a) thêm?
+
+Workbook dựng bằng script từ các file Markdown và dựng lại được bất cứ lúc nào. Bạn trả lời xong, mình áp các quyết định rồi dựng `test-cases/HW06_Test_Cases.xlsx` ngay.
+```
+
+- **Used in:** `apis/pool-a/03_extension.md`
+
+---
+
+## Prompt031 – Claude Code (claude-opus-5-5)
+
+- **Prompt sent:** 11:09 08/12/2026
+- **Output received:** 11:11 08/12/2026
+- **Task / step:** Pool A – Excel workbook
+- **Purpose:** Approve and build the workbook
+- **Prompt (verbatim):**
+
+```text
+đồng ý với các đề xuất, làm workbook đi
+```
+
+- **AI output (verbatim):**
+
+````text
+Bạn đồng ý cả 4 đề xuất:
+1. Bỏ A-073.
+2. Giữ phương án (a) cho kết quả mong đợi của A-070, A-071, A-072, A-074, A-076.
+3. Xác nhận cột "vì sao AI bỏ sót".
+4. Không thêm `GET /api/users/me` vào phạm vi.
+
+Việc bỏ A-073 làm dãy ID bị hở, nên mình đánh lại: A-074..A-076 thành A-073..A-075. Các case thêm chưa được tự động hóa hay dẫn ở đâu khác ngoài dòng AI-02 #13, nên đánh lại an toàn.
+Bash Drop A-073, renumber, resolve markers, re-check
+Vẫn còn 4 chỗ có chữ `NEEDS_CONFIRMATION` hoặc `(proposed)` trong file. Mình xem chúng nằm ở đâu.
+Bash Locate remaining marker text in the extension file
+Bash Resolve hint markers, record decisions, commit
+Bash Build the workbook and inspect its contents
+Bash Commit the workbook, then fix the build path in CLAUDE.md
+Bash Update AI-02 for added cases review and workbook, commit
+Mình đã áp các quyết định của bạn và dựng xong workbook [test-cases/HW06_Test_Cases.xlsx](test-cases/HW06_Test_Cases.xlsx).
+
+## Áp quyết định (`20622f0`)
+- **Bỏ A-073** (trùng A-042), rồi đánh lại ID để dãy không hở: case thêm nay là **`A-070`..`A-075`**, 6 case, vẫn đạt ≥ 5.
+- **Xóa `[NEEDS_CONFIRMATION]`** ở 5 case. Kết quả mong đợi giữ phương án (a); cột Source ghi rõ bạn quyết ngày 08/12. Các `[ASSUMPTION]` về mã lỗi vẫn giữ.
+- **Cột "vì sao AI bỏ sót":** bỏ chữ `(proposed)`.
+- **3 dòng `[NEEDS_CONFIRMATION]` dưới bảng gợi ý:** ghi kết quả bạn đã quyết.
+- **Audit §2** có thêm các quyết định: bỏ A-073 (rủi ro gửi đồng thời sẽ nêu trong phân tích), và không thêm token cũ vào phạm vi.
+- **Self-verification (raw output)** (`checks/09_extend_…`):
+  ```
+  Cases checked: 6 · errors: 0 · blocked errors: 0 · warnings: 0
+  ```
+  Kiểm toàn bộ: 75 case, 0 lỗi.
+
+## Workbook (`030394d`)
+Dựng bằng `skills/api-test-design/scripts/build_test_cases_xlsx.py`, không sửa tay. Số liệu script in ra:
+
+| Chỉ số | Pool A FR-03 |
+| --- | ---: |
+| Case AI sinh | 69 |
+| VALID / INVALID / INCOMPLETE | 64 / 0 / 5 |
+| Case bạn thêm | 6 |
+| **Tổng case cuối cùng** | **75** |
+| Đã chạy / pass / fail | 0 / 0 / 0 (chưa tới pha chạy) |
+| Marker còn mở | 1 (`[BLOCKED]` A-043, thiếu thời hạn OTP) |
+
+- **Sheet `Pool A FR-03`:** 75 dòng × 21 cột. Đã kiểm bằng openpyxl: bản sửa audit đã được áp (A-043 thành `400`, A-053 bỏ marker), và cột Origin phân biệt AI với bạn.
+- **Sheet `Summary`:** số liệu là công thức. Khi thêm pool B và C, workbook dựng lại với một sheet cho mỗi pool.
+- **Not verified:** giá trị công thức sau khi tính. Máy này không có Excel hay LibreOffice để tính lại. Số in ra của script dùng cùng logic với công thức.
+- `CLAUDE.md` nay trỏ đúng script và ghi lệnh dựng (`3557765`). AI-02 có thêm dòng #14 (`08ab96a`).
+
+**Một điều cần nhận:** ở lượt trước, mình đã ghi 7 case vào file **trước khi** bạn yêu cầu kiểm. Lần này kết quả kiểm khớp, và chỗ cần sửa đã được sửa bằng commit mới. Lẽ ra mình nên đưa bản nháp để bạn xem trước.
+
+## Bước tiếp theo
+Thiết kế case cho pool A đã đủ các bước: sinh → audit → mở rộng → workbook. Tiếp theo theo luồng ở §8 của quy tắc điều phối:
+- **Pha 8, thiết kế collection Postman cho pool A:** biến, tài khoản test, cách reset dữ liệu giữa các lần chạy (mật khẩu user1 bị đổi giữa các case), thứ tự folder. **Có điểm dừng để bạn duyệt** chiến lược dữ liệu test.
+- Hoặc làm pool B và C trước, theo cùng quy trình thiết kế, rồi mới tự động hóa cả 3 pool.
+
+Bạn chọn hướng nào?
+````
+
+- **Used in:** `test-cases/HW06_Test_Cases.xlsx`
+
+---
+
+## Prompt032 – Claude Code (claude-opus-5-5)
+
+- **Prompt sent:** 11:11 08/12/2026
+- **Output received:** 11:22 08/12/2026
+- **Task / step:** Pool A – collection design
+- **Purpose:** Design the Postman collection for pool A
+- **Prompt (verbatim):**
+
+```text
+làm tiếp pha thiết kế collection Postman cho pool A
+```
+
+- **AI output (verbatim):**
+
+```text
+Bắt đầu **pha 8: thiết kế collection Postman cho pool A**. Có một việc phải làm trước khi soạn brief. Chiến lược reset dữ liệu phụ thuộc vào câu "mỗi lần khởi động backend thì database bị xóa và seed lại", mà trong `code-facts.md` câu này đang ghi `Not verified`. Từ bước audit trở đi được phép đọc code để biết cách chuẩn bị dữ liệu, nên mình kiểm câu này trong `database.js`, chỉ phần tạo bảng và seed.
+Bash Check how database.js resets and seeds data
+Bash See whether the reset runs on every start
+Bash Find where initDatabase is called
+Bash Update code-facts.md with verified reset and observation
+Write /home/hg/source/software-testing/week06/apis/pool-a/agent-runs/10_collection-design_brief.md
+Agent Pool A collection design
+Sub-agent thiết kế collection đang chạy. Mình chưa có kết quả, xong sẽ được báo.
+
+## Đã làm trước khi giao việc (`1116085`)
+**Kiểm fact reset dữ liệu trong code.** Câu "mỗi lần khởi động backend thì database bị reset" nay đã có bằng chứng:
+- `database.js` dòng 117 gọi `initDatabase()` ngay khi file được nạp;
+- `server.js` dòng 4 nạp file đó;
+- `initDatabase()` `DROP TABLE` mọi bảng (dòng 15–20), tạo lại và seed dữ liệu (dòng 23–101).
+
+[code-facts.md](code-facts.md) đã đổi từ `Not verified` sang đã kiểm, kèm số dòng.
+
+**Một quan sát từ code, không phải kết quả test:** user seed được lưu với mật khẩu dạng chuỗi gốc (`'Admin123!'`, dòng 92–93). Điều này liên quan tới SEC-01, nhưng không quan sát được qua API. Mình chỉ ghi lại trong `code-facts.md`. Bạn quyết sau có đưa vào báo cáo hay không.
+
+## Sub-agent đang thiết kế
+Brief: [10_collection-design_brief.md](apis/pool-a/agent-runs/10_collection-design_brief.md). Đầu ra là `postman/COLLECTION_DESIGN.md`, gồm:
+- folder và thứ tự chạy;
+- **cách cô lập dữ liệu test**. Đây là điểm khó nhất, vì nhiều case đổi mật khẩu của user1, login sai quá 2 lần sẽ khóa tài khoản, và không đăng ký lại được email đã có;
+- biến, script `X-Student-Id`, cách ánh xạ cột case sang request;
+- folder chạy theo file dữ liệu;
+- các case không tự động hóa được hoặc có rủi ro:
+  - A-043: `[BLOCKED]`;
+  - A-073: phải chờ hết 30 s khóa;
+  - A-075: Postman có thể tự thêm `Content-Type`.
+
+Sub-agent chỉ thiết kế: không viết collection JSON, không chạy backend hay Newman. Mọi lựa chọn cần bạn duyệt nằm ở mục `Decisions needed` của file.
+
+Khi xong, mình review rồi **dừng để bạn duyệt chiến lược dữ liệu test**. Đây là điểm dừng của pha 8.
+Sub-agent đã viết xong `postman/COLLECTION_DESIGN.md` (428 dòng), kèm 10 quyết định cần bạn duyệt. Mình review:
+1. Kiểm diff.
+2. Ghi bản ghi lần chạy.
+3. Kiểm lại vài điểm nó ghi `Not verified` mà mình kiểm được, gồm số case `[ASSUMPTION]` nó tự đếm và chưa ai kiểm lại.
+Bash Check design file, record run, recount assumption flags
+Bash Append orchestrator review to the design and commit
+Bash Add AI-02 row 15 and commit
+Bản thiết kế collection Postman cho pool A đã xong: [postman/COLLECTION_DESIGN.md](postman/COLLECTION_DESIGN.md) (commit `57d13d6`, dòng AI-02 #15 ở `6b340c7`). Đây là **điểm dừng của pha 8**. Trong file có 10 quyết định đang chờ bạn.
+
+## Tóm tắt thiết kế (đang theo các phương án đề xuất)
+- **74 / 75 case được tự động hóa:**
+  - 34 case là request riêng;
+  - 40 case là dòng dữ liệu trong 2 file JSON: 11 case từ chối ở forgot-password, 29 case từ chối ở reset-password.
+  - A-043 không tự động hóa, vì `[BLOCKED]` thiếu thời hạn OTP.
+- **Folder:** `Pool A – FR-03 …` → các folder con theo từng bước con. Mỗi case là một khối: các request setup → request của case → các request read-back.
+- **Mỗi lần chạy chính thức:** khởi động lại backend, rồi chạy 3 lần Newman: lần chính, và một lần cho mỗi file dữ liệu. Phải tách vì Newman áp file dữ liệu cho mọi request trong lần chạy. Mỗi lần chạy có thư mục bằng chứng riêng.
+- **`X-Student-Id`:** gắn bằng script cấp collection, và in ra console kèm URL đã thay biến.
+- **Case có rủi ro, chỉ viết sau một lần chạy thử:**
+  - A-073: phải chờ 30 s cho hết khóa.
+  - A-075: Postman có thể tự thêm `Content-Type`.
+  - Nếu lần chạy thử cho thấy không làm được, case đó sẽ ghi "không tự động hóa" kèm lý do.
+
+**Mình đã kiểm lại 3 điểm:**
+- Có 55 case gắn `[ASSUMPTION]` (54 case tự động hóa và A-043), khớp với số sub-agent đếm.
+- `jsonSchema` chạy được trên Newman 6.2.3.
+- `newman_results.py` gom request setup vào đúng case theo ID ở đầu tên.
+
+## 10 quyết định (bạn trả lời "đồng ý" hoặc sửa từng mục)
+
+| # | Vấn đề | Đề xuất |
+| ---: | --- | --- |
+| 1 | **Cô lập dữ liệu:** nhiều case đổi mật khẩu của user1; login sai quá 2 lần thì bị khóa; không đăng ký lại được email đã có | **Mỗi case tự đăng ký tài khoản riêng**, email dạng `fr03.<role>.<case>.<thời điểm>@example.com`. Vai trò, tên, mật khẩu giữ như §0, nên không case nào đổi lớp. Phương án khác: dùng tài khoản cố định, chạy theo thứ tự chặt và khởi động lại backend ≥ 11 lần |
+| 2 | **Số lần chạy Newman** | Mỗi lần chạy chính thức: khởi động lại → lần chạy chính → 2 lần chạy theo file dữ liệu |
+| 3 | **Folder chạy theo file dữ liệu** | Dùng cả 2 file, đúng quy tắc của skill. Phương án khác: không dùng file nào, chạy 74 request trong một lần |
+| 4 | **Request setup** | Để hiện thành request riêng, kèm test `precondition`, để thấy rõ case fail do bước chuẩn bị |
+| 5 | **Hậu tố `(assumption)`** | Chỉ gắn vào test nào dựa trên giả định (ví dụ `A-002 status 400 (assumption)`), không gắn cho cả case |
+| 6 | **A-073 (chờ 30 s)** | Dùng `setTimeout` 35 s, sau khi chạy thử thấy được. Khoảng dư 5 s và mật khẩu sai `Wrong123!` là đánh giá của agent |
+| 7 | **A-075 (không có `Content-Type`)** | Chạy thử lần lượt `disabledSystemHeaders`, rồi xóa header bằng script. Nếu cả hai không được thì chạy tay bằng công cụ khác |
+| 8 | **Thử lại khi OTP ngẫu nhiên** | Chỉ thử lại trong bước setup (A-023 cần OTP không bắt đầu bằng `0`; A-020 cần 2 OTP khác nhau). Không thử lại request của chính case |
+| 9 | **Mẫu nhận diện "no internal detail"** | Các dấu hiệu: dòng stack, `node_modules`, đường dẫn tuyệt đối, `SQLITE`, `Error:` kèm stack. Đây là đánh giá của agent, xem lại ở bước review request |
+| 10 | **Các giá trị agent tự chọn** | Mẫu email, tên test `read-back 1/2`, "bị từ chối" = mọi mã `4xx`, schema A-066 cho phép thêm thuộc tính, tiền tố folder `FR-03`, file JSON thay vì CSV |
+
+**Còn `Not verified`, sẽ kiểm ở lần chạy thử với bằng chứng thật:**
+- `setTimeout` 35 s có chạy được trong Newman không;
+- cách bỏ header `Content-Type`;
+- `setNextRequest`;
+- body rỗng có thật sự rỗng không;
+- `--folder` có chọn được folder lồng nhau không.
+
+**Ghi chú về quyết định 1:** email trong cột Request data của case sẽ được thay bằng email riêng theo case khi chạy. File thực thi sẽ ghi rõ quy tắc này một lần.
+
+## Bước tiếp theo, sau khi bạn duyệt
+**Pha 9: viết request cho pool A**, theo từng folder và từng lô. Trước đó có **một lần chạy thử ngắn** trên backend local, kèm thư mục bằng chứng, để trả lời các điểm `Not verified` ở trên. Đó là lần chạy kiểm tra, **không phải** lần chạy chính thức của bạn theo đề §11.
+```
+
+- **Used in:** `postman/COLLECTION_DESIGN.md`, `postman/probes/`, `agent-runs/10_*`
+
+---
+
+## Prompt033 – Claude Code (claude-opus-5-5)
+
+- **Prompt sent:** 11:31 08/12/2026
+- **Output received:** 11:39 08/12/2026
+- **Task / step:** Pool A – requests R1–R3
+- **Purpose:** Approve the design and write the requests by batch
+- **Prompt (verbatim):**
+
+```text
+đồng ý với các đề xuất, tiếp tục viết request
+```
+
+- **AI output (verbatim):**
+
+````text
+Bạn đồng ý cả 10 quyết định. Mình ghi chúng vào file thiết kế trước, rồi làm **lần chạy thử** để trả lời 5 điểm `Not verified`, trước khi viết request.
+Bash Record the 10 design decisions, commit
+Bash Write the echo listener and the probe collection
+Bash Run the two pre-run probes with evidence, then stop the listener
+Bash Write results and summaries, update design, commit evidence
+Bash Read the folder plan of the collection design
+Bash Write the request-batch brief generator and the R1 brief
+Bash Print the R1 brief body to send verbatim
+Agent Pool A requests batch R1
+Trong lúc lô R1 chạy, mình thêm dòng AI-02 cho lần chạy thử.
+Bash Add AI-02 row 16 for the pre-run, commit
+Mình đã ghi 10 quyết định của bạn (`9cf2b3d`), chạy thử công cụ, và bắt đầu viết request. Lô R1 đang chạy.
+
+## Lần chạy thử công cụ
+- **Commit:** `31a7f1c` (bằng chứng), `3c5d8af` (kết quả ghi vào thiết kế), dòng AI-02 #16 ở `2a3ad55`.
+- **Cách chạy:** agent chạy qua `run_with_evidence.sh`, nhắm vào một listener cục bộ, không đụng tới backend EShop.
+- **Bằng chứng:** `evidence/runs/20261208-1132_prerun-pool-a-1/` và `-2/`. Mỗi thư mục có lệnh, môi trường, `console.log`, `report.json`, `results.md`, và `README.md` có phần tóm tắt.
+
+**Run evidence (raw output)**, lần 1, exit code 1:
+
+```
+Run of `Pool A pre-run probes` started 2026-12-08T11:32:27+07:00: 1 iteration(s), 7 request(s), 9 assertion(s), 1 failed.
+| P2 | P2 no Content-Type via headers.remove | 200 | 1 / 2 | Fail | P2 no content-type header: expected { 'x-student-id': 'probe', …(9) } to not have property 'content-type' | 18 |
+Cases: 5 executed, 4 passed, 1 failed, 0 without assertions.
+```
+
+Lần 2 (folder lồng, P6) exit code 0, 1/1 pass.
+
+| Điểm `Not verified` | Kết quả | Hệ quả |
+| --- | --- | --- |
+| A-075: gửi body không có `Content-Type` | `disabledSystemHeaders` **được**; `headers.remove` **không được**, header vẫn bị gửi | A-075 dùng `disabledSystemHeaders` |
+| A-073: chờ 35 s | Chờ đủ 35027 ms | A-073 tự động hóa được |
+| `setNextRequest` | Lặp đủ 3 lượt | Vòng thử lại ở setup dùng được |
+| Body rỗng | 0 byte | A-002 và A-013 gửi đúng |
+| `--folder` chọn folder lồng | Chạy đúng | Chọn được folder `FR-03 …` theo tên |
+
+## Đang viết request
+- **6 lô, chạy lần lượt**, bắt đầu với R1: tạo khung collection, script `X-Student-Id`, folder forgot-password (A-001, A-011) và folder theo file dữ liệu (11 dòng).
+- **Brief:** [11_requests-R1_brief.md](apis/pool-a/agent-runs/11_requests-R1_brief.md). Mỗi lô viết request, rồi chạy thử chỉ các folder của lô đó trên backend vừa khởi động lại, kèm thư mục bằng chứng riêng.
+- **Quy tắc cho mỗi lô:**
+  - Chỉ được sửa lỗi của chính request.
+  - Nếu hệ thống trả khác kết quả mong đợi mà request đã đúng với case, sub-agent **không được sửa assertion**. Chỗ đó được ghi lại làm ứng viên lỗi sản phẩm, để bạn xác nhận ở bước phân loại.
+
+**Lưu ý:** các lần chạy này là lần chạy của agent để kiểm request. **Lần chạy chính thức** dùng làm bằng chứng nộp bài (đề §11) vẫn do bạn tự chạy sau, cùng script ghi bằng chứng.
+Lô R1 đã về, và đây là **lần đầu chạy request thật trên EShop**. Kết quả có 2 ứng viên lỗi sản phẩm đáng chú ý. Trước khi báo, mình kiểm lại 2 điều:
+1. Tìm xem vì sao cột "Console line" của `newman_results.py` ra "not found" ở mọi case. Đây là script của mình.
+2. Đối chiếu các con số sub-agent báo với bằng chứng thật.
+Bash Check console glyphs and read the real responses
+Bash Record run, check backend stopped, commit R1 and its evidence
+Backend đã dừng (không còn process nào, `curl` trả `000`). R1 được commit ở `db7d89f` (collection và file dữ liệu) và `3183bec` (bằng chứng). Mình thêm dòng AI-02.
+Bash Add AI-02 row 17 for request batches, commit
+Lô R1 đã xong, và lần chạy thử đầu tiên trên EShop **tìm ra 2 ứng viên lỗi sản phẩm**. Mình tạm dừng trước lô R2, vì có một quyết định ảnh hưởng tới mọi lô sau.
+
+## Lô R1: request và lần chạy thử
+- **Commit:** `db7d89f` (collection và file dữ liệu), `3183bec` (bằng chứng), dòng AI-02 #17 ở `ccbf352`.
+- **Đã viết:** collection mới (script `X-Student-Id` cấp collection, 14 biến), folder forgot-password (A-001, A-011), folder theo file dữ liệu (11 dòng). Không có lỗi nào của chính request, nên không cần vòng sửa nào.
+
+**Run evidence (raw output):**
+
+```
+evidence/runs/20261208-1137_dev-pool-a-R1-folder2/   exit 1
+Run of `HW06 EShop API` started 2026-12-08T11:37:15+07:00: 1 iteration(s), 7 request(s), 12 assertion(s), 3 failed.
+Cases: 2 executed, 0 passed, 2 failed, 0 without assertions.
+
+evidence/runs/20261208-1137_dev-pool-a-R1-folder10/  exit 1
+Run of `HW06 EShop API` started 2026-12-08T11:37:18+07:00: 11 iteration(s), 22 request(s), 44 assertion(s), 10 failed.
+Cases: 11 executed, 1 passed, 10 failed, 0 without assertions.
+```
+
+**Đề xuất phân loại.** Kết luận cuối cùng là của bạn, ở pha phân loại. Mình đã đọc lại từng response trong `report.json`:
+
+| Case | Đề xuất | Bằng chứng |
+| --- | --- | --- |
+| A-001, A-011 | **Ứng viên lỗi sản phẩm.** OTP chỉ có **4 chữ số**, trong khi [SRS] FR-03 l. 51 và SEC-07 l. 284 yêu cầu 6 | `{"message":"Mã đặt lại mật khẩu đã được tạo","resetToken":"7154"}`; 3/3 OTP đều 4 chữ số |
+| A-003 | **Ứng viên lỗi sản phẩm (OWASP API8).** Gửi JSON hỏng thì nhận trang lỗi HTML có stack trace và đường dẫn tuyệt đối | `<pre>SyntaxError: … at JSON.parse … at parse (/home/…` |
+| A-002, A-004..A-009, A-051, A-052 | **Phát hiện về đặc tả.** Hệ thống trả `404 {"error":"User not found"}` thay vì `400` như bảng mã `[ASSUMPTION]` ở §0 | `report.json`, `console.log` dòng 23–245 |
+| A-010 | Pass | – |
+
+## Cần bạn quyết định trước lô R2
+
+**1. Kiểm tra precondition của bước lấy OTP gây lỗi dây chuyền**
+- Vấn đề: bước setup kiểm `resetToken matches ^[0-9]{6}$`. Vì OTP thật chỉ có 4 chữ số, bước này fail. Trong khoảng **50 case reset ở các lô sau**, case nào cũng phải lấy OTP trước, nên **case nào cũng sẽ fail ở precondition**. Một lỗi sản phẩm sẽ biến thành hàng chục case fail, che mất kết quả thật của từng case.
+- Lựa chọn: (a) precondition chỉ kiểm `status 200` và `resetToken` có tồn tại, còn định dạng 6 chữ số chỉ do A-001, A-011 kiểm; (b) giữ như cũ.
+- **Đề xuất (a).** Đây là chi tiết thiết kế do agent chọn (mục 10 trong các quyết định), không phải kết quả mong đợi của case.
+
+**2. Sửa `newman_results.py`** (đề xuất sửa skill, từ lỗi vừa xảy ra)
+
+| Lỗi quan sát được | Quy tắc đã để lọt lỗi | Sửa nhỏ nhất |
+| --- | --- | --- |
+| Cột "Console line" ra "not found" ở mọi case của R1 | Hàm `console_line` chỉ nhận dòng bắt đầu bằng `→`, trong khi Newman in `↳` cho request nằm trong folder (`console.log` dòng 6: `↳ A-001 setup register user1`) | Nhận cả `→` lẫn `↳`, rồi chạy lại trên bằng chứng R1 để kiểm |
+
+**3. Hai chi tiết nhỏ sub-agent tự chọn** (đề xuất: đồng ý):
+- Thêm marker `<UNREGISTERED_EMAIL>` cho A-010.
+- A-002 gửi body rỗng nhưng vẫn kèm header `Content-Type`.
+
+Bạn trả lời xong, mình áp (1) vào thiết kế và collection, sửa (2), rồi chạy tiếp các lô R2..R6.
+````
+
+- **Used in:** `postman/HW06_EShop_API.postman_collection.json`, `postman/data/`, `agent-runs/11_requests-R1..R3_*`
+
+---
+
+## Prompt034 – Claude Code (claude-opus-5-5)
+
+- **Prompt sent:** 12:21 08/12/2026
+- **Output received:** 12:56 08/12/2026
+- **Task / step:** Pool A – requests R4–R6
+- **Purpose:** Continue the request batches
+- **Prompt (verbatim):**
+
+```text
+đồng ý với các đề xuất, tiếp tục viết request
+```
+
+- **AI output (verbatim):**
+
+````text
+Bạn đồng ý cả 3 điểm. Mình áp lần lượt:
+1. Đổi precondition của bước lấy OTP, trong thiết kế và trong collection.
+2. Sửa `newman_results.py`.
+3. Ghi quyết định.
+
+Sau đó chạy lại folder 2 để kiểm cả hai sửa đổi, rồi giao lô R2. Trước hết, tìm mọi chỗ thiết kế và collection đang kiểm định dạng OTP ở bước setup.
+Bash Find OTP format checks in setup preconditions
+Bash Show the A-011 setup test script and the design row
+Bash Change the OTP precondition in the collection and the design
+Bash Detect the original JSON formatting
+Bash Re-save with the original formatting and show the real diff
+Diff giờ chỉ còn đúng chỗ sửa. Mình commit, rồi sửa `newman_results.py` bằng một commit riêng của skill.
+Bash Commit the precondition change, fix the console line lookup, test it
+Bash Rerun folder 2 on a fresh backend with evidence
+Bash Write the rerun summary and commit its evidence
+Bash Write the R2 brief and show its scope
+Agent Pool A requests batch R2
+Bash Record decisions in AI-02 row 17, commit
+Mình đã áp cả 3 quyết định. Lô R2 (folder reset-password, 7 case) đang chạy.
+
+## Đã áp
+| Commit | Nội dung |
+| --- | --- |
+| `afbff7a` | Precondition của bước lấy OTP nay chỉ kiểm `200` và có `resetToken`. Định dạng 6 chữ số chỉ do A-001 và A-011 kiểm. Đã sửa cả trong thiết kế lẫn collection; diff chỉ đúng 7 dòng |
+| `6c083ff` | `newman_results.py` nhận cả `→` lẫn `↳`. Chạy thử lại trên bằng chứng R1: A-001 ở dòng 6, A-011 ở dòng 32 |
+| `ac57bd3` | Chạy lại folder 2 trên backend vừa khởi động lại, để có bằng chứng cho thay đổi |
+| `9423b0d` | AI-02 dòng #17, cột 5 |
+
+**Run evidence (raw output)** (`evidence/runs/20261208-1222_dev-pool-a-R1-folder2-rerun/`, exit code 1):
+
+```
+Run of `HW06 EShop API` started 2026-12-08T12:22:13+07:00: 1 iteration(s), 7 request(s), 12 assertion(s), 2 failed.
+| A-001 | … | 200 | 1 / 5 | Fail | A-001 body.resetToken matches ^[0-9]{6}$: expected '3529' to match /^[0-9]{6}$/ | 6 |
+| A-011 | … | 200 | 1 / 7 | Fail | A-011 body.resetToken matches ^[0-9]{6}$: expected '7978' to match /^[0-9]{6}$/ | 32 |
+Cases: 2 executed, 0 passed, 2 failed, 0 without assertions.
+```
+
+- A-011 **không còn fail ở precondition**, chỉ fail ở chính assertion của case. Số assertion fail giảm từ 3 xuống 2.
+- **Lỗi OTP 4 chữ số tái hiện được ở lần chạy thứ hai**, với các OTP mới: `3529`, `7978`.
+- Backend đã dừng sau lần chạy.
+
+**Tiếp theo:** khi R2 xong, mình review và commit, rồi lần lượt giao R3 (29 dòng reset theo file dữ liệu), R4 (chuyển trạng thái), R5 (bảo mật), R6 (schema, case bạn thêm, A-073, A-075). Lô nào phát hiện điều cần bạn quyết thì mình dừng lại báo.
+Lô R2 đã về: 5/7 case pass, và có thêm 2 ứng viên lỗi sản phẩm. Mình đọc lại response trong `report.json` để chắc trước khi commit.
+Bash Verify A-023 and A-041 responses, record the R2 run
+Bash Commit R2 and its evidence, write the R3 brief
+Trong brief có một ký tự `\n` bị ghi nguyên văn thay vì xuống dòng. Mình sửa trước khi gửi.
+Bash Fix the literal newline in the R3 brief
+Agent Pool A requests batch R3
+Bash Update AI-02 row 17 with batch R2, commit
+Lô R2 đã review xong và được commit: `73ec92e` (request), `b187234` (bằng chứng), AI-02 ở `cda5c1f`. Lô R3 (29 dòng reset-password theo file dữ liệu) đang chạy.
+
+## Lô R2: folder reset-password
+- **7 case, 31 request.** Chạy thử: 5 pass, 2 fail, không có lỗi nào của chính request.
+
+**Run evidence (raw output)** (`evidence/runs/20261208-1224_dev-pool-a-R2/`, exit code 1):
+
+```
+Run of `HW06 EShop API` started 2026-12-08T12:24:57+07:00: 1 iteration(s), 31 request(s), 44 assertion(s), 5 failed.
+| A-023 | … | 200, 401 | 2 / 7 | Fail | A-023 status 400 (assumption): expected response to have status code 400 but got 200 | 94 |
+| A-041 | … | 200, 400, 401 | 3 / 6 | Fail | A-041 precondition: reset NewPa1! rejected (4xx): expected 200 to be within 400..499 | 190 |
+Cases: 7 executed, 5 passed, 2 failed, 0 without assertions.
+```
+
+Hai ứng viên lỗi mới. Mình đã đọc lại từng response trong `report.json`:
+
+| Case | Gửi | Nhận | Ý nghĩa |
+| --- | --- | --- | --- |
+| A-023 | `"resetToken": 3545` (dạng số) | `200 Password reset successfully`; sau đó đăng nhập bằng `Init123!` → `401` | **OTP gửi dạng số vẫn được chấp nhận và mật khẩu bị đổi**. Trái quyết định row 13 của bạn: mọi field là chuỗi |
+| A-041 (bước setup) | `"newPassword": "NewPa1!"` (7 ký tự) | `200 Password reset successfully` | **Reset được với mật khẩu 7 ký tự**, trái FR-01 l. 34 (tối thiểu 8). OTP vì thế đã bị dùng, nên chính lớp của A-041 chưa kiểm được |
+
+## Các ứng viên lỗi tích lũy tới giờ
+Phần này sẽ được phân loại chính thức ở pha phân loại, và kết luận là của bạn.
+1. OTP chỉ có 4 chữ số (A-001, A-011; tái hiện ở mọi lần chạy).
+2. Body JSON hỏng làm lộ stack trace và đường dẫn trong trang lỗi HTML (A-003).
+3. OTP gửi dạng số vẫn reset được (A-023).
+4. Chấp nhận mật khẩu mới 7 ký tự (A-041; sắp được kiểm trực tiếp ở A-033, thuộc lô R3).
+5. **Phát hiện về đặc tả:** input sai nhận `404` thay vì `400` (9 case).
+
+Còn lại các lô R4 (chuyển trạng thái), R5 (bảo mật), R6 (schema, case bạn thêm, A-073, A-075).
+Lô R3 đã về, với phát hiện lớn nhất từ đầu tới giờ:
+- **`newPassword` gần như không được kiểm tra.** 10 case (thiếu field, `null`, số, rỗng, 7 ký tự, thiếu chữ hoa/thường/số/ký tự đặc biệt, ký tự `#`) đều được `200`, và mật khẩu bị đổi thật.
+- Sub-agent còn thấy **response của login trả về `password` dạng chuỗi gốc**.
+
+Mình kiểm cả hai trong `report.json` trước khi commit.
+Bash Verify password findings in R3 report, record run
+Bash Show the login user object keys and password check
+Bash Commit R3 and evidence, update AI-02
+R3 đã được commit: `a684ea3` (request), `469e201` (bằng chứng), AI-02 ở `2923404`. Giao **lô R4: chuyển trạng thái** (folder 4, A-044..A-050).
+Bash Write the R4 brief
+Agent Pool A requests batch R4
+Lô R3 đã review xong và được commit: `a684ea3` (request), `469e201` (bằng chứng), AI-02 ở `2923404`. Lô R4 (chuyển trạng thái, 7 case) đang chạy.
+
+## Lô R3: 29 dòng reset-password theo file dữ liệu
+**Run evidence (raw output)** (`evidence/runs/20261208-1228_dev-pool-a-R3/`, exit code 1):
+
+```
+Run of `HW06 EShop API` started 2026-12-08T12:28:45+07:00: 29 iteration(s), 116 request(s), 174 assertion(s), 21 failed.
+Cases: 29 executed, 18 passed, 11 failed, 0 without assertions.
+```
+
+Mình đã đọc lại response trong `report.json`:
+
+| Case | Kết quả | Đề xuất phân loại |
+| --- | --- | --- |
+| A-029..A-033, A-035..A-039 (10 case) | `newPassword` thiếu, `null`, dạng số, rỗng, 7 ký tự, thiếu chữ hoa/thường/số/ký tự đặc biệt, hay chỉ có `#`: **đều `200 Password reset successfully`**, và đăng nhập bằng mật khẩu cũ bị `401`. Ví dụ A-029 gửi body **không có** `newPassword` mà vẫn reset được | **Ứng viên lỗi sản phẩm:** bước 2 hầu như không kiểm `newPassword` theo FR-01 (l. 34) |
+| A-014 | JSON hỏng → trang lỗi HTML có stack trace, giống A-003 | **Ứng viên lỗi sản phẩm (OWASP API8)** |
+| A-025..A-028 | Pass, **nhưng chưa kiểm đúng lớp biên**: OTP chỉ có 4 chữ số, nên giá trị suy ra thành 3, 5 và 4 ký tự thay vì 5, 7 và 6 | Ghi là "chưa kiểm được" cho tới khi lỗi OTP 4 chữ số được sửa |
+
+## Phát hiện mới ngoài phạm vi, nhưng nghiêm trọng
+Response của `POST /api/login` trả về **toàn bộ bản ghi user**:
+- `password`: chuỗi gốc, đúng bằng `Init123!`. Điều này cũng cho thấy mật khẩu được lưu dạng plaintext (SEC-01).
+- `reset_token`: OTP đặt lại mật khẩu (SEC-07).
+- `login_attempts`, `locked_until`, `role`.
+
+Login chỉ là endpoint hỗ trợ của pool A, nhưng việc lộ `reset_token` liên quan trực tiếp tới FR-03. Bạn sẽ quyết cách xử lý ở pha phân loại.
+
+## Tích lũy cho pha phân loại
+- **Ứng viên lỗi sản phẩm (6):**
+  1. OTP chỉ có 4 chữ số.
+  2. JSON hỏng làm lộ stack trace (A-003, A-014).
+  3. OTP gửi dạng số vẫn reset được (A-023).
+  4. Không kiểm `newPassword` (A-041 cùng 10 case ở R3).
+  5. Login lộ `password` và `reset_token`.
+  6. Mật khẩu lưu plaintext (thấy ở mục 5 và cả trong code seed).
+- **Phát hiện về đặc tả:** input sai nhận `404` thay vì `400`.
+- **Đề xuất sửa skill:** với folder chạy theo file dữ liệu, cột "Console line" của `newman_results.py` ra cùng một số dòng cho mọi dòng dữ liệu, vì script tìm theo tên request mà các dòng dùng chung tên. Mình sẽ đưa đề xuất này ra cùng các quyết định khác.
+Lô R4 đã về: 6/7 pass. A-045 chỉ fail vì lỗi OTP 4 chữ số đã biết (`"1020"`). Mình kiểm diff và ghi bản ghi lần chạy, rồi commit và giao R5.
+Bash Check R4 diff and run, commit R4 and its evidence
+Bash Write the R5 brief
+Agent Pool A requests batch R5
+Bash Update AI-02 row 17 with batch R4, commit
+Lô R4 đã review xong và được commit: `2b4e893` (request), `9595096` (bằng chứng), AI-02 ở `191eab3`. Lô R5 (bảo mật, 9 case) đang chạy.
+
+## Lô R4: chuyển trạng thái
+- **7 case, 41 request**, không có lỗi nào của chính request.
+
+**Run evidence (raw output)** (`evidence/runs/20261208-1233_dev-pool-a-R4/`, exit code 1):
+
+```
+Run of `HW06 EShop API` started 2026-12-08T12:33:12+07:00: 1 iteration(s), 41 request(s), 54 assertion(s), 1 failed.
+| A-045 | … | 200 | 1 / 8 | Fail | A-045 body.resetToken matches ^[0-9]{6}$: expected '1020' to match /^[0-9]{6}$/ | 47 |
+Cases: 7 executed, 6 passed, 1 failed, 0 without assertions.
+```
+
+- **A-045** chỉ fail vì OTP mới, lấy sau khi đã reset, cũng có 4 chữ số (`"1020"`). Đây là cùng lỗi OTP đã biết; các phần khác của case đều pass.
+- **Các chuyển trạng thái chính đều đúng:**
+  - sau khi reset, mật khẩu cũ không còn đăng nhập được (A-044, A-046);
+  - reset được lần hai bằng OTP mới;
+  - dùng được OTP mới nhất sau 2 lần lấy;
+  - OTP của hai email độc lập với nhau;
+  - một lần reset bị từ chối không làm mất OTP.
+- **Chưa kiểm được:** A-049 và A-050 pass, nhưng lớp "OTP 6 chữ số sai" chưa thật sự được kiểm, vì OTP chỉ có 4 chữ số. Đây là cùng tình trạng với A-025..A-028.
+
+Còn 2 lô: R5 (đang chạy) và R6 (schema, case bạn thêm, A-073 chờ 30 s, A-075 không `Content-Type`).
+Lô R5 đã về: 6/9 pass. Cả 3 case fail (A-053, A-054, A-055) đều chỉ vì lỗi OTP 4 chữ số đã biết; phần riêng của từng case đều đúng.
+
+Có một điểm thiết kế cần ghi lại cho bước review request. Test của A-055 gộp 2 kiểm tra vào một regex: "đúng 6 chữ số" (có nguồn là [SRS]) và "khác OTP của user1" (là `[ASSUMPTION]`), nhưng tên test lại gắn `(assumption)` cho cả hai. Khi case fail vì định dạng, tên test dễ khiến người đọc tưởng đó chỉ là phát hiện về đặc tả. Nên tách thành 2 test.
+
+Mình commit R5 rồi giao lô cuối R6.
+Bash Commit R5, write the R6 brief
+Agent Pool A requests batch R6
+Bash Update AI-02 row 17 with batch R5, commit
+Lô R5 đã review xong và được commit: `2660467` (request), `afdfeb4` (bằng chứng), AI-02 ở `841fc36`. Lô cuối R6 đang chạy, gồm schema, các case bạn thêm, A-073 (chờ 30 s) và A-075 (không `Content-Type`).
+
+## Lô R5: bảo mật
+**Run evidence (raw output)** (`evidence/runs/20261208-1236_dev-pool-a-R5/`, exit code 1):
+
+```
+Run of `HW06 EShop API` started 2026-12-08T12:36:54+07:00: 1 iteration(s), 50 request(s), 70 assertion(s), 3 failed.
+Cases: 9 executed, 6 passed, 3 failed, 0 without assertions.
+```
+
+| Case | Kết quả |
+| --- | --- |
+| A-060, A-061 | ✓ Mật khẩu chứa SQL (`Pass1!'--`) và HTML (`<b>Pass1!</b>`) được lưu như dữ liệu và đăng nhập lại được |
+| A-062 | ✓ Dùng OTP của user1 để chiếm user2 thì bị từ chối |
+| A-063 | ✓ Field `id` của user2 gửi kèm bị bỏ qua; không tài khoản nào bị chiếm |
+| A-064 | ✓ Response của reset không lộ mật khẩu |
+| A-065 | ✓ Cả 11 lần đoán OTP sai đều bị từ chối, nhưng **chưa kiểm được với OTP 6 chữ số** |
+| A-053, A-054, A-055 | ✗ Chỉ fail vì OTP 4 chữ số. Phần riêng của từng case đều đúng (ví dụ server không dùng OTP `123456` do client tự gửi) |
+
+**Lỗi thiết kế test cho bước review:** A-055 gộp 2 kiểm tra có nguồn khác nhau vào một test. Brief của R6 đã cấm gộp như vậy. A-055 sẽ được tách ở bước review request.
+
+Khi R6 xong, mình review rồi dừng lại. Lúc đó toàn bộ 74 case tự động hóa đã có trong collection, và mình sẽ đưa ra:
+- danh sách ứng viên lỗi và phát hiện đã tích lũy;
+- các đề xuất sửa nhỏ đã ghi nhận (`newman_results.py` với folder theo file dữ liệu, tách test A-055);
+- bước tiếp theo: review request (pha 9), rồi lần chạy chính thức của bạn.
+Lô R6 đã về. Đây là lô cuối, nên **toàn bộ 74 case tự động hóa nay đã có trong collection**. Lô này có 2 ứng viên lỗi mới. Mình đọc lại response của A-073 và A-075 trong `report.json` trước khi commit.
+Bash Verify A-073/A-075 responses and the header check, record R6
+Bash Keep the header listener, commit R6 and its evidence
+Lô R6 đã được commit: `aee9d4b` (request), `7770ef1` (bằng chứng và listener). Mình cập nhật dòng AI-02 và thống kê kết quả chạy thử của cả 6 lô.
+Bash Tally dev-run results and update AI-02 row 17
+**Pha viết request của pool A đã xong:** 74/75 case đã có trong [postman/HW06_EShop_API.postman_collection.json](postman/HW06_EShop_API.postman_collection.json). Riêng A-043 không tự động hóa, vì `[BLOCKED]` thiếu thời hạn OTP. Mình dừng ở đây để bạn duyệt trước khi sang bước review request và lần chạy chính thức.
+
+## Lô R6 (lô cuối)
+Lần chạy đầu có 1 lỗi của chính request: A-075 thiếu `language: json`, khác cấu hình P1 của lần chạy thử. Sub-agent đã sửa và chạy lại.
+
+**Run evidence (raw output)**, lần chạy sau khi sửa (`evidence/runs/20261208-1250_dev-pool-a-R6-fix1/`, exit code 1):
+
+```
+Run of `HW06 EShop API` started 2026-12-08T12:50:52+07:00: 1 iteration(s), 33 request(s), 55 assertion(s), 9 failed.
+Cases: 9 executed, 3 passed, 6 failed, 0 without assertions.
+```
+
+| Case | Kết quả (đã đọc lại trong `report.json`) |
+| --- | --- |
+| A-068, A-070, A-074 | ✓ Pass |
+| A-066, A-067 | OTP 4 chữ số (lỗi đã biết) |
+| A-071, A-072 | Body lỗi dùng khóa `error` chứ không phải `message`; A-071 nhận `404`. Đây là **phát hiện về đặc tả** |
+| **A-073** | Reset khi đang khóa → `200` (đúng kỳ vọng đã chốt). Nhưng **35 s sau, đăng nhập vẫn bị `403` "Tài khoản đã bị khóa"**, trong khi FR-02 l. 42 ghi khóa 30 s |
+| **A-075** | JSON không có `Content-Type` → **`500`**, kèm trang HTML có stack trace `TypeError: Cannot destructure property 'email' of 'req.body'…` |
+
+Lần kiểm header bằng listener cục bộ cho thấy A-075 thật sự gửi đi không có `Content-Type`. File listener đã được giữ ở `postman/probes/header_listener.js`.
+
+## Tổng chạy thử của 6 lô (lần chạy của agent, không phải lần chạy chính thức)
+
+| Lô | Bằng chứng | Pass / tổng |
+| --- | --- | ---: |
+| R1 folder 2 (chạy lại) | `20261208-1222_…-R1-folder2-rerun` | 0 / 2 |
+| R1 theo file dữ liệu | `20261208-1137_…-R1-folder10` | 1 / 11 |
+| R2 | `20261208-1224_…-R2` | 5 / 7 |
+| R3 theo file dữ liệu | `20261208-1228_…-R3` | 18 / 29 |
+| R4 | `20261208-1233_…-R4` | 6 / 7 |
+| R5 | `20261208-1236_…-R5` | 6 / 9 |
+| R6 | `20261208-1250_…-R6-fix1` | 3 / 9 |
+| **Tổng** | | **39 / 74** |
+
+Không còn lỗi nào của chính request. Mọi case fail đều được đề xuất phân loại kèm số dòng bằng chứng.
+
+## Đề xuất phân loại tích lũy (bạn chốt ở pha phân loại)
+
+| # | Ứng viên lỗi sản phẩm | Case | Nguồn yêu cầu |
+| ---: | --- | --- | --- |
+| 1 | OTP chỉ có 4 chữ số | A-001, A-011, A-045, A-053..A-055, A-066, A-067 | FR-03 l. 51, SEC-07 |
+| 2 | Không kiểm `newPassword` theo FR-01 (thiếu, `null`, 7 ký tự, thiếu loại ký tự… đều reset được) | A-029..A-033, A-035..A-039; setup của A-041 | FR-01 l. 34, FR-03 l. 58 |
+| 3 | OTP gửi dạng số vẫn reset được | A-023 | Quyết định row 13 |
+| 4 | Lộ stack trace và đường dẫn: JSON hỏng → `400` dạng HTML; thiếu `Content-Type` → `500` | A-003, A-014, A-075 | OWASP API8 |
+| 5 | Khóa đăng nhập kéo dài hơn 30 s | A-073 | FR-02 l. 42 |
+| 6 | Login trả về `password` dạng chuỗi gốc và `reset_token`; mật khẩu lưu plaintext | Read-back ở R3 | SEC-01, SEC-07 (ngoài phạm vi endpoint) |
+
+**Phát hiện về đặc tả:**
+- 11 case input sai nhận `404` thay vì `400` như bảng mã `[ASSUMPTION]`.
+- Body lỗi dùng khóa `error` thay vì `message`.
+
+**Chưa kiểm được** vì OTP chỉ có 4 chữ số: biên OTP 5/6/7 chữ số (A-025..A-028), và các lớp "OTP 6 chữ số sai" (A-049, A-050, A-065).
+
+## Cần bạn quyết định
+
+**1. Sửa `newman_results.py` cho folder chạy theo file dữ liệu** (đề xuất sửa skill)
+
+| Lỗi quan sát được | Quy tắc đã để lọt lỗi | Sửa nhỏ nhất |
+| --- | --- | --- |
+| Cột "Console line" ra cùng số dòng (8) cho cả 29 dòng của R3 | Script tìm theo tên request, mà mọi dòng dữ liệu dùng chung tên request | Với `--id-from assertion`, tìm dòng của assertion đầu tiên mang ID case |
+
+**2. Tách test gộp của A-055** (lỗi của request, phát hiện ở R5)
+- Hiện một test gộp "đúng 6 chữ số" (nguồn [SRS]) với "khác OTP của user1" (`[ASSUMPTION]`).
+- Đề xuất: tách thành 2 test, sửa ở bước review request.
+
+**3. Hai test precondition sub-agent tự thêm cho A-073**
+- Hai test này kiểm "lấy OTP và reset trong vòng 30 s sau lần login sai thứ 3", lấy từ chính phần Preconditions của case.
+- Đề xuất: giữ.
+
+**4. Hạn chế đã phát hiện về `report.json`**
+- File này không ghi đúng header thật được gửi đi khi header bị tắt.
+- Không ảnh hưởng bằng chứng `X-Student-Id`, vì phần đó dùng `console.log` và ảnh chụp Postman Console. Mình chỉ ghi lại để biết.
+
+## Bước tiếp theo, theo §8 của quy tắc điều phối
+1. **Review request:** mình rà toàn bộ collection theo bảng kiểm của skill, đồng thời áp mục 1 và 2 ở trên.
+2. **Lần chạy chính thức của bạn** (đề §11: output Newman phải là của chính bạn). Mình chuẩn bị sẵn 3 lệnh (lần chạy chính và 2 lần chạy theo file dữ liệu), dùng `run_with_evidence.sh --run-by human` và có report HTML. Sau đó mình thu thập bằng chứng và phân loại.
+3. **Phân loại → báo bug** (pha cuối, sau khi bạn xác nhận kết luận phân loại).
+````
+
+- **Used in:** `postman/HW06_EShop_API.postman_collection.json`, `agent-runs/11_requests-R4..R6_*`
+
+---
+
+## Prompt035 – Claude Code (claude-opus-5-5)
+
+- **Prompt sent:** 13:00 08/12/2026
+- **Output received:** 13:10 08/12/2026
+- **Task / step:** Pool A – request review
+- **Purpose:** Next step: review the requests
+- **Prompt (verbatim):**
+
+```text
+thực hiện bước tiếp theo
+```
+
+- **AI output (verbatim):**
+
+```text
+"Bước tiếp theo" là **review request**, gồm cả việc áp mục 1 (sửa `newman_results.py`) và mục 2 (tách test A-055) mà mình đã nêu trong kế hoạch. Bạn không trả lời riêng từng mục, nên mình hiểu là bạn đồng ý với các đề xuất đó (mục 3 giữ, mục 4 chỉ ghi lại). Nếu không phải vậy, bạn cứ nói.
+
+IDE vừa báo vài file skill "đã đổi trên đĩa", nên trước hết mình kiểm xem bạn có sửa gì chưa commit không.
+Bash Check for uncommitted edits before starting the review
+Bash Show the console line lookup code
+Bash Fix data-driven console lines and test on R3 and R1 evidence
+Bash Commit the fix and show A-055's test script
+Bash Split A-055's joined test and check the script syntax
+Bash Commit the A-055 test split
+Write /home/hg/source/software-testing/week06/apis/pool-a/agent-runs/12_request-review_brief.md
+Agent Pool A request review
+Trong lúc review chạy, mình cập nhật AI-02: thêm dòng #S7 cho lần sửa `newman_results.py`, và bổ sung việc tách test A-055 vào dòng #17.
+Bash Add AI-02 row S7 and update row 17, commit
+Bước **review request** đã bắt đầu. Hai sửa đổi đã xong; phần review toàn bộ collection đang do một sub-agent mới làm.
+
+## Đã xong
+| Commit | Nội dung | Kiểm |
+| --- | --- | --- |
+| `51f2043` | `newman_results.py`: với folder chạy theo file dữ liệu, cột "Console line" nay lấy dòng assertion đầu tiên mang ID case | Chạy lại trên bằng chứng R3: mỗi dòng dữ liệu có số dòng riêng (A-013 ở dòng 14, A-014 ở dòng 52, A-015 ở dòng 93…). Chế độ thường vẫn đúng (A-001 ở dòng 6) |
+| `bc78cf7` | Tách test gộp của A-055 thành `body.resetToken matches ^[0-9]{6}$` (nguồn [SRS]) và `body.resetToken differs from the OTP of user1 (assumption)` | Cú pháp script hợp lệ; diff 13 dòng |
+| `1acd17c` | AI-02: dòng mới #S7, và bổ sung dòng #17 | – |
+
+## Đang chạy: review toàn bộ collection
+- Brief: [12_request-review_brief.md](apis/pool-a/agent-runs/12_request-review_brief.md). Sub-agent là agent mới, chưa viết request nào.
+- Nó kiểm **75 case cuối cùng** theo 8 mục của bảng kiểm trong skill:
+  1. Đủ case.
+  2. Tên request và tên test đều bắt đầu bằng ID case.
+  3. Mỗi assertion khớp kết quả mong đợi của case, không thiếu và không thừa.
+  4. Hậu tố `(assumption)` đặt đúng chỗ.
+  5. Không có test luôn đúng, không có test nằm trong `if`.
+  6. Có read-back cho thay đổi trạng thái, và mỗi case tự dựng precondition của mình.
+  7. Script `X-Student-Id` cấp collection đúng.
+  8. Đúng các quy tắc thiết kế.
+- **Đầu ra:** `postman/REQUEST_REVIEW.md`, chỉ ghi phát hiện. Sub-agent **không sửa collection và không chạy gì.** Mỗi chỗ cần sửa sẽ thành một commit riêng sau đó.
+
+**Sau review:** sửa các lỗi request nếu có. Rồi tới **lần chạy chính thức của bạn**. Mình sẽ chuẩn bị sẵn kế hoạch chạy và 3 lệnh hoàn chỉnh, có report HTML, chạy với `--run-by human`.
+Review đã về: **không có lỗi request nào**, có 5 điểm thiết kế cần bạn chọn và 8 ghi chú.
+
+Phát hiện 2 thật ra là **lỗi của chính mình**, vừa sinh ra từ lần tách test A-055. Nếu response không có `resetToken`, test "khác OTP của user1" sẽ so chuỗi `'undefined'` với OTP và **pass**, tức là báo pass cho một kiểm tra không thực hiện được. Đây là lỗi của request, nên mình sửa ngay bằng commit riêng. Sau đó commit file review.
+Bash Fix the A-055 test, record and commit the review
+Sub-agent review chỉ đọc file được phép, không mở code hay `spec/`. Đã commit: `c29d51e` (sửa test A-055), `0bca325` (file review). Mình cập nhật dòng AI-02 #17.
+Bash Update AI-02 row 17 with the review, commit
+Bước review request của pool A đã xong: **không có lỗi request nào**. Chi tiết ở [postman/REQUEST_REVIEW.md](postman/REQUEST_REVIEW.md) (commit `0bca325`, AI-02 ở `67f45e7`).
+
+## Kết quả review (8 mục bảng kiểm của skill)
+- **Đủ case:** 74 case tự động hóa (34 request riêng, 40 dòng dữ liệu) và A-043 không tự động hóa: đủ 75 case.
+- **Tên:** cả 237 tên test đều bắt đầu bằng ID case.
+- **Assertion:** mỗi dòng kết quả mong đợi có đúng một test, với đúng giá trị case ghi. Không test nào lấy giá trị từ response quan sát được. Body request và 40 dòng dữ liệu khớp với case.
+- **`(assumption)`:** chỉ gắn trên 49 test mã lỗi và 8 test có flag.
+- **Cấu trúc test:** không test nào luôn đúng, không `pm.test` nào nằm trong `if`. Mỗi case tự dựng precondition của mình.
+- **Header:** script `X-Student-Id` cấp collection đúng, và không request nào ghi đè.
+
+**Một lỗi do chính mình gây ra, đã sửa (`c29d51e`):** khi tách test A-055, test "khác OTP của user1" sẽ **pass nếu response không có `resetToken`**. Nay test đó fail trong trường hợp này.
+
+**6 ghi chú "chưa kiểm được đúng lớp"**, vì OTP chỉ có 4 chữ số: A-025..A-028, A-050, A-065, các case reset với OTP hợp lệ, A-041 và A-073. Những case này sẽ ghi như vậy trong file thực thi.
+
+## Cần bạn quyết định (5 điểm thiết kế, mình đều đề xuất (a))
+
+| # | Điểm | (a) đề xuất | (b) |
+| ---: | --- | --- | --- |
+| 1 | A-055: case ghi 1 dòng assertion, collection nay có 2 test | Thêm bản sửa audit, tách dòng đó thành 2 dòng; flag chỉ gắn cho dòng thứ hai. Case khớp với test | Gộp lại thành 1 test, chấp nhận trộn 2 nguồn |
+| 2 | A-060, A-063: hai request read-back có cùng tên test, nên khi fail không biết user nào | Thêm số vào tên test: `A-063 read-back 1: …`, `read-back 2: …` | Giữ nguyên |
+| 3 | Mẫu nhận diện "no internal detail" (quyết định 9 để lại cho bước review) | Bổ sung: `sqlite` không phân biệt hoa/thường; câu SQL bị lộ trong lỗi; dòng stack không có ngoặc. Đây là đánh giá của agent, sẽ kiểm ở lần chạy thử lại | Giữ danh sách cũ |
+| 4 | A-002, A-013: "không có body" vẫn gửi kèm `Content-Type: application/json` | Giữ, và ghi rõ trong file thực thi: "không body" là 0 byte với `Content-Type` JSON, đúng hợp đồng bình thường của API | Bỏ header, nhưng khi đó trùng lớp với A-075 |
+| 5 | A-073: 3 lần login sai chỉ kiểm "không có token", chưa kiểm là tài khoản đã bị khóa | Giữ, và ghi trong file thực thi rằng việc khóa dựa vào FR-02, không được kiểm | Thêm một lần login đúng mật khẩu để xác nhận đã khóa; có thể làm thời gian khóa kéo dài |
+
+## Bước tiếp theo, sau khi bạn trả lời
+1. Áp các quyết định. Mục 1 vào file audit; mục 2 và 3 vào collection. Sau đó **chạy thử lại** các folder bị ảnh hưởng, có bằng chứng.
+2. **Lần chạy chính thức của bạn** (đề §11). Mình đưa kế hoạch chạy và 3 lệnh hoàn chỉnh: một lần chạy chính cho 8 folder, và 2 lần chạy theo file dữ liệu. Các lệnh dùng `run_with_evidence.sh --run-by human` và xuất report HTML (`htmlextra`). Bạn chạy trên máy mình; mình thu thập bằng chứng, rồi viết `04_execution.md` và đề xuất phân loại.
+3. **Ảnh chụp Postman Console có `X-Student-Id`** (đề §11) cũng do bạn tự chụp trong app Postman. Mình sẽ ghi hướng dẫn import collection.
+```
+
+- **Used in:** `postman/REQUEST_REVIEW.md`, `agent-runs/12_*`, collection fixes
+
+---
+
+## Prompt036 – Claude Code (claude-opus-5-5)
+
+- **Prompt sent:** 13:25 08/12/2026
+- **Output received:** 13:31 08/12/2026
+- **Task / step:** Pool A – full dev run and official run
+- **Purpose:** Approve the review fixes; ask whether an agent-run official run breaks the integrity rules
+- **Prompt (verbatim):**
+
+```text
+đồng ý với các đề xuất của bạn
+bạn chạy giúp tôi và tôi sẽ là người cap màn hình thì có vi phạm yêu cầu của bài tập ko
+```
+
+- **AI output (verbatim):**
+
+````text
+Mình trả lời câu hỏi của bạn trước, rồi áp các quyết định.
+
+## Agent chạy, bạn chụp màn hình: có vi phạm đề không?
+Đề §11 viết: những mục sau *"must not be AI-generated or fabricated, and the TAs verify them"*:
+- *"The `X-Student-Id: {StudentID}` header, evidenced by a console screenshot from your pre-request script"*;
+- *"The Newman run output, whose hostname matches your deployment (`localhost` / `127.0.0.1` is accepted)"*.
+
+Đối chiếu với trường hợp agent chạy:
+- **Theo đúng chữ của đề, không vi phạm.** Output là do Newman tạo ra từ một lần chạy thật trên máy của bạn, tới `localhost`, mang `X-Student-Id: 23120046`. Đó không phải output "AI-generated or fabricated".
+- **Nhưng có rủi ro diễn giải.** Mục đích của §11 là bằng chứng chạy thật và *gắn được với bạn*. Hiện `CLAUDE.md` ghi chặt hơn đề: *"the Newman run output … are real and the student's own"*. Nếu agent chạy:
+  - thư mục bằng chứng phải ghi trung thực `Run by: agent`;
+  - AI-02 và AI-03 phải khai rằng agent đã chạy lần chạy chính thức;
+  - khi vấn đáp (§13), bạn phải giải thích được lần chạy đó.
+- **Đề xuất: bạn tự chạy.** Chỉ là dán 3 lệnh mình chuẩn bị sẵn, mất khoảng 2 phút. Bằng chứng khi đó ghi `Run by: human`, không còn gì phải giải thích. Ảnh chụp console có thể chụp ngay terminal đang chạy Newman, vì dòng `console.log` của script `X-Student-Id` được in ra ở đó; hoặc chụp Postman Console trong app.
+
+Bạn cho mình biết chọn cách nào. Trong lúc đó mình áp 5 quyết định và chạy thử lại để kiểm.
+
+Trước hết, xem đoạn mã mẫu "no internal detail" hiện đang nằm trong những request nào.
+Bash Find the no-internal-detail pattern lines in the collection
+Bash Show one full pattern block for editing
+Bash Update the 11 pattern blocks and compare old vs new on real responses
+Bash Commit patterns, number the A-060/A-063 read-back tests
+Tên test read-back đã được đánh số (`7236427`). Giờ áp **quyết định 1** cho A-055. Mình đọc case gốc và dòng audit hiện tại trước.
+Bash Show A-055 assertions, flag and audit row
+Bash Apply the A-055 audit correction, rename the test, rebuild workbook
+Lần kiểm ra 0 lỗi; workbook nay đếm 63 VALID / 6 INCOMPLETE. Mình commit thành 3 commit riêng: file audit, tên test trong collection, và workbook dựng lại.
+Bash Commit audit, collection rename and workbook separately
+Bash Dev run of all pool A folders with evidence and HTML reports
+Bash Check for script errors and list failed cases of the full run
+Bash Show the matched console lines
+Bash Show Newman summary tables and current README
+Bash List failures with first message per run
+Bash List evidence folders and show an earlier Results section
+Bash Get earlier verdicts and per-case console lines
+Bash Check A-073 lockout console lines
+Bash Show A-073 requests and assertions
+Viết phần Results cho 3 README (số liệu lấy từ `results.md` và `console.log`; verdict đều ghi là đề xuất).
+Bash Write the Results sections of the three READMEs
+Bash Verify A-025..A-028 results and the request-review note
+Bash Fix the note, commit and push the full dev run evidence
+Bằng chứng đã commit. Giờ cập nhật dòng #17 của AI-02.
+Bash Show AI-02 row 17
+Bash Find AI-02 rows 16 and 17
+Bash Search AI-02 for row 17
+Bash Show full AI-02 rows 17 and 18
+Bash Update AI-02 row 17, commit and push
+Bash Show the commands used in the dev run
+Đã commit bằng chứng và AI-02. Mình đang soạn 3 lệnh cho lần chạy chính thức, nên cần xem lại cú pháp của wrapper.
+Bash Show wrapper usage and environment record
+Mình đã chạy thử toàn bộ pool A một lần, đúng 3 lệnh sẽ dùng cho lần chạy chính thức. Collection chạy hết, không có lỗi script, và kết quả giống hệt các lần chạy theo lô: 39/74 case pass. Lần này là agent chạy nên không tính là lần chạy chính thức.
+
+## Kết quả chạy thử
+
+| Thư mục bằng chứng | Case chạy | Pass | Fail | Exit code |
+| --- | ---: | ---: | ---: | ---: |
+| [20261208-1327_dev-pool-a-full-main/](evidence/runs/20261208-1327_dev-pool-a-full-main/README.md) | 34 | 20 | 14 | 1 |
+| [20261208-1327_dev-pool-a-full-forgot-data/](evidence/runs/20261208-1327_dev-pool-a-full-forgot-data/README.md) | 11 | 1 | 10 | 1 |
+| [20261208-1327_dev-pool-a-full-reset-data/](evidence/runs/20261208-1327_dev-pool-a-full-reset-data/README.md) | 29 | 18 | 11 | 1 |
+
+- **Không có lỗi script:** bảng tổng của Newman ghi 0 test-script và 0 pre-request script lỗi ở cả 3 lần chạy. Lúc trước mình tìm thấy chữ `test-script` trong log, nhưng đó chỉ là dòng ghi vị trí assertion (`at assertion:N in test-script`), không phải lỗi script.
+- **Mọi case fail đều thuộc các nhóm đã biết.** Đây là đề xuất của mình; bạn quyết định ở bước phân loại lỗi:
+  - **OTP chỉ có 4 chữ số:** A-001, A-011, A-045, A-053, A-054, A-055, A-066, A-067.
+  - **`newPassword` không được kiểm tra:** A-029..A-033 và A-035..A-039. A-041 chưa kiểm được lớp của nó, vì bước chuẩn bị đã dùng mất OTP.
+  - **OTP gửi dạng số vẫn được chấp nhận:** A-023.
+  - **Lộ stack trace:** A-003, A-014 và A-075 (A-075 còn trả `500`).
+  - **Tài khoản vẫn bị khóa sau 35014 ms:** A-073.
+  - **Phát hiện về đặc tả** (mã lỗi tạm giả định hoặc body lỗi chưa tài liệu nào ghi): A-002, A-004..A-009, A-051, A-052 và A-071 nhận `404` thay vì `400`; A-072 trả body lỗi với khóa `error`, không có `message`.
+- **Đã commit:** bằng chứng chạy thử (`c24b670`) và cập nhật dòng #17 của AI-02 (`200171f`). Cả hai đã push.
+
+### Run evidence (raw output)
+```
+forgot-data │ iterations 11/0 │ requests 22/0  │ test-scripts 22/0  │ prerequest-scripts 44/0  │ assertions 44/10
+main        │ iterations 1/0  │ requests 162/0 │ test-scripts 162/0 │ prerequest-scripts 211/0 │ assertions 236/20
+reset-data  │ iterations 29/0 │ requests 116/0 │ test-scripts 116/0 │ prerequest-scripts 174/0 │ assertions 174/21
+```
+(Số bên trái mỗi cột là tổng, bên phải là số lỗi; trích từ bảng tổng ở cuối `console.log` của mỗi thư mục.)
+
+## Lần chạy chính thức: bạn chạy (khuyến nghị)
+
+Mình đề nghị bạn tự chạy, vì `CLAUDE.md` ghi output Newman chính thức phải là "the student's own". Nếu bạn muốn mình chạy thì vẫn được, nhưng phải khai rõ là agent chạy trong AI-02, AI-03 và khi vấn đáp.
+
+**Terminal 1** (backend; mỗi lần khởi động, dữ liệu được tạo lại từ đầu):
+```bash
+cd ~/source/software-testing/week06/eshop-sut/backend
+node server.js
+```
+
+**Terminal 2** (ở thư mục `week06`; mất khoảng 1 phút vì case khóa tài khoản phải chờ 35 s):
+```bash
+cd ~/source/software-testing/week06
+TS=$(date +%Y%m%d-%H%M)
+W="skills/scripts/run_with_evidence.sh"
+C="postman/HW06_EShop_API.postman_collection.json"
+E="postman/environments/local.postman_environment.json"
+INFO=(--run-by human --info "base URL=http://localhost:3000" --info "system commit=85af3ba" --info "purpose=official run of pool A" --version-cmd "npx newman --version")
+
+D=evidence/runs/${TS}_official-pool-a-main
+$W $D "${INFO[@]}" -- npx newman run $C -e $E \
+  --folder "FR-03 Domain – forgot-password" --folder "FR-03 Domain – reset-password" \
+  --folder "FR-03 State transitions" --folder "FR-03 Security" --folder "FR-03 Schema and errors" \
+  --folder "FR-03 Added cases" --folder "FR-03 Lockout (slow)" --folder "FR-03 No Content-Type" \
+  -r cli,json,htmlextra --reporter-json-export $D/report.json --reporter-htmlextra-export $D/report.html
+
+D=evidence/runs/${TS}_official-pool-a-forgot-data
+$W $D "${INFO[@]}" -- npx newman run $C -e $E \
+  --folder "FR-03 Forgot-password rejections (data-driven)" -d postman/data/fr03_forgot_rejections.json \
+  -r cli,json,htmlextra --reporter-json-export $D/report.json --reporter-htmlextra-export $D/report.html
+
+D=evidence/runs/${TS}_official-pool-a-reset-data
+$W $D "${INFO[@]}" -- npx newman run $C -e $E \
+  --folder "FR-03 Reset-password rejections (data-driven)" -d postman/data/fr03_reset_rejections.json \
+  -r cli,json,htmlextra --reporter-json-export $D/report.json --reporter-htmlextra-export $D/report.html
+```
+
+Chạy xong, bạn dừng backend bằng Ctrl+C ở terminal 1. Cả 3 lệnh sẽ kết thúc với exit code 1, vì có 35 case fail.
+
+**Ảnh chụp bạn cần làm** (theo brief §11):
+1. **Postman Console có `X-Student-Id`:**
+   - Mở Postman desktop, import collection và environment `local`, rồi gửi một request (ví dụ `A-001 forgot-password user1`). Backend phải đang chạy.
+   - Mở View → Show Postman Console. Chụp sao cho thấy dòng log `X-Student-Id: 23120046 -> POST http://localhost:3000/...` và header của request.
+   - Lưu vào `evidence/x-student-id/`.
+2. **(Nên có) Terminal của lần chạy chính thức:** chụp sao cho thấy prompt có hostname `hg`, các dòng `'X-Student-Id:', '23120046'` và bảng tổng của Newman.
+
+Bạn chạy xong báo mình. Mình sẽ tạo `results.md`, viết phần Results trong README của từng thư mục, commit, rồi chuyển sang viết `apis/pool-a/04_execution.md`.
+````
+
+- **Used in:** `evidence/runs/20261208-1327_dev-pool-a-full-*`
+
+---
+
+## Prompt037 – Claude Code (claude-opus-5-5)
+
+- **Prompt sent:** 13:53 08/12/2026
+- **Output received:** 13:55 08/12/2026
+- **Task / step:** Pool A – official run (1st, invalid)
+- **Purpose:** Official run done by the student; no Postman Desktop
+- **Prompt (verbatim):**
+
+```text
+tôi chạy xong rồi, tiếp tục đi
+chưa cài postman desktop
+```
+
+- **AI output (verbatim):**
+
+```text
+Bash Find the official run folders and their metadata
+Có 3 thư mục chạy chính thức, đều do bạn chạy. Mình tạo `results.md` cho từng thư mục rồi so với lần chạy thử.
+Bash Show newman_results.py usage
+Bash Build results.md and compare with the dev run
+Bash Locate where the backend stopped responding
+Bash Check whether the backend is still listening
+Bash Look for timers or exits in backend code
+Bash Find brief rules on X-Student-Id screenshot
+Bash Count refused connections and main-run pass/fail
+Bash Write invalid-run READMEs, commit and push
+Bash Update AI-02 row 17 for the official run
+Lần chạy chính thức vừa rồi không dùng được: backend ngừng giữa chừng, nên bạn cần chạy lại cả 3 lệnh.
+
+**Chuyện đã xảy ra:**
+- Lần chạy main đi bình thường đến A-073. Đúng trong 35 s chờ của case này (từ +26 ms đến +35013 ms sau lần đăng nhập sai thứ 3), backend ngừng nghe ở `localhost:3000`. Lúc đó không có request nào đang chạy.
+- Hệ quả:
+  - Phần read-back của A-073 và cả A-075 nhận `ECONNREFUSED`.
+  - Cả 2 lần chạy bằng data file nhận `ECONNREFUSED` ở mọi request (44 dòng và 232 dòng trong `console.log`).
+  - Lúc mình kiểm tra, port 3000 cũng không còn tiến trình nào nghe.
+- 32 case main chạy trước lúc backend ngừng cho kết quả giống hệt lần chạy thử (20 pass, 12 fail như cũ).
+- Mình không biết nguyên nhân, vì output của terminal 1 không được lưu. Code backend không có timer hay `process.exit`, và lần chạy thử của mình qua đúng đoạn này mà backend vẫn sống. Mình đoán backend bị dừng tay (ví dụ bấm Ctrl+C khi thấy terminal đứng yên), nhưng chưa kiểm chứng được. **Terminal 1 của bạn có báo lỗi gì không, hay bạn đã bấm Ctrl+C?** Nếu có lỗi, bạn dán cho mình để mình ghi vào README.
+
+**Mình đã làm:**
+- Tạo `results.md` cho 3 thư mục.
+- Ghi phần Results: lần chạy này không hợp lệ, giữ nguyên, sẽ được thay bằng lần chạy lại.
+- Commit `29a6dc8` (bằng chứng) và `ff6a1c6` (cập nhật dòng #17 của AI-02). Cả hai đã push.
+
+## Chạy lại
+
+Dùng đúng các lệnh ở terminal 2 như lần trước. Biến `TS` lấy thời gian mới nên thư mục mới không ghi đè lần cũ. Lưu ý:
+- Để terminal 1 (`node server.js`) chạy suốt, cho đến khi cả 3 lệnh xong.
+- Ở `A-073 read-back`, terminal 2 sẽ đứng yên khoảng 35 s. Đó là bình thường: case đang chờ hết thời gian khóa tài khoản.
+- Trước khi chạy, gõ `hostname` ở terminal 2 để hostname `hg` hiện trên màn hình. Ảnh chụp ở dưới sẽ cần dòng này.
+
+## Ảnh chụp `X-Student-Id` khi chưa có Postman Desktop
+
+- **Vấn đề:** `CLAUDE.md` ghi là ảnh chụp Postman Console, mà máy bạn chưa có Postman Desktop.
+- **Vì sao bạn quyết:** đây là bằng chứng liêm chính của brief §11, do bạn tự chụp.
+- **Đề bài thực ra cho phép cả hai cách:** brief dòng 134 chỉ yêu cầu "a console screenshot from your pre-request script". Newman CLI in luôn `console.log` của pre-request script cấp collection, ví dụ `'X-Student-Id:', '23120046', '->', 'POST', 'http://localhost:3000/api/...'`.
+- **Các lựa chọn:**
+  - **(a) Khuyến nghị:** chụp terminal 2 ngay trong lần chạy lại, sao cho thấy dòng `hostname` → `hg`, vài khối log `X-Student-Id` và lệnh `newman run`. Lưu vào `evidence/x-student-id/newman-console.png`. Mình sẽ sửa dòng tương ứng trong `CLAUDE.md` cho khớp.
+  - **(b)** Cài Postman Desktop rồi chụp Postman Console. Bước tính năng Postman sau này có thể vẫn cần app này, nên sớm muộn bạn cũng phải cài.
+
+Chạy lại xong, bạn báo mình và cho biết chọn (a) hay (b). Mình sẽ tạo `results.md`, viết Results, commit, rồi viết `apis/pool-a/04_execution.md`.
+```
+
+- **Used in:** `evidence/runs/20261208-1352_official-pool-a-*`
+
+---
+
+## Prompt038 – Claude Code (claude-opus-5-5)
+
+- **Prompt sent:** 14:03 08/12/2026
+- **Output received:** 14:08 08/12/2026
+- **Task / step:** Pool A – official rerun, screenshots, execution file
+- **Purpose:** Rerun done, choose the terminal screenshot, check the screenshots
+- **Prompt (verbatim):**
+
+```text
+chạy lại xong rồi, chọn (a), tiếp tục đi
+tôi cũng đã cỏ ảnh chụp 2 màn hình gần nhất, hãy check các ảnh chụp màn hình
+```
+
+- **AI output (verbatim):**
+
+```text
+Bash Find rerun folders and recent screenshots
+Read /home/hg/Pictures/Screenshots/Screenshot From 2026-12-08 13-57-20.png
+Read /home/hg/Pictures/Screenshots/Screenshot From 2026-12-08 14-01-26.png
+Bash Build results.md for the rerun and compare with the dev run
+Bash Copy screenshots into the repo and gather line refs
+Bash Get console lines of failures in the rerun
+Bash Write rerun READMEs and mark the first run superseded
+Bash Commit screenshots and official rerun separately, push
+Giờ sửa `CLAUDE.md` và `PLAN.md` theo lựa chọn (a) của bạn.
+Bash Locate screenshot rules in CLAUDE.md
+Bash Update screenshot rule in CLAUDE.md and PLAN.md, check brief section
+Bash Fix brief section citation, commit and push
+Cập nhật dòng #17 của AI-02 cho lần chạy lại.
+Bash Update AI-02 row 17, commit and push
+Bằng chứng đã xong. Bước tiếp theo là `apis/pool-a/04_execution.md`. Mình đọc template của skill và quy tắc điều phối trước khi giao việc.
+Bash Read the execution template and related orchestration rules
+Bash Read orchestration phases, existing execution file and skill run section
+Bash See how the workbook script reads the execution file
+Bash Read execution parser and list collection requests
+Bash Find A-043 reason and request-review notes
+Bash Check login and forgot-password response bodies in official run
+Mình đã có đủ dữ liệu. Giờ dựng bảng kết quả của `04_execution.md` bằng script từ 3 file `results.md` chính thức, không gõ tay kết quả nào.
+Bash Generate the per-case results rows from official results.md
+Bash Generate triage rows with proposed verdicts
+Bash Verify cited SRS and API lines
+Bash Compare first registered user id in dev and official runs
+Bash Write 04_execution.md and verify its citations
+Bash Find the stated reason A-043 is not automated
+Bash Fix A-043 and OWASP wording, rebuild workbook, check counts
+Workbook dựng lại khớp: 74 case đã chạy, 39 pass, 35 fail, 1 case không chạy (A-043). Commit file kết quả và workbook thành hai commit riêng.
+Bash Commit execution file and workbook separately, push
+Bash Add AI-02 row 18, commit and push
+Lần chạy lại hợp lệ, hai ảnh chụp dùng được. Mình đã viết xong file kết quả chạy `apis/pool-a/04_execution.md` kèm phân loại lỗi đề xuất. Giờ cần bạn xác nhận các verdict trước khi sang bước báo cáo bug.
+
+## Lần chạy chính thức (bạn chạy lúc 13:57)
+
+- **Hợp lệ:** không có `ECONNREFUSED`, 0 lỗi script. Kết quả từng case và lỗi đầu tiên của từng case giống hệt lần chạy thử của mình (đã so bằng `diff`).
+- **Backend được khởi động mới:** user đầu tiên đăng ký nhận `id` 3, giống lần chạy thử.
+- **Tổng:** 74 case đã chạy, 39 pass, 35 fail. A-043 không tự động hóa được: thời hạn OTP là `[BLOCKED]`, vì không tài liệu nào ghi.
+- **Lần chạy lúc 13:52:** ghi là không hợp lệ, đã được thay bằng lần chạy lại. Vẫn chưa biết vì sao backend dừng.
+
+## Ảnh chụp màn hình
+
+| Ảnh | Nội dung | Đánh giá |
+| --- | --- | --- |
+| [newman-console-x-student-id.png](evidence/x-student-id/newman-console-x-student-id.png) (13:57) | Có các dòng log `'X-Student-Id:', '23120046', '->', 'POST', 'http://localhost:3000/...'` của pre-request script; tiêu đề cửa sổ `hg@hg`; giờ trên ảnh khớp giờ chạy; đúng lúc A-073 đang chờ 35 s | Đủ cho brief §11 ("console screenshot from your pre-request script") |
+| [terminal-summary.png](evidence/runs/20261208-1357_official-pool-a-reset-data/terminal-summary.png) (14:01) | Bảng tổng của lần chạy reset-data: 29 iteration, 116 request, 174 assertion, 21 fail; các lỗi đầu A-014, A-029..A-032 | Khớp đúng `console.log` của lần chạy đó |
+
+Hai ảnh không có dòng output của lệnh `hostname`, nhưng tiêu đề cửa sổ đã cho thấy `hg@hg`. Cũng chưa có ảnh bảng tổng của lần chạy main. Ảnh đó không bắt buộc; nếu muốn đủ bộ, bạn có thể chụp lại bằng cách cuộn lên trong terminal.
+
+Mình cũng đã sửa `CLAUDE.md` và `PLAN.md` theo lựa chọn (a): chụp terminal thay cho Postman Console.
+
+## Phân loại lỗi đề xuất (mục 3 của `04_execution.md`)
+
+| Nhóm | Case | Số case |
+| --- | --- | ---: |
+| Lỗi sản phẩm (1): OTP chỉ 4 chữ số | A-001, A-011, A-045, A-053, A-054, A-055, A-066, A-067 | 8 |
+| Lỗi sản phẩm (2): `newPassword` không được kiểm tra | A-029..A-033, A-035..A-039; A-041 bị chặn ở bước chuẩn bị | 10 + 1 |
+| Lỗi sản phẩm (3): OTP gửi dạng số vẫn được chấp nhận | A-023 | 1 |
+| Lỗi sản phẩm (4): lộ stack trace | A-003, A-014, A-075 | 3 |
+| Lỗi sản phẩm (5): vẫn khóa sau 35 s | A-073 | 1 |
+| Phát hiện về đặc tả | 10 case nhận `404` thay vì `400` giả định; A-072 trả body lỗi với khóa `error` | 11 |
+
+Mục 4 của file liệt kê các case pass hoặc fail nhưng chưa kiểm được đúng lớp của nó, do OTP chỉ có 4 chữ số. Mục 5 ghi quan sát ngoài các case: response của login trả cả `password` dạng gốc và `reset_token`.
+
+**Đã commit và push:**
+- `422f22b`: ảnh chụp của bạn;
+- `1209211`: lần chạy lại;
+- `8f477c7`: sửa `CLAUDE.md` và `PLAN.md`;
+- `c957ecd`: `04_execution.md`;
+- `45e1f31`: workbook;
+- `f49dc63` và `e5330e0`: AI-02, dòng #17 và dòng mới #18.
+
+## Cần bạn quyết định
+
+**1. Xác nhận 5 nhóm lỗi sản phẩm**
+- Mỗi nhóm sẽ thành một bug report và một issue trên repo HW06.
+- Đây là verdict, nên bạn quyết. Agent chỉ đề xuất.
+- (a) Xác nhận cả 5 nhóm (mình khuyến nghị). (b) Bỏ hoặc gộp nhóm nào thì bạn ghi rõ.
+
+**2. A-075 trả `500`**
+- Stack trace là lỗi (4). Riêng mã `500` cho một request sai từ phía client thì chưa tài liệu nào quy định.
+- Có tính là lỗi hay không là bạn quyết.
+- (a) Gộp vào bug (4), nêu `500` như một chi tiết (khuyến nghị). (b) Tách thành bug riêng. (c) Chỉ ghi là phát hiện về đặc tả.
+
+**3. 11 phát hiện về đặc tả** (`404` thay vì `400`, khóa `error` thay vì `message`)
+- Mã lỗi mong đợi chỉ là giả định lấy từ slide, nên đây không phải lỗi sản phẩm.
+- Bạn là người audit mã lỗi (quyết định 1 trước đây).
+- (a) Giữ expected như cũ, các case vẫn fail và được ghi là phát hiện về đặc tả trong báo cáo (khuyến nghị: không sửa expected theo hành vi của hệ thống). (b) Đổi expected thành `404` hoặc `error` qua một bản sửa audit. Cách này lấy hành vi quan sát được làm nguồn, trái với quy tắc nguồn sự thật.
+
+**4. Quan sát ngoài case** (login trả `password` dạng gốc)
+- Không có case nào của pool A kiểm điều này, và login thuộc FR-02.
+- Có báo cáo hay không là bạn quyết.
+- (a) Báo thành một bug riêng, kèm bằng chứng `report.json` (khuyến nghị: lỗi bảo mật thật, có bằng chứng thật). (b) Để dành cho case của pool khác. (c) Không báo.
+
+Bạn trả lời theo dạng "1-a, 2-a…". Sau đó mình chuyển sang bước CI theo thứ tự của `orchestration-rules.md` §8; bug report để cuối cùng.
+```
+
+- **Used in:** `evidence/runs/20261208-1357_official-pool-a-*`, `evidence/x-student-id/`, `CLAUDE.md`, `apis/pool-a/04_execution.md`
+
+---
+
+## Prompt039 – Claude Code (claude-opus-5-5)
+
+- **Prompt sent:** 14:08 08/12/2026
+- **Output received:** 14:09 08/12/2026
+- **Task / step:** Pool A – triage decisions
+- **Purpose:** Confirm the triage verdicts (1-a..4-a)
+- **Prompt (verbatim):**
+
+```text
+1-a, 2-a, 3-a, 4-a, tiếp tục đi
+```
+
+- **AI output (verbatim):**
+
+```text
+Mình ghi 4 quyết định của bạn vào `04_execution.md` trước, rồi chuyển sang bước CI.
+Bash Record triage decisions in execution file, commit and push
+Bash Update AI-02 row 18 with the student's decisions
+Các quyết định đã được ghi lại. Giờ sang bước CI: mình đọc phần CI của skill, template workflow, `PLAN.md` và đề bài.
+Bash Read CI guidance, workflow template, plan and brief
+Bash Read PLAN.md phases
+Bash Check SUT install files, repo visibility and Newman folder lookup
+Bash Check whether Newman --folder can select single requests
+Bạn đã xác nhận phân loại lỗi (commit `ae1a439` và `7ed0530`). Bước CI có hai điểm bạn cần quyết trước khi mình giao sub-agent viết workflow. Có thêm một việc về repo cần bạn biết.
+
+## Quyết định cho bước CI
+
+**1. Các case phát hiện lỗi thật trong pipeline**
+- **Vấn đề:** đề bài cần hai lần chạy mẫu, một lần "all API test cases passing" và một lần "one test case failing". Nhưng 35 case của pool A sẽ fail ở mọi lần chạy, gồm 24 case do 5 lỗi sản phẩm và 11 phát hiện về đặc tả, vì hệ thống vẫn còn lỗi đó.
+- **Vì sao bạn quyết:** skill ghi rõ cách xử lý các case này là quyết định của người. Dù chọn cách nào cũng không được làm yếu assertion cho pipeline xanh.
+- **Các lựa chọn:**
+  - **(a) Khuyến nghị:** hai bước Newman.
+    - Bước chính chạy các case pass được trên hệ thống hiện tại. Bước này quyết định pipeline xanh hay đỏ.
+    - Bước "known defects" chạy 35 case còn lại với `continue-on-error: true`. Report HTML vẫn hiện các case này fail, nên không giấu gì.
+    - Danh sách ID của các case lỗi đã biết đặt trong một environment chỉ dùng cho CI. Collection bỏ qua chúng bằng `pm.execution.skipRequest()`, không sửa assertion nào.
+    - Commit mẫu "1 case fail": chuyển đúng một case lỗi thật (ví dụ A-001) sang bước chính, nên pipeline đỏ với đúng 1 case fail.
+  - **(b)** Chạy tất cả trong một bước. Pipeline luôn đỏ, nên không có được lần chạy mẫu "all passing".
+  - **(c)** Loại hẳn 35 case khỏi CI, chỉ liệt kê trong báo cáo CI. Đơn giản hơn, nhưng CI không còn cho thấy các lỗi.
+
+**2. Lúc nào làm hai commit mẫu**
+- **Vấn đề:** "all API test cases" nên hiểu là bộ test của cả 3 pool, mà pool B và C chưa làm.
+- **Vì sao bạn quyết:** đây là chuyện thứ tự kế hoạch và cách hiểu đề bài.
+- **Các lựa chọn:**
+  - **(a) Khuyến nghị:** viết workflow ngay bây giờ và chạy thật trên GitHub với pool A, để phát hiện sớm lỗi môi trường CI (cài `sqlite3`, khởi động backend, lần chờ 35 s). Làm hai commit mẫu và `ci/CI_REPORT.md` sau khi xong pool B và C.
+  - **(b)** Làm luôn hai commit mẫu với pool A rồi làm lại ở cuối.
+  - **(c)** Để toàn bộ bước CI đến sau pool C. Kế hoạch `PLAN.md` §4 xếp CI sau cả 3 pool.
+
+## Cần bạn biết: repo đang ở chế độ public
+
+`gh repo view` cho thấy `thhuon/hcmus-software-testing-hw06` có `"visibility":"PUBLIC"`. Trong khi đó `CLAUDE.md` và `PLAN.md` ghi là để private khi đang làm, và chỉ chuyển public lúc nộp. Theo chính sách môn học, nếu người khác chép bài (kể cả prompt) thì cả hai cùng bị 0 điểm.
+
+Nếu muốn chuyển về private, bạn vào Settings của repo hoặc chạy `gh repo edit thhuon/hcmus-software-testing-hw06 --visibility private --accept-visibility-change-consequences`. Mình không tự đổi. Lưu ý: repo private chỉ có 2000 phút GitHub Actions miễn phí mỗi tháng, đủ cho bài này, vì mỗi lần chạy khoảng 2–3 phút.
+
+Bạn trả lời dạng "1-a, 2-a". Sau đó mình lưu brief và giao sub-agent viết workflow.
+```
+
+- **Used in:** `apis/pool-a/04_execution.md` §3
+
+---
+
+## Prompt040 – Claude Code (claude-opus-5-5)
+
+- **Prompt sent:** 14:11 08/12/2026
+- **Output received:** 14:22 08/12/2026
+- **Task / step:** CI – workflow for pool A
+- **Purpose:** CI decisions (1-a, 2-a) and the workflow
+- **Prompt (verbatim):**
+
+```text
+1-a, 2-a, tiếp tục đi
+```
+
+- **AI output (verbatim):**
+
+```text
+Mình ghi hai quyết định vào `CLAUDE.md` và `PLAN.md` trước.
+Bash Record CI decisions in CLAUDE.md and PLAN.md, commit and push
+Giờ mình soạn brief cho sub-agent. Trước hết xem script pre-request cấp collection, environment hiện tại và mẫu brief trước.
+Bash Show collection-level scripts, local env and a prior brief
+Bash Check CI skeleton, package files and skipRequest support
+`pm.execution.skipRequest()` có trong postman-sandbox 4.7.1 mà Newman đang dùng. Giờ mình lưu brief.
+Write /home/hg/source/software-testing/week06/apis/pool-a/agent-runs/13_ci-workflow_brief.md
+Agent Draft CI workflow for pool A
+Mình đã ghi hai quyết định CI của bạn (commit `7cc6915`). Một sub-agent đang viết workflow GitHub Actions và chạy thử trên máy; brief của nó ở `apis/pool-a/agent-runs/13_ci-workflow_brief.md`. Việc của sub-agent gồm:
+
+- thêm vào script pre-request cấp collection đoạn bỏ qua request theo `ciGroup`; khi không đặt biến này thì không bỏ qua gì, nên lệnh chạy chính thức của bạn vẫn chạy y như cũ;
+- tạo `postman/environments/ci.postman_environment.json` với danh sách 35 ID lỗi đã biết, lấy từ `04_execution.md` §3;
+- viết `.github/workflows/api-tests.yml`: nhóm gate 3 bước, nhóm known-defects 3 bước có `continue-on-error`, upload report;
+- chạy thử trên máy. Kết quả mong đợi: gate 39/39 pass, known-defects 35 fail, và khi không đặt `ciGroup` thì kết quả giống lần chạy chính thức.
+
+Sub-agent xong thì mình review, commit, push rồi theo dõi lần chạy thật trên GitHub. Lúc đó mình sẽ báo bạn.
+Sub-agent đã xong. Mình review: chạy lại các bước kiểm tra, xem diff, rồi kiểm tra con số trong các thư mục bằng chứng.
+Bash Verify collection diff, CI env list and local run results
+Bash Show CI report diff, evidence sizes, and the running backend
+Bash Commit collection, workflow, CI report and evidence separately, push each
+Bash List the latest GitHub Actions runs
+Lần chạy GitHub Actions đầu tiên đang chạy. Trong lúc chờ, mình cập nhật `COLLECTION_DESIGN.md` §3 và trích run record của sub-agent.
+Bash Find section 3 of the design and the extractor usage
+Bash Read section 3 of the collection design
+Bash Update design note, extract subagent run record, check CI status
+Bash Commit the sub-agent brief and run record
+Bash Wait for the first GitHub Actions run to finish
+Mình đang đợi lần chạy GitHub Actions xong để ghi kết quả vào AI-02.
+Bash Show the watch result and run list
+Bash Cancel the second run, resolve the full SUT commit SHA, show checkout error
+Bash Show the git command that failed in checkout
+Đã rõ nguyên nhân: checkout hiểu `85af3ba` là tên nhánh (`refs/heads/85af3ba*`). Mình sửa thành SHA đầy đủ.
+Bash Use the full SUT SHA in the workflow, commit and push
+Bash Wait for the GitHub Actions run of the fix
+Mình đang đợi lần chạy GitHub Actions sau khi sửa SHA, mất khoảng 2–3 phút vì case khóa tài khoản phải chờ 35 s.
+```
+
+- **Used in:** `.github/workflows/api-tests.yml`, `postman/environments/ci.postman_environment.json`, `ci/CI_REPORT.md`, `agent-runs/13_*`
+
+---
+
+## Prompt041 – Claude Code (claude-opus-5-5)
+
+- **Prompt sent:** 14:22 08/12/2026
+- **Output received:** 14:30 08/12/2026
+- **Task / step:** CI – scope question; bug and test report of pool A
+- **Purpose:** Ask where CI sits in the brief; then write the bug report and the test report of pool A (message sent during the turn)
+- **Prompt (verbatim):**
+
+```text
+setup CI và chạy CI nằm ở phần task nào của yêu cầu bài tập?
+phần việc này theo tôi hiểu chỉ đang hoàn thành các endpoint của pool A thôi đúng ko
+```
+
+- **AI output (verbatim):**
+
+```text
+Bash Locate the CI/CD requirement in the brief
+Đúng vậy. Hiện tại CI chỉ chạy các endpoint của pool A. Bước này nằm ở hai chỗ của đề bài:
+
+**1. Brief §6 Requirements (dòng 90–94).** Sau các bước của từng API, đề ghi: "In addition, the following technical requirements apply **across your whole test suite**":
+- "**Integrate into CI/CD.** Add your API test cases to a CI/CD pipeline for the SUT (for example, run Newman in GitHub Actions in your repository), and write a short CI/CD report … Provide two sample commits: one whose pipeline run shows all API test cases passing, and another whose pipeline run shows one test case failing."
+
+**2. Brief §14, danh mục nộp (dòng 156):** "A short CI/CD report: the pipeline configuration and the two sample pipeline runs … with screenshots and links."
+
+Như vậy CI là yêu cầu chung cho **cả bộ test của 3 pool**, không thuộc riêng pool nào. `PLAN.md` cũng xếp nó vào giai đoạn 4 (Postman, CI/CD), sau khi xong cả 3 pool.
+
+**Những gì đang làm lúc này:**
+- Collection mới có các folder của pool A, gồm `POST /api/forgot-password` và `POST /api/reset-password`. Vì vậy workflow chỉ chạy 74 case của pool A.
+- Theo quyết định 2-a của bạn, mình làm workflow sớm với pool A để phát hiện lỗi môi trường CI ngay từ bây giờ. Lần chạy đầu đã lộ ra một lỗi thật: checkout không nhận SHA rút gọn của eshop-sut. Mình đã sửa, và lần chạy mới đang chạy.
+- **Chưa làm:** hai commit mẫu (pass hết và fail 1 case) cùng `ci/CI_REPORT.md` §2–3. Hai commit mẫu phải chạy trên bộ test đầy đủ, nên để sau pool B và C.
+
+**Khi làm pool B và C, workflow cần thêm:**
+- các bước Newman cho folder của pool B và C, trong cả nhóm gate lẫn nhóm known-defects;
+- ID các case lỗi đã xác nhận của B và C trong danh sách `knownDefectCases`;
+- dữ liệu dùng chung giữa các pool, như ghi chú trong `PLAN.md` §4. Ví dụ: các case khóa tài khoản không được dùng tài khoản mà pool B và C cần để lấy token.
+
+Lần chạy CI xong mình sẽ báo kết quả. Sau đó, theo thứ tự của `orchestration-rules.md` §8, pool A còn phần báo cáo bug, để cuối cùng. Bạn muốn mình viết bug report cho pool A luôn, hay chuyển sang pool B trước?
+Bash Show the result of the fixed CI run
+Job xanh. Ba dòng báo `exit code 1` thuộc ba bước known-defects, được phép fail nhờ `continue-on-error`. Mình tải artifact về và đếm số case bằng script.
+Bash Download the CI artifact and count cases per group
+Kết quả trên GitHub giống hệt lần chạy thử trên máy: gate 39/39 pass, known-defects 35/35 fail. Mình ghi các lần chạy kiểm tra vào báo cáo CI và AI-02.
+Bash Add the check runs to the CI report and verify run commit
+Bash Fix the commit of the second run, commit and push
+Trước khi chuyển sang báo cáo, mình thêm dòng AI-02 cho bước CI.
+Bash Add AI-02 row 19 for the CI step, commit and push
+Giờ mình nạp hai skill bạn yêu cầu.
+Skill
+Skill
+Bash List project files, bug report skeleton and bug skill
+Bash Read the project's bug-reporting skill and template
+Bash Read SEC rules, gh account, labels and issues of the HW06 repo
+Bash Read the main report and README skeletons
+Bash Read the severity scale and FR-03 issues from the earlier group tracker
+Bash Search the earlier group tracker for matching defects
+Bash Extract request and response facts for each bug from the official run
+Bash Read API spec and FR-03 text, the type decision, and A-003 response
+Bash Find API spec lines and slide 22 error-handling text
+Bash Check for a headless browser to capture report screenshots
+Bash Get the 4-digit OTP values and console lines of bug 1 cases
+Mình viết `bugs/BUG_REPORT.md` với 6 bug. Mọi giá trị đều lấy từ `report.json` và `results.md` của lần chạy chính thức.
+Write /home/hg/source/software-testing/week06/bugs/BUG_REPORT.md
+Mình kiểm tra lại các số dòng đã trích trong file vì vài số lấy từ lần chạy thử.
+Bash Verify cited line numbers in the official run
+Các số dòng đều đúng. Giờ ghi mã bug vào cột Bug của `04_execution.md` §1 và vào cột Action của §3.
+Bash Write bug IDs into the execution results and triage tables
+Bash Read section 5 of the execution file
+Bash Link BUG-06 and rebuild the workbook
+Workbook đã khớp: 24 case có gắn bug (8 + 11 + 1 + 3 + 1). Mình commit phần bug và phần ghi mã bug ngược vào file kết quả thành các commit riêng.
+Bash Commit bug report, triage links and workbook separately
+Giờ đến báo cáo kiểm thử. Mình gom dữ kiện từ các file `01`–`03` của pool A để viết phần tóm tắt API A trong `HW06_Report.md`.
+Bash Gather generation facts for the report
+Bash Gather audit and extension facts for the report
+Bash Write the pool A sections of the report and the README summary row
+Bash Read the two review rubrics
+Bash Commit report, add AI-02 rows 20 and 21, commit and push
+Mình đã viết bản nháp bug report và báo cáo kiểm thử cho pool A. Chưa gửi issue nào lên GitHub: cần bạn chốt vài điểm và cần ảnh chụp cho từng bug trước.
+
+**Lưu ý về skill:** hai skill bạn gọi được viết cho HW02 (thư mục `features/`, repo nhóm, `count_tests.py`). Mình theo hai skill đó ở các quy tắc chung: trích nguyên văn câu yêu cầu, tìm issue trùng, severity để ở dạng đề xuất, có dòng AI-02. Những chỗ khác thì theo `CLAUDE.md` và skill `automation-bug-reporting` của dự án: tracker HW06, định dạng commit `[A-FR03][bugs]`, bằng chứng request/response, số liệu lấy từ workbook.
+
+## Bug report: [bugs/BUG_REPORT.md](bugs/BUG_REPORT.md)
+
+| Bug | Lỗi | Tìm bởi | Trùng issue trên repo nhóm HW02 | Severity đề xuất |
+| --- | --- | --- | --- | --- |
+| BUG-01 | OTP 4 chữ số (`"9310"`) | 8 case AI | #3 (bạn báo) | High / P1 |
+| BUG-02 | Reset nhận `newPassword` sai FR-01, cả khi thiếu, `null` hoặc rỗng | 10 case AI + A-041 | #2, #8 (bạn báo) | High / P1 |
+| BUG-03 | Reset nhận `resetToken` dạng số | A-023 | Mới | Medium / P3 |
+| BUG-04 | JSON hỏng hoặc thiếu `Content-Type` → trang HTML lộ stack trace và đường dẫn trên server (`500`) | A-003, A-014 (AI), A-075 (bạn) | Liên quan #124, #126, #132 (endpoint khác) | Medium / P2 |
+| BUG-05 | Vẫn bị khóa sau 35 s | A-073 (bạn; AI bỏ sót) | #91 (thành viên khác) | Medium / P2 |
+| BUG-06 | Login trả mật khẩu dạng rõ | Quan sát, không có case | #121 (thành viên khác) | Critical / P1 |
+
+- Mỗi bug có câu yêu cầu nguyên văn kèm `file:dòng`, request và response lấy từ `report.json` của lần chạy chính thức (JWT đã che), và dòng `console.log`.
+- BUG-03 và BUG-04 không có câu nào trong [SRS]. BUG-03 dựa vào body mẫu của [API] §1.4 l. 50; BUG-04 dựa vào [SLIDE] p. 22 ("never return a stack trace") và OWASP API8. Cả hai đã được bạn xác nhận là lỗi.
+- 24 case fail đã được ghi mã bug vào `04_execution.md` và workbook.
+
+## Test report
+
+- `HW06_Report.md`:
+  - §4 API A gồm 4.1 sinh, 4.2 audit, 4.3 case bạn thêm kèm kết quả, 4.4 thực thi và bảng bug;
+  - §9 Bugs: AI tìm 4 bug, case của bạn tìm 1 bug, 1 bug ngoài case;
+  - §11 Test summary.
+- `README.md` §2, dòng A: 69 · 63/0/6 · 6 · 74 · 39 · 35 · 6.
+
+**Đã commit và push:**
+- `18a4a87`: bug report;
+- `b8ef602` và `58ccda2`: ghi mã bug vào `04_execution.md` và workbook;
+- `0a80444`: báo cáo;
+- `b164b00`: AI-02 #20 và #21.
+
+## Cần bạn quyết định
+
+**1. Các bug trùng với issue cũ trên repo nhóm HW02** (BUG-01, 02, 05, 06)
+- Bạn đã chọn tracker cho HW06 là repo HW06. Trong khi đó, skill yêu cầu lỗi đã có issue thì chỉ comment, không tạo issue mới.
+- (a) **Khuyến nghị:** tạo 6 issue mới trên repo HW06 (đề bài ghi "your GitHub Issues page"), mỗi issue có dòng `Related: angquoc/...#n`.
+- (b) Như (a), và thêm một comment "HW06 – automated re-test" vào #3, #2, #8, #91, #121 trên repo nhóm.
+- (c) Chỉ comment trên repo nhóm cho 4 bug trùng, chỉ tạo issue cho BUG-03 và BUG-04 trên repo HW06.
+
+**2. Severity và priority**
+- Severity theo thang của README repo nhóm. Thang priority do mình đề xuất, vì repo nhóm không có thang này.
+- BUG-06 mình đề xuất Critical, vì câu hỏi 1 của thang là "lộ dữ liệu". Issue #121 của thành viên khác để High.
+- (a) Giữ như bảng trên (khuyến nghị). (b) Bạn sửa mức của bug nào thì ghi rõ.
+
+**3. Ảnh chụp cho mỗi issue** (đề bài: "with a screenshot attached to each issue")
+- Đã có sẵn ảnh cho BUG-02, BUG-04 (A-014) và BUG-05, là hai ảnh terminal của bạn. Còn thiếu ảnh cho BUG-01, BUG-03, BUG-04 (A-075) và BUG-06.
+- (a) **Khuyến nghị:** mình mở `report.html` thật của lần chạy chính thức bằng Chrome headless và chụp đúng request bị fail, lưu vào `bugs/screenshots/`. Ảnh lấy từ report thật nên không phải bịa, và mình sẽ ghi rõ trong AI-02 là agent chụp.
+- (b) Bạn tự mở `report.html` và chụp 4 ảnh.
+
+**4. Label và tiêu đề trên repo HW06**
+- Repo HW06 hiện chỉ có các label mặc định của GitHub. Tạo label là hành động công khai.
+- (a) **Khuyến nghị:**
+  - tạo `severity: critical|high|medium|low` (cùng màu như repo nhóm) và `pool: A|B|C`;
+  - tiêu đề theo kiểu cũ của bạn: `[23120046][FR-03][API] <lỗi> (<giá trị>)`;
+  - body là bảng chi tiết của từng BUG, chuyển thành các heading `### <field>`.
+- (b) Chỉ dùng label `bug`.
+
+Sau khi có ảnh, mình sẽ cho bạn xem đầy đủ nội dung từng issue và chỉ chạy `gh issue create` khi bạn đồng ý.
+
+**Việc nhỏ:** backend bạn khởi động cho lần chạy chính thức vẫn đang chạy (PID 616353, từ 13:56). Bạn dừng nó bằng Ctrl+C ở terminal 1 nhé; mình không tự dừng tiến trình do người khác khởi động.
+
+## Tự review
+
+| Tiêu chí | Điểm | Bằng chứng | Việc còn lại |
+| --- | --- | --- | --- |
+| Lỗi đã được xác nhận, tái hiện lại | 2 | Phân loại 1-a; lần chạy thử 13:27, lần chạy chính thức 13:57 và lần chạy CI cho cùng kết quả | – |
+| Đã tìm issue trùng trên tracker | 2 | `gh issue list` trên repo HW06 (trống) và repo nhóm; các issue đã chọn hoặc loại có trong Outcome | – |
+| Câu yêu cầu nguyên văn + `file:dòng` | 2 | README l. 34, 42, 51, 58, 278, 284; api_spec l. 32, 42, 50 (đã mở lại) | – |
+| Actual = giá trị nhận được, không lấy từ code | 2 | Lấy từ `report.json` và `results.md` | – |
+| Bằng chứng: ảnh chụp | 1 | Mới có 2 ảnh terminal | Quyết định 3 |
+| Không lộ bí mật | 2 | JWT đã che; mật khẩu chỉ là dữ liệu test | – |
+| Mã bug ghi ngược lại | 1 | Đã ghi vào phân loại và workbook; link issue chưa có | Sau khi gửi issue |
+| Số liệu báo cáo khớp script | 2 | Summary của workbook và `results.md` | – |
+
+**Gate: chặn** ở tiêu chí ảnh chụp (đang chờ quyết định 3). Đề xuất sửa skill: không có.
+
+Bạn trả lời dạng "1-a, 2-a, 3-a, 4-a".
+```
+
+- **Used in:** reply only; `bugs/BUG_REPORT.md`, `HW06_Report.md` §4, §9, §11, `README.md` §2
+
+---
+
+## Prompt042 – Claude Code (claude-opus-5-5)
+
+- **Prompt sent:** 14:52 08/12/2026
+- **Output received:** 14:57 08/12/2026
+- **Task / step:** Pool A – bug report decisions, screenshots
+- **Purpose:** Decide the tracker, severity, screenshots and labels (1-a..4-a)
+- **Prompt (verbatim):**
+
+```text
+1-a, 2-a, 3-a, 4-a, tiếp tục đi
+```
+
+- **AI output (verbatim):**
+
+````text
+Mình ghi các quyết định trước, sau đó chụp ảnh từ report HTML thật. Bước đầu: kiểm tra công cụ chụp.
+Bash Find playwright and inspect report.html structure
+Dùng được `playwright-core` của week04 cùng Chrome có sẵn trên máy. Trước hết ghi các quyết định vào bug report.
+Bash Record decisions in the bug report, commit and push
+Giờ mình xem cấu trúc report HTML quanh một request để viết script chụp.
+Bash Inspect report.html markup around a request
+Bash Inspect the request card structure
+Bash Write the capture script and check the card titles exist
+Bash Capture the six request cards from the official reports
+Thẻ request nằm trong một nhóm đang thu gọn. Mình xem cấu trúc các lớp bọc bên ngoài.
+Bash Inspect the wrappers around the request card
+Bash Debug why the request card is not visible
+Thẻ nằm trong nhóm folder đang thu gọn. Mình sửa script để mở các nhóm chứa thẻ trước khi bấm vào thẻ.
+Bash Open folder groups, then capture the six cards
+A-001 đã chụp xong. Report của lần chạy data-driven hiển thị từng iteration một, nên mình tìm nút chọn iteration.
+Bash Find the iteration selector in the data-run report
+Bash Read the iteration-selection script of the report
+Mỗi iteration có một tab `li#iteration-N`. Mình thêm bước bấm tab đó, rồi chụp lại 5 ảnh còn thiếu.
+Bash Capture the remaining five cards
+Ảnh chỉ cao 50 px, nghĩa là mới chụp được phần tiêu đề thẻ: XPath đã khớp nhầm `card-header` thay vì `card`. Mình sửa lại cho khớp đúng class `card`.
+Bash Fix the card selector and recapture all six
+Read /home/hg/source/software-testing/week06/bugs/screenshots/A-012-read-back.png
+Read /home/hg/source/software-testing/week06/bugs/screenshots/A-033.png
+Ảnh A-033 cũng đúng dòng dữ liệu: `NewPa1!` nhận về `200`, assertion `status 400 (assumption)` fail. Giờ gắn 6 ảnh vào bug report.
+Bash Link screenshots in the bug report, commit and push
+Bug report đã gắn đủ 6 ảnh. Tiếp theo mình tạo các label trên repo HW06 theo quyết định 4-a, rồi soạn nội dung 6 issue để bạn duyệt trước khi gửi.
+Bash Create severity and pool labels on the HW06 repo
+Bash Generate the six issue bodies from the bug report
+Bash Update AI-02 row 20, commit and push
+Đã có đủ ảnh cho cả 6 bug, đã tạo label và soạn xong 6 issue. **Chưa gửi issue nào.** Cần bạn duyệt nội dung trước.
+
+## Đã làm
+
+- **Ghi quyết định 1-a..4-a vào bug report** (`4c57b30`): cả 6 bug là issue mới trên repo HW06, có link tới issue cũ của repo nhóm; giữ severity và priority như đề xuất.
+- **6 ảnh chụp** (`2e47fa6`): `bugs/screenshots/A-001.png`, `A-033.png`, `A-023.png`, `A-075.png`, `A-073.png`, `A-012-read-back.png`.
+  - Mỗi ảnh là thẻ của request bị fail trong tab Requests của `report.html` thật (lần chạy chính thức của bạn), gồm request headers có `X-Student-Id: 23120046` và `localhost:3000`, body, response và kết quả test.
+  - JWT được thay bằng `<JWT masked>` trước khi chụp.
+  - Mình đã mở xem trực tiếp hai ảnh: A-012 có `"password": "NewPass1!"` trong response; A-033 có `NewPa1!` nhận về `200`.
+- **Label trên repo HW06:** `severity: critical|high|medium|low` (cùng màu với repo nhóm) và `pool: A|B|C`.
+- **AI-02:** cập nhật dòng #20 (`1fe97b0`).
+
+## 6 issue chờ bạn duyệt
+
+| Bug | Tiêu đề | Label |
+| --- | --- | --- |
+| BUG-01 | `[23120046][FR-03][API] POST /api/forgot-password returns a 4-digit OTP instead of 6 digits (`9310`)` | bug, severity: high, pool: A |
+| BUG-02 | `[23120046][FR-03][API] POST /api/reset-password accepts a newPassword that breaks FR-01, also a missing, null or empty one (`NewPa1!`, `""`)` | bug, severity: high, pool: A |
+| BUG-03 | `[23120046][FR-03][API] POST /api/reset-password accepts resetToken as a JSON number and changes the password (`1732`)` | bug, severity: medium, pool: A |
+| BUG-04 | `[23120046][FR-03][API] Malformed JSON or no Content-Type on forgot / reset-password returns a stack trace with server paths (`500` without Content-Type)` | bug, severity: medium, pool: A |
+| BUG-05 | `[23120046][FR-03][API] Account is still locked 35 s after the 3rd failed login, not 30 s (FR-02)` | bug, severity: medium, pool: A |
+| BUG-06 | `[23120046][FR-03][API] POST /api/login returns the password in clear text (`"password":"NewPass1!"`) (SEC-01)` | bug, severity: critical, pool: A |
+
+Mỗi issue được assign cho bạn (`@me`). Body là bảng chi tiết của từng bug trong `BUG_REPORT.md`, chuyển sang các heading `### <field>`, với link tuyệt đối tới bằng chứng trên GitHub. Ví dụ body của BUG-01, rút gọn:
+
+```markdown
+### Requirement
+[SRS] FR-03 – "Hệ thống sinh mã OTP **6 chữ số ngẫu nhiên** …" (`eshop-sut/README.md:51`); SEC-07 – "… (tối thiểu 6 chữ số) …" (`eshop-sut/README.md:284`); [API] §1.3 `"resetToken": "123456"` (`api_specification.md:42`)
+### Found by
+A-001 `A-001 forgot-password user1`; also A-011, A-045, A-053, A-054, A-055, A-066 (schema), A-067
+### Where it fails
+`http://localhost:3000`, system commit `85af3ba`, Newman 6.2.3
+### Preconditions / Steps to reproduce / Request (API) / Test data
+… POST /api/forgot-password · X-Student-Id: 23120046 · body {"email": "fr03.user1.a001…@example.com"}
+### Expected
+`200` with `resetToken` = a string of exactly 6 digits
+### Actual
+`200 {"message":"Mã đặt lại mật khẩu đã được tạo","resetToken":"9310"}`: 4 digits …
+### Evidence
+evidence/runs/20261208-1357_official-pool-a-main … ![A-001](raw link to bugs/screenshots/A-001.png @ 2e47fa6)
+### Severity / Priority
+High / P1 …
+### Notes
+… Same requirement sentence and same wrong behaviour as group issue #3 (angquoc/software-testing-2026-HW02-group) …
+### Bug report entry
+BUG-01 in bugs/BUG_REPORT.md · Reporter: HỒ THÙY HƯƠNG – 23120046
+```
+
+Bạn có thể đọc đầy đủ cả 6 body ở `/tmp/claude-1000/s/511220597062/scratchpad/issues/BUG-01.md` đến `/tmp/claude-1000/s/511220597062/scratchpad/issues/BUG-06.md`.
+
+**Bạn cần biết trước khi đồng ý:**
+- **Ảnh hiển thị được ngay** vì body nhúng ảnh bằng URL raw ghim vào commit `2e47fa6`, và repo đang public, nên không cần kéo thả ảnh vào issue. Nếu sau này bạn chuyển repo về private, ảnh chỉ còn hiện với người có quyền xem repo.
+- **Link sang issue cũ để lại dấu vết trên repo nhóm.** Vì body có link tới #3, #2, #8, #91, #121, #124, #126 và #132, GitHub sẽ tự thêm dòng "mentioned this issue" vào các issue đó. Đây không phải comment, nhưng thành viên nhóm sẽ thấy. Nếu không muốn vậy, mình đổi các link thành chữ thường, không bấm được.
+
+**Gửi cả 6 issue lên `thhuon/hcmus-software-testing-hw06` không?** Khi bạn đồng ý, mình sẽ:
+1. chạy `gh issue create` cho từng bug;
+2. ghi số issue vào `BUG_REPORT.md` và `04_execution.md`;
+3. xóa các file body tạm;
+4. hướng dẫn bạn chụp trang Issues làm bằng chứng nộp bài.
+````
+
+- **Used in:** `bugs/BUG_REPORT.md`, `bugs/screenshots/`, labels on the HW06 repo
+
+---
+
+## Prompt043 – Claude Code (claude-opus-5-5)
+
+- **Prompt sent:** 14:57 08/12/2026
+- **Output received:** 14:59 08/12/2026
+- **Task / step:** Pool A – file the issues
+- **Purpose:** Approve and send the six issues
+- **Prompt (verbatim):**
+
+```text
+ok tiếp tục
+```
+
+- **AI output (verbatim):**
+
+```text
+Bạn đã đồng ý. Mình kiểm tra lần cuối là tracker HW06 chưa có issue trùng, rồi gửi lần lượt 6 issue.
+Bash Check the tracker and create the six issues
+Đã tạo đủ 6 issue (#1–#6). Mình kiểm tra label, người được assign, và xem ảnh nhúng có tải được không.
+Bash Verify issue labels, assignees and screenshot URLs
+Các URL ảnh raw trả về 404. Mình xem nguyên nhân là do SHA rút gọn hay do quyền xem repo.
+Bash Test raw URLs with full SHA and branch, check visibility
+Bash Switch image links to blob raw URLs and update the six issues
+Bash Check how GitHub renders the image in issue 1
+Bash Write issue links back into the bug report, execution file and report
+Bash Review non-table changes in the execution file
+Bash Fix nested link, commit write-backs separately, delete temp bodies
+Ghi kết quả gửi issue và lỗi URL ảnh vào dòng #20 của AI-02.
+Bash Update AI-02 row 20 with the filed issues, commit and push
+Đã gửi đủ 6 issue lên repo HW06. Còn một việc cần bạn làm: kiểm tra ảnh trong issue có hiện không, và chụp trang Issues làm bằng chứng nộp bài.
+
+| Issue | Bug | Label |
+| --- | --- | --- |
+| [#1](https://github.com/thhuon/hcmus-software-testing-hw06/issues/1) | BUG-01 OTP 4 chữ số | bug, severity: high, pool: A |
+| [#2](https://github.com/thhuon/hcmus-software-testing-hw06/issues/2) | BUG-02 `newPassword` không được kiểm tra | bug, severity: high, pool: A |
+| [#3](https://github.com/thhuon/hcmus-software-testing-hw06/issues/3) | BUG-03 OTP dạng số được chấp nhận | bug, severity: medium, pool: A |
+| [#4](https://github.com/thhuon/hcmus-software-testing-hw06/issues/4) | BUG-04 Lộ stack trace, `500` khi thiếu Content-Type | bug, severity: medium, pool: A |
+| [#5](https://github.com/thhuon/hcmus-software-testing-hw06/issues/5) | BUG-05 Vẫn khóa sau 35 s | bug, severity: medium, pool: A |
+| [#6](https://github.com/thhuon/hcmus-software-testing-hw06/issues/6) | BUG-06 Login trả mật khẩu dạng rõ | bug, severity: critical, pool: A |
+
+Cả 6 issue đều được assign cho `thhuon`.
+
+**Lỗi của mình và đã sửa:** lúc gửi, ảnh nhúng bằng URL `raw.githubusercontent.com` trả về 404, vì repo đã chuyển sang **private**. Mình đổi sang dạng `github.com/…/blob/<sha>/…?raw=true` và cập nhật body của cả 6 issue. API của GitHub cho thấy thẻ `<img>` dùng đúng URL đó, nhưng mình không đăng nhập trình duyệt được nên **chưa tự thấy ảnh hiện ra**.
+
+**Đã ghi link issue vào:**
+- `bugs/BUG_REPORT.md`: bảng tổng quan, phần chi tiết từng bug, dòng `Filed: 6` (commit `c0391de`);
+- `04_execution.md` (`a0c351c`);
+- workbook (`297b701`);
+- `HW06_Report.md` §9 (`0811273`);
+- AI-02 dòng #20 (`67facb1`).
+
+File body tạm trong scratchpad đã xóa.
+
+## Việc của bạn
+
+1. **Kiểm tra ảnh:** mở #1 trong trình duyệt và xem ảnh A-001 có hiện ở mục Evidence không. Nếu không hiện, báo mình để chuyển sang cách upload ảnh khác (kéo thả ảnh, hoặc script `upload_attachments.js` của skill).
+2. **Chụp bằng chứng nộp bài:**
+   - Trang [Issues](https://github.com/thhuon/hcmus-software-testing-hw06/issues), lọc `label:"pool: A"` để thấy đủ 6 issue, lưu thành `bugs/screenshots/issues-hw06.png`.
+   - Nếu muốn đủ bộ theo `CLAUDE.md` ("plus each issue"), chụp thêm mỗi issue một ảnh, lưu thành `issue-1.png` … `issue-6.png`.
+
+   Chụp xong bạn báo, mình sẽ gắn link vào `BUG_REPORT.md` và báo cáo.
+
+**Bước tiếp theo:** pool A đã đi hết quy trình (thiết kế → audit → mở rộng → tự động hóa → chạy → phân loại → CI → báo cáo và bug). Bạn muốn bắt đầu pool B (FR-08 Checkout) luôn không?
+```
+
+- **Used in:** Issues #1–#6 of `thhuon/hcmus-software-testing-hw06`, `bugs/BUG_REPORT.md`, `04_execution.md`
 
 ---
