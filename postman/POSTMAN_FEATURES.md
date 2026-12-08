@@ -3,15 +3,22 @@
 <!-- Brief §6: exercise as many Postman features as reasonably possible and list them in the report.
      One row per feature actually used, with the evidence (file in this repo or screenshot in evidence/postman/). -->
 
+Collection: [`HW06_EShop_API.postman_collection.json`](HW06_EShop_API.postman_collection.json) (Postman Collection v2.1; design [`COLLECTION_DESIGN.md`](COLLECTION_DESIGN.md)). The screenshots in [`evidence/postman/`](../evidence/postman/) were taken by the student in the Postman Desktop app on 09/12/2026, 05:56–06:11 (+07:00), with the backend on `localhost:3000` started through `scripts/with_backend.sh`.
+
 | Feature | Where it is used | Evidence |
 | --- | --- | --- |
-| Workspace | | |
-| Collection, folders | | |
-| Variables (collection / environment / global) | | |
-| Environment | `postman/environments/local.postman_environment.json` | |
-| Pre-request script (`X-Student-Id`) | | `evidence/x-student-id/` |
-| Test scripts (status, body, schema) | | |
-| Collection Runner with a data file | `postman/data/` | |
-| Newman (CLI) + HTML reporter | | `reports/newman/` |
-| Monitor | | |
-| Mock server | | |
+| Workspace | Workspace `hw06` in the student's Postman account, holding the imported collection and environment | [postman-01-workspace-collection.png](../evidence/postman/postman-01-workspace-collection.png) |
+| Collection, folders | One collection, one top-level folder per API (`Pool A – FR-03 …`, `Pool B – FR-08 Checkout`, `Pool C – FR-15 Product management`), sub-folders per technique (domain, state transitions, security, schema and errors, added cases, data-driven folders); 636 requests | [postman-01-workspace-collection.png](../evidence/postman/postman-01-workspace-collection.png); the collection file |
+| Variables (collection / environment / local) | Collection variables with a prefix per pool (`a…`, `b…`, `c…`: accounts, run ids, tokens, ids read by setup requests); local variables (`pm.variables`) for the bodies built from data rows | [postman-04-collection-variables.png](../evidence/postman/postman-04-collection-variables.png); `COLLECTION_DESIGN.md` §2, §9.2, §10.2 |
+| Environment | `EShop local (HW06)` = [`environments/local.postman_environment.json`](environments/local.postman_environment.json) (`baseUrl` `http://localhost:3000`, `studentId` `23120046`); a CI-only environment [`environments/ci.postman_environment.json`](environments/ci.postman_environment.json) with `knownDefectCases` | [postman-02-environment.png](../evidence/postman/postman-02-environment.png) |
+| Pre-request script, collection level (`X-Student-Id`) | Sets `X-Student-Id` from `studentId` on every request with `pm.request.headers.upsert` and logs it with the resolved URL; selects the CI group (`ciGroup`, `pm.execution.skipRequest()`) | [postman-03-collection-prerequest-script.png](../evidence/postman/postman-03-collection-prerequest-script.png); [postman-07-console-x-student-id.png](../evidence/postman/postman-07-console-x-student-id.png); the student's Newman terminal screenshots in [`evidence/x-student-id/`](../evidence/x-student-id/) |
+| Pre-request scripts, request level | Unique run ids, unsetting the case variables, bodies built from data-row templates, JWTs signed in the sandbox for the expired and forged tokens (`CryptoJS`), `setTimeout` waits (pool A lockout), `pm.execution.setNextRequest` loops (setup retries, B-031) | collection file; `COLLECTION_DESIGN.md` §7, §9.5, §10.5 |
+| Test scripts (status, body, read-back) | `pm.test` per line of each case's Expected assertions: status (exact or class), body fields, `absent` fields, "no internal detail" pattern list, read-back requests that check the stored state | [postman-06-request-test-results.png](../evidence/postman/postman-06-request-test-results.png); [postman-05-request-response.png](../evidence/postman/postman-05-request-response.png) |
+| Postman Console | `console.log` of the `X-Student-Id` line and of setup values | [postman-07-console-x-student-id.png](../evidence/postman/postman-07-console-x-student-id.png) |
+| Collection Runner with a data file | Runner on `FR-15 Setup` + `FR-15 DELETE rejections (data-driven)` with [`data/fr15_delete_rejections.json`](data/fr15_delete_rejections.json): 9 iterations, 108 tests, 94 passed, 14 failed (the known defects BUG-12 and the spec-gap findings of `apis/pool-c/04_execution.md` §3, the same failures as the official Newman run) | [postman-08-runner-config-data-file.png](../evidence/postman/postman-08-runner-config-data-file.png), [postman-09-runner-results-all.png](../evidence/postman/postman-09-runner-results-all.png), [postman-10-runner-results-failed.png](../evidence/postman/postman-10-runner-results-failed.png) |
+| Data files (JSON) | Seven data files in [`data/`](data/), one row per case (`caseId`, body template, expected status), used by the Runner and by Newman `-d` | the data files |
+| Request settings | `protocolProfileBehavior.disabledSystemHeaders` to send `text/plain` or no `Content-Type` (A-075, B-041, C-119, C-124) | collection file; pre-run results in `COLLECTION_DESIGN.md` |
+| Newman (CLI) + htmlextra reporter | Every run (dev, official, CI) through `skills/scripts/run_with_evidence.sh`: `report.json`, `report.html`, `console.log` per evidence folder | `evidence/runs/*_official-pool-*/report.html` |
+| CI with Newman | GitHub Actions workflow running the collection in a gate and a known-defects group | [`../ci/CI_REPORT.md`](../ci/CI_REPORT.md) |
+| Monitor | Not used: a monitor runs on the Postman cloud, which cannot reach `localhost:3000` (group README §8.5) | – |
+| Mock server | Not used (no part of the tests needs a mocked response) | – |
