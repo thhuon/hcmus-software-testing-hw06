@@ -186,7 +186,7 @@ def main():
         if c.get("Source") and not CITATION.search(c["Source"]):
             errors.append((cid, "Source has no citation (a source code in brackets such as [SPEC], or a requirement ID)"))
         if re.search(r"assum|spec gap", c.get("Source", "") + c.get("Expected assertions", ""), re.I) and not flag:
-            errors.append((cid, "mentions an assumption or a spec gap but has no marker in Flag"))
+            errors.append((cid, "mentions an assumption or a spec gap but has no marker in Flag (an open point needs a marker; a decided point is cited by its question or row, without these words)"))
 
         keys = body_keys(c.get("Request data", ""))
         if keys is None:
