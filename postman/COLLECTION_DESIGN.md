@@ -113,6 +113,7 @@ console.log('X-Student-Id:', pm.request.headers.get('X-Student-Id'),
 - Source: `CLAUDE.md` › Postman / Newman (brief §6.4, §11) and skill › Collection design. The console screenshot is taken by the student (`evidence/x-student-id/`, `CLAUDE.md` › Postman / Newman).
 - **Setup steps must be real requests in the collection.** The collection script reaches only requests of the collection. A setup step sent with `pm.sendRequest` from a script would leave without `X-Student-Id` unless it adds the header itself. This is one reason to keep setup steps as visible requests (see "Decisions needed").
 - No collection-level test script is proposed: each test comes from the case's Expected columns (skill › Requests of one API).
+- **Change of 08/12/2026 (CI step):** the pre-request script now continues, after the lines above, with the CI group selection: with `ciGroup` set (`gate` or `known-defects`, CI only) it skips, with `pm.execution.skipRequest()`, the requests of the cases of the other group, from the list `knownDefectCases` of `postman/environments/ci.postman_environment.json`. With `ciGroup` unset (local and official runs) nothing is skipped. The script verbatim and its checks: `ci/CI_REPORT.md` §1 and the collection file; local checks `evidence/runs/20261208-1415_ci-local-*`, `…-1416_ci-local-no-group-main`.
 
 ## 4. Test accounts and test data
 
