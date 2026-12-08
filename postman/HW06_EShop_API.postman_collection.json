@@ -4465,14 +4465,17 @@
                       "pm.test('A-055 body.message == \"Mã đặt lại mật khẩu đã được tạo\"', () => {",
                       "  pm.expect(json && json.message).to.equal('Mã đặt lại mật khẩu đã được tạo');",
                       "});",
-                      "// pattern of the case: ^(?!<OTP of user1>$)[0-9]{6}$, built from the OTP stored by the setup request",
+                      "// the case's pattern ^(?!<OTP of user1>$)[0-9]{6}$ joins two checks with different sources: they are two tests",
                       "const otpUser1 = String(pm.collectionVariables.get('aOtp') || '');",
-                      "const pattern = new RegExp('^(?!' + otpUser1.replace(/[.*+?^${}()|[\\]\\\\]/g, '\\\\$&') + '$)[0-9]{6}$');",
-                      "console.log('A-055 OTP of user1:', JSON.stringify(otpUser1), 'pattern:', pattern.toString());",
-                      "pm.test('A-055 body.resetToken matches ^(?!<OTP of user1>$)[0-9]{6}$ (assumption)', () => {",
+                      "console.log('A-055 OTP of user1:', JSON.stringify(otpUser1), 'OTP of user2:', JSON.stringify(json && json.resetToken));",
+                      "pm.test('A-055 body.resetToken matches ^[0-9]{6}$', () => {",
                       "  const token = json && json.resetToken;",
                       "  pm.expect(token).to.be.a('string');",
-                      "  pm.expect(token).to.match(pattern);",
+                      "  pm.expect(token).to.match(/^[0-9]{6}$/);",
+                      "});",
+                      "pm.test('A-055 body.resetToken differs from the OTP of user1 (assumption)', () => {",
+                      "  const token = json && json.resetToken;",
+                      "  pm.expect(String(token)).to.not.equal(otpUser1);",
                       "});"
                     ]
                   }
