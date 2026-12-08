@@ -23138,9 +23138,9 @@
                           "let body; try { body = pm.response.json(); } catch (e) { body = null; }",
                           "const runId = pm.collectionVariables.get('cRunId');",
                           "const categoryId = Number(pm.collectionVariables.get('cCategoryId'));",
-                          "pm.test(\"C-071 read-back: GET /api/products → none body[*].description == \\\"HW06-C C-071 desc <run id>\\\" (assumption)\", () => {",
+                          "pm.test(\"C-071 read-back: GET /api/products → none body[*].name == \\\"HW06-C C-071 <run id>\\\" (assumption)\", () => {",
                           "  pm.expect(body).to.be.an('array');",
-                          "  pm.expect(body.some(p => p !== null && typeof p === 'object' && p[\"description\"] === 'HW06-C C-071 desc ' + runId), 'an item has description === the value that must be absent').to.eql(false);",
+                          "  pm.expect(body.some(p => p !== null && typeof p === 'object' && p[\"name\"] === 'HW06-C C-071 ' + runId), 'an item has name === the value that must be absent').to.eql(false);",
                           "});"
                         ]
                       }
@@ -23313,9 +23313,9 @@
                           "let body; try { body = pm.response.json(); } catch (e) { body = null; }",
                           "const runId = pm.collectionVariables.get('cRunId');",
                           "const categoryId = Number(pm.collectionVariables.get('cCategoryId'));",
-                          "pm.test(\"C-072 read-back: GET /api/products → none body[*].description == \\\"HW06-C C-072 desc <run id>\\\" (assumption)\", () => {",
+                          "pm.test(\"C-072 read-back: GET /api/products → none body[*].name == \\\"HW06-C C-072 <run id>\\\" (assumption)\", () => {",
                           "  pm.expect(body).to.be.an('array');",
-                          "  pm.expect(body.some(p => p !== null && typeof p === 'object' && p[\"description\"] === 'HW06-C C-072 desc ' + runId), 'an item has description === the value that must be absent').to.eql(false);",
+                          "  pm.expect(body.some(p => p !== null && typeof p === 'object' && p[\"name\"] === 'HW06-C C-072 ' + runId), 'an item has name === the value that must be absent').to.eql(false);",
                           "});"
                         ]
                       }
@@ -23488,9 +23488,9 @@
                           "let body; try { body = pm.response.json(); } catch (e) { body = null; }",
                           "const runId = pm.collectionVariables.get('cRunId');",
                           "const categoryId = Number(pm.collectionVariables.get('cCategoryId'));",
-                          "pm.test(\"C-073 read-back: GET /api/products → none body[*].description == \\\"HW06-C C-073 desc <run id>\\\" (assumption)\", () => {",
+                          "pm.test(\"C-073 read-back: GET /api/products → none body[*].name == \\\"HW06-C C-073 <run id>\\\" (assumption)\", () => {",
                           "  pm.expect(body).to.be.an('array');",
-                          "  pm.expect(body.some(p => p !== null && typeof p === 'object' && p[\"description\"] === 'HW06-C C-073 desc ' + runId), 'an item has description === the value that must be absent').to.eql(false);",
+                          "  pm.expect(body.some(p => p !== null && typeof p === 'object' && p[\"name\"] === 'HW06-C C-073 ' + runId), 'an item has name === the value that must be absent').to.eql(false);",
                           "});"
                         ]
                       }
@@ -23663,9 +23663,9 @@
                           "let body; try { body = pm.response.json(); } catch (e) { body = null; }",
                           "const runId = pm.collectionVariables.get('cRunId');",
                           "const categoryId = Number(pm.collectionVariables.get('cCategoryId'));",
-                          "pm.test(\"C-074 read-back: GET /api/products → none body[*].description == \\\"HW06-C C-074 desc <run id>\\\" (assumption)\", () => {",
+                          "pm.test(\"C-074 read-back: GET /api/products → none body[*].name == \\\"HW06-C C-074 <run id>\\\" (assumption)\", () => {",
                           "  pm.expect(body).to.be.an('array');",
-                          "  pm.expect(body.some(p => p !== null && typeof p === 'object' && p[\"description\"] === 'HW06-C C-074 desc ' + runId), 'an item has description === the value that must be absent').to.eql(false);",
+                          "  pm.expect(body.some(p => p !== null && typeof p === 'object' && p[\"name\"] === 'HW06-C C-074 ' + runId), 'an item has name === the value that must be absent').to.eql(false);",
                           "});"
                         ]
                       }
