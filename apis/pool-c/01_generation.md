@@ -13,6 +13,62 @@
 | Cases generated | 0 (target: ≥ 35, brief §6.1) |
 | Open markers | `[BLOCKED]` 0 · `[NEEDS_CONFIRMATION]` 0 open (10 raised in §1.1 and 4 in §1.2, all decided by the student on 08–09/12/2026: `02_audit.md` §2) · `[ASSUMPTION]` 0 open (13 raised in §1.1 and 1 in §1.2, all accepted: `02_audit.md` §2) |
 
+## 0. Conventions shared by the case batches (orchestrator, 09/12/2026)
+
+Kept by the orchestrator, like the header. Every case batch of sections 1.3–4 uses them, so that the batches agree. Every status code here is an `[ASSUMPTION]` for the student's audit (`CLAUDE.md` › Source of truth, decision 1). Decisions are cited as `02_audit.md` §2 (§1.1 Qn) or (§1.2 Qn), after the table they belong to.
+
+**Accounts** ([SRS] §1 l. 23–24; §1.1 Q17, Q19). Tokens from `POST /api/login` ([API] §1.2 l. 23–32), sent as `Authorization: Bearer <token>`. Every login uses the right password: no case may lock an account ([SRS] FR-02 l. 42).
+
+| Account | `email` | Password | Used for |
+| --- | --- | --- | --- |
+| admin | `admin@eshop.com` | `Admin123!` | Every call that must pass the admin check, and every setup that creates a product |
+| user | `test@eshop.com` | `Test1234!` | The non-admin token class only |
+
+**Test data** (§1.1 Q3, Q22; §1.2 Q1, Q5).
+
+- `<category id>` = the first id returned by `GET /api/categories` ([API] §3.4 l. 103); "not in the list" = the largest id returned + 1000.
+- Every product a case creates gets a unique name and description with the run prefix: `name` = `HW06-C <case ID> <run id>`, `description` = `HW06-C <case ID> desc <run id>` (names need not be unique, §1.1 Q14, so the prefix is what makes the search read-back exact).
+- **Default valid body** of POST and PUT: `{"name": "HW06-C <case ID> <run id>", "price": 100000, "description": "HW06-C <case ID> desc <run id>", "imageUrl": "http://example.com/hw06-c.png", "category_id": <category id>}` ([API] §3.3 l. 93–99). A case changes one field only.
+- **Setup product** (PUT, DELETE and read-back cases): created with the admin token and the default valid body, name `HW06-C <case ID> setup <run id>`; its id is found with `GET /api/products?search=<that name>` (§1.1 Q3). A case that checks "other products unchanged" creates a second one, `… setup2 …`.
+- Never-existed id: `999999999` (§1.2 Q5). Deleted id: the setup product's id after `DELETE /api/products/:id`.
+
+**Status codes for rejections.** Only [SLIDE] p. 24 gives codes. It reads, verbatim: "400 Bad Request – malformed / invalid input", "401 Unauthorized – missing / invalid auth", "403 Forbidden – authenticated, not allowed (RBAC/BOLA)", "404 Not Found – resource does not exist". Mapping (orchestrator judgement):
+
+| Rejection | Expected status | Flag of the case |
+| --- | --- | --- |
+| Invalid body: not valid JSON; `name` missing, `null`, a number, empty, whitespace only, 256 characters; `price` missing, `null`, `""`, `"abc"`, `"100000"`, 0, negative; `category_id` missing, `null`, `""`, a numeric string; `description` or `imageUrl` a number (§1.1 Q7, Q11; §1.2 Q2, Q3) | `400` | `[ASSUMPTION] 400 – based on [SLIDE] p. 24 "malformed / invalid input"` |
+| `category_id` not in `GET /api/categories` (student, 08/12/2026: `spec/openapi_audit.md` §5.4 decision 4) | `400` | `[ASSUMPTION] 400 – based on [SLIDE] p. 24 "invalid input"` |
+| Path `id` not numeric, fractional, or ≤ 0 (§1.1 Q4, Q5) | `400` | `[ASSUMPTION] 400 – based on [SLIDE] p. 24 "malformed / invalid input"; 404 is the alternative` |
+| No token; malformed, forged or expired token | `401` | `[ASSUMPTION] 401 – based on [SLIDE] p. 24 "missing / invalid auth"` |
+| Valid token without `role = 'admin'` | `403` | `[ASSUMPTION] 403 – based on [SLIDE] p. 24 "authenticated, not allowed (RBAC/BOLA)"` |
+| PUT or DELETE on an id that never existed or was deleted (§1.1 Q4) | `404` | `[ASSUMPTION] 404 – based on [SLIDE] p. 24 "resource does not exist"` |
+| An extra body field; `description` / `imageUrl` missing, empty, `null` or not a URL (§1.1 Q12, Q13, Q15; §1.2 Q3) | as without it: `2xx` | none |
+| Success of POST, PUT, DELETE (§1.1 Q1) | `2xx` | none (a class, not a code) |
+| PUT with one field left out (§1.1 Q6) | `2xx` | `[NEEDS_CONFIRMATION] full replacement or partial update – kept open by the student (§1.1 Q6)` |
+
+**Category of a case** (coverage checklist of the skill):
+
+- valid classes, also an ignored extra field: `Happy path`;
+- body errors and malformed path ids: `Validation & bad input`;
+- credential and role classes: `AuthN / AuthZ`;
+- an id that never existed or was deleted, a second delete: `State & data errors`.
+
+**Expected assertions** (forms of the skill). The response bodies are not specified. The read-back checks the request's field names with the values sent; by decision §1.1 Q2 **each case with such a check carries the Flag** `[ASSUMPTION] read-back field names name, price, description, imageUrl, category_id – based on [API] §3.3 l. 94–98; 02_audit.md §2 (§1.1 Q2)` (after the status marker, separated by `; `, when the case has one).
+
+| Case | Assertions | Source |
+| --- | --- | --- |
+| POST success | `read-back: GET /api/products?search=<name> → some body[*].name == "<name>"`<br>`read-back: GET /api/products?search=<name> → some body[*].price == <price>`<br>`read-back: GET /api/products?search=<name> → some body[*].category_id == <category id>` | [SRS] FR-15 l. 193; [API] §3.1 l. 82 |
+| PUT success | `read-back: GET /api/products/:id → body.<field> == <value sent>` for each field sent; a second setup product: `read-back: GET /api/products/:id → body.name == "<setup2 name>"` (only in the case that targets [SRS] FR-15 l. 198) | [SRS] FR-15 l. 193, 198; [API] §3.2 l. 85 |
+| DELETE success | `read-back: GET /api/products?search=<setup name> → none body[*].name == "<setup name>"` | [SRS] FR-15 l. 193 |
+| POST rejection | `no internal detail`<br>`read-back: GET /api/products → none body[*].description == "<description sent>"` | [OWASP-API] API8; `02_audit.md` §2 (§1.1 Q21) |
+| PUT rejection | `no internal detail`<br>`read-back: GET /api/products/:id → body.name == "<setup name>"` | [OWASP-API] API8; `02_audit.md` §2 (§1.1 Q21) |
+| DELETE rejection | `no internal detail`<br>`read-back: GET /api/products?search=<setup name> → some body[*].name == "<setup name>"` | [OWASP-API] API8; `02_audit.md` §2 (§1.1 Q21) |
+
+- The 1-character name (§1.2 Q4): the POST case asserts the status only (plus `no internal detail`); the PUT case reads it back with `GET /api/products/:id`.
+- **Source** always holds at least one code in brackets, for example `[SRS] FR-15 l. 195; 02_audit.md §2 (§1.1 Q7)`.
+- **A decision of the student is cited by its question**, never with the words "assumption" or "spec gap" outside the Flag: those words make `check_cases.py` ask for a marker.
+- **IDs:** `C-001`, `C-002` … in one sequence across all batches.
+
 ## 1. Model and domain partitions
 
 ### 1.1 Input and output model
