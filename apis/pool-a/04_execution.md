@@ -103,9 +103,9 @@ Result per case from the official run's `results.md` files. "Automated request" 
 
 ## 3. Failure triage
 
-Verdicts are **proposals**; the student confirms each one before any bug report. Candidate product defects: (1) 4-digit OTP, (2) `newPassword` not validated, (3) numeric OTP accepted, (4) stack trace in error answers, (5) lock still active after 30 s. "Spec gap": the failing assertion rests on an `[ASSUMPTION]` or on a fact no document gives, so it goes back to the audit, not to a bug report. Evidence lines are in the official run's `console.log` of the named run; the response bodies are in its `report.json`.
+Verdicts **confirmed by the student on 08/12/2026** (decisions 1-a, 2-a, 3-a, 4-a, below the table); before that they were the orchestrator's proposals. Candidate product defects: (1) 4-digit OTP, (2) `newPassword` not validated, (3) numeric OTP accepted, (4) stack trace in error answers, (5) lock still active after 30 s. "Spec gap": the failing assertion rests on an `[ASSUMPTION]` or on a fact no document gives, so it goes back to the audit, not to a bug report. Evidence lines are in the official run's `console.log` of the named run; the response bodies are in its `report.json`.
 
-| ID | First failure | Evidence (file, line) | Verdict (proposed) | Reason | Action |
+| ID | First failure | Evidence (file, line) | Verdict | Reason | Action |
 | --- | --- | --- | --- | --- | --- |
 | A-001 | A-001 body.resetToken matches ^[0-9]{6}$: expected '9310' to match /^[0-9]{6}$/ | `main` `console.log` l. 12 | Product defect (1) | Step 1 returns a 4-digit OTP; [SRS] FR-03 l. 51 and SEC-07 l. 284 give 6 digits | Bug report after the student's confirmation |
 | A-002 | A-002 status 400 (assumption): expected response to have status code 400 but got 404 | `forgot-data` `console.log` l. 14 | Spec gap | Got 404, the case expects 400 from [SLIDE] p. 24 under `[ASSUMPTION]`; no document gives the code | Back to the audit: the student decides the code |
@@ -143,7 +143,16 @@ Verdicts are **proposals**; the student confirms each one before any bug report.
 | A-073 | A-073 read-back: POST /api/login → body.token exists: token key in the login body: expected false to equal true | `main` `console.log` l. 1363 | Product defect (5) | The account is still locked 35014 ms after the 3rd failed login (403 "locked"), against the 30 s of [SRS] FR-02 l. 42. Preconditions held: OTP 8 ms, reset 28 ms after the 3rd login, reset 2xx. The case's own class (a reset during the lock) cannot be judged while the login stays locked | Bug report after confirmation; the case's class stays open |
 | A-075 | A-075 status 400 (assumption): expected response to have status code 400 but got 500 | `main` `console.log` l. 1441 | Product defect (4); status: spec gap | No `Content-Type` gives 500 with a stack trace (`TypeError … req.body`). The 400 rests on the case's `[ASSUMPTION]`; a 5xx for a client request is named for the student | Bug report for the stack trace; status back to the audit |
 
-Count by proposed verdict: product defect (1) 8 cases, (2) 10 cases + A-041 blocked, (3) 1, (4) 3 (A-003, A-014, A-075), (5) 1; spec gap 11 (10 status `404` instead of the assumed `400`, plus A-072).
+Count by verdict: product defect (1) 8 cases, (2) 10 cases + A-041 blocked, (3) 1, (4) 3 (A-003, A-014, A-075), (5) 1; spec gap 11 (10 status `404` instead of the assumed `400`, plus A-072).
+
+**Student decisions (08/12/2026):**
+
+| # | Point | Decision |
+| --- | --- | --- |
+| 1 | The five candidate product defects (1)–(5) | (a) All five confirmed: each becomes a bug report and an issue |
+| 2 | A-075's `500` | (a) Part of bug (4): the `500` is a detail of the stack-trace report, not a separate bug |
+| 3 | The 11 spec-gap findings (`404` for the assumed `400`; `error` key for `message`) | (a) The expected results stay as they are: the cases keep failing and are reported as specification-gap findings, not bugs. Observed behaviour is not a source of truth |
+| 4 | The login answer that returns the user record with the password (§5) | (a) A separate bug report with the `report.json` evidence |
 
 ## 4. Passes and fails that do not reach their class
 
@@ -164,7 +173,7 @@ These cases are rerun once step 1 returns 6-digit OTPs; until then their class i
 
 ## 5. Observations outside the cases
 
-Seen in the responses of this run while checking the triage; no case asserts them. Proposed for the student's decision whether they become bug reports.
+Seen in the responses of this run while checking the triage; no case asserts them. The student decided to report them as one separate bug (decision 4-a, §3).
 
 | Observation | Evidence | Rule |
 | --- | --- | --- |
