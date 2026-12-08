@@ -125,6 +125,7 @@ Forms of an assertion (one per line):
 - `none body[.<path>][*].<field> == <value>`: no item, for example the object just deleted
 - `body[.<path>] sorted by <field> <asc | desc>`: only where the specification states an order
 - `read-back: <METHOD /path> → <one of the forms above>`
+- `read-back (<who> token): <METHOD /path> → <one of the forms above>`: the read-back is sent with another credential than the case's Auth (written like the Auth column, for example `other user's token`), for example to check that another user's data did not change
 
 Write list checks (length, order, paging) only for what the specification states. A list endpoint whose order or page size is not specified gets no `sorted by` or exact `length` check beyond what the test data itself fixes.
 

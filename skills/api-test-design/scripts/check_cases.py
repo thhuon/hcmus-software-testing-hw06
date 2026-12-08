@@ -51,7 +51,7 @@ CHECK = r"(body\.\S+ (==|matches) .+|body\.\S+ (exists|absent)|body is (array|ob
         r"|schema: .+|no internal detail|body(\.\S+)? length (==|>=|<=) \d+" \
         r"|(every|some|none) body(\.\S+)?\[\*\]\.\S+ (==|contains|matches|>=|<=) .+" \
         r"|body(\.\S+)? sorted by \S+ (asc|desc))"
-ASSERTION = re.compile(rf"^({CHECK}|read-back: (GET|POST|PUT|PATCH|DELETE) /\S* → {CHECK})$")
+ASSERTION = re.compile(rf"^({CHECK}|read-back( \([\w' -]+ token\))?: (GET|POST|PUT|PATCH|DELETE) /\S* → {CHECK})$")
 CITATION = re.compile(r"\[[A-Z][A-Z0-9-]*\]|\b[A-Z]{2,}-\d+\b")
 METHOD_PATH = re.compile(r"\b(GET|POST|PUT|PATCH|DELETE)\s+(/[^\s`*)\]]*)")
 REQUIRED = ["Endpoint", "Category", "Technique", "Target", "Preconditions", "Auth", "Request data",
@@ -197,7 +197,7 @@ def main():
                     warnings.append((cid, f"body field `{k}` is not in the specification section of `{ep}` "
                                           "(right only for unknown-field or mass-assignment cases)"))
         if ep.split(" ")[0] in ("POST", "PUT", "PATCH", "DELETE") and c.get("Category") == "Happy path" \
-                and "read-back:" not in c.get("Expected assertions", ""):
+                and not re.search(r"read-back( \([^)]*\))?:", c.get("Expected assertions", "")):
             warnings.append((cid, "state-changing happy path without a read-back"))
 
     seen = {}
