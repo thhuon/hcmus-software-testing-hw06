@@ -1,0 +1,2 @@
+npx newman run postman/HW06_EShop_API.postman_collection.json -e postman/environments/local.postman_environment.json --folder FR-08\ Setup --folder FR-08\ Domain\ –\ cart\,\ owner\,\ default\ address --folder FR-08\ State\ transitions --folder FR-08\ Security\ –\ auth\ matrix -r cli\,json --reporter-json-export evidence/runs/20261209-0244_dev-pool-b-R2/report.json 
+working directory: /home/hg/source/software-testing/week06

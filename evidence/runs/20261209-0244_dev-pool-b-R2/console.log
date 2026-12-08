@@ -1,0 +1,1360 @@
+newman
+
+HW06 EShop API
+
+❏ Pool B – FR-08 Checkout / FR-08 Setup
+↳ Pool B setup read products
+  ┌
+  │ 'X-Student-Id:', '23120046', '->', 'GET', 'http://loca
+  │ lhost:3000/api/products'
+  └
+  GET http://localhost:3000/api/products [200 OK, 1.24kB, 34ms]
+  ✓  Pool B setup precondition: read products status 2xx
+  ✓  Pool B setup precondition: at least 2 products
+  ┌
+  │ 'Pool B setup P1', 1, 'iPhone 15 Pro Max', '| P2', 2, 
+  │ 'Samsung Galaxy S24 Ultra'
+  └
+
+↳ Pool B setup read P1 price
+  ┌
+  │ 'X-Student-Id:', '23120046', '->', 'GET', 'http://loca
+  │ lhost:3000/api/products/1'
+  └
+  GET http://localhost:3000/api/products/1 [200 OK, 451B, 7ms]
+  ✓  Pool B setup precondition: read P1 status 2xx
+  ✓  Pool B setup precondition: P1 catalogue price is a number
+  ┌
+  │ 'Pool B setup P1 catalogue price', 30000000
+  └
+
+↳ Pool B setup read P2 price
+  ┌
+  │ 'X-Student-Id:', '23120046', '->', 'GET', 'http://loca
+  │ lhost:3000/api/products/2'
+  └
+  GET http://localhost:3000/api/products/2 [200 OK, 480B, 4ms]
+  ✓  Pool B setup precondition: read P2 status 2xx
+  ✓  Pool B setup precondition: P2 catalogue price is a number
+  ┌
+  │ 'Pool B setup P2 catalogue price', 28000000
+  └
+
+❏ Pool B – FR-08 Checkout / FR-08 Domain – cart, owner, default address
+↳ B-015 setup register buyer
+  ┌
+  │ 'X-Student-Id:', '23120046', '->', 'POST', 'http://loc
+  │ alhost:3000/api/register'
+  │ 'B-015 buyer e-mail', 'fr08.buyer.b015.1796759047783@e
+  │ xample.com'
+  └
+  POST http://localhost:3000/api/register [200 OK, 316B, 17ms]
+  ✓  B-015 precondition: P1 and P2 read by FR-08 Setup
+  ✓  B-015 precondition: register buyer status 200
+  ✓  B-015 precondition: register buyer body.id exists
+
+↳ B-015 setup login buyer
+  ┌
+  │ 'X-Student-Id:', '23120046', '->', 'POST', 'http://loc
+  │ alhost:3000/api/login'
+  └
+  POST http://localhost:3000/api/login [200 OK, 669B, 8ms]
+  ✓  B-015 precondition: login buyer status 200
+  ✓  B-015 precondition: login buyer body.token exists
+  ┌
+  │ 'B-015 <cart total> =', 0
+  └
+
+↳ B-015 checkout with an empty cart
+  ┌
+  │ 'X-Student-Id:', '23120046', '->', 'POST', 'http://loc
+  │ alhost:3000/api/checkout'
+  └
+  POST http://localhost:3000/api/checkout [200 OK, 312B, 8ms]
+  1. B-015 status 400 (assumption)
+  ✓  B-015 no internal detail
+
+↳ B-015 read-back orders
+  ┌
+  │ 'X-Student-Id:', '23120046', '->', 'GET', 'http://loca
+  │ lhost:3000/api/orders/my-orders'
+  └
+  GET http://localhost:3000/api/orders/my-orders [200 OK, 401B, 4ms]
+  2. B-015 read-back: GET /api/orders/my-orders → body length == 0
+
+↳ B-015 read-back cart
+  ┌
+  │ 'X-Student-Id:', '23120046', '->', 'GET', 'http://loca
+  │ lhost:3000/api/cart'
+  └
+  GET http://localhost:3000/api/cart [200 OK, 267B, 5ms]
+  ✓  B-015 read-back: GET /api/cart → body length == 0
+
+↳ B-016 setup register buyer
+  ┌
+  │ 'X-Student-Id:', '23120046', '->', 'POST', 'http://loc
+  │ alhost:3000/api/register'
+  │ 'B-016 buyer e-mail', 'fr08.buyer.b016.1796759047957@e
+  │ xample.com'
+  └
+  POST http://localhost:3000/api/register [200 OK, 316B, 7ms]
+  ✓  B-016 precondition: P1 and P2 read by FR-08 Setup
+  ✓  B-016 precondition: register buyer status 200
+  ✓  B-016 precondition: register buyer body.id exists
+
+↳ B-016 setup login buyer
+  ┌
+  │ 'X-Student-Id:', '23120046', '->', 'POST', 'http://loc
+  │ alhost:3000/api/login'
+  └
+  POST http://localhost:3000/api/login [200 OK, 669B, 4ms]
+  ✓  B-016 precondition: login buyer status 200
+  ✓  B-016 precondition: login buyer body.token exists
+
+↳ B-016 setup cart 1 x P1
+  ┌
+  │ 'X-Student-Id:', '23120046', '->', 'POST', 'http://loc
+  │ alhost:3000/api/cart'
+  │ 'B-016 cart body', '{"id":1,"name":"iPhone 15 Pro Max"
+  │ ,"price":30000000,"quantity":1}'
+  └
+  POST http://localhost:3000/api/cart [200 OK, 294B, 4ms]
+  ✓  B-016 precondition: cart 1 x P1 status 2xx
+
+↳ B-016 setup cart 3 x P2
+  ┌
+  │ 'X-Student-Id:', '23120046', '->', 'POST', 'http://loc
+  │ alhost:3000/api/cart'
+  │ 'B-016 cart body', '{"id":2,"name":"Samsung Galaxy S24
+  │  Ultra","price":28000000,"quantity":3}'
+  └
+  POST http://localhost:3000/api/cart [200 OK, 294B, 3ms]
+  ✓  B-016 precondition: cart 3 x P2 status 2xx
+  ┌
+  │ 'B-016 <cart total> =', 114000000
+  └
+
+↳ B-016 checkout with two different products
+  ┌
+  │ 'X-Student-Id:', '23120046', '->', 'POST', 'http://loc
+  │ alhost:3000/api/checkout'
+  └
+  POST http://localhost:3000/api/checkout [200 OK, 312B, 5ms]
+  ✓  B-016 status 2xx
+
+↳ B-016 read-back orders
+  ┌
+  │ 'X-Student-Id:', '23120046', '->', 'GET', 'http://loca
+  │ lhost:3000/api/orders/my-orders'
+  └
+  GET http://localhost:3000/api/orders/my-orders [200 OK, 409B, 3ms]
+  ┌
+  │ 'B-016 read-back orders: <cart total> used =', 1140000
+  │ 00
+  └
+  ✓  B-016 read-back: GET /api/orders/my-orders → body length == 1
+  ✓  B-016 read-back: GET /api/orders/my-orders → every body[*].total_amount == <cart total>
+  ✓  B-016 read-back: GET /api/orders/my-orders → every body[*].status == "pending"
+
+↳ B-016 read-back cart
+  ┌
+  │ 'X-Student-Id:', '23120046', '->', 'GET', 'http://loca
+  │ lhost:3000/api/cart'
+  └
+  GET http://localhost:3000/api/cart [200 OK, 408B, 3ms]
+  3. B-016 read-back: GET /api/cart → body length == 0
+
+↳ B-017 setup register buyer
+  ┌
+  │ 'X-Student-Id:', '23120046', '->', 'POST', 'http://loc
+  │ alhost:3000/api/register'
+  │ 'B-017 buyer e-mail', 'fr08.buyer.b017.1796759048149@e
+  │ xample.com'
+  └
+  POST http://localhost:3000/api/register [200 OK, 316B, 6ms]
+  ✓  B-017 precondition: P1 and P2 read by FR-08 Setup
+  ✓  B-017 precondition: register buyer status 200
+  ✓  B-017 precondition: register buyer body.id exists
+
+↳ B-017 setup login buyer
+  ┌
+  │ 'X-Student-Id:', '23120046', '->', 'POST', 'http://loc
+  │ alhost:3000/api/login'
+  └
+  POST http://localhost:3000/api/login [200 OK, 669B, 4ms]
+  ✓  B-017 precondition: login buyer status 200
+  ✓  B-017 precondition: login buyer body.token exists
+
+↳ B-017 setup cart 1 x P1
+  ┌
+  │ 'X-Student-Id:', '23120046', '->', 'POST', 'http://loc
+  │ alhost:3000/api/cart'
+  │ 'B-017 cart body', '{"id":1,"name":"iPhone 15 Pro Max"
+  │ ,"price":30000000,"quantity":1}'
+  └
+  POST http://localhost:3000/api/cart [200 OK, 294B, 3ms]
+  ✓  B-017 precondition: cart 1 x P1 status 2xx
+
+↳ B-017 setup cart 1 x P1 again
+  ┌
+  │ 'X-Student-Id:', '23120046', '->', 'POST', 'http://loc
+  │ alhost:3000/api/cart'
+  │ 'B-017 cart body', '{"id":1,"name":"iPhone 15 Pro Max"
+  │ ,"price":30000000,"quantity":1}'
+  └
+  POST http://localhost:3000/api/cart [200 OK, 294B, 2ms]
+  ✓  B-017 precondition: cart 1 x P1 again status 2xx
+  ┌
+  │ 'B-017 <cart total> =', 60000000
+  └
+
+↳ B-017 checkout with the same product added twice
+  ┌
+  │ 'X-Student-Id:', '23120046', '->', 'POST', 'http://loc
+  │ alhost:3000/api/checkout'
+  └
+  POST http://localhost:3000/api/checkout [200 OK, 312B, 7ms]
+  ✓  B-017 status 2xx
+
+↳ B-017 read-back orders
+  ┌
+  │ 'X-Student-Id:', '23120046', '->', 'GET', 'http://loca
+  │ lhost:3000/api/orders/my-orders'
+  └
+  GET http://localhost:3000/api/orders/my-orders [200 OK, 408B, 2ms]
+  ┌
+  │ 'B-017 read-back orders: <cart total> used =', 6000000
+  │ 0
+  └
+  ✓  B-017 read-back: GET /api/orders/my-orders → body length == 1
+  ✓  B-017 read-back: GET /api/orders/my-orders → every body[*].total_amount == <cart total>
+  ✓  B-017 read-back: GET /api/orders/my-orders → every body[*].status == "pending"
+
+↳ B-017 read-back cart
+  ┌
+  │ 'X-Student-Id:', '23120046', '->', 'GET', 'http://loca
+  │ lhost:3000/api/cart'
+  └
+  GET http://localhost:3000/api/cart [200 OK, 401B, 2ms]
+  4. B-017 read-back: GET /api/cart → body length == 0
+
+↳ B-018 setup register buyer
+  ┌
+  │ 'X-Student-Id:', '23120046', '->', 'POST', 'http://loc
+  │ alhost:3000/api/register'
+  │ 'B-018 buyer e-mail', 'fr08.buyer.b018.1796759048330@e
+  │ xample.com'
+  └
+  POST http://localhost:3000/api/register [200 OK, 316B, 4ms]
+  ✓  B-018 precondition: P1 and P2 read by FR-08 Setup
+  ✓  B-018 precondition: catalogue price of P1 is not 1
+  ✓  B-018 precondition: register buyer status 200
+  ✓  B-018 precondition: register buyer body.id exists
+
+↳ B-018 setup login buyer
+  ┌
+  │ 'X-Student-Id:', '23120046', '->', 'POST', 'http://loc
+  │ alhost:3000/api/login'
+  └
+  POST http://localhost:3000/api/login [200 OK, 669B, 3ms]
+  ✓  B-018 precondition: login buyer status 200
+  ✓  B-018 precondition: login buyer body.token exists
+
+↳ B-018 setup cart P1 with price 1, quantity 2
+  ┌
+  │ 'X-Student-Id:', '23120046', '->', 'POST', 'http://loc
+  │ alhost:3000/api/cart'
+  │ 'B-018 cart body', '{"id":1,"name":"iPhone 15 Pro Max"
+  │ ,"price":1,"quantity":2}'
+  └
+  POST http://localhost:3000/api/cart [200 OK, 294B, 3ms]
+  ✓  B-018 precondition: cart P1 with price 1, quantity 2 status 2xx
+  ┌
+  │ 'B-018 <cart total> =', 60000000
+  └
+
+↳ B-018 checkout after a cart price of 1
+  ┌
+  │ 'X-Student-Id:', '23120046', '->', 'POST', 'http://loc
+  │ alhost:3000/api/checkout'
+  └
+  POST http://localhost:3000/api/checkout [200 OK, 312B, 5ms]
+  ✓  B-018 status 2xx
+
+↳ B-018 read-back orders
+  ┌
+  │ 'X-Student-Id:', '23120046', '->', 'GET', 'http://loca
+  │ lhost:3000/api/orders/my-orders'
+  └
+  GET http://localhost:3000/api/orders/my-orders [200 OK, 408B, 3ms]
+  ┌
+  │ 'B-018 read-back orders: <cart total> used =', 6000000
+  │ 0
+  └
+  ✓  B-018 read-back: GET /api/orders/my-orders → body length == 1
+  ✓  B-018 read-back: GET /api/orders/my-orders → every body[*].total_amount == <cart total>
+  ✓  B-018 read-back: GET /api/orders/my-orders → every body[*].status == "pending"
+
+↳ B-018 read-back cart
+  ┌
+  │ 'X-Student-Id:', '23120046', '->', 'GET', 'http://loca
+  │ lhost:3000/api/cart'
+  └
+  GET http://localhost:3000/api/cart [200 OK, 327B, 2ms]
+  5. B-018 read-back: GET /api/cart → body length == 0
+
+↳ B-019 setup register buyer
+  ┌
+  │ 'X-Student-Id:', '23120046', '->', 'POST', 'http://loc
+  │ alhost:3000/api/register'
+  │ 'B-019 buyer e-mail', 'fr08.buyer.b019.1796759048473@e
+  │ xample.com'
+  └
+  POST http://localhost:3000/api/register [200 OK, 316B, 4ms]
+  ✓  B-019 precondition: P1 and P2 read by FR-08 Setup
+  ✓  B-019 precondition: register buyer status 200
+  ✓  B-019 precondition: register buyer body.id exists
+
+↳ B-019 setup login buyer
+  ┌
+  │ 'X-Student-Id:', '23120046', '->', 'POST', 'http://loc
+  │ alhost:3000/api/login'
+  └
+  POST http://localhost:3000/api/login [200 OK, 669B, 3ms]
+  ✓  B-019 precondition: login buyer status 200
+  ✓  B-019 precondition: login buyer body.token exists
+
+↳ B-019 setup register other
+  ┌
+  │ 'X-Student-Id:', '23120046', '->', 'POST', 'http://loc
+  │ alhost:3000/api/register'
+  │ 'B-019 other e-mail', 'fr08.other.b019.1796759048473@e
+  │ xample.com'
+  └
+  POST http://localhost:3000/api/register [200 OK, 316B, 4ms]
+  ✓  B-019 precondition: register other status 200
+  ✓  B-019 precondition: register other body.id exists
+
+↳ B-019 setup login other
+  ┌
+  │ 'X-Student-Id:', '23120046', '->', 'POST', 'http://loc
+  │ alhost:3000/api/login'
+  └
+  POST http://localhost:3000/api/login [200 OK, 669B, 3ms]
+  ✓  B-019 precondition: login other status 200
+  ✓  B-019 precondition: login other body.token exists
+
+↳ B-019 setup cart 1 x P1
+  ┌
+  │ 'X-Student-Id:', '23120046', '->', 'POST', 'http://loc
+  │ alhost:3000/api/cart'
+  │ 'B-019 cart body', '{"id":1,"name":"iPhone 15 Pro Max"
+  │ ,"price":30000000,"quantity":1}'
+  └
+  POST http://localhost:3000/api/cart [200 OK, 294B, 3ms]
+  ✓  B-019 precondition: cart 1 x P1 status 2xx
+
+↳ B-019 setup cart other user 3 x P2
+  ┌
+  │ 'X-Student-Id:', '23120046', '->', 'POST', 'http://loc
+  │ alhost:3000/api/cart'
+  │ 'B-019 cart body', '{"id":2,"name":"Samsung Galaxy S24
+  │  Ultra","price":28000000,"quantity":3}'
+  └
+  POST http://localhost:3000/api/cart [200 OK, 294B, 2ms]
+  ✓  B-019 precondition: cart other user 3 x P2 status 2xx
+  ┌
+  │ 'B-019 <cart total> =', 30000000
+  └
+
+↳ B-019 checkout while another user has a cart
+  ┌
+  │ 'X-Student-Id:', '23120046', '->', 'POST', 'http://loc
+  │ alhost:3000/api/checkout'
+  └
+  POST http://localhost:3000/api/checkout [200 OK, 312B, 5ms]
+  ✓  B-019 status 2xx
+
+↳ B-019 read-back orders
+  ┌
+  │ 'X-Student-Id:', '23120046', '->', 'GET', 'http://loca
+  │ lhost:3000/api/orders/my-orders'
+  └
+  GET http://localhost:3000/api/orders/my-orders [200 OK, 408B, 3ms]
+  ┌
+  │ 'B-019 read-back orders: <cart total> used =', 3000000
+  │ 0
+  └
+  ✓  B-019 read-back: GET /api/orders/my-orders → body length == 1
+  ✓  B-019 read-back: GET /api/orders/my-orders → every body[*].total_amount == <cart total>
+  ✓  B-019 read-back: GET /api/orders/my-orders → every body[*].status == "pending"
+
+↳ B-019 read-back cart
+  ┌
+  │ 'X-Student-Id:', '23120046', '->', 'GET', 'http://loca
+  │ lhost:3000/api/cart'
+  └
+  GET http://localhost:3000/api/cart [200 OK, 334B, 2ms]
+  6. B-019 read-back: GET /api/cart → body length == 0
+
+↳ B-019 read-back cart (other user's token)
+  ┌
+  │ 'X-Student-Id:', '23120046', '->', 'GET', 'http://loca
+  │ lhost:3000/api/cart'
+  └
+  GET http://localhost:3000/api/cart [200 OK, 341B, 2ms]
+  ✓  B-019 read-back (other user's token): GET /api/cart → body length == 1
+
+↳ B-020 setup register buyer
+  ┌
+  │ 'X-Student-Id:', '23120046', '->', 'POST', 'http://loc
+  │ alhost:3000/api/register'
+  │ 'B-020 buyer e-mail', 'fr08.buyer.b020.1796759048705@e
+  │ xample.com'
+  └
+  POST http://localhost:3000/api/register [200 OK, 316B, 5ms]
+  ✓  B-020 precondition: P1 and P2 read by FR-08 Setup
+  ✓  B-020 precondition: register buyer status 200
+  ✓  B-020 precondition: register buyer body.id exists
+
+↳ B-020 setup login buyer
+  ┌
+  │ 'X-Student-Id:', '23120046', '->', 'POST', 'http://loc
+  │ alhost:3000/api/login'
+  └
+  POST http://localhost:3000/api/login [200 OK, 669B, 3ms]
+  ✓  B-020 precondition: login buyer status 200
+  ✓  B-020 precondition: login buyer body.token exists
+
+↳ B-020 setup profile address
+  ┌
+  │ 'X-Student-Id:', '23120046', '->', 'PUT', 'http://loca
+  │ lhost:3000/api/users/me'
+  └
+  PUT http://localhost:3000/api/users/me [200 OK, 296B, 4ms]
+  ✓  B-020 precondition: profile update status 2xx
+
+↳ B-020 setup cart 2 x P1
+  ┌
+  │ 'X-Student-Id:', '23120046', '->', 'POST', 'http://loc
+  │ alhost:3000/api/cart'
+  │ 'B-020 cart body', '{"id":1,"name":"iPhone 15 Pro Max"
+  │ ,"price":30000000,"quantity":2}'
+  └
+  POST http://localhost:3000/api/cart [200 OK, 294B, 3ms]
+  ✓  B-020 precondition: cart 2 x P1 status 2xx
+  ┌
+  │ 'B-020 <cart total> =', 60000000
+  └
+
+↳ B-020 checkout without shipping_address, profile address set
+  ┌
+  │ 'X-Student-Id:', '23120046', '->', 'POST', 'http://loc
+  │ alhost:3000/api/checkout'
+  └
+  POST http://localhost:3000/api/checkout [200 OK, 312B, 4ms]
+  7. B-020 status 400 (assumption)
+  ✓  B-020 no internal detail
+
+↳ B-020 read-back orders
+  ┌
+  │ 'X-Student-Id:', '23120046', '->', 'GET', 'http://loca
+  │ lhost:3000/api/orders/my-orders'
+  └
+  GET http://localhost:3000/api/orders/my-orders [200 OK, 392B, 2ms]
+  8. B-020 read-back: GET /api/orders/my-orders → body length == 0
+
+↳ B-020 read-back cart
+  ┌
+  │ 'X-Student-Id:', '23120046', '->', 'GET', 'http://loca
+  │ lhost:3000/api/cart'
+  └
+  GET http://localhost:3000/api/cart [200 OK, 334B, 2ms]
+  ✓  B-020 read-back: GET /api/cart → body length == 1
+
+❏ Pool B – FR-08 Checkout / FR-08 State transitions
+↳ B-021 setup register buyer
+  ┌
+  │ 'X-Student-Id:', '23120046', '->', 'POST', 'http://loc
+  │ alhost:3000/api/register'
+  │ 'B-021 buyer e-mail', 'fr08.buyer.b021.1796759048867@e
+  │ xample.com'
+  └
+  POST http://localhost:3000/api/register [200 OK, 317B, 4ms]
+  ✓  B-021 precondition: P1 and P2 read by FR-08 Setup
+  ✓  B-021 precondition: register buyer status 200
+  ✓  B-021 precondition: register buyer body.id exists
+
+↳ B-021 setup login buyer
+  ┌
+  │ 'X-Student-Id:', '23120046', '->', 'POST', 'http://loc
+  │ alhost:3000/api/login'
+  └
+  POST http://localhost:3000/api/login [200 OK, 672B, 3ms]
+  ✓  B-021 precondition: login buyer status 200
+  ✓  B-021 precondition: login buyer body.token exists
+
+↳ B-021 setup cart 2 x P1
+  ┌
+  │ 'X-Student-Id:', '23120046', '->', 'POST', 'http://loc
+  │ alhost:3000/api/cart'
+  │ 'B-021 cart body', '{"id":1,"name":"iPhone 15 Pro Max"
+  │ ,"price":30000000,"quantity":2}'
+  └
+  POST http://localhost:3000/api/cart [200 OK, 294B, 2ms]
+  ✓  B-021 precondition: cart 2 x P1 status 2xx
+  ┌
+  │ 'B-021 bCartTotal =', 60000000
+  └
+
+↳ B-021 setup first checkout
+  ┌
+  │ 'X-Student-Id:', '23120046', '->', 'POST', 'http://loc
+  │ alhost:3000/api/checkout'
+  └
+  POST http://localhost:3000/api/checkout [200 OK, 312B, 4ms]
+  ✓  B-021 precondition: first checkout status 2xx
+
+↳ B-021 checkout again on the emptied cart
+  ┌
+  │ 'X-Student-Id:', '23120046', '->', 'POST', 'http://loc
+  │ alhost:3000/api/checkout'
+  └
+  POST http://localhost:3000/api/checkout [200 OK, 312B, 5ms]
+  9. B-021 status 400 (assumption)
+  ✓  B-021 no internal detail
+
+↳ B-021 read-back orders
+  ┌
+  │ 'X-Student-Id:', '23120046', '->', 'GET', 'http://loca
+  │ lhost:3000/api/orders/my-orders'
+  └
+  GET http://localhost:3000/api/orders/my-orders [200 OK, 550B, 3ms]
+  ┌
+  │ 'B-021 read-back orders: <cart total> used =', 6000000
+  │ 0
+  └
+ 10. B-021 read-back: GET /api/orders/my-orders → body length == 1
+  ✓  B-021 read-back: GET /api/orders/my-orders → every body[*].total_amount == <cart total>
+  ✓  B-021 read-back: GET /api/orders/my-orders → every body[*].status == "pending"
+
+↳ B-021 read-back cart
+  ┌
+  │ 'X-Student-Id:', '23120046', '->', 'GET', 'http://loca
+  │ lhost:3000/api/cart'
+  └
+  GET http://localhost:3000/api/cart [200 OK, 334B, 2ms]
+ 11. B-021 read-back: GET /api/cart → body length == 0
+
+↳ B-022 setup register buyer
+  ┌
+  │ 'X-Student-Id:', '23120046', '->', 'POST', 'http://loc
+  │ alhost:3000/api/register'
+  │ 'B-022 buyer e-mail', 'fr08.buyer.b022.1796759049030@e
+  │ xample.com'
+  └
+  POST http://localhost:3000/api/register [200 OK, 317B, 4ms]
+  ✓  B-022 precondition: P1 and P2 read by FR-08 Setup
+  ✓  B-022 precondition: register buyer status 200
+  ✓  B-022 precondition: register buyer body.id exists
+
+↳ B-022 setup login buyer
+  ┌
+  │ 'X-Student-Id:', '23120046', '->', 'POST', 'http://loc
+  │ alhost:3000/api/login'
+  └
+  POST http://localhost:3000/api/login [200 OK, 672B, 3ms]
+  ✓  B-022 precondition: login buyer status 200
+  ✓  B-022 precondition: login buyer body.token exists
+
+↳ B-022 setup cart 2 x P1
+  ┌
+  │ 'X-Student-Id:', '23120046', '->', 'POST', 'http://loc
+  │ alhost:3000/api/cart'
+  │ 'B-022 cart body', '{"id":1,"name":"iPhone 15 Pro Max"
+  │ ,"price":30000000,"quantity":2}'
+  └
+  POST http://localhost:3000/api/cart [200 OK, 294B, 2ms]
+  ✓  B-022 precondition: cart 2 x P1 status 2xx
+  ┌
+  │ 'B-022 bCartTotal =', 60000000
+  └
+
+↳ B-022 setup checkout without shipping_address
+  ┌
+  │ 'X-Student-Id:', '23120046', '->', 'POST', 'http://loc
+  │ alhost:3000/api/checkout'
+  └
+  POST http://localhost:3000/api/checkout [200 OK, 312B, 4ms]
+ 12. B-022 precondition: checkout without shipping_address refused (status 4xx)
+
+↳ B-022 valid checkout after a rejected one
+  ┌
+  │ 'X-Student-Id:', '23120046', '->', 'POST', 'http://loc
+  │ alhost:3000/api/checkout'
+  └
+  POST http://localhost:3000/api/checkout [200 OK, 313B, 5ms]
+  ✓  B-022 status 2xx
+
+↳ B-022 read-back orders
+  ┌
+  │ 'X-Student-Id:', '23120046', '->', 'GET', 'http://loca
+  │ lhost:3000/api/orders/my-orders'
+  └
+  GET http://localhost:3000/api/orders/my-orders [200 OK, 535B, 3ms]
+  ┌
+  │ 'B-022 read-back orders: <cart total> used =', 6000000
+  │ 0
+  └
+ 13. B-022 read-back: GET /api/orders/my-orders → body length == 1
+  ✓  B-022 read-back: GET /api/orders/my-orders → every body[*].total_amount == <cart total>
+  ✓  B-022 read-back: GET /api/orders/my-orders → every body[*].status == "pending"
+
+↳ B-022 read-back cart
+  ┌
+  │ 'X-Student-Id:', '23120046', '->', 'GET', 'http://loca
+  │ lhost:3000/api/cart'
+  └
+  GET http://localhost:3000/api/cart [200 OK, 334B, 3ms]
+ 14. B-022 read-back: GET /api/cart → body length == 0
+
+↳ B-023 setup register buyer
+  ┌
+  │ 'X-Student-Id:', '23120046', '->', 'POST', 'http://loc
+  │ alhost:3000/api/register'
+  │ 'B-023 buyer e-mail', 'fr08.buyer.b023.1796759049193@e
+  │ xample.com'
+  └
+  POST http://localhost:3000/api/register [200 OK, 317B, 4ms]
+  ✓  B-023 precondition: P1 and P2 read by FR-08 Setup
+  ✓  B-023 precondition: catalogue price of P1 is not 0
+  ✓  B-023 precondition: register buyer status 200
+  ✓  B-023 precondition: register buyer body.id exists
+
+↳ B-023 setup login buyer
+  ┌
+  │ 'X-Student-Id:', '23120046', '->', 'POST', 'http://loc
+  │ alhost:3000/api/login'
+  └
+  POST http://localhost:3000/api/login [200 OK, 672B, 3ms]
+  ✓  B-023 precondition: login buyer status 200
+  ✓  B-023 precondition: login buyer body.token exists
+
+↳ B-023 setup cart 2 x P1
+  ┌
+  │ 'X-Student-Id:', '23120046', '->', 'POST', 'http://loc
+  │ alhost:3000/api/cart'
+  │ 'B-023 cart body', '{"id":1,"name":"iPhone 15 Pro Max"
+  │ ,"price":30000000,"quantity":2}'
+  └
+  POST http://localhost:3000/api/cart [200 OK, 294B, 2ms]
+  ✓  B-023 precondition: cart 2 x P1 status 2xx
+  ┌
+  │ 'B-023 bCartTotal1 =', 60000000
+  └
+
+↳ B-023 setup first checkout
+  ┌
+  │ 'X-Student-Id:', '23120046', '->', 'POST', 'http://loc
+  │ alhost:3000/api/checkout'
+  └
+  POST http://localhost:3000/api/checkout [200 OK, 313B, 4ms]
+  ✓  B-023 precondition: first checkout status 2xx
+
+↳ B-023 setup cart 1 x P1
+  ┌
+  │ 'X-Student-Id:', '23120046', '->', 'POST', 'http://loc
+  │ alhost:3000/api/cart'
+  │ 'B-023 cart body', '{"id":1,"name":"iPhone 15 Pro Max"
+  │ ,"price":30000000,"quantity":1}'
+  └
+  POST http://localhost:3000/api/cart [200 OK, 294B, 2ms]
+  ✓  B-023 precondition: cart 1 x P1 status 2xx
+  ┌
+  │ 'B-023 bCartTotal2 =', 30000000
+  └
+
+↳ B-023 second checkout after a new cart
+  ┌
+  │ 'X-Student-Id:', '23120046', '->', 'POST', 'http://loc
+  │ alhost:3000/api/checkout'
+  └
+  POST http://localhost:3000/api/checkout [200 OK, 313B, 5ms]
+  ✓  B-023 status 2xx
+
+↳ B-023 read-back orders
+  ┌
+  │ 'X-Student-Id:', '23120046', '->', 'GET', 'http://loca
+  │ lhost:3000/api/orders/my-orders'
+  └
+  GET http://localhost:3000/api/orders/my-orders [200 OK, 552B, 3ms]
+  ┌
+  │ 'B-023 read-back orders: <cart total 1> used =', 60000
+  │ 000, '| <cart total 2> used =', 30000000
+  └
+  ✓  B-023 read-back: GET /api/orders/my-orders → body length == 2
+  ✓  B-023 read-back: GET /api/orders/my-orders → some body[*].total_amount == <cart total 1>
+  ✓  B-023 read-back: GET /api/orders/my-orders → some body[*].total_amount == <cart total 2>
+  ✓  B-023 read-back: GET /api/orders/my-orders → every body[*].status == "pending"
+
+↳ B-023 read-back cart
+  ┌
+  │ 'X-Student-Id:', '23120046', '->', 'GET', 'http://loca
+  │ lhost:3000/api/cart'
+  └
+  GET http://localhost:3000/api/cart [200 OK, 401B, 2ms]
+ 15. B-023 read-back: GET /api/cart → body length == 0
+
+↳ B-024 setup register buyer
+  ┌
+  │ 'X-Student-Id:', '23120046', '->', 'POST', 'http://loc
+  │ alhost:3000/api/register'
+  │ 'B-024 buyer e-mail', 'fr08.buyer.b024.1796759049377@e
+  │ xample.com'
+  └
+  POST http://localhost:3000/api/register [200 OK, 317B, 4ms]
+  ✓  B-024 precondition: P1 and P2 read by FR-08 Setup
+  ✓  B-024 precondition: register buyer status 200
+  ✓  B-024 precondition: register buyer body.id exists
+
+↳ B-024 setup login buyer
+  ┌
+  │ 'X-Student-Id:', '23120046', '->', 'POST', 'http://loc
+  │ alhost:3000/api/login'
+  └
+  POST http://localhost:3000/api/login [200 OK, 672B, 3ms]
+  ✓  B-024 precondition: login buyer status 200
+  ✓  B-024 precondition: login buyer body.token exists
+
+↳ B-024 setup cart 2 x P1
+  ┌
+  │ 'X-Student-Id:', '23120046', '->', 'POST', 'http://loc
+  │ alhost:3000/api/cart'
+  │ 'B-024 cart body', '{"id":1,"name":"iPhone 15 Pro Max"
+  │ ,"price":30000000,"quantity":2}'
+  └
+  POST http://localhost:3000/api/cart [200 OK, 294B, 2ms]
+  ✓  B-024 precondition: cart 2 x P1 status 2xx
+  ┌
+  │ 'B-024 bCartTotal =', 60000000
+  └
+
+↳ B-024 setup checkout without Authorization
+  ┌
+  │ 'X-Student-Id:', '23120046', '->', 'POST', 'http://loc
+  │ alhost:3000/api/checkout'
+  └
+  POST http://localhost:3000/api/checkout [401 Unauthorized, 301B, 3ms]
+  ✓  B-024 precondition: checkout without Authorization refused (status 4xx)
+
+↳ B-024 checkout with the token after a refusal without one
+  ┌
+  │ 'X-Student-Id:', '23120046', '->', 'POST', 'http://loc
+  │ alhost:3000/api/checkout'
+  └
+  POST http://localhost:3000/api/checkout [200 OK, 313B, 5ms]
+  ✓  B-024 status 2xx
+
+↳ B-024 read-back orders
+  ┌
+  │ 'X-Student-Id:', '23120046', '->', 'GET', 'http://loca
+  │ lhost:3000/api/orders/my-orders'
+  └
+  GET http://localhost:3000/api/orders/my-orders [200 OK, 410B, 2ms]
+  ┌
+  │ 'B-024 read-back orders: <cart total> used =', 6000000
+  │ 0
+  └
+  ✓  B-024 read-back: GET /api/orders/my-orders → body length == 1
+  ✓  B-024 read-back: GET /api/orders/my-orders → every body[*].total_amount == <cart total>
+  ✓  B-024 read-back: GET /api/orders/my-orders → every body[*].status == "pending"
+
+↳ B-024 read-back cart
+  ┌
+  │ 'X-Student-Id:', '23120046', '->', 'GET', 'http://loca
+  │ lhost:3000/api/cart'
+  └
+  GET http://localhost:3000/api/cart [200 OK, 334B, 3ms]
+ 16. B-024 read-back: GET /api/cart → body length == 0
+
+❏ Pool B – FR-08 Checkout / FR-08 Security – auth matrix
+↳ B-025 setup register buyer
+  ┌
+  │ 'X-Student-Id:', '23120046', '->', 'POST', 'http://loc
+  │ alhost:3000/api/register'
+  │ 'B-025 buyer e-mail', 'fr08.buyer.b025.1796759049529@e
+  │ xample.com'
+  └
+  POST http://localhost:3000/api/register [200 OK, 317B, 4ms]
+  ✓  B-025 precondition: P1 and P2 read by FR-08 Setup
+  ✓  B-025 precondition: register buyer status 200
+  ✓  B-025 precondition: register buyer body.id exists
+
+↳ B-025 setup login buyer
+  ┌
+  │ 'X-Student-Id:', '23120046', '->', 'POST', 'http://loc
+  │ alhost:3000/api/login'
+  └
+  POST http://localhost:3000/api/login [200 OK, 672B, 2ms]
+  ✓  B-025 precondition: login buyer status 200
+  ✓  B-025 precondition: login buyer body.token exists
+
+↳ B-025 setup cart 2 x P1
+  ┌
+  │ 'X-Student-Id:', '23120046', '->', 'POST', 'http://loc
+  │ alhost:3000/api/cart'
+  │ 'B-025 cart body', '{"id":1,"name":"iPhone 15 Pro Max"
+  │ ,"price":30000000,"quantity":2}'
+  └
+  POST http://localhost:3000/api/cart [200 OK, 294B, 2ms]
+  ✓  B-025 precondition: cart 2 x P1 status 2xx
+  ┌
+  │ 'B-025 bCartTotal =', 60000000
+  └
+
+↳ B-025 checkout without Authorization
+  ┌
+  │ 'X-Student-Id:', '23120046', '->', 'POST', 'http://loc
+  │ alhost:3000/api/checkout'
+  └
+  POST http://localhost:3000/api/checkout [401 Unauthorized, 301B, 2ms]
+  ✓  B-025 status 401 (assumption)
+  ✓  B-025 no internal detail
+
+↳ B-025 read-back orders (buyer token)
+  ┌
+  │ 'X-Student-Id:', '23120046', '->', 'GET', 'http://loca
+  │ lhost:3000/api/orders/my-orders'
+  └
+  GET http://localhost:3000/api/orders/my-orders [200 OK, 267B, 2ms]
+  ✓  B-025 read-back (buyer token): GET /api/orders/my-orders → body length == 0
+
+↳ B-025 read-back cart (buyer token)
+  ┌
+  │ 'X-Student-Id:', '23120046', '->', 'GET', 'http://loca
+  │ lhost:3000/api/cart'
+  └
+  GET http://localhost:3000/api/cart [200 OK, 334B, 1ms]
+  ✓  B-025 read-back (buyer token): GET /api/cart → body length == 1
+
+↳ B-026 setup register buyer
+  ┌
+  │ 'X-Student-Id:', '23120046', '->', 'POST', 'http://loc
+  │ alhost:3000/api/register'
+  │ 'B-026 buyer e-mail', 'fr08.buyer.b026.1796759049661@e
+  │ xample.com'
+  └
+  POST http://localhost:3000/api/register [200 OK, 317B, 4ms]
+  ✓  B-026 precondition: P1 and P2 read by FR-08 Setup
+  ✓  B-026 precondition: register buyer status 200
+  ✓  B-026 precondition: register buyer body.id exists
+
+↳ B-026 setup login buyer
+  ┌
+  │ 'X-Student-Id:', '23120046', '->', 'POST', 'http://loc
+  │ alhost:3000/api/login'
+  └
+  POST http://localhost:3000/api/login [200 OK, 672B, 2ms]
+  ✓  B-026 precondition: login buyer status 200
+  ✓  B-026 precondition: login buyer body.token exists
+
+↳ B-026 setup cart 2 x P1
+  ┌
+  │ 'X-Student-Id:', '23120046', '->', 'POST', 'http://loc
+  │ alhost:3000/api/cart'
+  │ 'B-026 cart body', '{"id":1,"name":"iPhone 15 Pro Max"
+  │ ,"price":30000000,"quantity":2}'
+  └
+  POST http://localhost:3000/api/cart [200 OK, 294B, 2ms]
+  ✓  B-026 precondition: cart 2 x P1 status 2xx
+  ┌
+  │ 'B-026 bCartTotal =', 60000000
+  └
+
+↳ B-026 checkout with a malformed token
+  ┌
+  │ 'X-Student-Id:', '23120046', '->', 'POST', 'http://loc
+  │ alhost:3000/api/checkout'
+  └
+  POST http://localhost:3000/api/checkout [403 Forbidden, 295B, 2ms]
+ 17. B-026 status 401 (assumption)
+  ✓  B-026 no internal detail
+
+↳ B-026 read-back orders (buyer token)
+  ┌
+  │ 'X-Student-Id:', '23120046', '->', 'GET', 'http://loca
+  │ lhost:3000/api/orders/my-orders'
+  └
+  GET http://localhost:3000/api/orders/my-orders [200 OK, 267B, 4ms]
+  ✓  B-026 read-back (buyer token): GET /api/orders/my-orders → body length == 0
+
+↳ B-026 read-back cart (buyer token)
+  ┌
+  │ 'X-Student-Id:', '23120046', '->', 'GET', 'http://loca
+  │ lhost:3000/api/cart'
+  └
+  GET http://localhost:3000/api/cart [200 OK, 334B, 3ms]
+  ✓  B-026 read-back (buyer token): GET /api/cart → body length == 1
+
+↳ B-027 setup register buyer
+  ┌
+  │ 'X-Student-Id:', '23120046', '->', 'POST', 'http://loc
+  │ alhost:3000/api/register'
+  │ 'B-027 buyer e-mail', 'fr08.buyer.b027.1796759049791@e
+  │ xample.com'
+  └
+  POST http://localhost:3000/api/register [200 OK, 317B, 5ms]
+  ✓  B-027 precondition: P1 and P2 read by FR-08 Setup
+  ✓  B-027 precondition: register buyer status 200
+  ✓  B-027 precondition: register buyer body.id exists
+
+↳ B-027 setup login buyer
+  ┌
+  │ 'X-Student-Id:', '23120046', '->', 'POST', 'http://loc
+  │ alhost:3000/api/login'
+  └
+  POST http://localhost:3000/api/login [200 OK, 672B, 2ms]
+  ✓  B-027 precondition: login buyer status 200
+  ✓  B-027 precondition: login buyer body.token exists
+
+↳ B-027 setup cart 2 x P1
+  ┌
+  │ 'X-Student-Id:', '23120046', '->', 'POST', 'http://loc
+  │ alhost:3000/api/cart'
+  │ 'B-027 cart body', '{"id":1,"name":"iPhone 15 Pro Max"
+  │ ,"price":30000000,"quantity":2}'
+  └
+  POST http://localhost:3000/api/cart [200 OK, 294B, 2ms]
+  ✓  B-027 precondition: cart 2 x P1 status 2xx
+  ┌
+  │ 'B-027 bCartTotal =', 60000000
+  └
+
+↳ B-027 checkout with a forged token
+  ┌
+  │ 'X-Student-Id:', '23120046', '->', 'POST', 'http://loc
+  │ alhost:3000/api/checkout'
+  │ 'B-027 base token', 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXV
+  │ CJ9.eyJpZCI6MTYsInJvbGUiOiJ1c2VyIiwiaWF0IjoxNzk2NzU5MD
+  │ Q5fQ.PeFZLEI4Pq1WhwgaPBgbYl7UdIAs6wlf1hlktP0R7Vc', '| 
+  │ forged token', 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.e
+  │ yJpZCI6MTYsInJvbGUiOiJ1c2VyIiwiaWF0IjoxNzk2NzU5MDQ5fQ.
+  │ AeFZLEI4Pq1WhwgaPBgbYl7UdIAs6wlf1hlktP0R7Vc'
+  └
+  POST http://localhost:3000/api/checkout [403 Forbidden, 295B, 2ms]
+  ✓  B-027 precondition: forged token differs from the buyer token, three parts
+ 18. B-027 status 401 (assumption)
+  ✓  B-027 no internal detail
+
+↳ B-027 read-back orders (buyer token)
+  ┌
+  │ 'X-Student-Id:', '23120046', '->', 'GET', 'http://loca
+  │ lhost:3000/api/orders/my-orders'
+  └
+  GET http://localhost:3000/api/orders/my-orders [200 OK, 267B, 3ms]
+  ✓  B-027 read-back (buyer token): GET /api/orders/my-orders → body length == 0
+
+↳ B-027 read-back cart (buyer token)
+  ┌
+  │ 'X-Student-Id:', '23120046', '->', 'GET', 'http://loca
+  │ lhost:3000/api/cart'
+  └
+  GET http://localhost:3000/api/cart [200 OK, 334B, 2ms]
+  ✓  B-027 read-back (buyer token): GET /api/cart → body length == 1
+
+↳ B-028 setup register buyer
+  ┌
+  │ 'X-Student-Id:', '23120046', '->', 'POST', 'http://loc
+  │ alhost:3000/api/register'
+  │ 'B-028 buyer e-mail', 'fr08.buyer.b028.1796759049929@e
+  │ xample.com'
+  └
+  POST http://localhost:3000/api/register [200 OK, 317B, 5ms]
+  ✓  B-028 precondition: P1 and P2 read by FR-08 Setup
+  ✓  B-028 precondition: register buyer status 200
+  ✓  B-028 precondition: register buyer body.id exists
+
+↳ B-028 setup login buyer
+  ┌
+  │ 'X-Student-Id:', '23120046', '->', 'POST', 'http://loc
+  │ alhost:3000/api/login'
+  └
+  POST http://localhost:3000/api/login [200 OK, 672B, 3ms]
+  ✓  B-028 precondition: login buyer status 200
+  ✓  B-028 precondition: login buyer body.token exists
+
+↳ B-028 setup cart 2 x P1
+  ┌
+  │ 'X-Student-Id:', '23120046', '->', 'POST', 'http://loc
+  │ alhost:3000/api/cart'
+  │ 'B-028 cart body', '{"id":1,"name":"iPhone 15 Pro Max"
+  │ ,"price":30000000,"quantity":2}'
+  └
+  POST http://localhost:3000/api/cart [200 OK, 294B, 2ms]
+  ✓  B-028 precondition: cart 2 x P1 status 2xx
+  ┌
+  │ 'B-028 bCartTotal =', 60000000
+  └
+
+↳ B-028 setup control token
+  ┌
+  │ 'X-Student-Id:', '23120046', '->', 'GET', 'http://loca
+  │ lhost:3000/api/cart'
+  │ 'B-028 tokens built at', 1796759050, '| payload decode
+  │ d from the buyer token', '{"id":17,"role":"user","iat"
+  │ :1796759049}'
+  │ 'B-028 expired token', 'eyJhbGciOiJIUzI1NiIsInR5cCI6Ik
+  │ pXVCJ9.eyJpZCI6MTcsInJvbGUiOiJ1c2VyIiwiZXhwIjoxNzk2NzU
+  │ 1NDUwfQ.oOmxpDMfTJ-j9Af-lxOdVQMcd-t3Ttuyx6AuRbOWWEA'
+  │ 'B-028 control token', 'eyJhbGciOiJIUzI1NiIsInR5cCI6Ik
+  │ pXVCJ9.eyJpZCI6MTcsInJvbGUiOiJ1c2VyIiwiZXhwIjoxNzk2NzY
+  │ yNjUwfQ.4V18KtEmyyNXAf95v19dewak0f1mjAiXuobcfdY6IMA'
+  └
+  GET http://localhost:3000/api/cart [200 OK, 334B, 2ms]
+  ✓  B-028 precondition: payload id == bBuyerId
+  ✓  B-028 precondition: expired token exp is in the past
+  ✓  B-028 precondition: control token accepted on GET /api/cart (status 2xx)
+
+↳ B-028 checkout with an expired token
+  ┌
+  │ 'X-Student-Id:', '23120046', '->', 'POST', 'http://loc
+  │ alhost:3000/api/checkout'
+  └
+  POST http://localhost:3000/api/checkout [403 Forbidden, 295B, 3ms]
+ 19. B-028 status 401 (assumption)
+  ✓  B-028 no internal detail
+
+↳ B-028 read-back orders (buyer token)
+  ┌
+  │ 'X-Student-Id:', '23120046', '->', 'GET', 'http://loca
+  │ lhost:3000/api/orders/my-orders'
+  └
+  GET http://localhost:3000/api/orders/my-orders [200 OK, 267B, 3ms]
+  ✓  B-028 read-back (buyer token): GET /api/orders/my-orders → body length == 0
+
+↳ B-028 read-back cart (buyer token)
+  ┌
+  │ 'X-Student-Id:', '23120046', '->', 'GET', 'http://loca
+  │ lhost:3000/api/cart'
+  └
+  GET http://localhost:3000/api/cart [200 OK, 334B, 2ms]
+  ✓  B-028 read-back (buyer token): GET /api/cart → body length == 1
+
+↳ B-029 setup register buyer
+  ┌
+  │ 'X-Student-Id:', '23120046', '->', 'POST', 'http://loc
+  │ alhost:3000/api/register'
+  │ 'B-029 buyer e-mail', 'fr08.buyer.b029.1796759050093@e
+  │ xample.com'
+  └
+  POST http://localhost:3000/api/register [200 OK, 317B, 4ms]
+  ✓  B-029 precondition: P1 and P2 read by FR-08 Setup
+  ✓  B-029 precondition: register buyer status 200
+  ✓  B-029 precondition: register buyer body.id exists
+
+↳ B-029 setup login buyer
+  ┌
+  │ 'X-Student-Id:', '23120046', '->', 'POST', 'http://loc
+  │ alhost:3000/api/login'
+  └
+  POST http://localhost:3000/api/login [200 OK, 672B, 2ms]
+  ✓  B-029 precondition: login buyer status 200
+  ✓  B-029 precondition: login buyer body.token exists
+
+↳ B-029 setup cart 2 x P1
+  ┌
+  │ 'X-Student-Id:', '23120046', '->', 'POST', 'http://loc
+  │ alhost:3000/api/cart'
+  │ 'B-029 cart body', '{"id":1,"name":"iPhone 15 Pro Max"
+  │ ,"price":30000000,"quantity":2}'
+  └
+  POST http://localhost:3000/api/cart [200 OK, 294B, 3ms]
+  ✓  B-029 precondition: cart 2 x P1 status 2xx
+  ┌
+  │ 'B-029 bCartTotal =', 60000000
+  └
+
+↳ B-029 checkout with Bearer and an empty token
+  ┌
+  │ 'X-Student-Id:', '23120046', '->', 'POST', 'http://loc
+  │ alhost:3000/api/checkout'
+  └
+  POST http://localhost:3000/api/checkout [401 Unauthorized, 301B, 2ms]
+  ✓  B-029 status 401 (assumption)
+  ✓  B-029 no internal detail
+
+↳ B-029 read-back orders (buyer token)
+  ┌
+  │ 'X-Student-Id:', '23120046', '->', 'GET', 'http://loca
+  │ lhost:3000/api/orders/my-orders'
+  └
+  GET http://localhost:3000/api/orders/my-orders [200 OK, 267B, 2ms]
+  ✓  B-029 read-back (buyer token): GET /api/orders/my-orders → body length == 0
+
+↳ B-029 read-back cart (buyer token)
+  ┌
+  │ 'X-Student-Id:', '23120046', '->', 'GET', 'http://loca
+  │ lhost:3000/api/cart'
+  └
+  GET http://localhost:3000/api/cart [200 OK, 334B, 2ms]
+  ✓  B-029 read-back (buyer token): GET /api/cart → body length == 1
+
+↳ B-030 setup register buyer
+  ┌
+  │ 'X-Student-Id:', '23120046', '->', 'POST', 'http://loc
+  │ alhost:3000/api/register'
+  │ 'B-030 buyer e-mail', 'fr08.buyer.b030.1796759050232@e
+  │ xample.com'
+  └
+  POST http://localhost:3000/api/register [200 OK, 317B, 4ms]
+  ✓  B-030 precondition: P1 and P2 read by FR-08 Setup
+  ✓  B-030 precondition: register buyer status 200
+  ✓  B-030 precondition: register buyer body.id exists
+
+↳ B-030 setup login buyer
+  ┌
+  │ 'X-Student-Id:', '23120046', '->', 'POST', 'http://loc
+  │ alhost:3000/api/login'
+  └
+  POST http://localhost:3000/api/login [200 OK, 672B, 2ms]
+  ✓  B-030 precondition: login buyer status 200
+  ✓  B-030 precondition: login buyer body.token exists
+
+↳ B-030 setup cart 2 x P1
+  ┌
+  │ 'X-Student-Id:', '23120046', '->', 'POST', 'http://loc
+  │ alhost:3000/api/cart'
+  │ 'B-030 cart body', '{"id":1,"name":"iPhone 15 Pro Max"
+  │ ,"price":30000000,"quantity":2}'
+  └
+  POST http://localhost:3000/api/cart [200 OK, 294B, 2ms]
+  ✓  B-030 precondition: cart 2 x P1 status 2xx
+  ┌
+  │ 'B-030 bCartTotal =', 60000000
+  └
+
+↳ B-030 checkout with the token without Bearer
+  ┌
+  │ 'X-Student-Id:', '23120046', '->', 'POST', 'http://loc
+  │ alhost:3000/api/checkout'
+  └
+  POST http://localhost:3000/api/checkout [401 Unauthorized, 301B, 2ms]
+  ✓  B-030 status 401 (assumption)
+  ✓  B-030 no internal detail
+
+↳ B-030 read-back orders
+  ┌
+  │ 'X-Student-Id:', '23120046', '->', 'GET', 'http://loca
+  │ lhost:3000/api/orders/my-orders'
+  └
+  GET http://localhost:3000/api/orders/my-orders [200 OK, 267B, 2ms]
+  ✓  B-030 read-back: GET /api/orders/my-orders → body length == 0
+
+↳ B-030 read-back cart
+  ┌
+  │ 'X-Student-Id:', '23120046', '->', 'GET', 'http://loca
+  │ lhost:3000/api/cart'
+  └
+  GET http://localhost:3000/api/cart [200 OK, 334B, 2ms]
+  ✓  B-030 read-back: GET /api/cart → body length == 1
+
+↳ B-031 setup login admin
+  ┌
+  │ 'X-Student-Id:', '23120046', '->', 'POST', 'http://loc
+  │ alhost:3000/api/login'
+  └
+  POST http://localhost:3000/api/login [200 OK, 640B, 2ms]
+  ✓  B-031 precondition: P1 and P2 read by FR-08 Setup
+  ✓  B-031 precondition: login admin status 200
+  ✓  B-031 precondition: login admin body.token exists
+
+↳ B-031 setup admin orders before
+  ┌
+  │ 'X-Student-Id:', '23120046', '->', 'GET', 'http://loca
+  │ lhost:3000/api/orders/my-orders'
+  └
+  GET http://localhost:3000/api/orders/my-orders [200 OK, 267B, 3ms]
+  ✓  B-031 precondition: admin orders read status 2xx
+  ✓  B-031 precondition: admin orders read is a list
+  ┌
+  │ 'B-031 earlier admin order totals', '[]'
+  └
+
+↳ B-031 setup admin cart 2 x P1
+  ┌
+  │ 'X-Student-Id:', '23120046', '->', 'POST', 'http://loc
+  │ alhost:3000/api/cart'
+  │ 'B-031 cart body', '{"id":1,"name":"iPhone 15 Pro Max"
+  │ ,"price":30000000,"quantity":2}'
+  └
+  POST http://localhost:3000/api/cart [200 OK, 294B, 5ms]
+  ✓  B-031 precondition: cart 2 x P1 status 2xx
+
+↳ B-031 setup admin cart read
+  ┌
+  │ 'X-Student-Id:', '23120046', '->', 'GET', 'http://loca
+  │ lhost:3000/api/cart'
+  └
+  GET http://localhost:3000/api/cart [200 OK, 334B, 2ms]
+  ✓  B-031 precondition: admin cart read status 2xx
+  ✓  B-031 precondition: every admin cart row is P1 or P2
+  ┌
+  │ 'B-031 <cart total> =', 60000000, '| earlier totals', 
+  │ '[]', '| extra P1 added', 0, '| equal to an earlier to
+  │ tal', false
+  └
+
+Attempting to set next request to B-031 checkout with the admin token
+
+↳ B-031 checkout with the admin token
+  ┌
+  │ 'X-Student-Id:', '23120046', '->', 'POST', 'http://loc
+  │ alhost:3000/api/checkout'
+  └
+  POST http://localhost:3000/api/checkout [200 OK, 313B, 5ms]
+  ✓  B-031 precondition: <cart total> differs from every earlier admin order total
+  ✓  B-031 status 2xx
+
+↳ B-031 read-back orders
+  ┌
+  │ 'X-Student-Id:', '23120046', '->', 'GET', 'http://loca
+  │ lhost:3000/api/orders/my-orders'
+  └
+  GET http://localhost:3000/api/orders/my-orders [200 OK, 409B, 2ms]
+  ┌
+  │ 'B-031 read-back orders: <cart total> used =', 6000000
+  │ 0
+  └
+  ✓  B-031 read-back: GET /api/orders/my-orders → body length >= 1
+  ✓  B-031 read-back: GET /api/orders/my-orders → some body[*].total_amount == <cart total>
+  ✓  B-031 read-back: GET /api/orders/my-orders → some body[*].status == "pending"
+
+↳ B-031 read-back cart
+  ┌
+  │ 'X-Student-Id:', '23120046', '->', 'GET', 'http://loca
+  │ lhost:3000/api/cart'
+  └
+  GET http://localhost:3000/api/cart [200 OK, 334B, 2ms]
+ 20. B-031 read-back: GET /api/cart → body length == 0
+
+┌─────────────────────────┬─────────────────┬─────────────────┐
+│                         │        executed │          failed │
+├─────────────────────────┼─────────────────┼─────────────────┤
+│              iterations │               1 │               0 │
+├─────────────────────────┼─────────────────┼─────────────────┤
+│                requests │             118 │               0 │
+├─────────────────────────┼─────────────────┼─────────────────┤
+│            test-scripts │             118 │               0 │
+├─────────────────────────┼─────────────────┼─────────────────┤
+│      prerequest-scripts │             159 │               0 │
+├─────────────────────────┼─────────────────┼─────────────────┤
+│              assertions │             209 │              20 │
+├─────────────────────────┴─────────────────┴─────────────────┤
+│ total run duration: 2.9s                                    │
+├─────────────────────────────────────────────────────────────┤
+│ total data received: 14.2kB (approx)                        │
+├─────────────────────────────────────────────────────────────┤
+│ average response time: 3ms [min: 1ms, max: 34ms, s.d.: 3ms] │
+└─────────────────────────────────────────────────────────────┘
+
+   #  failure         detail                                                                                                                                        
+                                                                                                                                                                    
+ 01.  AssertionError  B-015 status 400 (assumption)                                                                                                                 
+                      expected response to have status code 400 but got 200                                                                                         
+                      at assertion:0 in test-script                                                                                                                 
+                      inside "Pool B – FR-08 Checkout / FR-08 Domain – cart, owner, default address / B-015 checkout with an empty cart"                            
+                                                                                                                                                                    
+ 02.  AssertionError  B-015 read-back: GET /api/orders/my-orders → body length == 0                                                                                 
+                      expected [ { id: 1, user_id: 3, …(4) } ] to have a length of +0 but got 1                                                                     
+                      at assertion:0 in test-script                                                                                                                 
+                      inside "Pool B – FR-08 Checkout / FR-08 Domain – cart, owner, default address / B-015 read-back orders"                                       
+                                                                                                                                                                    
+ 03.  AssertionError  B-016 read-back: GET /api/cart → body length == 0                                                                                             
+                      expected [ { id: 1, …(3) }, { id: 2, …(3) } ] to have a length of +0 but got 2                                                                
+                      at assertion:0 in test-script                                                                                                                 
+                      inside "Pool B – FR-08 Checkout / FR-08 Domain – cart, owner, default address / B-016 read-back cart"                                         
+                                                                                                                                                                    
+ 04.  AssertionError  B-017 read-back: GET /api/cart → body length == 0                                                                                             
+                      expected [ { id: 1, …(3) }, { id: 1, …(3) } ] to have a length of +0 but got 2                                                                
+                      at assertion:0 in test-script                                                                                                                 
+                      inside "Pool B – FR-08 Checkout / FR-08 Domain – cart, owner, default address / B-017 read-back cart"                                         
+                                                                                                                                                                    
+ 05.  AssertionError  B-018 read-back: GET /api/cart → body length == 0                                                                                             
+                      expected [ { id: 1, …(3) } ] to have a length of +0 but got 1                                                                                 
+                      at assertion:0 in test-script                                                                                                                 
+                      inside "Pool B – FR-08 Checkout / FR-08 Domain – cart, owner, default address / B-018 read-back cart"                                         
+                                                                                                                                                                    
+ 06.  AssertionError  B-019 read-back: GET /api/cart → body length == 0                                                                                             
+                      expected [ { id: 1, …(3) } ] to have a length of +0 but got 1                                                                                 
+                      at assertion:0 in test-script                                                                                                                 
+                      inside "Pool B – FR-08 Checkout / FR-08 Domain – cart, owner, default address / B-019 read-back cart"                                         
+                                                                                                                                                                    
+ 07.  AssertionError  B-020 status 400 (assumption)                                                                                                                 
+                      expected response to have status code 400 but got 200                                                                                         
+                      at assertion:0 in test-script                                                                                                                 
+                      inside "Pool B – FR-08 Checkout / FR-08 Domain – cart, owner, default address / B-020 checkout without shipping_address, profile address set" 
+                                                                                                                                                                    
+ 08.  AssertionError  B-020 read-back: GET /api/orders/my-orders → body length == 0                                                                                 
+                      expected [ { id: 6, user_id: 9, …(4) } ] to have a length of +0 but got 1                                                                     
+                      at assertion:0 in test-script                                                                                                                 
+                      inside "Pool B – FR-08 Checkout / FR-08 Domain – cart, owner, default address / B-020 read-back orders"                                       
+                                                                                                                                                                    
+ 09.  AssertionError  B-021 status 400 (assumption)                                                                                                                 
+                      expected response to have status code 400 but got 200                                                                                         
+                      at assertion:0 in test-script                                                                                                                 
+                      inside "Pool B – FR-08 Checkout / FR-08 State transitions / B-021 checkout again on the emptied cart"                                         
+                                                                                                                                                                    
+ 10.  AssertionError  B-021 read-back: GET /api/orders/my-orders → body length == 1                                                                                 
+                      expected [ { id: 8, user_id: 10, …(4) }, …(1) ] to have a length of 1 but got 2                                                               
+                      at assertion:0 in test-script                                                                                                                 
+                      inside "Pool B – FR-08 Checkout / FR-08 State transitions / B-021 read-back orders"                                                           
+                                                                                                                                                                    
+ 11.  AssertionError  B-021 read-back: GET /api/cart → body length == 0                                                                                             
+                      expected [ { id: 1, …(3) } ] to have a length of +0 but got 1                                                                                 
+                      at assertion:0 in test-script                                                                                                                 
+                      inside "Pool B – FR-08 Checkout / FR-08 State transitions / B-021 read-back cart"                                                             
+                                                                                                                                                                    
+ 12.  AssertionError  B-022 precondition: checkout without shipping_address refused (status 4xx)                                                                    
+                      expected 200 to be within 400..499                                                                                                            
+                      at assertion:0 in test-script                                                                                                                 
+                      inside "Pool B – FR-08 Checkout / FR-08 State transitions / B-022 setup checkout without shipping_address"                                    
+                                                                                                                                                                    
+ 13.  AssertionError  B-022 read-back: GET /api/orders/my-orders → body length == 1                                                                                 
+                      expected [ { id: 10, user_id: 11, …(4) }, …(1) ] to have a length of 1 but got 2                                                              
+                      at assertion:0 in test-script                                                                                                                 
+                      inside "Pool B – FR-08 Checkout / FR-08 State transitions / B-022 read-back orders"                                                           
+                                                                                                                                                                    
+ 14.  AssertionError  B-022 read-back: GET /api/cart → body length == 0                                                                                             
+                      expected [ { id: 1, …(3) } ] to have a length of +0 but got 1                                                                                 
+                      at assertion:0 in test-script                                                                                                                 
+                      inside "Pool B – FR-08 Checkout / FR-08 State transitions / B-022 read-back cart"                                                             
+                                                                                                                                                                    
+ 15.  AssertionError  B-023 read-back: GET /api/cart → body length == 0                                                                                             
+                      expected [ { id: 1, …(3) }, { id: 1, …(3) } ] to have a length of +0 but got 2                                                                
+                      at assertion:0 in test-script                                                                                                                 
+                      inside "Pool B – FR-08 Checkout / FR-08 State transitions / B-023 read-back cart"                                                             
+                                                                                                                                                                    
+ 16.  AssertionError  B-024 read-back: GET /api/cart → body length == 0                                                                                             
+                      expected [ { id: 1, …(3) } ] to have a length of +0 but got 1                                                                                 
+                      at assertion:0 in test-script                                                                                                                 
+                      inside "Pool B – FR-08 Checkout / FR-08 State transitions / B-024 read-back cart"                                                             
+                                                                                                                                                                    
+ 17.  AssertionError  B-026 status 401 (assumption)                                                                                                                 
+                      expected response to have status code 401 but got 403                                                                                         
+                      at assertion:0 in test-script                                                                                                                 
+                      inside "Pool B – FR-08 Checkout / FR-08 Security – auth matrix / B-026 checkout with a malformed token"                                       
+                                                                                                                                                                    
+ 18.  AssertionError  B-027 status 401 (assumption)                                                                                                                 
+                      expected response to have status code 401 but got 403                                                                                         
+                      at assertion:1 in test-script                                                                                                                 
+                      inside "Pool B – FR-08 Checkout / FR-08 Security – auth matrix / B-027 checkout with a forged token"                                          
+                                                                                                                                                                    
+ 19.  AssertionError  B-028 status 401 (assumption)                                                                                                                 
+                      expected response to have status code 401 but got 403                                                                                         
+                      at assertion:0 in test-script                                                                                                                 
+                      inside "Pool B – FR-08 Checkout / FR-08 Security – auth matrix / B-028 checkout with an expired token"                                        
+                                                                                                                                                                    
+ 20.  AssertionError  B-031 read-back: GET /api/cart → body length == 0                                                                                             
+                      expected [ { id: 1, …(3) } ] to have a length of +0 but got 1                                                                                 
+                      at assertion:0 in test-script                                                                                                                 
+                      inside "Pool B – FR-08 Checkout / FR-08 Security – auth matrix / B-031 read-back cart"                                                        
