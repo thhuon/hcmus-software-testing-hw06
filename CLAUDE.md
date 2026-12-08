@@ -127,6 +127,18 @@ Generic skills: no homework, course or student names, no slide pages. Values com
   - The case batches then run one after another, each reviewed by the orchestrator.
   - The student reviews again when all case sub-steps are done, or earlier on a `[BLOCKED]` item.
 
+## Parallel sessions: pools B and C (student 08/12/2026)
+
+Pools B and C run at the same time, one Claude Code session per pool, each orchestrating **its own pool only** (its `apis/pool-<x>/`, its `agent-runs/` numbered from 01, its commit scope). Pool A is done and is not edited by these sessions, except to fix a shared file both pools need (say so in the commit). Read `orchestration-rules.md` first; the flow, pause points and logging are the same as pool A.
+
+- **Backend: one at a time.** One port and one database, and a start re-seeds the data, so two sessions must never start, use or stop the backend at the same time. Every backend use (pre-run, dev run, official run, smoke check) goes through `scripts/with_backend.sh -- <command>`: it waits for an exclusive lock, refuses if something already answers on port 3000, starts a fresh backend, runs the command and stops only that backend. Never start the backend by hand in these sessions; never `pkill`. A run that does not need the backend (design, review, script checks) takes no lock. The student's official runs use the same script.
+- **Collection (`postman/HW06_EShop_API.postman_collection.json`), one shared JSON file.** Each pool owns one top-level folder (`Pool B – FR-08 Checkout`, `Pool C – FR-15 Product management`) and its own collection variables with a prefix (`b…` / `c…`; pool A uses `a…`). Change it only with one script that re-reads the file, replaces or adds **only the own folder and own variables**, writes it back (`indent=2`, `ensure_ascii=False`, final newline) and is followed by `git add <file> && git commit` **in the same command**. The collection-level scripts and the other pools' folders are not touched; a needed change there is asked of the student. Data files: `postman/data/fr08_*.json`, `fr15_*.json`.
+- **Shared Markdown files** (`AI-02_AI_Audit_Report.md`, `prompt_log.md`, `HW06_Report.md`, `README.md`, `PLAN.md`, `code-facts.md`, `spec/openapi_audit.md`, `bugs/BUG_REPORT.md`, `ci/CI_REPORT.md`): re-read right before an edit, edit only the own pool's rows or section, then `git add <paths> && git commit -m … && git push` in **one** command (another session's commit takes whatever is staged). Run `git status` first and never stage another session's files. If a push is rejected, `git pull --rebase` and push again; never force-push, never rebase a commit another session made on top.
+- **Numbers taken from a shared sequence** (AI-02 `Artifact #n`, `BUG-NN`): read the highest number from the file right before writing and take the next one; write the row first, then cite the number elsewhere.
+- **Prompt log:** each session logs its own transcript, found by its session id (not `ls -t`: the newest file may be the other session's), with `ai-session-logging`; entries take the next free number.
+- **Workbook:** built only from committed files, always with all three pools that have files: `--api "Pool A FR-03=apis/pool-a" --api "Pool B FR-08=apis/pool-b" --api "Pool C FR-15=apis/pool-c"` (leave out a pool whose folder has no case file yet), committed in the same command.
+- **Left for after both pools finish** (one session, when the other has stopped): the CI workflow and `knownDefectCases` of the CI environment, the merged test summary, the CI sample commits and `ci/CI_REPORT.md` §2–3, the self-assessment.
+
 ## Bug reports
 
 - Report `bugs/BUG_REPORT.md`; screenshots `bugs/screenshots/`.
