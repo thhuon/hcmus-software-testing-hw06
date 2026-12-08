@@ -4425,3 +4425,1048 @@ File body tạm trong scratchpad đã xóa.
 - **Used in:** Issues #1–#6 of `thhuon/hcmus-software-testing-hw06`, `bugs/BUG_REPORT.md`, `04_execution.md`
 
 ---
+
+## Prompt044 – Claude Code (claude-opus-5-5)
+
+- **Prompt sent:** 15:38 08/12/2026
+- **Output received:** 15:49 08/12/2026
+- **Task / step:** Orchestrator of pools B and C – OpenAPI audit of the pool B and pool C elements
+- **Purpose:** Start one orchestrator for pools B and C; run the optional contract audit of both pools side by side and stop for the labels
+- **Prompt (verbatim):**
+
+```text
+<pasted_content id="6285">
+Phiên này là orchestrator cho pool B và pool C, chạy song song. Bạn không tự làm các bước: mỗi bước con giao cho một sub-agent, bạn soạn brief, review output và dừng ở điểm dừng.
+- Pool B: FR-08 Checkout, POST /api/checkout (setup: POST /api/login, POST /api/cart).
+- Pool C: FR-15 Product management, POST /api/products, PUT /api/products/:id, DELETE /api/products/:id (read-back: GET /api/products/:id).
+
+Đọc CLAUDE.md (nhất là mục "Parallel sessions") và orchestration-rules.md, dùng skill api-test-design. Chạy hai pool theo đúng quy trình đã làm với pool A, mỗi pool một luồng:
+1. Audit các phần tử của pool đó trong spec/openapi_audit.md (bước tùy chọn; dừng để tôi duyệt nhãn).
+2. Bước sinh: mô hình input/output → lớp tương đương và biên (dừng để tôi review) → các lô case → trạng thái → bảo mật (pool C: vai trò admin, token thiếu hoặc giả, SEC-02/SEC-03) → schema + độ phủ.
+
+Cách điều phối:
+- Mỗi bước con hoặc mỗi lô là một sub-agent riêng. Chạy sub-agent của B và C cùng lúc, mỗi pool tối đa một sub-agent đang chạy.
+- Trước khi chạy, lưu brief nguyên văn vào apis/pool-<x>/agent-runs/<NN>_<step>_brief.md (mỗi pool đánh số từ 01). Sau khi xong, tạo run record bằng extract_subagent_run.py.
+- Review mọi output theo orchestration-rules.md §7: chạy lại phần tự kiểm, xem diff, mở lại các trích dẫn. Sau đó commit và push theo quy tắc của CLAUDE.md. Thêm hoặc cập nhật dòng AI-02 trong cùng lượt.
+- Đến điểm dừng của bất kỳ pool nào thì dừng và báo cho tôi các điểm cần quyết định của cả hai pool cùng lúc, ghi rõ [B] / [C]. Pool không ở điểm dừng có thể đi tiếp đến điểm dừng kế tiếp của nó trước khi báo.
+
+Mọi lần cần backend đều chạy qua scripts/with_backend.sh. Sub-agent không được sửa folder, biến hay file của pool A hoặc của pool còn lại.
+</pasted_content id="6285">
+```
+
+- **AI output (verbatim):**
+
+```text
+Mình bắt đầu bằng việc đọc CLAUDE.md, orchestration-rules.md và tìm skill api-test-design.
+Bash List workspace, find CLAUDE.md and the api-test-design skill
+Bash Read week06 CLAUDE.md and orchestration rules
+Bash List skills, apis folders, scripts, git status and log
+Read /home/hg/.claude/projects/-home-hg-source-software-testing/87a5de8a-ca6c-478c-b71d-78bfc51e9117/tool-results/b5sd0ccc5.txt
+Đã nắm CLAUDE.md và orchestration-rules. Giờ đọc skill api-test-design và các brief của pool A để làm theo đúng quy trình.
+Bash Read the api-test-design skill
+Bash Read shared rules, contract-audit template, OpenAPI audit file
+Read /home/hg/.claude/projects/-home-hg-source-software-testing/87a5de8a-ca6c-478c-b71d-78bfc51e9117/tool-results/b7zxoqjlt.txt
+Giờ xem các brief của pool A (bước model và class) và file skeleton của pool B/C để soạn brief tương đương.
+Bash Read pool A model and class briefs, pool B/C skeletons
+Bash Read extract_subagent_run.py usage, sample run record, backend script
+Pool A làm audit OpenAPI trước khi có orchestrator. Mình xem lại lịch sử commit của `spec/` để biết audit gồm những gì (chỉ dán nhãn, hay sửa cả yaml).
+Bash Show spec commit history and paths in the OpenAPI file
+Bash See how pool A committed briefs and run records
+Bash Show pool A model commit contents and AI-02 row diff
+Quy trình pool A mỗi bước: 1 commit gồm file kết quả + brief + run record, rồi 1 commit `[forms]` cho dòng AI-02. Mình xem phần yaml của pool B/C để soạn brief audit.
+Bash Check git state and read pool B/C parts of the OpenAPI file
+Bash Read support endpoints and components of the OpenAPI file
+Bash Create scratch and agent-runs folders, list SOURCES sections
+Write /home/hg/source/software-testing/week06/apis/pool-b/agent-runs/01_openapi-audit_brief.md
+Write /home/hg/source/software-testing/week06/apis/pool-c/agent-runs/01_openapi-audit_brief.md
+Brief đã lưu. Chạy hai sub-agent song song (mỗi pool một):
+Bash Extract the verbatim brief body for each pool
+Agent Pool B OpenAPI audit
+Agent Pool C OpenAPI audit
+Hai sub-agent đang chạy. Trong lúc chờ, mình mở sẵn [API] và [SRS] có số dòng để lát nữa kiểm lại trích dẫn.
+Bash Read the API specification with line numbers
+Bash Read SRS sections for accounts, FR-07–FR-15 and SEC
+Bash Read remaining SRS sections FR-01–FR-07, FR-17–FR-19
+Đã có sẵn nguồn để đối chiếu. Đang chờ hai sub-agent audit xong.
+Bash List AI-02 artifact numbers and sections
+Dòng AI-02 cuối hiện là Artifact #22. Đang chờ thông báo từ sub-agent.
+Pool B xong. Mình review ngay trong lúc pool C còn chạy: trước tiên tạo run record, sau đó kiểm quyền truy cập file của sub-agent.
+Bash Write pool B run record and list its tool calls
+Bash Check slide p.24 status table and cited YAML line numbers
+Bash Find how pool A recorded orchestrator review findings
+Bash Search pool A run records for the findings table
+Bash Fix row 2 wording in pool B draft and recount labels
+Số dòng khớp với phần tóm tắt (22 dòng: 11 VALID, 1 INVALID, 10 INCOMPLETE). Ghép §4 vào `spec/openapi_audit.md` và thêm bảng review vào run record:
+Bash Append pool B section to the audit file and the review table to the run record
+Commit pool B: file audit + brief + run record, push ngay trong cùng một lệnh. Theo CLAUDE.md, message không có trailer Co-Authored-By.
+Bash Commit and push the pool B OpenAPI audit
+Pool B đã commit (af05fd2). Pool C cũng vừa xong; mình tạo run record và kiểm quyền truy cập:
+Bash Write pool C run record, list tool calls, recount labels
+Bash Check slide p.17, SOURCES success status, cited YAML lines
+Bash Locate pool C rows 15–18, 23 and summary line
+Bash Align labels of pool C rows 16, 18, 23 and add error-body fix
+Bash Fix missing full stop and check the three joins
+Bash Add full stops before the appended sentences
+Ghép §5 vào file audit, thêm bảng review vào run record của pool C, rồi commit:
+Bash Append pool C section and review, commit and push
+Hai audit đã commit (af05fd2, 41fc3d7). Tiếp theo là dòng AI-02. Mình đọc lại cấu trúc bảng và số prompt gần nhất ngay trước khi sửa:
+Bash Read AI-02 table header, last rows, last prompt number
+Bash Read the full #22 row, the table header and rows after it
+Bash Get current time and sub-agent run times
+Bash Add AI-02 rows #23 and #24, commit and push
+Bash Read the rubric sections for the contract step
+Hai pool đều đã tới điểm dừng đầu tiên: **audit các phần tử OpenAPI, chờ bạn duyệt nhãn**. Nhãn chỉ là đề xuất, cột "Student" còn để trống. File `spec/eshop-openapi.yaml` chưa sửa: mọi cách sửa chỉ ghi "Proposed".
+
+## Kết quả
+
+| Pool | Phần | Phần tử | Nhãn đề xuất | Chỗ trống của đặc tả | Commit |
+| --- | --- | ---: | --- | ---: | --- |
+| [B] FR-08 | `spec/openapi_audit.md` §4 | 22 | 11 VALID · 1 INVALID · 10 INCOMPLETE | 12 | af05fd2 |
+| [C] FR-15 | `spec/openapi_audit.md` §5 | 26 | 12 VALID · 2 INVALID · 12 INCOMPLETE | 15 | 41fc3d7 |
+
+- Mỗi pool có brief và run record trong `apis/pool-<x>/agent-runs/01_openapi-audit_*`. Hai sub-agent chạy song song.
+- Dòng AI-02 là Artifact #23 (B) và #24 (C), commit bcc7349. Tất cả đã push.
+- Để hai sub-agent không ghi đè nhau, mỗi con ghi vào một file nháp riêng. Mình review từng bản rồi lần lượt ghép vào file audit chung.
+
+**Kết quả review (bảng đầy đủ ở cuối mỗi run record):**
+- Cả hai sub-agent chỉ mở file được phép, không đọc code, không ghi gì ngoài file nháp.
+- Số nhãn đếm lại khớp với dòng tóm tắt. Mọi trích dẫn dùng để đặt nhãn mình đã mở lại ([API], [SRS], slide tr. 17 và 24, số dòng yaml) và đều đúng.
+- Mình sửa hai chỗ trong bản nháp trước khi commit:
+  - **[B] dòng 2:** sub-agent viết item 4 của `x-spec-gap` là "sai", nhưng chính item đó đã trỏ tới [API] §4.4–4.5. Mình đổi thành "mơ hồ".
+  - **[C] dòng 16, 18, 23:** đổi VALID → INCOMPLETE. Cùng mẫu "mã lỗi giả định, không ghi rằng error body chưa được đặc tả" đã gán INCOMPLETE ở A dòng 5 và B dòng 7. Mục Contract của skill cũng ghi rõ error body thiếu phải là `x-spec-gap`. Vì vậy số nhãn của C đổi từ 15/2/9 thành 12/2/12.
+
+## Cần bạn quyết định
+
+**Chung cho [B] + [C]**
+
+1. **`200` giả định của các GET hỗ trợ** ([B] dòng 9 `GET /api/cart`; [C] dòng 25 `GET /api/products`, `/{id}`, `/api/categories`)
+   - Hai sub-agent sửa khác nhau cho cùng một mẫu: B bỏ schema body tự nghĩ ra, còn C giữ nó dưới `x-assumption`.
+   - Bạn cần quyết vì đây là lựa chọn thiết kế và phải áp dụng giống nhau cho mọi pool.
+   - Có ba cách: (a) đổi thành `2XX` + `x-spec-gap` và bỏ body; (b) đổi thành `2XX` và giữ body dưới `x-assumption`; (c) giữ `200`.
+   - **Đề xuất (a).** Quy tắc của dự án là không lấp chỗ trống về khung response, và slide tr. 24 chỉ là nguồn cho mã lỗi. Nhãn cho cả hai dòng: INCOMPLETE.
+2. **Xác nhận việc mình đổi nhãn [C] dòng 16, 18, 23 sang INCOMPLETE**
+   - Mục đích là để ba pool cùng một quy tắc.
+   - Nếu bạn muốn các mã lỗi giả định đã đánh dấu đều là VALID, thì A dòng 5 và B dòng 7 cũng phải đổi theo.
+3. **Khi nào sửa yaml**
+   - Yaml là file dùng chung. [C] dòng 12 còn sửa `info.description`, phần mà cả ba pool cùng dùng.
+   - Có hai cách: (a) sau khi bạn duyệt nhãn, cho sub-agent áp dụng từng pool một, mỗi pool một commit `[spec]`, và sửa `info.description` một lần; (b) không sửa, vì bước này tùy chọn và file chỉ để đọc cho dễ.
+   - **Đề xuất (a).**
+
+**[B] FR-08**
+
+4. **Trường dùng để đọc lại đơn hàng** (dòng 20, `GET /api/orders/my-orders`)
+   - [API] §4.4–4.5 không mô tả response.
+   - Có hai cách: (a) kiểm `total_amount` và `status` của đơn mới, gắn `[ASSUMPTION]`, dựa vào [SRS] FR-13 l. 183 (đơn có `total_amount`, `status`) và FR-11 l. 167; (b) coi cả response là chỗ trống của đặc tả.
+   - **Đề xuất (a).** Đây là cách duy nhất để kiểm được quy tắc chính của FR-08: backend phải tự tính lại tổng tiền và đơn mới ở trạng thái `pending`.
+5. **Duyệt 22 nhãn.** Chú ý dòng INVALID duy nhất: dòng 15 (`quantity minimum: 1` dẫn FR-06, mà FR-06 là quy tắc của ô nhập trên UI).
+
+**[C] FR-15**
+
+6. **Body của PUT** (dòng 9 INVALID, dòng 10)
+   - Có hai cách: (a) cho PUT một body riêng, không có danh sách trường bắt buộc; (b) giữ `ProductInput` và gắn `x-assumption` "sửa toàn phần".
+   - **Đề xuất (a).** Cách này giữ đúng chỗ trống "sửa toàn phần hay một phần" và cho phép viết case gửi cả body đầy đủ lẫn body thiếu trường.
+7. **`category_id` không có trong danh sách: 400 hay 404?** (dòng 15)
+   - **Đề xuất 400.** Sản phẩm trên path vẫn tồn tại, chỉ giá trị trong body sai (slide tr. 24).
+8. **Hai `[ASSUMPTION]`:**
+   - Dòng 4: "bắt buộc" hiểu là `name` không rỗng, suy theo FR-14 l. 189 và FR-16 l. 208 (nhận định của agent).
+   - Dòng 7: `description` và `imageUrl` là tùy chọn (FR-15 l. 195–197 chỉ liệt kê ba trường bắt buộc).
+9. **Duyệt 26 nhãn.** Hai dòng INVALID: dòng 9 (PUT bắt buộc ba trường) và dòng 20 (`Product` thừa hưởng ràng buộc đầu vào).
+
+## Tự kiểm và tự đánh giá
+- Bước này không sinh case nên không chạy `check_cases.py`.
+- Theo rubric của bước Contract:
+  - Mọi phần tử đều có dòng audit.
+  - Không chỗ trống nào bị lấp bằng code.
+  - Còn chờ bạn: cột commit của bản sửa (chờ quyết định 3) và lint Spectral (vẫn bị chặn như ở pool A).
+- **Gate: passed.** Các mục còn mở chỉ đang chờ quyết định của bạn.
+- **Đề xuất sửa skill:** không có. Lệch nhãn ở [C] là do định nghĩa VALID trong brief của mình viết lỏng, skill không sai. Mình sẽ thêm quy tắc về error body vào các brief audit sau.
+
+## Bước tiếp theo
+Sau khi bạn trả lời: sửa yaml nếu bạn chọn 3(a). Sau đó chạy song song bước sinh mô hình input/output cho B và C (brief `02_model`). Bước này lại dừng để bạn review mô hình.
+
+Prompt log của phiên này mình sẽ ghi vào cuối phiên, theo CLAUDE.md.
+```
+
+- **Used in:** `spec/openapi_audit.md` §4, §5; `apis/pool-b/agent-runs/01_*`, `apis/pool-c/agent-runs/01_*`; AI-02 Artifact #23, #24
+
+---
+
+## Prompt045 – Claude Code (claude-opus-5-5)
+
+- **Prompt sent:** 16:40 08/12/2026
+- **Output received:** 16:51 08/12/2026
+- **Task / step:** Pools B, C – OpenAPI fixes and the input and output model
+- **Purpose:** Apply the recommended audit decisions, fix the OpenAPI file per pool, write the model of both APIs
+- **Prompt (verbatim):**
+
+```text
+thực hiện tiếp tục theo các đề xuất của bạn
+```
+
+- **AI output (verbatim):**
+
+```text
+Mình hiểu là bạn chấp nhận tất cả đề xuất: 1(a), xác nhận việc đổi nhãn, 3(a), 4(a), 6(a), 7 = 400, giữ hai `[ASSUMPTION]`, và nhãn giữ như đề xuất. Mình sẽ ghi quyết định vào file audit, sau đó chạy hai việc song song.
+
+Yaml là file chung, nên hai sub-agent sửa yaml không được chạy cùng lúc. Mình xếp như sau:
+- Vòng 1: [B] sửa yaml, đồng thời [C] làm mô hình input/output.
+- Vòng 2: [B] làm mô hình, đồng thời [C] sửa yaml.
+
+Bước mô hình không đọc yaml nên thứ tự này không ảnh hưởng gì. Trước tiên mình xem template và cách pool A khởi tạo file sinh case:
+Bash Pool A generation file history and the generation template
+Bash Show how pool A set up its files from templates
+Bash Compare pool A set-up files with templates and pool B skeletons
+Template khớp với cách pool A đã dựng. Dựng file cho B và C từ template, chỉ điền phần đầu (tên API, endpoint, nguồn được dùng, mục tiêu):
+Bash Show template placeholders
+Bash Set up pool B and C generation, audit, extension files from templates
+Bash Commit and push the template set-up of pools B and C
+Bash List markers in the audit file with line numbers
+Bash Print the exact backticked marker spans
+Bash Show remaining marker text and fix cells to update
+Bây giờ ghi quyết định cho pool B:
+Bash Record the student's decisions on the pool B audit
+Bash Fix nested backticks, commit pool B decisions
+Giờ đến quyết định của pool C:
+Bash Record the student's decisions on the pool C audit, commit
+Quyết định đã ghi xong (B: 3934619, C: bb68dd8). Vòng 1 bắt đầu: [B] áp dụng bản sửa yaml, [C] làm mô hình input/output. Soạn brief cho [B]:
+Write /home/hg/source/software-testing/week06/apis/pool-b/agent-runs/02_openapi-fix_brief.md
+Brief cho mô hình của [C], soạn theo brief mô hình của pool A và thêm các quyết định bạn vừa chốt:
+Write /home/hg/source/software-testing/week06/apis/pool-c/agent-runs/02_model_brief.md
+Bash Check the verbatim brief bodies start correctly
+Agent Pool B apply OpenAPI fixes
+Agent Pool C input/output model
+Hai sub-agent của vòng 1 đang chạy. Trong lúc chờ, mình soạn trước hai brief của vòng 2: [B] mô hình và [C] sửa yaml.
+Write /home/hg/source/software-testing/week06/apis/pool-b/agent-runs/03_model_brief.md
+Write /home/hg/source/software-testing/week06/apis/pool-c/agent-runs/03_openapi-fix_brief.md
+Hai brief của vòng 2 đã lưu. Đang chờ vòng 1 xong.
+[B] sửa yaml xong. Mình tự chạy lại phần kiểm cấu trúc và xem diff, không dựa vào báo cáo của sub-agent:
+Bash Re-run structural check and show the YAML diff
+Bash Write the run record of the pool B fix and list its tool calls
+Bash Append review, commit and push the pool B YAML fixes
+Đã commit (9a9754c). Pool B không còn sub-agent nào đang chạy, nên mình khởi chạy luôn [B] mô hình input/output:
+Bash Extract the pool B model brief body
+Agent Pool B input/output model
+Trong lúc chờ, mình ghi hash `9a9754c` vào các ô Fix của §4.1:
+Bash Replace Proposed with the fix commit in pool B rows, commit
+Đã cập nhật 11 ô Fix (d3c425b), khớp với 11 dòng sub-agent đã áp dụng. Đang chờ [C] mô hình và [B] mô hình.
+[C] mô hình đã xong. Sub-agent không chép toàn văn §1.1 vào báo cáo như brief yêu cầu, chỉ trỏ tới file; mình ghi nhận đây là một phát hiện. Kiểm phạm vi diff, quyền truy cập và nội dung:
+Bash Write pool C model run record, check tool calls and diff scope
+Agent Pool C apply OpenAPI fixes
+Bash Read pool C §1.1 model text
+Bash Check how pool A updated the header marker counts
+Bash Fix the id citation and update the header marker counts
+Bash Append review, commit and push the pool C model
+Mô hình C đã commit (2e50b3e). File yaml đang thay đổi là do [C] sửa yaml đang chạy, mình không stage nó. Đang chờ [B] mô hình và [C] sửa yaml.
+[C] sửa yaml xong. Mình tự chạy lại phần kiểm và đọc diff:
+Bash Re-run structural check and read the pool C YAML diff
+Bash Write the run record of the pool C fix and list its tool calls
+Bash Commit the pool C YAML fixes and link them in the audit
+Đã ghi hash 14 bản sửa của pool C, khớp với 14 dòng sub-agent đã áp dụng (51a1a73, b3c2d1d). Sửa yaml của hai pool đã xong. Còn chờ [B] mô hình.
+[B] mô hình đã xong, lần này báo cáo chép toàn văn §1.1. Kiểm phạm vi, quyền truy cập và mở lại trích dẫn:
+Bash Write pool B model run record, check tool calls and diff scope
+Bash Update pool B header counts, append review, commit and push
+Bash Update AI-02 rows #23, #24 and add #25, #26, commit
+Hai pool đều đã tới điểm dừng tiếp theo: **bạn review mô hình input/output**.
+
+## Đã làm
+
+| Pool | Việc | Commit |
+| --- | --- | --- |
+| B, C | Ghi quyết định của bạn vào `spec/openapi_audit.md` (§4.4, §5.4, cột Student). Mình hiểu câu "theo đề xuất" là xác nhận luôn nhãn như đề xuất; nếu không phải vậy, bạn sửa ở cột Student | 3934619, bb68dd8 |
+| B, C | Dựng file sinh / audit / extension từ template của skill | 08fca9c, 4d1155d |
+| [B] | Sub-agent áp dụng 11 bản sửa vào yaml (thêm 2 endpoint đọc đơn hàng, `401` cho giỏ, `x-risk` cho địa chỉ…). Ô Fix đã ghi hash commit | 9a9754c, d3c425b |
+| [C] | Sub-agent áp dụng 14 bản sửa vào yaml (`ProductUpdateInput`, `2XX` cho các GET hỗ trợ, `x-risk` SEC-03…). Ô Fix đã ghi hash commit | 51a1a73, b3c2d1d |
+| [C] | Mô hình input/output §1.1: 18 input, 10 `[NEEDS_CONFIRMATION]`, 13 `[ASSUMPTION]` | 2e50b3e |
+| [B] | Mô hình input/output §1.1: 12 input, 12 `[NEEDS_CONFIRMATION]`, 6 `[ASSUMPTION]` | f229f64 |
+| | AI-02: cập nhật #23, #24; thêm #25 (C), #26 (B) | 298ea5f |
+
+Hai sub-agent sửa yaml được xếp chạy so le, mỗi lúc chỉ một con, để không đụng nhau trên file chung. Mỗi lượt luôn có một sub-agent của B và một của C chạy cùng lúc.
+
+**Review của mình** (bảng đầy đủ ở cuối mỗi run record):
+- Mọi sub-agent chỉ mở file được phép và chỉ sửa đúng phần được giao.
+- Phần kiểm cấu trúc yaml mình chạy lại và ra cùng kết quả với báo cáo. Các trích dẫn đặt quy tắc mình đã mở lại.
+- Các chỗ mình đã sửa trước khi commit:
+  - **[C] mô hình:** giả định "id là số nguyên" dẫn `id` của món trong giỏ ([API] l. 122), đúng chỗ trống pool B đã ghi nhận. Mình đổi sang `"id": 1` l. 21 và `"category_id": 1` l. 98.
+  - **[C] báo cáo:** không chép nguyên văn §1.1 và đếm marker lệch so với file. Số ở đầu file lấy theo file.
+  - **Cả hai:** điền số marker vào phần đầu file, giống cách làm ở pool A.
+
+## Cần bạn quyết định
+
+Mỗi dòng dưới đây có một đề xuất. Bạn chỉ cần trả lời "đồng ý hết", hoặc nêu số của những dòng muốn đổi.
+
+**[B] FR-08: 12 câu hỏi** (`apis/pool-b/01_generation.md` §1.1, Open questions)
+
+| # | Câu hỏi | Đề xuất |
+| ---: | --- | --- |
+| B1 | Client gửi `total_amount` khác tổng của giỏ | Vẫn nhận request, bỏ qua giá trị client gửi, lưu tổng do backend tính lại. FR-08 l. 107 nói "tự tính lại"; đọc lại `total_amount` sẽ thấy kết quả |
+| B2 | `total_amount` thiếu, 0, âm, hoặc không phải số | Không bắt buộc, giá trị nào cũng bị bỏ qua như B1 |
+| B3 | Thanh toán khi giỏ rỗng | Từ chối với `4xx`, không tạo đơn (nhận định của agent) |
+| B4 | Tính lại tổng theo giá nào | Giá trong catalogue của sản phẩm. Nếu dùng giá client gửi vào giỏ thì quy tắc FR-08 l. 107 vô tác dụng. Câu này mở ra case bảo mật "sửa giá trong giỏ" |
+| B5 | Kiểm tra dữ liệu món hàng của `POST /api/cart` | Thuộc FR-07; pool B chỉ dựng giỏ hợp lệ |
+| B6 | Mã giảm giá lúc checkout ([API] §4.3 không có trường cho nó) | Case checkout không dùng coupon; tổng lưu = tổng của giỏ |
+| B7 | `shipping_address`: bắt buộc? độ dài? có lấy địa chỉ mặc định khi thiếu? | Bắt buộc, không rỗng, không lấy địa chỉ mặc định (nhận định của agent) |
+| B8 | Mã thành công của checkout | Chỉ kiểm lớp `2xx`, kiểm kết quả bằng cách đọc lại |
+| B9 | Lấy id của đơn mới bằng cách nào; đọc lại những trường nào | Mỗi case dùng một user mới, nên `my-orders` chỉ có đúng đơn đó; chỉ kiểm `total_amount` và `status` |
+| B10 | Giỏ đã được xóa trông thế nào trong `GET /api/cart` | Kiểm "không còn món nào"; tên trường cụ thể chốt ở bước audit |
+| B11 | Lấy token hết hạn bằng cách nào | Vẫn viết case, gắn marker, chốt cách lấy ở bước audit (lúc đó được đọc code) |
+| B12 | Token admin có được đặt hàng không | Được, miễn là token hợp lệ |
+| B13–B18 | 6 `[ASSUMPTION]`: đơn mới ở trạng thái `pending`; tổng = Σ đơn giá × số lượng; giỏ và đơn thuộc user của token; checkout bị từ chối thì không tạo đơn và giỏ giữ nguyên; user thứ hai tạo bằng `POST /api/register`; mẫu token sai dạng / giả | Xác nhận |
+
+**[C] FR-15: 10 câu hỏi** (`apis/pool-c/01_generation.md` §1.1, Open questions)
+
+| # | Câu hỏi | Đề xuất |
+| ---: | --- | --- |
+| C1 | Mã thành công của POST / PUT / DELETE | Chỉ kiểm lớp `2xx` |
+| C2 | Response không được đặc tả; đọc lại kiểm gì | Kiểm các tên trường của body request ([API] l. 94–98), gắn `[ASSUMPTION]`. Cách này giống quyết định đọc lại đơn hàng của B |
+| C3 | Lấy id của sản phẩm vừa tạo | Tìm bằng `?search=<tên duy nhất>`, không phụ thuộc response của POST |
+| C4 | PUT / DELETE với id không tồn tại, đã xóa, hoặc không phải số | Từ chối với `4xx` |
+| C5 | PUT sửa toàn phần hay một phần (vẫn để mở theo quyết định trước) | Case PUT gửi đủ body; case cố ý thiếu trường thì gắn marker này |
+| C6 | Tên chỉ toàn khoảng trắng | Coi là rỗng, bị từ chối (suy theo FR-14) |
+| C7 | Giá có phần thập phân (0.5) | Chấp nhận, vì FR-15 không yêu cầu số nguyên |
+| C8 | Gửi `price` / `category_id` dạng chuỗi JSON | Từ chối, vì kiểu trong tài liệu là số |
+| C9 | Trường ngoài body (vd. `id`) | Bị bỏ qua, không được lưu (case mass assignment) |
+| C10 | Token hết hạn | Giống B11 |
+| C11–C23 | 13 `[ASSUMPTION]`: id là số nguyên dương; 255 tính theo ký tự; không có giới hạn trên của giá; `imageUrl` / `description` không có quy tắc; tên không cần duy nhất; header `Bearer`; GET không cần token; `test@eshop.com` không phải admin; DELETE không ảnh hưởng sản phẩm khác; request bị từ chối không đổi dữ liệu; mỗi case tự tạo sản phẩm cho mình; mẫu token sai dạng / giả (token giả = đổi `role` thành `admin`) | Xác nhận |
+
+**[C] Hai điểm nhỏ trong yaml**, phát sinh khi áp dụng quyết định 1:
+- **Schema `Product` và `Category` không còn được endpoint nào tham chiếu**, vì body giả định của các GET đã bị bỏ.
+  - Có hai cách: (a) giữ lại để làm bản dễ đọc của các trường trong [API]; (b) xóa đi.
+  - **Đề xuất (a).** Lint Spectral sẽ cảnh báo "unused component", mình ghi lý do vào audit.
+- **`ProductUpdateInput` chép nguyên `x-source` "required, …"** từ `ProductInput`, nằm ngay cạnh ghi chú "không có danh sách bắt buộc", dễ đọc nhầm.
+  - **Đề xuất:** sửa câu chữ thành "rule of the value; whether it must be sent is open" trong một commit `[spec]` riêng.
+
+## Tự kiểm
+- Bước mô hình không sinh case nên không chạy `check_cases.py`.
+- **Gate: passed.** Các marker còn mở chỉ đang chờ quyết định của bạn.
+- **Đề xuất sửa skill:** không có. Hai lỗi lần này (trích dẫn sai dòng, báo cáo đếm lệch) đều đã sửa được bằng bước review hiện có.
+
+## Bước tiếp theo
+Sau khi bạn trả lời:
+1. Ghi quyết định vào `apis/pool-<x>/02_audit.md` §2 của từng pool, giống pool A.
+2. Chạy song song bước sinh **bảng lớp tương đương và biên** cho B và C (brief `04_classes` của B, `04_classes` của C). Bước này lại dừng để bạn review bảng lớp.
+
+Prompt log sẽ ghi vào cuối phiên.
+```
+
+- **Used in:** `spec/openapi_audit.md` §4.4, §5.4; `spec/eshop-openapi.yaml`; `apis/pool-b/01_generation.md` §1.1, `apis/pool-c/01_generation.md` §1.1; AI-02 Artifact #23–#26
+
+---
+
+## Prompt046 – Claude Code (claude-opus-5-5)
+
+- **Prompt sent:** 23:49 08/12/2026
+- **Output received:** 23:57 08/12/2026
+- **Task / step:** Pools B, C – equivalence classes; list of the human-owned tasks
+- **Purpose:** Accept the model decisions, write the class tables, and ask which parts the brief requires the student to do by hand
+- **Prompt (verbatim):**
+
+```text
+thực hiện theo các đề xuất của bạn
+có phần nào bắt buộc tôi chạy tay theo yêu cầu đề bài ko?
+```
+
+- **AI output (verbatim):**
+
+```text
+Mình làm theo đề xuất. Để trả lời câu hỏi chạy tay, trước tiên mình tra lại đề bài xem phần nào đề yêu cầu chính sinh viên làm:
+Bash List the brief's section headings
+Bash Read brief sections 2 and 6 to 13
+Đề bài đã tra xong, câu trả lời ở cuối lượt này. Giờ ghi quyết định về mô hình vào `02_audit.md` §2 của từng pool. Xem lại cách pool A ghi:
+Bash Show how pool A recorded the model decisions
+Pool A ghi mỗi câu hỏi mở thành một dòng (kể cả `[ASSUMPTION]` được chấp nhận) và cập nhật phần đầu file trong cùng commit. Ghi cho [B]:
+Bash Record the student's decisions on the pool B model
+Bash Commit pool B decisions, record and commit pool C decisions
+Quyết định về mô hình đã ghi xong (B: 3608656, C: d29bde6). Ghi tiếp vào §5.4 hai quyết định về yaml (giữ schema không còn dùng, sửa câu chữ `ProductUpdateInput`):
+Bash Record the two YAML follow-up decisions in the pool C audit
+Giờ soạn hai brief bảng lớp theo brief bảng lớp của pool A, chạy song song:
+Write /home/hg/source/software-testing/week06/apis/pool-b/agent-runs/04_classes_brief.md
+Write /home/hg/source/software-testing/week06/apis/pool-c/agent-runs/04_classes_brief.md
+Agent Pool B class table
+Agent Pool C class table
+Hai sub-agent bảng lớp đang chạy. Trong lúc chờ, mình soạn brief sửa câu chữ yaml của [C], sẽ chạy ngay khi bảng lớp C xong:
+Write /home/hg/source/software-testing/week06/apis/pool-c/agent-runs/05_openapi-wording_brief.md
+Đọc nốt mục 14 của đề (quy định nộp bài) để trả lời câu hỏi chạy tay cho đủ:
+Bash Read brief sections 14 and 15
+Đã đủ dữ liệu để trả lời câu hỏi. Đang chờ hai sub-agent bảng lớp.
+[C] bảng lớp đã xong. Báo cáo ghi "không có git repo trong week06", điều này sai: week06 là repo. Mình tự kiểm diff:
+Bash Write pool C class run record, check tool calls, diff, columns
+Bash Update pool C header, append review, commit the class table
+Agent Pool C reword PUT body x-source
+[B] bảng lớp cũng đã xong. Kiểm phạm vi, quyền truy cập và số cột:
+Bash Write pool B class run record, check tool calls, diff, cells
+Bash Confirm the inserted rows sit inside section 1.2
+Bash Update pool B header, append review, commit the class table
+Bash Check the wording diff, parse, write the run record
+Bash Commit the wording fix and link it in the audit decisions
+Giờ cập nhật AI-02: thêm quyết định về mô hình vào #25/#26, thêm bản sửa câu chữ vào #24, và tạo #27 (lớp C), #28 (lớp B).
+Bash Update AI-02 rows #24–#26 and add #27, #28
+Cả hai pool đã tới điểm dừng tiếp theo: **bạn review bảng lớp tương đương và biên**.
+
+## Đã làm
+
+| Pool | Việc | Commit |
+| --- | --- | --- |
+| B, C | Ghi quyết định về mô hình vào `02_audit.md` §2 (B: Q1–Q18, C: Q1–Q23). Đầu file sinh giờ không còn marker mở nào của §1.1 | 3608656, d29bde6 |
+| [C] | Quyết định về yaml: giữ `Product` / `Category`; sub-agent sửa 3 câu `x-source` của `ProductUpdateInput` | a711e2f, 5c8a2d6, fb23771 |
+| [C] | Bảng lớp §1.2: 55 lớp, biên `name` 0/1 và 255/256 (thêm một lớp 255 ký tự có dấu), biên `price` 0/1 | 03ed2a8 |
+| [B] | Bảng lớp §1.2: 34 lớp. Không có biên vì không nguồn nào nêu giới hạn; `total_amount` ở mọi giá trị đều là lớp hợp lệ vì bị bỏ qua (Q1–Q2) | bc9b5e6 |
+| | AI-02: cập nhật #24–#26, thêm #27 (C), #28 (B) | ea2f2d7 |
+
+**Review của mình:**
+- Diff chỉ nằm trong §1.2. Mọi dòng của bảng đủ 5 cột. Sub-agent chỉ mở file được phép, và các trích dẫn mình mở lại đều khớp.
+- Báo cáo của [C] ghi sai "week06 không có git repo". Mình đã tự kiểm phạm vi bằng `git diff`.
+
+## Cần bạn quyết định
+
+**[B]** (§1.2, Open questions)
+
+| # | Câu hỏi | Đề xuất |
+| ---: | --- | --- |
+| B-1 | Thêm 2 lớp token vào bước bảo mật: `Bearer ` rỗng, và token thiếu chữ `Bearer` | Thêm, vì rẻ và có nguồn ([API] §4 l. 112) |
+| B-2 | Body có trường thừa (`"status": "delivered"`) | Bị bỏ qua; đơn mới vẫn ở trạng thái `pending` |
+| B-3 | `shipping_address` chỉ toàn khoảng trắng | Coi là rỗng và bị từ chối, giống C Q7 |
+| B-4, B-5 | 2 `[ASSUMPTION]`: lấy sản phẩm P1, P2 từ `GET /api/products` (nếu catalogue có dưới 2 sản phẩm thì admin tạo thêm); lớp có ký tự SQL viết ở bước bảo mật | Xác nhận |
+| B-6 | Lớp "địa chỉ mặc định đã đặt" cố ý đi kèm body thiếu địa chỉ, để kiểm quy tắc "không lấy địa chỉ mặc định" (Q7). Đây là ngoại lệ có chủ đích của nguyên tắc mỗi case chỉ có một lỗi | Giữ, và ghi rõ mục đích trong cột Target của case |
+
+**[C]** (§1.2, Open questions)
+
+| # | Câu hỏi | Đề xuất |
+| ---: | --- | --- |
+| C-1 | Giá trị hợp lệ sát biên 0: `1` hay `0.01` | `1` (đơn vị đồng). Lớp `0.5` đã phủ khoảng giữa 0 và 1 |
+| C-2 | `name` gửi dạng số | Từ chối, giống Q11 |
+| C-3 | `description` / `imageUrl` gửi `null` hoặc dạng số | `null` chấp nhận như "không có giá trị"; dạng số bị từ chối |
+| C-4 | Tên 1 ký tự không chứa được tiền tố duy nhất, nên tìm lại bằng `?search=` không ra | Đọc lại qua PUT lên một sản phẩm có tên duy nhất rồi `GET /api/products/:id`. Case POST với tên 1 ký tự chỉ kiểm status |
+| C-5 | `[ASSUMPTION]` không có sản phẩm nào mang id `999999999` | Xác nhận |
+
+Tự kiểm: bước này không sinh case nên không chạy `check_cases.py`. **Gate: passed.** Đề xuất sửa skill: không có.
+
+**Bước tiếp theo** sau khi bạn trả lời: ghi quyết định vào §2. Sau đó các lô domain case chạy liên tục, review từng lô, không dừng giữa chừng, tiếp đến trạng thái, bảo mật, schema và bảng độ phủ. Lần dừng kế tiếp là khi xong toàn bộ bước sinh case, hoặc sớm hơn nếu gặp `[BLOCKED]`.
+
+---
+
+## Phần bắt buộc bạn tự làm theo đề bài
+
+Ở giai đoạn thiết kế hiện tại, **chưa có gì cần bạn chạy tay**. Những phần đề bài yêu cầu phải là của chính bạn:
+
+**1. Ba thứ trợ giảng kiểm tra trực tiếp** ([ĐỀ] §11: "must not be AI-generated or fabricated"):
+
+| Việc | Khi nào |
+| --- | --- |
+| Ảnh chụp console có header `X-Student-Id` do pre-request script in ra. Theo quyết định 08/12 là ảnh terminal của lần chạy Newman chính thức, lưu vào `evidence/x-student-id/` | Bước thực thi |
+| Output Newman của **lần chạy chính thức**, hostname `localhost`. Đề chỉ yêu cầu output phải thật, nhưng dự án đã chốt bạn tự chạy lệnh `scripts/with_backend.sh -- skills/scripts/run_with_evidence.sh … --run-by human …`. Mình sẽ đưa đúng lệnh và gom bằng chứng | Bước thực thi, sau khi mình chạy thử |
+| Sơ đồ bộ sinh test: bạn tự thiết kế và vẽ, công cụ nào cũng được nhưng không để AI sinh ([ĐỀ] §7) | Cuối bài |
+
+**2. Nội dung bạn phải tự quyết hoặc tự viết** (không phải chạy tay):
+- Xác nhận nhãn audit (§6.2).
+- **Tối thiểu 5 case mỗi API kèm lý do "vì sao AI bỏ sót"** (§6.3). Mình chỉ gợi ý các lỗ hổng độ phủ.
+- Cột 5 của AI-02, bản viết lại AI Critique, điểm tự đánh giá.
+
+**3. Những việc cần tài khoản hoặc màn hình của bạn:**
+- Tính năng cloud của Postman (workspace, monitor, mock server) dùng tài khoản Postman của bạn (§6, "as many as you reasonably can").
+- Ảnh chụp 2 lần chạy CI trên GitHub (§6, §14).
+- Ảnh chụp trang Issues để nộp (§14). Mình soạn nội dung issue; bạn duyệt từng issue trước khi mình đăng.
+- Vấn đáp (§13), và video demo nếu làm (§7, tùy chọn).
+
+Đến bước nào cần bạn chạy tay, mình sẽ dừng và đưa lệnh cụ thể.
+```
+
+- **Used in:** `apis/pool-b/02_audit.md` §2, `apis/pool-c/02_audit.md` §2; `01_generation.md` §1.2 of both pools; `spec/eshop-openapi.yaml` (PUT body wording); AI-02 Artifact #24, #27, #28
+
+---
+
+## Prompt047 – Claude Code (claude-opus-5-5)
+
+- **Prompt sent:** 00:04 09/12/2026
+- **Output received:** 00:52 09/12/2026
+- **Task / step:** Pools B, C – case sub-steps (domain batches, states, security, schema, coverage)
+- **Purpose:** Report which human-owned items exist already; accept the class decisions and run all the case sub-steps of both pools
+- **Prompt (verbatim):**
+
+```text
+các việc nào đã có rồi?
+thực hiện các bước tiếp theo theo đề xuất của bạn
+```
+
+- **AI output (verbatim):**
+
+```text
+Mình kiểm tra trên repo những phần bạn tự làm đã có gì, rồi tiếp tục các bước.
+Bash List evidence, generator, CI, Postman and bug folders
+Bash Check generator, Postman features, CI report and issues status
+Bash Check Postman feature evidence and CI report sections 2–3
+Bash Check pool A audit status, extension count, AI-02 and critique status
+Bash Read pool A first batch brief and generation file outline
+Pool A có mục `## 0` do orchestrator viết: quy ước dùng chung cho mọi lô (mã status, Flag, Category, tài khoản). Mình đọc để soạn §0 tương ứng cho B và C:
+Bash Read pool A conventions section 0 and its commit
+Bash Inspect check_cases.py assertion and marker rules
+Bash Read the assertion grammar and per-case checks
+Đã nắm cách `check_cases.py` kiểm. Ghi quyết định về bảng lớp vào §2 của hai pool:
+Bash Record class-table decisions for pools B and C, commit
+Bash Write and commit section 0 conventions for pools B and C
+Thư mục scratchpad đã bị xóa (có thể do dọn dẹp qua đêm), nên lệnh trên không ghi được gì. Mình tạo lại thư mục rồi chạy lại:
+Bash Recreate the scratchpad pool folders
+Write /tmp/claude-1000/s/535116457231/scratchpad/pool-b/s0.md
+Write /tmp/claude-1000/s/535116457231/scratchpad/pool-c/s0.md
+Bash Insert and commit section 0 for pools B and C
+Write /home/hg/source/software-testing/week06/apis/pool-b/agent-runs/05_batch-1.3.a_brief.md
+Write /home/hg/source/software-testing/week06/apis/pool-c/agent-runs/06_batch-1.3.a_brief.md
+Agent Pool B batch 1.3.a
+Agent Pool C batch 1.3.a
+Hai lô đầu đang chạy. Trong lúc chờ, mình đọc brief các bước trạng thái, bảo mật và schema của pool A để soạn sẵn cho B và C:
+Bash Read the scope parts of pool A state and security briefs
+Bash Read the scope of pool A schema and coverage brief
+Đã có đủ mẫu cho các bước sau. Đang chờ lô 1.3.a của hai pool.
+[B] lô 1.3.a xong (B-001..B-013). Mình chạy lại phần tự kiểm và đọc các case:
+Bash Re-run check on B-001..B-013 and view the cases
+Bash Check the heading hunk and two sample cases' later columns
+Đúng với §0. Commit lô [B] 1.3.a:
+Bash Write run record, append review, commit pool B batch 1.3.a
+Đã commit (fc9b9d1). Soạn brief lô [B] 1.3.b và chạy:
+Bash Write the pool B batch 1.3.b brief from the 1.3.a brief
+Agent Pool B batch 1.3.b
+[C] lô 1.3.a xong (C-001..C-011, 1 vòng sửa). Mình chạy lại phần kiểm và xem assertion `body length == 2` của C-011:
+Bash Re-run check on C-001..C-011 and view three cases
+Bash Write run record, append review, commit pool C batch 1.3.a
+Bash Generate the pool C batch 1.3.b brief from the 1.3.a brief
+Bash Print the pool C batch 1.3.b brief body
+Agent Pool C batch 1.3.b
+Đang chạy: [B] lô 1.3.b và [C] lô 1.3.b.
+[B] lô 1.3.b xong (B-014..B-020). Chạy lại phần kiểm và kiểm phạm vi diff:
+Bash Re-run check on B-014..B-020 and view B-018, B-019
+Commit lô [B] 1.3.b:
+Bash Write run record, append review, commit pool B batch 1.3.b
+[C] lô 1.3.b xong (C-012..C-025). Mình chạy lại phần kiểm, commit, rồi khởi chạy cùng lúc [B] chuyển trạng thái và [C] lô 1.3.c:
+Bash Re-run check on C-012..C-025, view two cases, write run record
+Bash Commit pool C batch 1.3.b and generate the 1.3.c brief
+Brief chuyển trạng thái của [B], soạn theo brief bước trạng thái của pool A:
+Write /home/hg/source/software-testing/week06/apis/pool-b/agent-runs/07_states_brief.md
+Bash Show the What-to-write part of the C 1.3.c brief
+Agent Pool B state transitions
+Agent Pool C batch 1.3.c
+Đang chạy: [B] chuyển trạng thái (B-021…) và [C] lô 1.3.c (C-026…).
+[C] lô 1.3.c xong (C-026..C-035), phát sinh 1 `[NEEDS_CONFIRMATION]` ở C-035 để bạn quyết ở điểm dừng. PUT có nhiều lớp hơn mình tính, nên tách lại thành 1.3.d `name`, 1.3.e `price` + `category_id`, 1.3.f các trường còn lại + thiếu trường, 1.3.g path `id` / trạng thái. Kiểm lại, commit, rồi chạy 1.3.d:
+Bash Re-run check on C-026..C-035, view C-035, write run record
+Bash Commit pool C batch 1.3.c and generate the 1.3.d brief
+Agent Pool C batch 1.3.d
+[B] chuyển trạng thái xong (B-021..B-024, kèm bảng trạng thái). Kiểm lại rồi commit:
+Bash Re-run check on B-021..B-024, check scope, write run record
+Bash Append review and commit pool B state transitions
+Đã commit (62633f1). Tiếp theo là bước bảo mật của [B], bắt đầu từ B-025. Soạn brief theo mẫu bảo mật của pool A:
+Write /home/hg/source/software-testing/week06/apis/pool-b/agent-runs/08_security_brief.md
+Agent Pool B security cases
+Đang chạy: [B] bảo mật (B-025…) và [C] lô 1.3.d PUT `name` (C-036…).
+[C] lô 1.3.d xong (C-036..C-045). Kiểm lại, commit, rồi chạy 1.3.e (PUT `price` + `category_id`):
+Bash Re-run check on C-036..C-045, view two cases, write run record
+Bash Commit pool C batch 1.3.d and generate the 1.3.e brief
+Agent Pool C batch 1.3.e
+Đang chạy: [B] bảo mật và [C] lô 1.3.e (C-046…).
+[C] lô 1.3.e xong (C-046..C-057). Sub-agent chỉ ra một lỗ hổng độ phủ thật: PUT luôn gửi đúng `<category id>` mà sản phẩm setup đang có, nên không case nào kiểm việc **đổi danh mục**. Mình ghi lại để bạn xử lý ở bước audit hoặc thêm case. Commit, rồi chạy 1.3.f:
+Bash Review and commit pool C batch 1.3.e, generate the 1.3.f brief
+Agent Pool C batch 1.3.f
+Bash Re-run check on B-025..B-037, view B-032/B-033, write run record
+Bash Append review and commit pool B security cases
+Brief bước cuối của [B]: schema, lỗi và độ phủ, với lần kiểm cuối không dùng `--partial`:
+Write /home/hg/source/software-testing/week06/apis/pool-b/agent-runs/09_schema-coverage_brief.md
+Agent Pool B schema and coverage
+Đang chạy: [B] schema + độ phủ (B-038…) và [C] lô 1.3.f (C-058…).
+[C] lô 1.3.f xong (C-058..C-070). C-066 có thêm 1 marker mới, hợp lý: khi bỏ trường `name`, mọi giá trị còn lại đều trùng với sản phẩm setup, nên read-back không phân biệt được PUT có được áp dụng hay không. Kiểm lại, commit, rồi chạy lô cuối 1.3.g (path `id` và trạng thái sản phẩm của PUT/DELETE):
+Bash Review and commit pool C batch 1.3.f, generate the 1.3.g brief
+Agent Pool C batch 1.3.g
+Trong lúc chờ, mình soạn sẵn brief chuyển trạng thái cho [C] (vòng đời sản phẩm: tạo → sửa → xóa → thao tác trên id đã xóa):
+Bash Draft the pool C state-transition brief template from pool B's
+Bash Redraft the pool C state-transition brief template
+Bản mẫu brief trạng thái của C đã sẵn. Đang chờ [B] schema + độ phủ và [C] lô 1.3.g.
+[B] đã xong toàn bộ bước sinh case: **41 case (B-001..B-041)**, lần kiểm cuối không dùng `--partial` cho 0 lỗi. Mình chạy lại lần kiểm cuối, đếm marker để điền phần đầu file, rồi commit:
+Bash Re-run the final check of pool B and count case markers
+Bash Update pool B header, review and commit the final sub-step
+**[B] đã tới điểm dừng** (xong toàn bộ bước sinh case: 41 case, commit 0a967ae). Theo yêu cầu của bạn, [C] tiếp tục chạy tới điểm dừng của nó rồi mình mới báo chung. Đang chờ [C] lô 1.3.g.
+[C] lô 1.3.g xong (C-071..C-081). Lỗi ở vòng sửa 1 là **lỗi của mình**: brief và chính §0 đều viết `?search=<setup name>`, mà placeholder này có khoảng trắng làm hỏng dạng assertion. Pool A đã có tiền lệ cho trường hợp này: thêm ghi chú vào §0 kèm ngày. Mình làm tương tự, đồng thời sửa mẫu brief. Trước tiên kiểm lại và commit lô này:
+Bash Review and commit pool C batch 1.3.g
+Thêm ghi chú vào §0 của C, rồi chạy bước chuyển trạng thái của C (bắt đầu từ C-082):
+Bash Add the section 0 note, commit, and write the pool C states brief
+Bash Print the pool C states brief body
+Agent Pool C state transitions
+Trong lúc [C] chạy, mình chuẩn bị dòng AI-02 cho phần sinh case của [B]. Xem pool A ghi các lô case vào AI-02 theo cách nào:
+Bash List AI-02 artifact titles for pool A batches
+Pool A ghi mỗi bước sinh một dòng. Mình thêm 4 dòng cho [B] (bước 3/6 đến 6/6) và ghi quyết định về bảng lớp vào #27/#28:
+Bash Add AI-02 rows #29–#32 for pool B and record class decisions
+Bash Draft pool C security brief templates for parts 3.a and 3.b
+Mẫu brief bảo mật 3.a và 3.b của [C] đã sẵn. Đang chờ [C] chuyển trạng thái.
+[C] chuyển trạng thái xong (C-082..C-087), kèm 1 `[NEEDS_CONFIRMATION]` mới: id của sản phẩm đã xóa có được dùng lại không. Có một lệch quyền truy cập cần ghi lại: sub-agent đã grep log kiểm và mã nguồn `check_cases.py`, cả hai nằm ngoài danh sách brief. Đây không phải tài liệu kiểm thử hay code hệ thống nên không ảnh hưởng tính hộp đen, nhưng vẫn là lệch so với brief. Kiểm lại, commit, rồi chạy bảo mật 3.a:
+Bash Review and commit pool C states, write the security 3.a brief
+Để tránh lặp lại lệch vừa rồi, mình bổ sung vào brief câu "không mở các log kiểm cũ, không đọc mã nguồn script", rồi chạy:
+Bash Add the no-logs, no-script-source rule to the 3.a brief
+Agent Pool C security 3.a auth matrix
+Đang chạy: [C] bảo mật 3.a (ma trận xác thực, C-088…).
+[C] bảo mật 3.a xong (C-088..C-102, ma trận 3 endpoint × 5 lớp token). Sub-agent tự báo một lệnh của nó đã định tìm trong log cũ nhưng bị chặn quyền, không đọc được gì. Kiểm lại, commit, rồi chạy 3.b:
+Bash Review and commit pool C security 3.a, write the 3.b brief
+Bash Print the pool C security 3.b brief body
+Agent Pool C security 3.b other kinds
+Trong lúc chờ, mình soạn sẵn brief schema + độ phủ cho [C], dựa trên brief của B:
+Bash Draft the pool C schema and coverage brief template
+Mẫu đã sẵn. Đang chờ [C] bảo mật 3.b.
+[C] bảo mật 3.b xong (C-103..C-114). Sub-agent tự báo một lần thử đếm chuỗi trong log cũ và bị chặn. Có một điểm cần lưu ý: C-104 và C-106 có ký tự `;` nằm trong chuỗi JSON, trong khi định dạng Request data dùng `;` để ngăn các phần. Mình kiểm xem script dựng workbook có tách sai không:
+Bash Re-run check on C-103..C-114 and look for Request-data splitting on semicolons
+Bash Review and commit pool C security 3.b, write the schema brief
+Agent Pool C schema and coverage
+Đang chạy bước cuối của [C]: schema, lỗi và độ phủ (C-115…). Đây là sub-agent cuối cùng trước điểm dừng chung của hai pool.
+[C] đã xong toàn bộ bước sinh case: **124 case (C-001..C-124)**, lần kiểm cuối 0 lỗi. Chạy lại lần kiểm cuối, đếm marker, điền phần đầu file:
+Bash Re-run the final check of pool C and list open markers
+Bash Update pool C header, review and commit the final sub-step
+Cả hai pool đã ở điểm dừng. Theo CLAUDE.md, workbook phải dựng lại sau mỗi lần case thay đổi, từ các file đã commit, gồm cả ba pool:
+Bash Rebuild the test case workbook with pools A, B and C
+Bash Commit and push the rebuilt workbook
+Workbook đã dựng lại (62aedfb): A 75 / B 41 / C 124 case. Thêm các dòng AI-02 cho [C]:
+Bash Add AI-02 rows #33–#36 for pool C, commit and push
+Mọi thứ đã commit và push. Mình kiểm thêm hai mục cho câu hỏi "việc nào đã có rồi":
+Bash Count empty AI-02 student cells, check self-assessment and critique
+Cả hai pool đã tới điểm dừng: **xong toàn bộ bước sinh case, chờ bạn review**. [B] xong trước, [C] chạy tiếp tới điểm dừng của nó đúng như bạn dặn.
+
+## Những việc bạn phải tự làm: đã có gì
+
+| Việc | Trạng thái |
+| --- | --- |
+| Ảnh console `X-Student-Id` ([ĐỀ] §11) | **Có**: `evidence/x-student-id/newman-console-x-student-id.png` |
+| Output Newman lần chạy chính thức | **Pool A có** (`evidence/runs/20261208-1357_official-pool-a-*`, run by human). B, C chưa tới bước này |
+| Sơ đồ bộ sinh test ([ĐỀ] §7) | **Chưa**: `generator/DESIGN.md` còn toàn TBD, chưa có `diagram.png` |
+| Xác nhận nhãn audit | **Pool A đã xác nhận** (63 VALID / 6 INCOMPLETE). B, C chưa tới bước audit |
+| ≥ 5 case tự thêm + lý do AI bỏ sót | **Pool A có 6 case**. B, C chưa |
+| Cột 5 của AI-02 | Còn **26 ô** "[SV điền]" |
+| AI Critique, điểm tự đánh giá README | **Chưa**: critique mới có khung, bảng tự đánh giá còn trống |
+| Postman cloud (workspace, monitor, mock) | **Chưa** có bằng chứng (`postman/POSTMAN_FEATURES.md` và `evidence/postman/` đều trống) |
+| Ảnh 2 lần chạy CI | **Chưa**: `ci/screenshots/` trống, để sau khi xong B và C |
+| Ảnh trang Issues để nộp | **Chưa**. Đã có 6 ảnh bug gắn vào issue #1–#6 |
+
+## Kết quả lượt này
+
+| | [B] FR-08 | [C] FR-15 |
+| --- | --- | --- |
+| Quyết định về bảng lớp đã ghi | 17224d6 | 56e74fd |
+| §0 quy ước chung do điều phối viết | 09a3008 | 225a929, 6470185 |
+| Case domain | B-001..B-020 (2 lô) | C-001..C-081 (7 lô) |
+| Chuyển trạng thái | B-021..B-024 | C-082..C-087 |
+| Bảo mật | B-025..B-037 | C-088..C-114 (3.a ma trận xác thực, 3.b các loại còn lại) |
+| Lỗi + độ phủ | B-038..B-041 | C-115..C-124 |
+| **Tổng** | **41 case**, kiểm cuối 0 lỗi | **124 case**, kiểm cuối 0 lỗi |
+
+- Workbook đã dựng lại với 3 pool (62aedfb).
+- AI-02 thêm #29–#36.
+- Mỗi lô có brief, run record và bảng review. Mình chạy lại phần tự kiểm của từng lô, và kết quả luôn khớp với log.
+
+**Các điểm review cần biết:**
+- **Lỗi của mình:** §0 của C và brief viết `?search=<setup name>`, placeholder có khoảng trắng nên gây vòng sửa ở lô 1.3.a và 1.3.g. Mình đã thêm ghi chú có ngày vào §0 (như pool A từng làm) và sửa các brief sau.
+- **Truy cập ngoài brief:** 1 sub-agent đã grep log kiểm và mã `check_cases.py`. 3 sub-agent khác thử đọc log cũ nhưng bị hệ thống quyền chặn. Không ai mở code hệ thống, `spec/` hay pool khác, nên tính hộp đen vẫn giữ. Từ đó mình thêm quy tắc cấm vào brief.
+
+## Cần bạn quyết định
+
+Phần sinh case đã khóa, nên câu trả lời sẽ ghi vào `02_audit.md` §2 và áp dụng ở bước audit. Trả lời "đồng ý hết" hoặc nêu số dòng muốn đổi.
+
+| # | Pool | Câu hỏi (case) | Đề xuất |
+| ---: | --- | --- | --- |
+| 1 | B, C | Lấy token hết hạn thế nào (B-028; C-091, C-096, C-101) | Để tới bước audit, khi được đọc code, như đã quyết ở Q11/Q16 |
+| 2 | B, C | API có được từ chối HTML/script trong `shipping_address` (B-037) hoặc trong `name`/`description` (C-107, C-108) | Chấp nhận và lưu nguyên văn, `2xx`; việc escape là quy tắc của UI (SEC-04) |
+| 3 | B, C | Body JSON gửi kèm `Content-Type: text/plain` hoặc không có header này (B-041; C-119, C-124) | Từ chối với `4xx` |
+| 4 | C | Đọc lại để kiểm trường `id` thừa không được lưu (C-035, C-065), dù trường `id` không có trong Q2 | Giữ dòng kiểm này |
+| 5 | C | C-066 bỏ trường `name`, nên mọi giá trị gửi đi trùng với sản phẩm setup | Sửa ở bước audit: gửi `description` khác (`… desc2 …`) |
+| 6 | C | Id của sản phẩm đã xóa có được cấp lại cho sản phẩm mới không (C-086, C-087) | Không bao giờ dùng lại, trả `404` |
+| 7 | C | PUT với body không phải object JSON: mảng, chuỗi, rỗng (C-121..C-123) | Từ chối với `400` |
+
+Ngoài ra còn §1.1 Q6 (PUT sửa toàn phần hay một phần) mà bạn đã chủ động để mở, trên C-066..C-070.
+
+**Gợi ý độ phủ cho phần ≥ 5 case bạn tự thêm** (chỉ là gợi ý, case là của bạn):
+- [C] Chưa có case PUT nào **đổi danh mục**, vì §0 chỉ định nghĩa 1 id danh mục.
+- [B] Các trạng thái FR-10 sau `pending` không do API checkout thực hiện, nên không có case.
+
+**Chuyển sang bước tự động hóa:**
+- B-019 và B-033 có dòng read-back dùng token của user khác, mà dạng assertion không ghi được token.
+- C-104 và C-106 có dấu `;` nằm trong body JSON. Script không tách sai, nhưng request phải dựng body từ nguyên ô.
+
+## Đề xuất sửa skill (áp dụng khi bạn duyệt)
+
+| Lỗi đã xảy ra | Quy tắc đã để lọt | Sửa nhỏ nhất |
+| --- | --- | --- |
+| Placeholder có khoảng trắng trong path của read-back gây lỗi ở C 1.3.a và 1.3.g | `api-test-design` › Case format: không có quy tắc nào về placeholder | Thêm 1 câu: "A placeholder inside a read-back path has no space (`<name>`); say in Target what it stands for" |
+| B-019, B-033: read-back cần token của user khác nhưng không ghi được | Các dạng assertion của Case format không có chỗ cho token | Thêm dạng `read-back (<who> token): METHOD /path → …` vào skill và vào regex của `check_cases.py` |
+
+## Bước tiếp theo
+Audit pool B và C, chạy song song. Từ bước này sub-agent được đọc `code-facts.md` và code để hiểu precondition. Sub-agent sẽ đề xuất nhãn VALID / INVALID / INCOMPLETE kèm bản sửa, áp dụng các quyết định ở trên. Sau đó dừng để bạn xác nhận nhãn.
+
+Prompt log của phiên này mình sẽ ghi khi kết thúc phiên.
+```
+
+- **Used in:** `01_generation.md` §0–§5 of both pools (B-001..B-041, C-001..C-124); `test-cases/HW06_Test_Cases.xlsx`; AI-02 Artifact #27–#36
+
+---
+
+## Prompt048 – Claude Code (claude-opus-5-5)
+
+- **Prompt sent:** 00:58 09/12/2026
+- **Output received:** 01:22 09/12/2026
+- **Task / step:** Pools B, C – audit of the generated cases; two skill fixes
+- **Purpose:** Accept the decisions on the open case markers and the skill proposals, then propose audit labels for both pools
+- **Prompt (verbatim):**
+
+```text
+tiếp tục theo các đề xuất của bạn
+```
+
+- **AI output (verbatim):**
+
+```text
+Bash Look up JWT lifetime and secret in code facts and server code
+Bash Show code-facts.md structure and the token check code
+Bash Record JWT code facts and the case-marker decisions of pools B and C
+Giờ sửa skill. Trước tiên mình tìm những chỗ đang dùng dạng `read-back:` để sửa cho đồng bộ:
+Bash Find read-back form usages in skills and scripts
+Bash Read the read-back rows of both skills and the VI copy
+Sửa 1: quy tắc placeholder trong path của read-back (cập nhật cả bản đọc tiếng Việt, bản này chỉ nằm trên máy và không commit):
+Bash Add the placeholder rule to the skill and its VI copy, commit
+Sửa 2: dạng `read-back (<who> token): …`, cập nhật ở SKILL của hai skill và ở regex của `check_cases.py`, có chạy thử:
+Bash Add the read-back token form to skills and checker, test it
+Regex nhận đúng dạng mới, từ chối dạng sai, và cả ba pool vẫn 0 lỗi như trước. Cập nhật bản đọc tiếng Việt của skill automation rồi commit:
+Bash Find the read-back sentence in the automation VI copy
+Bash Update the automation VI copy and commit the read-back token form
+Hai lần sửa skill đã commit (a09f19c, 4e12183). Thêm dòng AI-02 cho lần sửa skill này:
+Bash Add the AI-02 skill-change row and commit
+Bash Write the audit brief generator and the first audit briefs of B and C
+Bash Fix the workbook command replacement in the audit brief generator
+Bash Generate the first audit briefs of B and C and print B's
+Bash Fix the date replacement and regenerate the audit briefs
+Bash Print the scope and binding part of the C audit brief
+Brief đã đúng. Lấy nguyên văn phần thân hai brief để khởi chạy:
+Bash Diff the two audit brief bodies
+Agent Pool B audit batch 1
+Agent Pool C audit batch 1
+Đang chạy: [B] audit lô 1 (B-001..B-020) và [C] audit lô 1 (C-001..C-025). Sau đó còn [B] 1 lô và [C] 4 lô, rồi dừng để bạn xác nhận nhãn.
+[C] audit lô 1 xong (24 VALID, 1 INCOMPLETE ở C-001: thiếu read-back cho `description` / `imageUrl`). Kiểm lại, commit, rồi chạy lô 2:
+Bash Re-check C audit batch 1, check diff scope, write run record
+Bash Spot-check three C audit rows
+Các lý do trích nguồn đúng. Commit, rồi chạy [C] audit lô 2 (C-026..C-050):
+Bash Commit C audit batch 1 and generate the batch 2 brief
+Agent Pool C audit batch 2
+Bash Locate cart, checkout, order handlers and table schemas
+Bash Read the cart, checkout and order handlers
+Bash Read the product and category GET handlers
+Bash Record read-back shapes in code facts and resolve Q9, Q10 in pool B
+Lệnh dừng ở `git pull` vì lô audit 1 của B chưa commit, nên chưa có gì bị ghi. Mình commit lô B trước (kèm review), rồi chạy lại phần ghi `code-facts` và §2:
+Bash Review and commit pool B audit batch 1
+Bash Record read-back shapes and resolve Q9, Q10 for pool B, commit
+Ghi xong (401e219, dbd092e). Chạy [B] audit lô 2 (B-021..B-041):
+Bash Generate the pool B audit batch 2 brief with the read-back shape points
+Agent Pool B audit batch 2
+Đang chạy: [B] audit lô 2 (B-021..B-041) và [C] audit lô 2 (C-026..C-050).
+[C] audit lô 2 xong (24 VALID, 1 INCOMPLETE ở C-035 theo quyết định 09/12). Kiểm lại, commit, rồi chạy lô 3 (C-051..C-075):
+Bash Review and commit C audit batch 2, generate batch 3 brief
+Agent Pool C audit batch 3
+Đang chạy: [B] audit lô 2 và [C] audit lô 3 (C-051..C-075).
+[C] audit lô 3 xong (18 VALID, 7 INCOMPLETE). Lý do INCOMPLETE hợp lý: C-065 và C-066 sửa theo quyết định 09/12; C-071..C-073 dùng path id sai dạng nhưng read-back không chứng minh được giá trị gửi đi không bị lưu vào đâu. Commit, rồi chạy lô 4:
+Bash Review and commit C audit batch 3, generate batch 4 brief
+Bash Final check of pool B with corrections, update audit counts
+Bash Review and commit pool B audit batch 2
+**[B] đã tới điểm dừng: audit xong, chờ bạn xác nhận nhãn.** [C] chạy tiếp lô 4 (C-076..C-100):
+Agent Pool C audit batch 4
+Trong lúc chờ, mình soạn sẵn brief lô 5 của C và thêm dòng AI-02 cho phần audit của B:
+Bash Generate C audit batch 5 brief, add AI-02 row for the pool B audit
+Đang chạy: [C] audit lô 4 (C-076..C-100). Brief lô 5 đã sẵn.
+[C] audit lô 4 xong (20 VALID, 5 INCOMPLETE). Có một điểm không nhất quán để bạn quyết: PUT với path id sai dạng (C-071..C-073) bị gắn INCOMPLETE vì read-back yếu, nhưng DELETE cùng loại (C-077..C-079) lại là VALID. Sub-agent lập luận rằng DELETE không gửi dữ liệu nào để tìm lại. Commit, rồi chạy lô cuối:
+Bash Review and commit C audit batch 4
+Agent Pool C audit batch 5
+Đang chạy lô audit cuối của [C] (C-101..C-124). Xong lô này cả hai pool sẽ cùng ở điểm dừng xác nhận nhãn.
+[C] audit lô cuối xong (16 VALID, 8 INCOMPLETE). Sub-agent tự báo một lệnh grep sang file audit của pool khác và đã bị chặn. Kiểm cả pool C sau khi áp mọi bản sửa, cập nhật bảng đếm, rồi commit:
+Bash Final check of pool C with corrections, update audit counts
+Bash Commit C audit batch 5, rebuild and commit the workbook
+Thêm dòng AI-02 cho phần audit của C:
+Bash Add AI-02 row #38 for the pool C audit and commit
+Cả hai pool đã tới điểm dừng: **audit xong, chờ bạn xác nhận nhãn**.
+
+## Kết quả
+
+| | [B] FR-08 | [C] FR-15 |
+| --- | --- | --- |
+| Quyết định về marker mở đã ghi | 961adc4 | 96f3693 |
+| Các lô audit | 2 lô (7ff10b6, 429e0cd) | 5 lô (241fd78 … 7da385f) |
+| **Nhãn đề xuất** | **29 VALID / 0 INVALID / 12 INCOMPLETE** | **104 VALID / 0 INVALID / 20 INCOMPLETE** |
+| Kiểm cả pool sau khi áp mọi bản sửa | 41 case, 0 lỗi | 124 case, 0 lỗi |
+
+Các commit khác trong lượt này:
+- 2 sửa đổi skill (a09f19c, 4e12183).
+- `code-facts.md`: JWT và dạng read-back (5f81985, 401e219).
+- Workbook dựng lại (b7aabf0): không còn case nào chưa audit.
+- AI-02: #S8, #37, #38.
+
+**Điều phối đọc code** (từ bước audit được phép; chỉ dùng cho precondition và dạng read-back, không dùng làm oracle):
+- JWT không có hạn và khóa ký nằm cứng trong code. Vì vậy token hết hạn phải tự ký với `exp` ở quá khứ.
+- Giỏ hàng, danh sách đơn và danh sách sản phẩm đều trả về mảng; trường id của đơn hàng là `id`.
+
+Khi đọc code, mình thấy nhiều chỗ nhiều khả năng sẽ fail khi chạy. Đây chưa phải kết quả và chưa phải bug, phải chạy thật mới kết luận:
+- endpoint ghi sản phẩm không kiểm token;
+- `GET /api/orders/:id` không kiểm token;
+- checkout lưu `total_amount` do client gửi;
+- giỏ hàng không bị xóa sau checkout;
+- token sai trả `403` thay vì `401`.
+
+**Lệch phạm vi:** 2 sub-agent mỗi con có 1 lệnh định chạm ra ngoài phạm vi (log cũ, file audit của pool khác) và đã bị hệ thống quyền chặn. Không có gì bị đọc.
+
+## Cần bạn quyết định
+
+Trả lời "đồng ý hết" hoặc nêu số dòng muốn đổi:
+
+| # | Pool | Điểm | Đề xuất |
+| ---: | --- | --- | --- |
+| 1 | B | Xác nhận 41 nhãn. INCOMPLETE: B-019, B-025..B-029, B-031..B-034, B-037, B-041 | Xác nhận |
+| 2 | B | Sub-agent tự áp dụng dạng `read-back (buyer token): …` cho B-025..B-029 (case gửi token thiếu hoặc sai, nên read-back phải dùng token của buyer) và `(other user's token)` cho B-034. §2 không có quyết định riêng cho các case này | Chấp nhận, đúng tinh thần của skill vừa sửa |
+| 3 | B | B-031 (token admin): read-back cũ không thể fail vì admin có thể đã có đơn từ trước. Bản sửa yêu cầu `<cart total>` khác mọi đơn cũ của admin | Chấp nhận |
+| 4 | C | Xác nhận 124 nhãn. INCOMPLETE: C-001, C-035, C-065, C-066, C-071..C-073, C-084, C-086, C-087, C-091, C-096, C-101, C-107, C-108, C-119, C-121..C-124 | Xác nhận |
+| 5 | C | C-071..C-073 (PUT, id sai dạng) là INCOMPLETE vì read-back yếu, nhưng C-077..C-079 (DELETE, id sai dạng) là VALID | Giữ như vậy: DELETE không gửi giá trị nào để tìm lại, nên kiểm sản phẩm setup vẫn còn là đủ |
+| 6 | B, C | Kết quả "không lộ `password` / `token`" (B-035, C-109..C-111) chỉ dựa trên [OWASP-API] API3 | Giữ, kèm `[ASSUMPTION]` |
+| 7 | B, C | **Bảng mã lỗi của §0** (400 / 401 / 403 / 404 theo [SLIDE] tr. 24, tr. 17), tương tự quyết định đã chốt ở pool A | Chấp nhận như đã viết. Case nào chỉ fail vì mã giả định sẽ được ghi là chỗ trống của đặc tả, không phải bug |
+| 8 | B, C | `no internal detail` chỉ dựa trên [OWASP-API] API8 (quy ước của §0, giống pool A) | Giữ |
+
+## Bước tiếp theo: mở rộng
+Phần này là của bạn ([ĐỀ] §6.3): **≥ 5 case mỗi pool, kèm lý do "vì sao AI bỏ sót"**. Như pool A (#13), mình sẽ cho 1 sub-agent mỗi pool liệt kê **gợi ý lỗ hổng độ phủ** vào `apis/pool-<x>/03_extension.md`. Những gợi ý đã biết:
+- [C] Chưa có case PUT nào đổi danh mục.
+- [C] Chưa có case xóa sản phẩm đang nằm trong giỏ hoặc trong đơn hàng.
+- [B] Các trạng thái FR-10 sau `pending` không có case, vì không do API checkout thực hiện.
+
+Sau đó bạn tự viết hoặc chọn case, mình định dạng và chạy kiểm.
+
+Prompt log của phiên này mình vẫn để ghi lúc kết thúc phiên.
+```
+
+- **Used in:** `apis/pool-b/02_audit.md`, `apis/pool-c/02_audit.md` §1, §2; `code-facts.md`; `skills/api-test-design/SKILL.md`, `check_cases.py`, `skills/api-test-automation/SKILL.md`; AI-02 Artifact #S8, #37, #38
+
+---
+
+## Prompt049 – Claude Code (claude-opus-5-5)
+
+- **Prompt sent:** 01:23 09/12/2026
+- **Output received:** 01:23 09/12/2026
+- **Task / step:** Pools B, C – Extend: which files to read for the added cases
+- **Purpose:** Ask which files to check before writing the five added cases, as cases were already given for pool A
+- **Prompt (verbatim):**
+
+```text
+file nào cần tôi check để đưa ra 5 casse? tôi đã đưa ra 5 case trước đó rồi mà
+```
+
+- **AI output (verbatim):**
+
+```text
+Mình kiểm xem các case tự thêm hiện nằm ở đâu, và B/C đã có case nào chưa:
+Bash Count extension cases per pool and show their history
+5 case bạn đưa trước đó (A-070..A-075, bạn viết 6 case) chỉ tính cho **pool A**. [ĐỀ] §6 yêu cầu pipeline cho **từng API** ("For each of your three selected APIs… Add at least five test cases of your own"), nên B và C mỗi pool cần ≥ 5 case riêng. Hiện `apis/pool-b/03_extension.md` và `apis/pool-c/03_extension.md` đều chưa có case nào.
+
+**Các file nên xem để chọn case cho mỗi pool:**
+
+| Xem gì | File | Để làm gì |
+| --- | --- | --- |
+| Chỗ còn trống trong độ phủ | `apis/pool-<x>/01_generation.md` §5.1 (checklist theo endpoint) và §5.2 (độ phủ mô hình) | Thấy dòng nào chỉ có N/A hoặc phủ mỏng |
+| Những gì đã chốt | `apis/pool-<x>/02_audit.md` §2 | Tránh viết case trái với quyết định đã có |
+| Những gì AI đã viết | `apis/pool-<x>/01_generation.md` §1.3–§4 (mỗi lô có bảng đối chiếu ngắn) | Tránh trùng case |
+| Yêu cầu gốc | B: [SRS] FR-07..FR-11, SEC-01..07; C: FR-12, FR-14, FR-15, SEC-01..07 | Tìm quy tắc AI bỏ sót, nhất là về bảo mật và chuyển trạng thái (§6.3 nhấn mạnh hai phần này) |
+
+**Gợi ý đã có** (từ review và audit):
+- [C] Chưa có case PUT nào **đổi danh mục**.
+- [C] Chưa có case **xóa sản phẩm đang nằm trong giỏ hoặc trong đơn hàng**.
+- [B] Các trạng thái FR-10 sau `pending` (hủy, xác nhận) không có case, vì không do API checkout thực hiện.
+
+Bạn không cần viết đúng định dạng 12 cột. Như ở pool A, bạn chỉ cần mô tả mỗi case bằng lời và ghi lý do "vì sao AI bỏ sót" (prompt quality, model limitation, hay characteristic of the API); mình sẽ chuyển sang định dạng case, chạy kiểm rồi đưa bạn duyệt.
+
+Nếu bạn muốn, mình có thể làm trước bước như pool A (a9ecb49): cho mỗi pool 1 sub-agent đọc §5 và liệt kê **gợi ý lỗ hổng độ phủ** vào `03_extension.md`. Khi đó bạn chỉ cần xem một chỗ là đủ.
+
+8 điểm quyết định về audit ở tin trước vẫn đang chờ bạn trả lời.
+```
+
+- **Used in:** Answer in chat only (no file changed)
+
+---
+
+## Prompt050 – Claude Code (claude-opus-5-5)
+
+- **Prompt sent:** 01:43 09/12/2026
+- **Output received:** 01:49 09/12/2026
+- **Task / step:** Pool B – Extend: the student's eight cases; submission note
+- **Purpose:** Keep orchestration-rules.md out of the zip; check the student's pool B cases for duplicates and complete the extension file
+- **Prompt (verbatim):**
+
+```text
+ghi chú là ko bỏ file orchestratiion-rules vào folder zip khi nộp bài
+bổ sung các TC cho pool B mà có thể AI còn thiếu, hãy check lại và đảm bảo các TC mà tôi đưa ra bên dưới ko bị trùng với các TC đã có và có thể chỉnh sửa câu từ, chi tiết cho rõ ràng hơn nếu cần thiết; sau đó hoàn chỉnh file extension 
+1. địa chỉ giao hàng có tiếng việt có dấu và định dạng địa chỉ thực tế (ví dụ "12/4A Lê Lợi, P. Bến Nghé, Q.1, TP.HCM"): kiểm tra đặt hàng thành công, lưu đúng tổng tiền và trạng thái pending, giỏ hàng được làm trống. Lý do AI bỏ sót: model limitation, AI chỉ dùng chuỗi mẫu ASCII đơn giản hoặc payload giả lập lỗi/injection.
+2. địa chỉ giao hàng có khoảng trắng dư ở đầu/cuối quanh địa chỉ hợp lệ (ví dụ " 123 Le Loi, TP.HCM "): kiểm tra hành vi xử lý của hệ thống và đảm bảo không có lỗi nội bộ. Lý do AI bỏ sót: prompt quality / thói quen người dùng, B-013 chỉ kiểm chuỗi toàn dấu cách mà quên trường hợp copy-paste dính khoảng trắng hai đầu.
+ 3. trường total_amount truyền kiểu boolean (true hoặc false) hoặc số rất lớn: kiểm tra hệ thống vẫn bỏ qua giá trị client gửi lên, tính lại tổng tiền từ giỏ hàng và tạo đơn hợp lệ. Lý do AI bỏ sót: model limitation, mới kiểm sai kiểu với chuỗi "abc" ở B-005.
+4. sau khi đã có 1 đơn hàng thành công và thêm lại sản phẩm vào giỏ, thực hiện một lần checkout không hợp lệ (ví dụ thiếu shipping_address): request bị từ chối, không tạo đơn mới, giỏ hàng hiện tại được giữ nguyên và đơn cũ vẫn giữ trạng thái pending. Lý do AI bỏ sót: đặc điểm luồng nghiệp vụ, các case chuỗi trạng thái hiện tại chưa ghép cặp trạng thái đã có đơn + có giỏ mới rồi gọi checkout lỗi.
+5. người mua gọi GET /api/orders/:id với id của chính đơn hàng mình vừa đặt thành công: kiểm tra truy cập được đơn của bản thân với thông tin khớp đơn vừa tạo. Lý do AI bỏ sót: prompt quality, mới kiểm xem đơn của người khác (B-032) mà chưa có case đối xứng cho đơn của chính mình.
+6. địa chỉ giao hàng chứa ký tự xuống dòng như "123 Le Loi\nTP.HCM": kiểm tra hành vi của hệ thống và đảm bảo không lộ lỗi nội bộ; nếu bị từ chối thì không tạo đơn và giữ nguyên giỏ hàng, nếu được chấp nhận thì tạo 1 đơn pending và làm trống giỏ hàng. Lý do AI bỏ sót: model limitation, AI chỉ thử chuỗi rỗng, toàn dấu cách, chuỗi SQLi/HTML mà quên ký tự điều khiển như xuống dòng trong địa chỉ thực tế.
+7. sau khi gọi checkout thất bại vì giỏ hàng rỗng, người dùng thêm sản phẩm vào giỏ rồi gọi checkout lại hợp lệ: kiểm tra đặt hàng thành công, tạo 1 đơn pending với tổng tiền tính từ giỏ hàng và làm trống giỏ hàng sau khi đặt. Lý do AI bỏ sót: đặc điểm luồng nghiệp vụ, B-015 chỉ kiểm giỏ rỗng bị từ chối mà chưa có chuỗi nối tiếp thêm hàng vào giỏ rồi đặt lại thành công.
+8. người mua đặt hàng thành công, sau đó kiểm tra danh sách đơn hàng của một người dùng khác: đảm bảo đơn hàng mới không xuất hiện ở danh sách đơn hàng của người dùng khác. Lý do AI bỏ sót: prompt quality, mới kiểm quyền đọc đơn qua id ở B-032 mà chưa kiểm chéo danh sách đơn hàng của người khác sau khi đặt hàng thành công
+```
+
+- **AI output (verbatim):**
+
+```text
+Mình làm hai việc:
+1. Ghi chú loại `orchestration-rules.md` khỏi file zip nộp bài.
+2. Đối chiếu 8 case của bạn với B-001..B-041, rồi giao sub-agent định dạng và chạy kiểm.
+
+Trước hết xem quy tắc nộp bài đang được ghi ở đâu:
+Bash Find where submission exclusions are written
+Bash Record the zip exclusion in CLAUDE.md and PLAN.md, commit
+Đã ghi vào `CLAUDE.md` và `PLAN.md` (8c9766d). Quy tắc này cũng thuộc nhóm "những gì không đưa vào zip" trong memory, nên mình cập nhật memory đó:
+Bash Read the submission-exclusion memory
+Edit /home/hg/.claude/projects/-home-hg-source-software-testing/memory/submission-excludes-vi-copies-and-materials.md
+Bash Update the memory index line
+Giờ đối chiếu 8 case với các case B đã có. Mình xem Target, Request data và Expected của những case có thể trùng, cùng cách pool A ghi case của bạn:
+Bash Show pool B cases that may overlap the student's cases
+Bash Show pool A extension format and how A-071 was decided
+Write /home/hg/source/software-testing/week06/apis/pool-b/agent-runs/12_extension_brief.md
+Bash Extract the brief body and confirm the checker reads extension cases
+Agent Pool B format student's extension cases
+Ghi chú về zip đã lưu (8c9766d, và memory). Sub-agent đang định dạng 9 case B-042..B-050 vào `apis/pool-b/03_extension.md`. Mình sẽ review và báo khi xong.
+9 case B-042..B-050 đã viết xong. Báo cáo có ghi "`1e20` (2^53 − 1)", đây là sai: 2^53 − 1 ≈ 9.007 × 10^15, còn `1e20` lớn hơn nhiều. Mình kiểm câu chữ trong file và chạy lại phần kiểm:
+Bash Re-check pool B final cases and inspect B-045 to B-047 wording
+Bash Commit pool B extension, rebuild and commit the workbook
+Bash Add AI-02 row #39 and commit
+Đã hoàn chỉnh file extension của pool B và ghi lại chú ý về file zip.
+
+## Ghi chú nộp bài
+`orchestration-rules.md` **không đưa vào zip**, file vẫn giữ trong repo. Đã ghi vào `CLAUDE.md` và checklist trước khi nộp trong `PLAN.md` (8c9766d), và cập nhật memory để các bài sau cũng áp dụng.
+
+## Kết quả đối chiếu trùng 8 case của bạn với B-001..B-041
+
+| Case của bạn | Kết quả | ID |
+| --- | --- | --- |
+| 1. Địa chỉ tiếng Việt có dấu, định dạng thật | Không trùng: B-001 chỉ dùng ASCII | B-042 |
+| 2. Khoảng trắng hai đầu địa chỉ | Không trùng: B-013 là địa chỉ chỉ toàn dấu cách | B-043 |
+| 3. `total_amount` boolean hoặc số rất lớn | **Tách 2 case** vì có 2 lớp: 3a `true` (kiểu mới so với `"abc"` của B-005); 3b `1e20`, vượt khoảng số nguyên an toàn. Nếu chỉ là "số lớn" thông thường thì cùng lớp với B-002 | B-044, B-045 |
+| 4. Đã có đơn + giỏ mới, rồi checkout lỗi | Không trùng: B-021, B-022, B-023 là các chuỗi khác | B-046 |
+| 5. `GET /api/orders/:id` đơn của chính mình | Không trùng: đối xứng với B-032 | B-047 |
+| 6. Xuống dòng trong địa chỉ | Không trùng | B-048 |
+| 7. Giỏ rỗng bị từ chối → thêm hàng → đặt lại | Không trùng: B-015 và B-022 khác chuỗi | B-049 |
+| 8. Danh sách đơn của người khác không chứa đơn mới | **Trùng một phần với B-033**: dòng read-back cuối của B-033 đã kiểm điều này, nhưng trong request có cài `user_id` giả. Giữ lại, ghi trong Target là trường hợp gốc không giả mạo | B-050 |
+
+**Câu chữ đã chỉnh:**
+- Target viết rõ bằng tiếng Anh, bắt đầu bằng "Student's case N:".
+- "Lưu đúng tổng tiền" được ghi thành "tổng tính lại từ giỏ".
+- Case 5 chỉ kiểm `total_amount` và `status`, theo quyết định Q9.
+- Cột "Why the AI missed it" dịch sát lý do của bạn và giữ nguyên phân loại bạn chọn: model limitation / prompt quality / characteristic of the API (cho "đặc điểm luồng nghiệp vụ").
+
+**Kiểm tra:** chạy kiểm cả pool B (case AI + bản sửa audit + case của bạn): **50 case, 0 lỗi**. Commit 925390b; workbook dựng lại (06fd010); AI-02 #39.
+
+## Cần bạn chốt
+Đây là 2 kết quả bạn để mở ("kiểm tra hành vi"); một case chỉ được có một kết quả mong đợi:
+
+| Case | Lựa chọn | Đề xuất |
+| --- | --- | --- |
+| B-043 khoảng trắng hai đầu địa chỉ | a) chấp nhận, `2xx`, tạo 1 đơn `pending` / b) từ chối, `4xx` | **a**: sau khi bỏ khoảng trắng, địa chỉ vẫn không rỗng (Q7 chỉ yêu cầu không rỗng) |
+| B-048 xuống dòng trong địa chỉ | a) chấp nhận, `2xx`, 1 đơn `pending`, giỏ trống / b) từ chối, `4xx`, không tạo đơn, giữ giỏ | **a**: không nguồn nào cấm ký tự xuống dòng |
+
+8 điểm quyết định về nhãn audit ở tin trước (B 29/0/12, C 104/0/20, bảng mã lỗi §0, …) vẫn đang chờ bạn. Pool C cũng cần ≥ 5 case của bạn. Bạn gửi theo cách giống lần này là được, mình sẽ đối chiếu trùng và định dạng.
+```
+
+- **Used in:** `CLAUDE.md`, `PLAN.md` (zip note); `apis/pool-b/03_extension.md` B-042..B-050; AI-02 Artifact #39
+
+---
+
+## Prompt051 – Claude Code (claude-opus-5-5)
+
+- **Prompt sent:** 01:51 09/12/2026
+- **Output received:** 01:57 09/12/2026
+- **Task / step:** Pool B decisions; pool C – Extend: the student's eight cases; what is left
+- **Purpose:** Decide B-043 and B-048, check the student's pool C cases for duplicates, and ask what is left of the homework
+- **Prompt (verbatim):**
+
+```text
+- phần chốt của mình cho 2 case của pool B là chọn đề xuất a cho cả hai TC
+- tiếp tục trong lúc đó mình sẽ bổ sung các TC mà AI có thể bỏ sót trong pool C, tương tự với pool B, nếu có TC nào bị trùng lặp với nhau/ với các TC đã có trước đó hoặc ko phủ hợp bạn có thể hỏi ý kiến của mình đề xuất xóa TC hoặc chỉnh sửa gì đó; sau đó thì bổ sung vào docs để hoàn chỉnh tài liệu cho từng pool
+1. Trường name chứa tiếng Việt có dấu tự nhiên kèm dấu ngoặc/đơn vị thực tế (ví dụ "Áo thun polo nam 240gsm (Bản giới hạn) ") trên POST /api/products: kiểm tra tạo sản phẩm thành công, đọc lại khớp name, price, category_id. Lý do AI bỏ sót: model limitation, ở C-010 AI chỉ tạo chuỗi đệm lặp ký tự 'ệ' thay vì tên sản phẩm tiếng Việt tự nhiên có dấu ngoặc và ký tự thực tế.
+2. Trường name có khoảng trắng dư ở đầu và cuối quanh chuỗi tên hợp lệ (ví dụ " Áo sơ mi trắng  ") trên POST /api/products: kiểm tra hành vi xử lý của hệ thống và đảm bảo không có lỗi nội bộ. Lý do AI bỏ sót: prompt quality / thói quen người dùng, C-006 chỉ kiểm chuỗi toàn dấu cách mà quên trường hợp tên hợp lệ bị dính khoảng trắng hai đầu.
+3. Trường price truyền kiểu boolean (true hoặc false) trên POST /api/products: yêu cầu bị từ chối, không lộ lỗi nội bộ và không lưu sản phẩm mới. Lý do AI bỏ sót: model limitation, ở C-018..C-020 AI mới kiểm price rỗng, "abc" và "100000" mà bỏ qua kiểu boolean.
+4. Trường category_id truyền kiểu boolean (true) trên PUT /api/products/:id: yêu cầu bị từ chối, không lộ lỗi nội bộ và sản phẩm setup giữ nguyên tên ban đầu. Lý do AI bỏ sót: model limitation, ở C-054..C-057 AI mới kiểm category_id ngoài danh sách, null, "" và chuỗi số mà thiếu kiểu boolean.
+5. Trường description hoặc imageUrl truyền kiểu boolean (true hoặc false) trên POST /api/products: yêu cầu bị từ chối, không lộ lỗi nội bộ và không lưu sản phẩm mới. Lý do AI bỏ sót: model limitation, C-029 và C-034 mới kiểm sai kiểu với số 12345 mà chưa kiểm kiểu boolean.
+6. Chuỗi có ký tự xuống dòng (\n hoặc \r\n) trong name hoặc description trên POST /api/products: đảm bảo không lộ lỗi nội bộ; nếu bị từ chối thì không tạo sản phẩm mới, nếu được chấp nhận thì tạo thành công và lưu đúng giá trị. Lý do AI bỏ sót: model limitation, AI chỉ thử chuỗi rỗng, toàn dấu cách, chuỗi SQLi/HTML mà quên ký tự xuống dòng trong dữ liệu nhập thực tế.
+7. Chuỗi thao tác thực tế của admin: tạo sản phẩm bằng POST, cập nhật lần 1 bằng PUT, cập nhật lần 2 bằng PUT, sau đó xóa bằng DELETE và kiểm tra đọc lại không còn sản phẩm đó. Lý do AI bỏ sót: đặc điểm luồng nghiệp vụ, các case hiện tại mới tách lẻ từng bước hoặc dừng ở create -> update -> update (C-082) hoặc update -> delete (C-084), chưa nối trọn chuỗi create -> update -> update -> delete.
+8. Sau khi DELETE /api/products/:id thành công, gọi GET /api/products/:id với id sản phẩm vừa xóa: kiểm tra sản phẩm đã xóa không còn tồn tại (bổ sung cho kiểm tra search ở C-076). Lý do AI bỏ sót: prompt quality, C-076 mới kiểm tra đọc lại qua GET /api/products?search= mà chưa kiểm thêm GET /api/products/:id của id vừa xóa.
+- mình nhận thấy TC cho các pool gần như đã được hoàn chỉnh và cũng đã được execute, còn việc nào để hoàn thành bài tập tuần này
+```
+
+- **AI output (verbatim):**
+
+```text
+Ghi nhận cả hai việc. Trước khi làm, mình xem lại `PLAN.md` để trả lời chính xác câu hỏi "còn việc gì".
+
+Cần nói rõ một điểm: **mới chỉ pool A đã chạy test**. Pool B và C mới xong thiết kế và audit; chưa có request Postman nào và chưa chạy lần nào.
+Bash List the PLAN.md checklist and sections
+Trước tiên ghi quyết định của bạn cho B-043 và B-048: thêm dòng §2, bỏ marker trong case và trích quyết định vào Source, giống cách pool A đã làm (20622f0):
+Bash Show the Source and Flag of B-043 and B-048
+Bash Apply the B-043 and B-048 decisions, re-check, commit
+Đã ghi quyết định cho B-043 và B-048 (4e839b4); pool B vẫn 50 case, 0 lỗi. Giờ đối chiếu 8 case của bạn cho pool C với các case có thể trùng:
+Bash Show pool C cases that may overlap the student's cases
+Bash Write the pool C extension brief from the pool B one
+Còn sót chữ "cart" (mang từ brief của B sang) ở quy tắc chung. Sửa lại rồi chạy:
+Bash Fix the leftover wording and print the brief parts
+Bash Print the middle part of the C extension brief
+Agent Pool C format student's cases 1-6
+Mình đã ghi lựa chọn a cho B-043 và B-048 (4e839b4); pool B giờ đủ 50 case, kiểm 0 lỗi. Sub-agent đang định dạng 8 case của pool C (C-125..C-132), khi xong mình sẽ review rồi mới commit.
+
+## Pool C: đối chiếu 8 case của bạn
+
+| Case | Kết quả | Xử lý |
+| --- | --- | --- |
+| 1. Tên tiếng Việt tự nhiên, có ngoặc và đơn vị | Không trùng (C-010 chỉ là chuỗi đệm `ệ`) | Đã bỏ khoảng trắng cuối trong tên ví dụ, vì khoảng trắng đó thuộc lớp của case 2 và làm case có hai lỗi một lúc → C-125 |
+| 2. Khoảng trắng hai đầu tên | Không trùng (C-006 là tên toàn dấu cách) | C-126. Kết quả còn mở, đề xuất **a: chấp nhận**, giống B-043 |
+| 3. `price` boolean | Không trùng | C-127 |
+| 4. `category_id` boolean trên PUT | Không trùng | C-128 |
+| 5. `description` hoặc `imageUrl` boolean | 2 lớp nên tách | C-129, C-130 |
+| 6. Xuống dòng trong `name` hoặc `description` | 2 lớp nên tách | C-131 (`\n`), C-132 (`\r\n`). Kết quả còn mở, đề xuất **a: chấp nhận**, giống B-048 |
+| **7. Chuỗi POST → PUT → PUT → DELETE → đọc lại** | **Trùng gần hết.** C-082 đã có tạo → sửa → sửa; C-084 có tạo → sửa → xóa → đọc lại. Mọi chuyển trạng thái trong chuỗi đều đã có case; phần thêm vào chỉ là chuỗi dài hơn | **Cần bạn chọn:** a) bỏ case này *(đề xuất)*; b) giữ, ghi là kịch bản đầu-cuối của admin |
+| **8. `GET /api/products/:id` sau khi xóa** | **Trùng request với C-076** (cùng lệnh DELETE). Skill quy định read-back kỳ vọng thất bại là một dòng kiểm của case gốc, không phải case riêng | **Cần bạn chọn:** a) không tính là case mới, mà thêm vào C-076 dòng kiểm `read-back: GET /api/products/:id → body.name absent` (sửa ở bước audit); b) giữ thành case riêng trên `GET /api/products/:id` với status `404` (giả định theo [SLIDE] tr. 24; đặc tả không có status cho id đã xóa) *(đề xuất, vì kiểm được cả status)* |
+
+Bạn cũng xác nhận giúp lựa chọn a cho C-126, C-131, C-132. Dù bỏ case 7, pool C vẫn có 8–9 case của bạn, vượt mức tối thiểu 5.
+
+## Việc còn lại của bài tuần này
+
+Các pool **chưa execute hết**: chỉ pool A đã chạy (74 case, 6 bug, đã đăng issue #1–#6). B và C mới xong thiết kế + audit + mở rộng, chưa có request Postman và chưa chạy lần nào.
+
+| # | Việc | Ai làm |
+| ---: | --- | --- |
+| 1 | Chốt các quyết định đang chờ: 8 điểm về nhãn audit B/C (tin trước), case 7 và 8 của C, lựa chọn a cho C-126/C-131/C-132 | **Bạn** |
+| 2 | Tự động hóa B, C: thiết kế collection (dữ liệu test, thứ tự folder), viết request theo từng folder, review | Agent; **bạn** duyệt dữ liệu test |
+| 3 | Chạy: agent chạy thử, rồi **lần chạy chính thức do bạn tự chạy** (`scripts/with_backend.sh …`) → `04_execution.md` | Agent + **bạn** |
+| 4 | Phân loại lỗi (bug thật hay chỗ trống của đặc tả), sau đó bug report và đăng issue kèm ảnh | Agent soạn; **bạn** xác nhận phân loại và duyệt từng issue |
+| 5 | CI: thêm B, C vào workflow; 2 commit mẫu (1 lần pass hết, 1 lần fail đúng 1 case); `ci/CI_REPORT.md` | Agent; **bạn** chụp ảnh |
+| 6 | Tính năng Postman: workspace, monitor, mock server trên tài khoản của bạn; điền `postman/POSTMAN_FEATURES.md` | **Bạn** chạy, agent ghi lại |
+| 7 | Bộ sinh test ([ĐỀ] §7): `generator/DESIGN.md` + pseudocode; **sơ đồ do bạn tự vẽ**; video demo nếu muốn | Agent viết chữ; **bạn** vẽ sơ đồ |
+| 8 | Tài liệu: `HW06_Report.md` phần B, C; test summary và bảng tự đánh giá trong README; AI Critique 200–300 chữ; AI-03, AI-05; cột 5 của AI-02 (còn ~28 ô); prompt log | Agent soạn nháp; **bạn** viết lại các phần của bạn |
+| 9 | Nộp: xuất PDF, `git_log.txt`, chuyển repo sang public, zip (bỏ bản tiếng Việt, tài liệu môn học, `orchestration-rules.md`) | Agent chuẩn bị; **bạn** nộp |
+
+Ngoài ra lint Spectral cho file OpenAPI vẫn bị chặn quyền, cần bạn tự chạy lệnh đã ghi trong `spec/openapi_audit.md`.
+Pool C đã định dạng xong 8 case (C-125..C-132). Có một lỗi do brief của mình: lý do của C-126 bị thêm cụm "khi copy-paste". Cụm này có trong lý do bạn viết cho case B, còn lý do của case C chỉ ghi "thói quen người dùng". Mình sửa lại cho đúng nguyên văn của bạn trước khi commit:
+Bash Show the C-126 why-missed text
+Bash Fix C-126 wording, review, commit, rebuild workbook
+Thêm dòng AI-02 cho phần case của pool C, đồng thời ghi quyết định B-043/B-048 vào #39:
+Bash Update AI-02 #39 and add #40, commit
+Đã định dạng xong 6 case đầu của pool C thành 8 case **C-125..C-132**, đã commit (99b09f3). Kiểm cả pool C: **132 case, 0 lỗi**. Workbook đã dựng lại (ec74353): A 75 / B 50 / C 132 case. AI-02 thêm #40.
+
+Mình đã sửa một lỗi của chính mình trước khi commit. Brief chép từ pool B nên ghi rằng lý do của case 2 có nhắc "copy-paste", trong khi bạn chỉ viết "thói quen người dùng". Sub-agent đã thêm cụm đó vào C-126; mình xóa đi để cột "Why the AI missed it" giữ đúng lời bạn.
+
+Câu chữ đã chỉnh so với bản gốc:
+- C-125: bỏ khoảng trắng cuối trong tên ví dụ, vì khoảng trắng đó thuộc lớp của case 2.
+- Case 5 và 6 tách đôi: C-129 / C-130 (`description` / `imageUrl` gửi `true`) và C-131 / C-132 (`\n` trong `name`, `\r\n` trong `description`).
+- C-127 chỉ gửi `true`; `false` thuộc cùng lớp.
+
+## Còn chờ bạn chốt (pool C)
+
+| # | Điểm | Đề xuất |
+| ---: | --- | --- |
+| 1 | C-126: tên hợp lệ có khoảng trắng hai đầu | a) chấp nhận, `2xx` (giống B-043) |
+| 2 | C-131, C-132: xuống dòng trong `name` / `description` | a) chấp nhận, lưu nguyên văn, `2xx` (giống B-048) |
+| 3 | Case 7 (POST → PUT → PUT → DELETE): mọi chuyển trạng thái đã có ở C-082 và C-084 | a) bỏ |
+| 4 | Case 8 (`GET /api/products/:id` sau khi xóa): cùng request DELETE với C-076 | b) giữ thành case riêng trên `GET /api/products/:id`, status `404` (giả định theo [SLIDE] tr. 24), vì kiểm được cả status |
+
+8 điểm về nhãn audit B/C ở tin trước cũng vẫn đang chờ. Sau khi bạn chốt hết, việc tiếp theo là **thiết kế tự động hóa cho B và C**. Bước này dừng một lần để bạn duyệt dữ liệu test và cách reset dữ liệu.
+```
+
+- **Used in:** `apis/pool-b/02_audit.md` §2, `apis/pool-b/03_extension.md`; `apis/pool-c/03_extension.md` C-125..C-132; AI-02 Artifact #39, #40
+
+---
