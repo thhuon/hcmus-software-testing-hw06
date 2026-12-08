@@ -8242,7 +8242,29 @@
           "// pre-request (collection level): the header every request must carry, and a console line that shows it",
           "pm.request.headers.upsert({ key: 'X-Student-Id', value: pm.variables.get('studentId') });",
           "console.log('X-Student-Id:', pm.request.headers.get('X-Student-Id'),",
-          "            '->', pm.request.method, pm.variables.replaceIn(pm.request.url.toString()));"
+          "            '->', pm.request.method, pm.variables.replaceIn(pm.request.url.toString()));",
+          "",
+          "// CI groups (ci/CI_REPORT.md §1): ciGroup = gate runs only the cases NOT in knownDefectCases, ciGroup = known-defects runs only the cases in it.",
+          "// ciGroup empty or not set (local and official runs): nothing is skipped. A skipped request runs neither its own scripts nor its tests.",
+          "{",
+          "    const ciGroup = pm.variables.get('ciGroup') || '';",
+          "    if (ciGroup) {",
+          "        if (ciGroup !== 'gate' && ciGroup !== 'known-defects') {",
+          "            throw new Error('Unknown ciGroup \"' + ciGroup + '\": use gate or known-defects');",
+          "        }",
+          "        const knownDefects = (pm.variables.get('knownDefectCases') || '').split(',').map(id => id.trim()).filter(Boolean);",
+          "        // case ID: request name prefix (A-001 …); shared requests of the data-driven folders: the data row's caseId",
+          "        const nameMatch = /^([A-Z]-\\d{3})\\b/.exec(pm.info.requestName);",
+          "        const caseId = nameMatch ? nameMatch[1] : pm.iterationData.get('caseId');",
+          "        if (caseId) {",
+          "            const listed = knownDefects.includes(caseId);",
+          "            if ((ciGroup === 'gate' && listed) || (ciGroup === 'known-defects' && !listed)) {",
+          "                console.log('skip', caseId, ciGroup);",
+          "                pm.execution.skipRequest();",
+          "            }",
+          "        }",
+          "    }",
+          "}"
         ]
       }
     }
