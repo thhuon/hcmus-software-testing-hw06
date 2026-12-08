@@ -115,7 +115,7 @@ The audit also holds my decisions on the gaps of the specification (§2): the st
 
 ## 9. Bugs
 
-All bugs: [bugs/BUG_REPORT.md](bugs/BUG_REPORT.md), filed on the Issues page of this repository: <https://github.com/thhuon/hcmus-software-testing-hw06/issues> (not filed yet). Each bug quotes the requirement it breaks and the evidence of the official run.
+All bugs: [bugs/BUG_REPORT.md](bugs/BUG_REPORT.md), filed on the Issues page of this repository: <https://github.com/thhuon/hcmus-software-testing-hw06/issues> (#1–#6 for pool A). Each bug quotes the requirement it breaks and the evidence of the official run.
 
 | API | Bugs | Of which the AI's cases found | Found only by my cases | Outside the cases |
 | --- | ---: | ---: | ---: | ---: |
