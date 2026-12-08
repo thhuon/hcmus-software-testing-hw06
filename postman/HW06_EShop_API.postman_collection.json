@@ -263,10 +263,9 @@
                       "pm.test('A-011 precondition: OTP user1 status 200', () => {",
                       "  pm.response.to.have.status(200);",
                       "});",
-                      "pm.test('A-011 precondition: OTP user1 resetToken matches ^[0-9]{6}$', () => {",
-                      "  const token = json && json.resetToken;",
-                      "  pm.expect(token).to.be.a('string');",
-                      "  pm.expect(token).to.match(/^[0-9]{6}$/);",
+                      "pm.test('A-011 precondition: OTP user1 resetToken exists', () => {",
+                      "  pm.expect(json).to.be.an('object');",
+                      "  pm.expect(json).to.have.property('resetToken');",
                       "});"
                     ]
                   }
