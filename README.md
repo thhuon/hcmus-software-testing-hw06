@@ -45,11 +45,20 @@ Chosen in the group allocation sheet (`HW06_Chon_feature_Nhom.xlsx`); no other m
 
 | No. | Criteria | Grade | Self-Assessed Grade |
 | ---: | --- | ---: | ---: |
-| 1 | API 1 — full pipeline (generate + audit + extend + execute + bugs) | 30 | |
-| 2 | API 2 — full pipeline (same criteria) | 30 | |
-| 3 | API 3 — full pipeline (same criteria) | 30 | |
-| 4 | Agent Skills (AI-driven test generator) | 10 | |
-| | **Total** | **100** | |
+| 1 | API 1 — full pipeline (generate + audit + extend + execute + bugs) | 30 | 30 (proposed) |
+| 2 | API 2 — full pipeline (same criteria) | 30 | 30 (proposed) |
+| 3 | API 3 — full pipeline (same criteria) | 30 | 29 (proposed) |
+| 4 | Agent Skills (AI-driven test generator) | 10 | 8 (proposed) |
+| | **Total** | **100** | **97 (proposed)** |
+
+<!-- Proposed by the agent on 09/12/2026 with the evidence below; the student decides each grade (CLAUDE.md › Orchestration). -->
+
+| No. | Evidence | Why not full (proposed) |
+| --- | --- | --- |
+| 1 | Pool A – FR-03: 69 AI cases (≥ 35) generated step by step, 69 audited (63 / 0 / 6), 6 added with "why the AI missed it", 74 executed by me with Newman (39 / 35), 6 bugs filed (#1–#6) | – (A-043 not automated, `[BLOCKED]` with its reason) |
+| 2 | Pool B – FR-08: 41 AI cases, 41 audited (29 / 0 / 12), 9 added, 50 executed (4 / 46), 5 bugs filed (#7–#11) plus evidence comments on #4 and #6 | – |
+| 3 | Pool C – FR-15: 124 AI cases, 124 audited (103 / 0 / 21), 9 added, 128 executed (39 / 89), 4 bugs filed (#12–#15) plus comments on #4 and #6 | C-066..C-070 not automated while the full-or-partial `PUT` question stays open (`[NEEDS_CONFIRMATION]`) |
+| 4 | Design and pseudocode ([generator/](generator/)), five Agent Skills ([skills/](skills/)), every sub-agent run logged | The self-drawn diagram must be added by the student; no demo video (optional) |
 
 ## 5. Contents of this submission
 
