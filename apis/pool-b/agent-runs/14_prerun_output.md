@@ -1,6 +1,6 @@
 # Sub-agent run – pool B, Automation: pre-run of the at-risk cases
 
-Brief: [14_prerun_brief.md](../../../14_prerun_brief.md). Model: claude-opus-5-5. Started 02:22 09/12/2026, finished 02:28 09/12/2026 (from the sub-agent transcript).
+Brief: [14_prerun_brief.md](14_prerun_brief.md). Model: claude-opus-5-5. Started 02:22 09/12/2026, finished 02:28 09/12/2026 (from the sub-agent transcript).
 Written by `extract_subagent_run.py`: the commands and the report are copied from the transcript, not retyped.
 
 ## Tool calls of the sub-agent
