@@ -1,0 +1,49 @@
+newman
+
+HW06 EShop API
+
+❏ Pool A – FR-03 Forgot password and reset / FR-03 No Content-Type
+↳ A-075 setup register user1
+  ┌
+  │ 'X-Student-Id:', '23120046', '->', 'POST', 'http://127
+  │ .0.0.1:3998/api/register'
+  └
+  POST http://127.0.0.1:3998/api/register [200 OK, 156B, 64ms]
+  ✓  A-075 precondition: register user1 status 200
+
+↳ A-075 forgot-password with no Content-Type header
+  ┌
+  │ 'X-Student-Id:', '23120046', '->', 'POST', 'http://127
+  │ .0.0.1:3998/api/forgot-password'
+  └
+  POST http://127.0.0.1:3998/api/forgot-password [200 OK, 156B, 7ms]
+  1. A-075 status 400 (assumption)
+  ✓  A-075 body.resetToken absent
+  ✓  A-075 no internal detail
+
+┌─────────────────────────┬──────────────────┬──────────────────┐
+│                         │         executed │           failed │
+├─────────────────────────┼──────────────────┼──────────────────┤
+│              iterations │                1 │                0 │
+├─────────────────────────┼──────────────────┼──────────────────┤
+│                requests │                2 │                0 │
+├─────────────────────────┼──────────────────┼──────────────────┤
+│            test-scripts │                2 │                0 │
+├─────────────────────────┼──────────────────┼──────────────────┤
+│      prerequest-scripts │                3 │                0 │
+├─────────────────────────┼──────────────────┼──────────────────┤
+│              assertions │                4 │                1 │
+├─────────────────────────┴──────────────────┴──────────────────┤
+│ total run duration: 221ms                                     │
+├───────────────────────────────────────────────────────────────┤
+│ total data received: 4B (approx)                              │
+├───────────────────────────────────────────────────────────────┤
+│ average response time: 35ms [min: 7ms, max: 64ms, s.d.: 28ms] │
+└───────────────────────────────────────────────────────────────┘
+
+  #  failure         detail                                                                                                                        
+                                                                                                                                                   
+ 1.  AssertionError  A-075 status 400 (assumption)                                                                                                 
+                     expected response to have status code 400 but got 200                                                                         
+                     at assertion:0 in test-script                                                                                                 
+                     inside "Pool A – FR-03 Forgot password and reset / FR-03 No Content-Type / A-075 forgot-password with no Content-Type header" 

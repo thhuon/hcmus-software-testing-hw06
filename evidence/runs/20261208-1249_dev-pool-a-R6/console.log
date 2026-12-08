@@ -1,0 +1,379 @@
+newman
+
+HW06 EShop API
+
+❏ Pool A – FR-03 Forgot password and reset / FR-03 Schema and errors
+↳ A-066 setup register user1
+  ┌
+  │ 'X-Student-Id:', '23120046', '->', 'POST', 'http://loc
+  │ alhost:3000/api/register'
+  └
+  POST http://localhost:3000/api/register [200 OK, 316B, 46ms]
+  ✓  A-066 precondition: register user1 status 200
+
+↳ A-066 forgot-password response schema
+  ┌
+  │ 'X-Student-Id:', '23120046', '->', 'POST', 'http://loc
+  │ alhost:3000/api/forgot-password'
+  └
+  POST http://localhost:3000/api/forgot-password [200 OK, 350B, 8ms]
+  ✓  A-066 status 200
+  1. A-066 schema: POST /api/forgot-password success response ([API] §1.3 l. 42)
+  ✓  A-066 body is object
+  ✓  A-066 header Content-Type == application/json (assumption)
+  ✓  A-066 body.message == "Mã đặt lại mật khẩu đã được tạo"
+  2. A-066 body.resetToken matches ^[0-9]{6}$
+
+↳ A-066 read-back
+  ┌
+  │ 'X-Student-Id:', '23120046', '->', 'POST', 'http://loc
+  │ alhost:3000/api/login'
+  └
+  POST http://localhost:3000/api/login [200 OK, 664B, 13ms]
+  ✓  A-066 read-back: POST /api/login → body.token exists
+
+↳ A-067 setup register user1
+  ┌
+  │ 'X-Student-Id:', '23120046', '->', 'POST', 'http://loc
+  │ alhost:3000/api/register'
+  └
+  POST http://localhost:3000/api/register [200 OK, 316B, 7ms]
+  ✓  A-067 precondition: register user1 status 200
+
+↳ A-067 forgot-password with unknown field note
+  ┌
+  │ 'X-Student-Id:', '23120046', '->', 'POST', 'http://loc
+  │ alhost:3000/api/forgot-password'
+  └
+  POST http://localhost:3000/api/forgot-password [200 OK, 350B, 8ms]
+  ✓  A-067 status 200
+  ✓  A-067 body.message == "Mã đặt lại mật khẩu đã được tạo"
+  3. A-067 body.resetToken matches ^[0-9]{6}$
+
+↳ A-067 read-back
+  ┌
+  │ 'X-Student-Id:', '23120046', '->', 'POST', 'http://loc
+  │ alhost:3000/api/login'
+  └
+  POST http://localhost:3000/api/login [200 OK, 664B, 5ms]
+  ✓  A-067 read-back: POST /api/login → body.token exists
+
+↳ A-068 setup register user1
+  ┌
+  │ 'X-Student-Id:', '23120046', '->', 'POST', 'http://loc
+  │ alhost:3000/api/register'
+  └
+  POST http://localhost:3000/api/register [200 OK, 316B, 5ms]
+  ✓  A-068 precondition: register user1 status 200
+
+↳ A-068 setup OTP user1
+  ┌
+  │ 'X-Student-Id:', '23120046', '->', 'POST', 'http://loc
+  │ alhost:3000/api/forgot-password'
+  └
+  POST http://localhost:3000/api/forgot-password [200 OK, 350B, 6ms]
+  ✓  A-068 precondition: OTP user1 status 200
+  ✓  A-068 precondition: OTP user1 resetToken exists
+
+↳ A-068 reset with unknown field note
+  ┌
+  │ 'X-Student-Id:', '23120046', '->', 'POST', 'http://loc
+  │ alhost:3000/api/reset-password'
+  └
+  POST http://localhost:3000/api/reset-password [200 OK, 308B, 9ms]
+  ✓  A-068 status 2xx
+
+↳ A-068 read-back
+  ┌
+  │ 'X-Student-Id:', '23120046', '->', 'POST', 'http://loc
+  │ alhost:3000/api/login'
+  └
+  POST http://localhost:3000/api/login [200 OK, 663B, 4ms]
+  ✓  A-068 read-back: POST /api/login → body.token exists
+
+❏ Pool A – FR-03 Forgot password and reset / FR-03 Added cases
+↳ A-070 setup register user1
+  ┌
+  │ 'X-Student-Id:', '23120046', '->', 'POST', 'http://loc
+  │ alhost:3000/api/register'
+  └
+  POST http://localhost:3000/api/register [200 OK, 316B, 6ms]
+  ✓  A-070 precondition: register user1 status 200
+
+↳ A-070 setup OTP user1
+  ┌
+  │ 'X-Student-Id:', '23120046', '->', 'POST', 'http://loc
+  │ alhost:3000/api/forgot-password'
+  └
+  POST http://localhost:3000/api/forgot-password [200 OK, 350B, 5ms]
+  ✓  A-070 precondition: OTP user1 status 200
+  ✓  A-070 precondition: OTP user1 resetToken exists
+
+↳ A-070 reset with newPassword equal to current password
+  ┌
+  │ 'X-Student-Id:', '23120046', '->', 'POST', 'http://loc
+  │ alhost:3000/api/reset-password'
+  └
+  POST http://localhost:3000/api/reset-password [200 OK, 308B, 4ms]
+  ✓  A-070 status 2xx
+
+↳ A-070 read-back
+  ┌
+  │ 'X-Student-Id:', '23120046', '->', 'POST', 'http://loc
+  │ alhost:3000/api/login'
+  └
+  POST http://localhost:3000/api/login [200 OK, 662B, 4ms]
+  ✓  A-070 read-back: POST /api/login → body.token exists
+
+↳ A-071 setup register user1
+  ┌
+  │ 'X-Student-Id:', '23120046', '->', 'POST', 'http://loc
+  │ alhost:3000/api/register'
+  └
+  POST http://localhost:3000/api/register [200 OK, 316B, 4ms]
+  ✓  A-071 precondition: register user1 status 200
+
+↳ A-071 forgot-password with spaces around email
+  ┌
+  │ 'X-Student-Id:', '23120046', '->', 'POST', 'http://loc
+  │ alhost:3000/api/forgot-password'
+  └
+  POST http://localhost:3000/api/forgot-password [404 Not Found, 300B, 4ms]
+  4. A-071 status 400 (assumption)
+  ✓  A-071 body.resetToken absent
+  5. A-071 body.message exists
+  ✓  A-071 no internal detail
+
+↳ A-072 setup register user1
+  ┌
+  │ 'X-Student-Id:', '23120046', '->', 'POST', 'http://loc
+  │ alhost:3000/api/register'
+  └
+  POST http://localhost:3000/api/register [200 OK, 316B, 5ms]
+  ✓  A-072 precondition: register user1 status 200
+
+↳ A-072 setup OTP user1
+  ┌
+  │ 'X-Student-Id:', '23120046', '->', 'POST', 'http://loc
+  │ alhost:3000/api/forgot-password'
+  └
+  POST http://localhost:3000/api/forgot-password [200 OK, 350B, 5ms]
+  ✓  A-072 precondition: OTP user1 status 200
+  ✓  A-072 precondition: OTP user1 resetToken exists
+
+↳ A-072 reset with spaces around resetToken
+  ┌
+  │ 'X-Student-Id:', '23120046', '->', 'POST', 'http://loc
+  │ alhost:3000/api/reset-password'
+  └
+  POST http://localhost:3000/api/reset-password [400 Bad Request, 310B, 3ms]
+  ✓  A-072 status 400 (assumption)
+  6. A-072 body.message exists
+  ✓  A-072 no internal detail
+
+↳ A-072 read-back
+  ┌
+  │ 'X-Student-Id:', '23120046', '->', 'POST', 'http://loc
+  │ alhost:3000/api/login'
+  └
+  POST http://localhost:3000/api/login [200 OK, 664B, 4ms]
+  ✓  A-072 read-back: POST /api/login → body.token exists
+
+↳ A-074 setup register user1
+  ┌
+  │ 'X-Student-Id:', '23120046', '->', 'POST', 'http://loc
+  │ alhost:3000/api/register'
+  └
+  POST http://localhost:3000/api/register [200 OK, 316B, 5ms]
+  ✓  A-074 precondition: register user1 status 200
+
+↳ A-074 setup OTP user1
+  ┌
+  │ 'X-Student-Id:', '23120046', '->', 'POST', 'http://loc
+  │ alhost:3000/api/forgot-password'
+  └
+  POST http://localhost:3000/api/forgot-password [200 OK, 350B, 5ms]
+  ✓  A-074 precondition: OTP user1 status 200
+  ✓  A-074 precondition: OTP user1 resetToken exists
+
+↳ A-074 reset response holds a confirmation message
+  ┌
+  │ 'X-Student-Id:', '23120046', '->', 'POST', 'http://loc
+  │ alhost:3000/api/reset-password'
+  └
+  POST http://localhost:3000/api/reset-password [200 OK, 308B, 5ms]
+  ✓  A-074 status 2xx
+  ✓  A-074 body.message exists (assumption)
+
+↳ A-074 read-back
+  ┌
+  │ 'X-Student-Id:', '23120046', '->', 'POST', 'http://loc
+  │ alhost:3000/api/login'
+  └
+  POST http://localhost:3000/api/login [200 OK, 663B, 3ms]
+  ✓  A-074 read-back: POST /api/login → body.token exists
+
+❏ Pool A – FR-03 Forgot password and reset / FR-03 Lockout (slow)
+↳ A-073 setup register user1
+  ┌
+  │ 'X-Student-Id:', '23120046', '->', 'POST', 'http://loc
+  │ alhost:3000/api/register'
+  └
+  POST http://localhost:3000/api/register [200 OK, 317B, 5ms]
+  ✓  A-073 precondition: register user1 status 200
+
+↳ A-073 setup failed login 1
+  ┌
+  │ 'X-Student-Id:', '23120046', '->', 'POST', 'http://loc
+  │ alhost:3000/api/login'
+  └
+  POST http://localhost:3000/api/login [401 Unauthorized, 314B, 3ms]
+  ✓  A-073 precondition: failed login 1 body.token absent
+
+↳ A-073 setup failed login 2
+  ┌
+  │ 'X-Student-Id:', '23120046', '->', 'POST', 'http://loc
+  │ alhost:3000/api/login'
+  └
+  POST http://localhost:3000/api/login [401 Unauthorized, 314B, 3ms]
+  ✓  A-073 precondition: failed login 2 body.token absent
+
+↳ A-073 setup failed login 3
+  ┌
+  │ 'X-Student-Id:', '23120046', '->', 'POST', 'http://loc
+  │ alhost:3000/api/login'
+  └
+  POST http://localhost:3000/api/login [403 Forbidden, 342B, 3ms]
+  ┌
+  │ 'A-073 3rd failed login at', '2026-12-08T05:49:31.008Z
+  │ '
+  └
+  ✓  A-073 precondition: failed login 3 body.token absent
+
+↳ A-073 setup OTP user1
+  ┌
+  │ 'X-Student-Id:', '23120046', '->', 'POST', 'http://loc
+  │ alhost:3000/api/forgot-password'
+  └
+  POST http://localhost:3000/api/forgot-password [200 OK, 350B, 5ms]
+  ✓  A-073 precondition: OTP user1 status 200
+  ✓  A-073 precondition: OTP user1 resetToken exists
+  ┌
+  │ 'A-073 OTP user1 sent', 11, 'ms after the 3rd failed l
+  │ ogin'
+  └
+  ✓  A-073 precondition: OTP user1 sent within 30 s of the 3rd failed login
+
+↳ A-073 reset while account is locked
+  ┌
+  │ 'X-Student-Id:', '23120046', '->', 'POST', 'http://loc
+  │ alhost:3000/api/reset-password'
+  └
+  POST http://localhost:3000/api/reset-password [200 OK, 308B, 4ms]
+  ┌
+  │ 'A-073 reset sent', 37, 'ms after the 3rd failed login
+  │ '
+  └
+  ✓  A-073 precondition: reset sent within 30 s of the 3rd failed login
+  ✓  A-073 status 2xx
+
+↳ A-073 read-back
+  ┌
+  │ 'X-Student-Id:', '23120046', '->', 'POST', 'http://loc
+  │ alhost:3000/api/login'
+  │ 'A-073 read-back wait start', '2026-12-08T05:49:31.070
+  │ Z', 'waiting', 34938, 'ms'
+  └
+  ┌
+  │ 'A-073 read-back wait end', '2026-12-08T05:50:06.035Z'
+  │ , 35027, 'ms after the 3rd failed login'
+  └
+  POST http://localhost:3000/api/login [403 Forbidden, 342B, 5ms]
+  7. A-073 read-back: POST /api/login → body.token exists
+
+❏ Pool A – FR-03 Forgot password and reset / FR-03 No Content-Type
+↳ A-075 setup register user1
+  ┌
+  │ 'X-Student-Id:', '23120046', '->', 'POST', 'http://loc
+  │ alhost:3000/api/register'
+  └
+  POST http://localhost:3000/api/register [200 OK, 317B, 9ms]
+  ✓  A-075 precondition: register user1 status 200
+
+↳ A-075 forgot-password with no Content-Type header
+  ┌
+  │ 'X-Student-Id:', '23120046', '->', 'POST', 'http://loc
+  │ alhost:3000/api/forgot-password'
+  └
+  POST http://localhost:3000/api/forgot-password [500 Internal Server Error, 1.79kB, 5ms]
+  8. A-075 status 400 (assumption)
+  ✓  A-075 body.resetToken absent
+  9. A-075 no internal detail
+
+┌─────────────────────────┬─────────────────┬─────────────────┐
+│                         │        executed │          failed │
+├─────────────────────────┼─────────────────┼─────────────────┤
+│              iterations │               1 │               0 │
+├─────────────────────────┼─────────────────┼─────────────────┤
+│                requests │              33 │               0 │
+├─────────────────────────┼─────────────────┼─────────────────┤
+│            test-scripts │              33 │               0 │
+├─────────────────────────┼─────────────────┼─────────────────┤
+│      prerequest-scripts │              45 │               0 │
+├─────────────────────────┼─────────────────┼─────────────────┤
+│              assertions │              55 │               9 │
+├─────────────────────────┴─────────────────┴─────────────────┤
+│ total run duration: 35.9s                                   │
+├─────────────────────────────────────────────────────────────┤
+│ total data received: 5.29kB (approx)                        │
+├─────────────────────────────────────────────────────────────┤
+│ average response time: 6ms [min: 3ms, max: 46ms, s.d.: 7ms] │
+└─────────────────────────────────────────────────────────────┘
+
+  #  failure         detail                                                                                                                        
+                                                                                                                                                   
+ 1.  AssertionError  A-066 schema: POST /api/forgot-password success response ([API] §1.3 l. 42)                                                   
+                     expected data to satisfy schema but found following errors:                                                                   
+                     data.resetToken should match pattern "^[0-9]{6}$"                                                                             
+                     at assertion:1 in test-script                                                                                                 
+                     inside "Pool A – FR-03 Forgot password and reset / FR-03 Schema and errors / A-066 forgot-password response schema"           
+                                                                                                                                                   
+ 2.  AssertionError  A-066 body.resetToken matches ^[0-9]{6}$                                                                                      
+                     expected '2912' to match /^[0-9]{6}$/                                                                                         
+                     at assertion:5 in test-script                                                                                                 
+                     inside "Pool A – FR-03 Forgot password and reset / FR-03 Schema and errors / A-066 forgot-password response schema"           
+                                                                                                                                                   
+ 3.  AssertionError  A-067 body.resetToken matches ^[0-9]{6}$                                                                                      
+                     expected '2728' to match /^[0-9]{6}$/                                                                                         
+                     at assertion:2 in test-script                                                                                                 
+                     inside "Pool A – FR-03 Forgot password and reset / FR-03 Schema and errors / A-067 forgot-password with unknown field note"   
+                                                                                                                                                   
+ 4.  AssertionError  A-071 status 400 (assumption)                                                                                                 
+                     expected response to have status code 400 but got 404                                                                         
+                     at assertion:0 in test-script                                                                                                 
+                     inside "Pool A – FR-03 Forgot password and reset / FR-03 Added cases / A-071 forgot-password with spaces around email"        
+                                                                                                                                                   
+ 5.  AssertionError  A-071 body.message exists                                                                                                     
+                     message key in the body: expected false to equal true                                                                         
+                     at assertion:2 in test-script                                                                                                 
+                     inside "Pool A – FR-03 Forgot password and reset / FR-03 Added cases / A-071 forgot-password with spaces around email"        
+                                                                                                                                                   
+ 6.  AssertionError  A-072 body.message exists                                                                                                     
+                     message key in the body: expected false to equal true                                                                         
+                     at assertion:1 in test-script                                                                                                 
+                     inside "Pool A – FR-03 Forgot password and reset / FR-03 Added cases / A-072 reset with spaces around resetToken"             
+                                                                                                                                                   
+ 7.  AssertionError  A-073 read-back: POST /api/login → body.token exists                                                                          
+                     token key in the login body: expected false to equal true                                                                     
+                     at assertion:0 in test-script                                                                                                 
+                     inside "Pool A – FR-03 Forgot password and reset / FR-03 Lockout (slow) / A-073 read-back"                                    
+                                                                                                                                                   
+ 8.  AssertionError  A-075 status 400 (assumption)                                                                                                 
+                     expected response to have status code 400 but got 500                                                                         
+                     at assertion:0 in test-script                                                                                                 
+                     inside "Pool A – FR-03 Forgot password and reset / FR-03 No Content-Type / A-075 forgot-password with no Content-Type header" 
+                                                                                                                                                   
+ 9.  AssertionError  A-075 no internal detail                                                                                                      
+                     internal detail patterns found: expected [ 'stack-frame line', …(3) ] to deeply equal []                                      
+                     at assertion:2 in test-script                                                                                                 
+                     inside "Pool A – FR-03 Forgot password and reset / FR-03 No Content-Type / A-075 forgot-password with no Content-Type header" 

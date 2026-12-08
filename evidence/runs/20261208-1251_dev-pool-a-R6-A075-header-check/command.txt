@@ -1,0 +1,2 @@
+npx newman run postman/HW06_EShop_API.postman_collection.json -e postman/environments/local.postman_environment.json --env-var baseUrl=http://127.0.0.1:3998 --folder FR-03\ No\ Content-Type -r cli\,json --reporter-json-export evidence/runs/20261208-1251_dev-pool-a-R6-A075-header-check/report.json 
+working directory: /home/hg/source/software-testing/week06

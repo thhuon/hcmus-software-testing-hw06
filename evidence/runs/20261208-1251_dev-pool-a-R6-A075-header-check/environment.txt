@@ -1,0 +1,10 @@
+started: 2026-12-08T12:51:59+07:00
+hostname: hg
+OS user: hg
+OS: Linux 7.0.0-44-generic x86_64
+run by: agent
+base URL=http://127.0.0.1:3998 (scratch header listener, not the system under test)
+system commit=n/a
+purpose=check that the A-075 request leaves Newman with no Content-Type header
+version (npx newman --version): 6.2.3
+ended: 2026-12-08T12:52:04+07:00

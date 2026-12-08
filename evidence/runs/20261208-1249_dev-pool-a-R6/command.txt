@@ -1,0 +1,2 @@
+npx newman run postman/HW06_EShop_API.postman_collection.json -e postman/environments/local.postman_environment.json --folder FR-03\ Schema\ and\ errors --folder FR-03\ Added\ cases --folder FR-03\ Lockout\ \(slow\) --folder FR-03\ No\ Content-Type -r cli\,json --reporter-json-export evidence/runs/20261208-1249_dev-pool-a-R6/report.json 
+working directory: /home/hg/source/software-testing/week06
