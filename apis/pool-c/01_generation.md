@@ -11,7 +11,7 @@
 | Not given to the AI | Backend code (`eshop-sut/backend/`), `code-facts.md`, earlier bug reports (HW02–HW05 issues), `spec/eshop-openapi.yaml` and its audit |
 | AI tool | Claude Code (claude-opus-5-5): orchestrator + one sub-agent per sub-step or batch; briefs and outputs in `agent-runs/` |
 | Cases generated | 0 (target: ≥ 35, brief §6.1) |
-| Open markers | `[BLOCKED]` 0 · `[NEEDS_CONFIRMATION]` 0 open (10 raised in §1.1, all decided by the student on 08/12/2026: `02_audit.md` §2) · `[ASSUMPTION]` 0 open (13 raised in §1.1, all accepted: `02_audit.md` §2) |
+| Open markers | `[BLOCKED]` 0 · `[NEEDS_CONFIRMATION]` 4 open (§1.2 open questions; 10 raised in §1.1, all decided by the student on 08/12/2026: `02_audit.md` §2) · `[ASSUMPTION]` 1 open (§1.2 open questions; 13 raised in §1.1, all accepted: `02_audit.md` §2) |
 
 ## 1. Model and domain partitions
 
@@ -121,6 +121,85 @@ Open questions (each with its marker):
 
 | Input | Class | Valid? | Representative | Source |
 | --- | --- | --- | --- | --- |
+| Credential (POST, PUT, DELETE) | Valid JWT with `role = 'admin'` | Yes | The `token` returned by `POST /api/login` for `admin@eshop.com` / `Admin123!`, sent as `Authorization: Bearer <token>` | [SRS] FR-12 l. 177–179; SEC-02 l. 279; SEC-03 l. 280; [SRS] §1 l. 23; `02_audit.md` §2 Q17 |
+| Credential (POST, PUT, DELETE) | No token | No | No `Authorization` header | [SRS] FR-12 l. 178 ("Token JWT hợp lệ"); SEC-02 l. 279 |
+| Credential (POST, PUT, DELETE) | Malformed token (not a JWT) | No | `Authorization: Bearer not-a-jwt` | [SRS] FR-12 l. 178; SEC-02 l. 279; `02_audit.md` §2 Q23 |
+| Credential (POST, PUT, DELETE) | Forged token (signature does not match) | No | The `token` returned by `POST /api/login` for `test@eshop.com`, payload `role` changed to `"admin"` and re-encoded, original signature kept | [SRS] FR-12 l. 178; SEC-02 l. 279; SEC-03 l. 280; `02_audit.md` §2 Q23 |
+| Credential (POST, PUT, DELETE) | Expired token | No | An expired token of `admin@eshop.com` (how to obtain it is settled at the audit) | [SRS] FR-12 l. 178; SEC-02 l. 279; `02_audit.md` §2 Q16 |
+| Credential (POST, PUT, DELETE) | Valid JWT without `role = 'admin'` | No | The `token` returned by `POST /api/login` for `test@eshop.com` / `Test1234!` | [SRS] FR-12 l. 179; SEC-03 l. 280; [SRS] §1 l. 24; `02_audit.md` §2 Q19 |
+| POST `name` | Non-empty string, 2–254 characters | Yes | `HW06-C name-valid <run id>` | [API] §3.3 l. 94; [SRS] FR-15 l. 195 |
+| POST `name` | Missing | No | Body without the `name` key | [SRS] FR-15 l. 195 ("bắt buộc") |
+| POST `name` | `null` | No | `"name": null` | [SRS] FR-15 l. 195 ("bắt buộc") |
+| POST `name` | Wrong type (number) | No | `"name": 12345` | [API] §3.3 l. 94 (string); `[NEEDS_CONFIRMATION]` Open questions |
+| POST `name` | Empty string (length 0 = min − 1) | No | `"name": ""` | [SRS] FR-15 l. 195; not empty: §1.1 `name` row (student decision 1) |
+| POST `name` | Whitespace only | No | `"name": "   "` (3 spaces) | `02_audit.md` §2 Q7 |
+| POST `name` | Length 1 (min) | Yes | `"name": "X"` (the run prefix does not fit; read-back: Open questions) | [SRS] FR-15 l. 195; §1.1 `name` row (decision 1) |
+| POST `name` | Length 255 (max) | Yes | `HW06-C name-255 <run id> ` padded with `x` to exactly 255 characters | [SRS] FR-15 l. 195 ("tối đa 255 ký tự") |
+| POST `name` | Length 256 (max + 1) | No | `HW06-C name-256 <run id> ` padded with `x` to exactly 256 characters | [SRS] FR-15 l. 195 |
+| POST `name` | Length 255 with multi-byte characters | Yes | `HW06-C name-255-vi <run id> ` padded with `ệ` (U+1EC7, precomposed, 3 bytes in UTF-8) to exactly 255 characters | [SRS] FR-15 l. 195; `02_audit.md` §2 Q8 |
+| POST `name` | Same name as an existing product | Yes | The name of a product created in setup (found by `?search=`) | `02_audit.md` §2 Q14 |
+| POST `price` | Positive whole number | Yes | `"price": 100000` | [API] §3.3 l. 95; [SRS] FR-15 l. 196 |
+| POST `price` | Smallest valid value next to 0 (boundary) | Yes | `"price": 1` (precision: Open questions) | [SRS] FR-15 l. 196 ("> 0"); `[NEEDS_CONFIRMATION]` Open questions |
+| POST `price` | Zero (boundary) | No | `"price": 0` | [SRS] FR-15 l. 196 ("số **dương** (> 0)") |
+| POST `price` | Negative | No | `"price": -100000` | [SRS] FR-15 l. 196 |
+| POST `price` | Positive with a fractional part | Yes | `"price": 0.5` | [SRS] FR-15 l. 196; `02_audit.md` §2 Q9 |
+| POST `price` | Missing | No | Body without the `price` key | [SRS] FR-15 l. 196 ("bắt buộc") |
+| POST `price` | `null` | No | `"price": null` | [SRS] FR-15 l. 196 ("bắt buộc") |
+| POST `price` | Empty string | No | `"price": ""` | [SRS] FR-15 l. 196 ("phải là số"); [API] §3.3 l. 95 (number) |
+| POST `price` | Wrong type (non-numeric string) | No | `"price": "abc"` | [SRS] FR-15 l. 196 ("phải là số"); [API] §3.3 l. 95 |
+| POST `price` | Numeric string | No | `"price": "100000"` | [API] §3.3 l. 95; `02_audit.md` §2 Q11 |
+| POST `category_id` | Id in the category list | Yes | An id from `GET /api/categories` | [API] §3.3 l. 98, §3.4 l. 103; [SRS] FR-15 l. 197 |
+| POST `category_id` | Integer not in the category list | No | The largest id returned by `GET /api/categories` + 1000 | [SRS] FR-15 l. 197 ("phải chọn từ danh sách có sẵn"); §1.1 `category_id` row (student decision 4) |
+| POST `category_id` | Missing | No | Body without the `category_id` key | [SRS] FR-15 l. 197 ("bắt buộc") |
+| POST `category_id` | `null` | No | `"category_id": null` | [SRS] FR-15 l. 197 ("bắt buộc") |
+| POST `category_id` | Empty string | No | `"category_id": ""` | [API] §3.3 l. 98 (number); [SRS] FR-15 l. 197 |
+| POST `category_id` | Numeric string | No | `"category_id": "<an id from GET /api/categories>"` (the same id as a JSON string) | [API] §3.3 l. 98; `02_audit.md` §2 Q11 |
+| POST `description` | Non-empty string | Yes | `"description": "Mô tả HW06-C"` | [API] §3.3 l. 96 |
+| POST `description` | Missing | Yes | Body without the `description` key | §1.1 `description` row (student decision 2, optional) |
+| POST `description` | Empty string | Yes | `"description": ""` | `02_audit.md` §2 Q13 |
+| POST `description` | `null` | Yes | `"description": null` | §1.1 `description` row (decision 2); `[NEEDS_CONFIRMATION]` Open questions |
+| POST `description` | Wrong type (number) | No | `"description": 12345` | [API] §3.3 l. 96 (string); `[NEEDS_CONFIRMATION]` Open questions |
+| POST `imageUrl` | URL string | Yes | `"imageUrl": "http://example.com/hw06-c.png"` | [API] §3.3 l. 97 |
+| POST `imageUrl` | Missing | Yes | Body without the `imageUrl` key | §1.1 `imageUrl` row (student decision 2, optional) |
+| POST `imageUrl` | Empty string | Yes | `"imageUrl": ""` | `02_audit.md` §2 Q12 |
+| POST `imageUrl` | String that is not a URL | Yes | `"imageUrl": "not a url"` | `02_audit.md` §2 Q12 (no format rule) |
+| POST `imageUrl` | `null` | Yes | `"imageUrl": null` | §1.1 `imageUrl` row (decision 2); `[NEEDS_CONFIRMATION]` Open questions |
+| POST `imageUrl` | Wrong type (number) | No | `"imageUrl": 12345` | [API] §3.3 l. 97 (string); `[NEEDS_CONFIRMATION]` Open questions |
+| POST, PUT field outside the [API] body | Extra field (ignored, not stored) | Yes | `"id": 999999` added to a valid body (on PUT: an id other than the path id) | [API] §3.3 l. 93–99; `02_audit.md` §2 Q15 |
+| POST, PUT category list (state) | List holds at least one category | Yes | The list returned by `GET /api/categories` in setup | [API] §3.4 l. 103; [SRS] FR-15 l. 197; FR-14 l. 188 |
+| PUT body (`name`, `price`, `description`, `imageUrl`, `category_id`) | Every POST class above of these five fields, except the three "Missing" classes of `name`, `price`, `category_id` | As on POST | The POST representative, sent with the id of a product created in setup (found by `?search=`) | [API] §3.3 l. 91; [SRS] FR-15 l. 193–197; §1.1 PUT body row |
+| PUT body | Full valid body with one field left out | Yes | A valid body without `price` (each of the five fields can be left out the same way, one at a time) | §1.1 PUT body row; `02_audit.md` §2 Q6 (`[NEEDS_CONFIRMATION]` full replacement or partial update, kept open) |
+| PUT, DELETE path `id` | Positive integer | Yes | The id of a product created in setup (found by `?search=`) | [API] §3.3 l. 89–90; `02_audit.md` §2 Q5 |
+| PUT, DELETE path `id` | Integer ≤ 0 | No | `0` | `02_audit.md` §2 Q5, Q4 |
+| PUT, DELETE path `id` | Number with a fractional part | No | `1.5` | `02_audit.md` §2 Q5, Q4 |
+| PUT, DELETE path `id` | Non-numeric | No | `abc` | `02_audit.md` §2 Q4, Q5 |
+| PUT, DELETE product with this `id` (state) | Exists | Yes | The id of a product created in setup (found by `?search=`) | [SRS] FR-15 l. 193 |
+| PUT, DELETE product with this `id` (state) | Never existed | No | `999999999` (`[ASSUMPTION]` Open questions) | `02_audit.md` §2 Q4 |
+| PUT, DELETE product with this `id` (state) | Deleted earlier | No | The id of a product created in setup (found by `?search=`) and then deleted with `DELETE /api/products/:id` | `02_audit.md` §2 Q4 |
+
+Every representative is sent in a request that is valid in all other inputs: the admin token, a valid body (`name` `HW06-C <class> <run id>`, `price` `100000`, `category_id` an id from `GET /api/categories`) and, for PUT and DELETE, the id of a product created in setup.
+
+The cases of the credential classes are written in the security sub-step.
+
+The support endpoints `POST /api/login`, `GET /api/products`, `GET /api/products/:id` and `GET /api/categories` are setup and read-back only: no classes.
+
+Not classed:
+
+- `name`, `description`, `imageUrl` as database input ([SRS] SEC-05 l. 282): injection strings are written in the security sub-step; as values they fall in the valid string classes above.
+- Length of `description`, format and length of `imageUrl`: no rule, so no boundary (`02_audit.md` §2 Q12, Q13).
+- Upper limit of `price`: none, so no boundary (`02_audit.md` §2 Q10).
+- Path `id` missing or empty (`PUT /api/products/`): a different path, not an endpoint of [API] §3.3 l. 88–90.
+- DELETE body: [API] gives a body only "khi Thêm/Sửa" ([API] §3.3 l. 91).
+- Empty category list: it cannot be set up with the support endpoints, and [SRS] names no seed categories ([SRS] §1 l. 21–24). If `GET /api/categories` returns no category, every class that needs a valid `category_id` cannot be run.
+- Boundary pair 0 / 1 of the path `id`: the valid side depends on which ids exist, and no seed product is documented (`02_audit.md` §2 Q22); 0 stays an invalid class.
+
+Open questions:
+
+- `[NEEDS_CONFIRMATION] smallest valid price next to the boundary 0 – [SRS] FR-15 l. 196 states no precision and fractional prices are valid (02_audit.md §2 Q9) – options: 1 (whole đồng, the unit of the example 100000 at [API] §3.3 l. 95 and of the ₫ display at [SRS] FR-05 l. 76) / 0.01 (two decimals) – recommended: 1 as the boundary pair 0 / 1, with the fractional class 0.5 covering values between 0 and 1`
+- `[NEEDS_CONFIRMATION] name sent as a JSON number – Q11 covers only price and category_id; [API] §3.3 l. 94 shows a string – options: rejected / converted to text and accepted – recommended: rejected, by analogy with Q11`
+- `[NEEDS_CONFIRMATION] description and imageUrl sent as null or as a number – decision 2 makes them optional, Q12 and Q13 give no rule, no source states their type rule – options: null accepted as "no value" and number rejected / both accepted / both rejected – recommended: null accepted, number rejected (by analogy with Q11; [API] §3.3 l. 96–97 show strings)`
+- `[NEEDS_CONFIRMATION] read-back of the 1-character name – the run prefix does not fit, so the search by unique name (Q3) cannot find the product – options: send the 1-character name with PUT on a product created with a unique name and read it back with GET /api/products/:id / send it with POST and search ?search=X among the products of earlier runs – recommended: PUT for the read-back; a POST with the 1-character name asserts the status only`
+- `[ASSUMPTION] no product has the id 999999999 – reason: each case creates its own products (02_audit.md §2 Q22) and no seed product is documented – based on: agent judgement`
 
 ### 1.3 Domain cases
 
