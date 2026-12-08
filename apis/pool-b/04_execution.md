@@ -89,7 +89,7 @@ None: all 50 final cases (`01_generation.md` with the `02_audit.md` §1 correcti
 
 ## 3. Failure triage
 
-Verdicts are **proposals of the orchestrator**; the student decides them in the triage step. "Spec gap": the failing assertion rests only on an `[ASSUMPTION]` status code (`01_generation.md` `## 0`; `CLAUDE.md` › Source of truth), so it goes back to the audit, not to a bug report. "Precondition not met (n)": the case's setup failed on candidate product defect (n), so its own class was not reached. Evidence lines are the numbered failure lines of the named run's `console.log`; the response bodies are in that run's `report.json` (request named in the Reason). Root causes come from reading `eshop-sut/backend/server.js` at commit `85af3ba`, to explain the failure only; no expected result was changed.
+Verdicts **confirmed by the student on 09/12/2026** (points below: 1–5 option a, 6 as written under the table); before that they were the orchestrator's proposals. "Spec gap": the failing assertion rests only on an `[ASSUMPTION]` status code (`01_generation.md` `## 0`; `CLAUDE.md` › Source of truth), so it goes back to the audit, not to a bug report. "Precondition not met (n)": the case's setup failed on candidate product defect (n), so its own class was not reached. Evidence lines are the numbered failure lines of the named run's `console.log`; the response bodies are in that run's `report.json` (request named in the Reason). Root causes come from reading `eshop-sut/backend/server.js` at commit `85af3ba`, to explain the failure only; no expected result was changed.
 
 **Candidate product defects:**
 
@@ -153,7 +153,7 @@ The status of every spec-gap row comes from `authenticateToken`: `401` only when
 | B-049 | B-049 precondition: checkout with an empty cart refused (status 4xx): expected 200 to be within 400..499 | `main` `console.log` l. 2107 | Precondition not met (4) | The empty-cart setup checkout was accepted (an order of total 0, l. 2115), so the read-backs saw 2 orders (l. 2148–2149); the class "valid checkout after an empty-cart refusal" was not reached. Cart line l. 2158: (1) | to be reported under (4); rerun when (4) is fixed |
 | B-050 | B-050 read-back: GET /api/cart → body length == 0: expected [ { id: 1, …(3) } ] to have a length of +0 but got 1 | `main` `console.log` l. 2242 | Product defect (1) | The order is not in the other user's list (passed); only the cart line fails | to be reported |
 
-Count by verdict (proposed): Product defect (1) 17, (2) 8, (3) 8, (4) 1, (5) 2, (5) + spec gap 1 (B-041), (6) 1; Precondition not met 5 ((1) B-021, B-023, B-046; (3) B-022; (4) B-049); Spec gap 3 (B-026, B-027, B-028); Test defect 0; Environment 0. Total 46 = the failed cases of the three `results.md` files.
+Count by verdict (confirmed 09/12/2026): Product defect (1) 17, (2) 8, (3) 8, (4) 1, (5) 2, (5) + spec gap 1 (B-041), (6) 1; Precondition not met 5 ((1) B-021, B-023, B-046; (3) B-022; (4) B-049); Spec gap 3 (B-026, B-027, B-028); Test defect 0; Environment 0. Total 46 = the failed cases of the three `results.md` files.
 
 **Points for the student (triage step):**
 
@@ -165,6 +165,8 @@ Count by verdict (proposed): Product defect (1) 17, (2) 8, (3) 8, (4) 1, (5) 2, 
 | 4 | B-041's `500` | (a) Part of (5); (b) a separate bug | (a) |
 | 5 | The 3 spec-gap findings (`403` for the assumed `401`) | (a) Keep the expected results: the cases keep failing and are reported as specification-gap findings; (b) change the assumed code | (a): observed behaviour is not a source of truth |
 | 6 | The observations of §5 | Report or not, each | Student's choice |
+
+**Decisions (student, 09/12/2026, "từ mục 1 - 11 mình chọn a hết"):** points 1–5 option a. Point 6: the plain-text password of the login answer → a comment with this evidence on the BUG-06 issue of pool A, no new issue; the two cart rows for the same product (FR-07) → kept in §5 as an out-of-scope observation only, no bug report and no issue (outside FR-08 and FR-15). The other observations of §5 are not reported.
 
 ## 4. Passes and fails that do not reach their class
 
@@ -184,12 +186,12 @@ These cases are rerun once (1), (3) and (4) are fixed; until then their class is
 
 ## 5. Observations outside the cases
 
-Seen in the responses of the official runs while checking the triage; no case asserts them. The student decides whether each is reported.
+Seen in the responses of the official runs while checking the triage; no case asserts them. Reporting decided by the student on 09/12/2026 (§3, point 6).
 
 | Observation | Evidence | Rule |
 | --- | --- | --- |
-| The login answer returns the whole user record, with `password` in plain text (`"password":"Buyer123!"`) | main `report.json`, response of `B-015 setup login buyer` (`console.log` l. 56) | Same observation as pool A's BUG-06 (`apis/pool-a/04_execution.md` §5); [OWASP-API] API3 |
-| Adding the same product twice gives two cart rows of quantity 1, not one row of quantity 2 | main `report.json` `B-017 read-back cart` (two rows `{"id":1,…,"quantity":1}`); setup adds at `console.log` l. 192, 202 | [SRS] FR-07 l. 96 ("Thêm cùng một sản phẩm vào giỏ sẽ tăng số lượng, không tạo dòng mới"); outside FR-08 (decision §1.1 Q5 leaves cart validation to FR-07) |
+| The login answer returns the whole user record, with `password` in plain text (`"password":"Buyer123!"`) | main `report.json`, response of `B-015 setup login buyer` (`console.log` l. 56) | Same observation as pool A's BUG-06 (`apis/pool-a/04_execution.md` §5); [OWASP-API] API3. **Reported as a comment on the BUG-06 issue** (student 09/12/2026) |
+| Adding the same product twice gives two cart rows of quantity 1, not one row of quantity 2 | main `report.json` `B-017 read-back cart` (two rows `{"id":1,…,"quantity":1}`); setup adds at `console.log` l. 192, 202 | [SRS] FR-07 l. 96 ("Thêm cùng một sản phẩm vào giỏ sẽ tăng số lượng, không tạo dòng mới"); outside FR-08 (decision §1.1 Q5 leaves cart validation to FR-07). **Out of scope: observation only, no bug report, no issue** (student 09/12/2026) |
 | The cart keeps the client's `price` (`1` in B-018) | main `report.json` `B-018 read-back cart` | Decision §1.1 Q4 (the catalogue price counts); shows once (2) is fixed |
 | The checkout answer returns `orderId`, numbered in one sequence for all users (1 … 28 in the main run), so with (6) every order can be read by counting ids (agent judgement) | main `report.json`, the `orderId` of each checkout response | [OWASP-API] API1 (with defect (6)) |
 | Addresses are stored exactly as sent: with the outer spaces (B-043), a line feed (B-048), `<script>` (B-037) | main / accepted `report.json`, `read-back orders` of these cases | Accepted by decisions "§3 B-043", "§3 B-048", "§3 B-037"; escaping on display is [SRS] SEC-04 l. 281, a UI rule not visible through the API |
