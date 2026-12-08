@@ -10,8 +10,8 @@
 | Test basis given to the AI | [API] `eshop-sut/api_specification.md` §1.2–1.4; [SRS] `eshop-sut/README.md` §1 (seed accounts), FR-01 (password rules, referred to by FR-03), FR-02 (login, lockout), FR-03, SEC-01–SEC-07; source-of-truth rules in `CLAUDE.md` › Source of truth |
 | Not given to the AI | Backend code (`eshop-sut/backend/`), earlier bug reports (HW02–HW05 issues), `spec/eshop-openapi.yaml` |
 | AI tool | Claude Code (claude-opus-5-5): orchestrator + one sub-agent per sub-step or batch; briefs and outputs in `agent-runs/` |
-| Cases generated | 0 (target: ≥ 35, brief §6.1) |
-| Open markers | §1.1: all 12 `[NEEDS_CONFIRMATION]` and 2 `[ASSUMPTION]` decided by the student on 08/12/2026 (`02_audit.md` §2). §1.2: the 2 `[NEEDS_CONFIRMATION]` and 1 `[ASSUMPTION]` decided by the student on 08/12/2026 (`02_audit.md` §2). Open: `[BLOCKED]` 1 (class "OTP past its lifetime", from decision Q3). Counted by the orchestrator |
+| Cases generated | 11 (§1.3.a: A-001..A-011); target ≥ 35, brief §6.1. Counted by the orchestrator |
+| Open markers | §1.1: all 12 `[NEEDS_CONFIRMATION]` and 2 `[ASSUMPTION]` decided by the student on 08/12/2026 (`02_audit.md` §2). §1.2: the 2 `[NEEDS_CONFIRMATION]` and 1 `[ASSUMPTION]` decided by the student on 08/12/2026 (`02_audit.md` §2). Open: `[BLOCKED]` 1 (class "OTP past its lifetime", from decision Q3). Case flags waiting for the audit: `[ASSUMPTION]` 9 (status codes of §0: A-002..A-010). Counted by the orchestrator |
 | Classes in §1.2 | 53: 14 for `POST /api/forgot-password`, 39 for `POST /api/reset-password`; 15 valid, 38 invalid (counted by the orchestrator) |
 
 ## 0. Conventions shared by the case batches (orchestrator, 08/12/2026)
@@ -209,13 +209,38 @@ Open questions:
 
 <!-- Sub-step 3, one batch per prompt (at most 5 inputs or 15 cases per batch). Copy the batch block for each batch. -->
 
-#### 1.3.a <endpoint> – <inputs of this batch>
+#### 1.3.a POST /api/forgot-password – body encoding, email, account, earlier OTP
 
 | ID | Endpoint | Category | Technique | Target | Preconditions | Auth | Request data | Expected status | Expected assertions | Source | Flag |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| A-001 | POST /api/forgot-password | Happy path | Domain partition | Valid classes: body is a JSON object with the documented field; `email` is a registered e-mail string; an account exists; no OTP issued before for the e-mail. Read-back login with the current password `Init123!` | user1 registered with `POST /api/register` body `{"name": "FR03 User1", "email": "fr03.user1@example.com", "password": "Init123!"}`; no earlier `POST /api/forgot-password` for user1 (first request since its registration); changes shared data: issues an OTP for user1 | none | body: {"email": "fr03.user1@example.com"} | 200 | body.message == "Mã đặt lại mật khẩu đã được tạo"<br>body.resetToken matches ^[0-9]{6}$<br>read-back: POST /api/login → body.token exists | [API] §1.3 l. 34–42; [SRS] FR-03 l. 50–51; [API] §1.2 l. 25–32 (read-back, §1.1 state table: step 1 does not change the password); 02_audit.md §2 Q12 and row 14 (demo environment: OTP read from `resetToken`, decided by the student on 08/12/2026) | |
+| A-002 | POST /api/forgot-password | Validation & bad input | Domain partition | Body encoding: no body (request sent with an empty body) | user1 registered with `POST /api/register` (§0 test accounts) | none | none | 400 | body.resetToken absent<br>no internal detail | [API] §1.3 l. 36 ("Body (JSON)"); [SLIDE] p. 24; 02_audit.md §2 Q4; [OWASP-API] API8 | [ASSUMPTION] 400 – based on [SLIDE] p. 24 "malformed / invalid input" |
+| A-003 | POST /api/forgot-password | Validation & bad input | Domain partition | Body encoding: malformed JSON (closing brace missing) with a registered `email`; not valid JSON on purpose | user1 registered with `POST /api/register` (§0 test accounts) | none | body: {"email": "fr03.user1@example.com" | 400 | body.resetToken absent<br>no internal detail | [API] §1.3 l. 36–41; [SLIDE] p. 24; 02_audit.md §2 Q4; [OWASP-API] API8 | [ASSUMPTION] 400 – based on [SLIDE] p. 24 "malformed / invalid input" |
+| A-004 | POST /api/forgot-password | Validation & bad input | Domain partition | Body encoding: valid JSON that is not an object (array holding a registered e-mail) | user1 registered with `POST /api/register` (§0 test accounts) | none | body: ["fr03.user1@example.com"] | 400 | body.resetToken absent<br>no internal detail | [API] §1.3 l. 37–41 (object in the example); [SLIDE] p. 24; 02_audit.md §2 Q4; [OWASP-API] API8 | [ASSUMPTION] 400 – based on [SLIDE] p. 24 "malformed / invalid input" |
+| A-005 | POST /api/forgot-password | Validation & bad input | Domain partition | `email` missing (empty JSON object) | none | none | body: {} | 400 | body.resetToken absent<br>no internal detail | [API] §1.3 l. 37–41; 02_audit.md §2 assumption 13, Q4; [SLIDE] p. 24; [OWASP-API] API8 | [ASSUMPTION] 400 – based on [SLIDE] p. 24 "malformed / invalid input" |
+| A-006 | POST /api/forgot-password | Validation & bad input | Domain partition | `email` is `null` | none | none | body: {"email": null} | 400 | body.resetToken absent<br>no internal detail | [API] §1.3 l. 39; 02_audit.md §2 assumption 13, Q4; [SLIDE] p. 24; [OWASP-API] API8 | [ASSUMPTION] 400 – based on [SLIDE] p. 24 "malformed / invalid input" |
+| A-007 | POST /api/forgot-password | Validation & bad input | Domain partition | `email` wrong type (number) | none | none | body: {"email": 12345} | 400 | body.resetToken absent<br>no internal detail | [API] §1.3 l. 39; 02_audit.md §2 assumption 13, Q4; [SLIDE] p. 24; [OWASP-API] API8 | [ASSUMPTION] 400 – based on [SLIDE] p. 24 "malformed / invalid input" |
+| A-008 | POST /api/forgot-password | Validation & bad input | Domain partition | `email` empty string | none | none | body: {"email": ""} | 400 | body.resetToken absent<br>no internal detail | [API] §1.3 l. 39; [SRS] FR-03 l. 50; 02_audit.md §2 assumption 13, Q4; [SLIDE] p. 24; [OWASP-API] API8 | [ASSUMPTION] 400 – based on [SLIDE] p. 24 "malformed / invalid input" |
+| A-009 | POST /api/forgot-password | Validation & bad input | Domain partition | `email` string not in the format `user@domain.com` (no `@`) | user1 registered with `POST /api/register` (§0 test accounts) | none | body: {"email": "fr03.user1.example.com"} | 400 | body.resetToken absent<br>no internal detail | [SRS] FR-03 l. 50, FR-01 l. 33; 02_audit.md §2 Q4; [SLIDE] p. 24; [OWASP-API] API8 | [ASSUMPTION] 400 – based on [SLIDE] p. 24 "malformed / invalid input" |
+| A-010 | POST /api/forgot-password | State & data errors | Domain partition | Account exists: no account for a well-formed e-mail | `fr03.unregistered@example.com` never registered (§0 test accounts) | none | body: {"email": "fr03.unregistered@example.com"} | 404 | body.resetToken absent<br>no internal detail | [SRS] FR-03 l. 50; 02_audit.md §2 Q4; [SLIDE] p. 24; [OWASP-API] API8 | [ASSUMPTION] 404 – based on [SLIDE] p. 24 "resource does not exist"; decision Q4 |
+| A-011 | POST /api/forgot-password | Happy path | Domain partition | OTP already issued: second request for an e-mail whose earlier OTP is unused; only the new response is checked, not the earlier OTP (decision Q5). Read-back login with the current password `Init123!` | user1 registered with `POST /api/register` (§0 test accounts); one earlier `POST /api/forgot-password` for user1 (for example A-001) whose OTP has not been used in a reset; changes shared data: issues a new OTP for user1 | none | body: {"email": "fr03.user1@example.com"} | 200 | body.message == "Mã đặt lại mật khẩu đã được tạo"<br>body.resetToken matches ^[0-9]{6}$<br>read-back: POST /api/login → body.token exists | [API] §1.3 l. 34–42; [SRS] FR-03 l. 50–51; [API] §1.2 l. 25–32 (read-back); 02_audit.md §2 Q5, Q12 | |
 
 | Class or item from §1.2 | Case IDs |
 | --- | --- |
+| Body encoding (forgot-password): JSON object with the documented field (valid) | A-001, A-011 |
+| Body encoding (forgot-password): No body | A-002 |
+| Body encoding (forgot-password): Malformed JSON | A-003 |
+| Body encoding (forgot-password): Valid JSON that is not an object | A-004 |
+| `email` (forgot-password): String in e-mail format, registered (valid) | A-001, A-011 |
+| `email` (forgot-password): Missing | A-005 |
+| `email` (forgot-password): `null` | A-006 |
+| `email` (forgot-password): Wrong type (number) | A-007 |
+| `email` (forgot-password): Empty string | A-008 |
+| `email` (forgot-password): String not in the format `user@domain.com` | A-009 |
+| Account exists for `email` (forgot-password, state): An account is registered with the e-mail (valid) | A-001, A-011 |
+| Account exists for `email` (forgot-password, state): No account for a well-formed e-mail | A-010 |
+| OTP already issued for `email` (forgot-password, state): No OTP issued before for the e-mail (valid) | A-001 |
+| OTP already issued for `email` (forgot-password, state): An unused OTP was already issued for the e-mail (second request) (valid) | A-011 |
 
 ## 2. State transitions
 
