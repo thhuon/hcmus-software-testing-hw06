@@ -1,0 +1,2 @@
+npx newman run postman/HW06_EShop_API.postman_collection.json -e postman/environments/local.postman_environment.json --folder FR-15\ Setup --folder FR-15\ Domain\ –\ path\ id\ and\ product\ state --folder FR-15\ State\ transitions -r cli\,json --reporter-json-export evidence/runs/20261209-0248_dev-pool-c-R3/report.json 
+working directory: /home/hg/source/software-testing/week06

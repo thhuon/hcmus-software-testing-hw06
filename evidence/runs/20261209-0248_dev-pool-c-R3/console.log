@@ -1,0 +1,788 @@
+newman
+
+HW06 EShop API
+
+❏ Pool C – FR-15 Product management / FR-15 Setup
+↳ Pool C setup login admin
+  ┌
+  │ 'X-Student-Id:', '23120046', '->', 'POST', 'http://loc
+  │ alhost:3000/api/login'
+  └
+  POST http://localhost:3000/api/login [200 OK, 640B, 45ms]
+  ✓  Pool C setup precondition: admin login → body.token exists
+  ┌
+  │ `Using "CryptoJS" is deprecated. Use "require('crypto-
+  │ js')" instead.`
+  └
+  ✓  Pool C setup precondition: admin token payload holds id and role
+
+↳ Pool C setup login user
+  ┌
+  │ 'X-Student-Id:', '23120046', '->', 'POST', 'http://loc
+  │ alhost:3000/api/login'
+  └
+  POST http://localhost:3000/api/login [200 OK, 635B, 5ms]
+  ✓  Pool C setup precondition: user login → body.token exists
+  ┌
+  │ `Using "CryptoJS" is deprecated. Use "require('crypto-
+  │ js')" instead.`
+  └
+  ✓  Pool C setup precondition: decoded user payload role is not admin
+  ✓  Pool C setup precondition: forged header and signature == user token
+
+↳ Pool C setup categories
+  ┌
+  │ 'X-Student-Id:', '23120046', '->', 'GET', 'http://loca
+  │ lhost:3000/api/categories'
+  └
+  GET http://localhost:3000/api/categories [200 OK, 358B, 5ms]
+  ✓  Pool C setup precondition: GET /api/categories → non-empty array of objects with a numeric id
+
+❏ Pool C – FR-15 Product management / FR-15 Main / FR-15 Domain – path id and product state
+↳ C-071 setup create
+  ┌
+  │ 'X-Student-Id:', '23120046', '->', 'POST', 'http://loc
+  │ alhost:3000/api/products'
+  └
+  POST http://localhost:3000/api/products [200 OK, 303B, 6ms]
+  ✓  C-071 precondition: setup create status 2xx
+
+↳ C-071 setup find id
+  ┌
+  │ 'X-Student-Id:', '23120046', '->', 'GET', 'http://loca
+  │ lhost:3000/api/products?search=HW06-C C-071 setup 1796
+  │ 759292490'
+  └
+  GET http://localhost:3000/api/products?search=HW06-C C-071 setup 1796759292490 [200 OK, 442B, 3ms]
+  ✓  C-071 precondition: setup find id → body length == 1
+
+↳ C-071 PUT path id 0 (integer ≤ 0)
+  ┌
+  │ 'X-Student-Id:', '23120046', '->', 'PUT', 'http://loca
+  │ lhost:3000/api/products/0'
+  └
+  PUT http://localhost:3000/api/products/0 [200 OK, 296B, 5ms]
+  1. C-071 status 400 (assumption)
+  ✓  C-071 no internal detail
+
+↳ C-071 read-back 1
+  ┌
+  │ 'X-Student-Id:', '23120046', '->', 'GET', 'http://loca
+  │ lhost:3000/api/products/6'
+  └
+  GET http://localhost:3000/api/products/6 [200 OK, 442B, 4ms]
+  ✓  C-071 read-back: GET /api/products/:id → body.name == "HW06-C C-071 setup <run id>" (assumption)
+
+↳ C-071 read-back 2
+  ┌
+  │ 'X-Student-Id:', '23120046', '->', 'GET', 'http://loca
+  │ lhost:3000/api/products'
+  └
+  GET http://localhost:3000/api/products [200 OK, 1.41kB, 3ms]
+  2. C-071 read-back: GET /api/products → none body[*].description == "HW06-C C-071 desc <run id>" (assumption)
+
+↳ C-072 setup create
+  ┌
+  │ 'X-Student-Id:', '23120046', '->', 'POST', 'http://loc
+  │ alhost:3000/api/products'
+  └
+  POST http://localhost:3000/api/products [200 OK, 303B, 6ms]
+  ✓  C-072 precondition: setup create status 2xx
+
+↳ C-072 setup find id
+  ┌
+  │ 'X-Student-Id:', '23120046', '->', 'GET', 'http://loca
+  │ lhost:3000/api/products?search=HW06-C C-072 setup 1796
+  │ 759292490'
+  └
+  GET http://localhost:3000/api/products?search=HW06-C C-072 setup 1796759292490 [200 OK, 442B, 3ms]
+  ✓  C-072 precondition: setup find id → body length == 1
+
+↳ C-072 PUT path id 1.5 (fractional)
+  ┌
+  │ 'X-Student-Id:', '23120046', '->', 'PUT', 'http://loca
+  │ lhost:3000/api/products/1.5'
+  └
+  PUT http://localhost:3000/api/products/1.5 [200 OK, 296B, 3ms]
+  3. C-072 status 400 (assumption)
+  ✓  C-072 no internal detail
+
+↳ C-072 read-back 1
+  ┌
+  │ 'X-Student-Id:', '23120046', '->', 'GET', 'http://loca
+  │ lhost:3000/api/products/7'
+  └
+  GET http://localhost:3000/api/products/7 [200 OK, 440B, 3ms]
+  ✓  C-072 read-back: GET /api/products/:id → body.name == "HW06-C C-072 setup <run id>" (assumption)
+
+↳ C-072 read-back 2
+  ┌
+  │ 'X-Student-Id:', '23120046', '->', 'GET', 'http://loca
+  │ lhost:3000/api/products'
+  └
+  GET http://localhost:3000/api/products [200 OK, 1.59kB, 3ms]
+  4. C-072 read-back: GET /api/products → none body[*].description == "HW06-C C-072 desc <run id>" (assumption)
+
+↳ C-073 setup create
+  ┌
+  │ 'X-Student-Id:', '23120046', '->', 'POST', 'http://loc
+  │ alhost:3000/api/products'
+  └
+  POST http://localhost:3000/api/products [200 OK, 303B, 5ms]
+  ✓  C-073 precondition: setup create status 2xx
+
+↳ C-073 setup find id
+  ┌
+  │ 'X-Student-Id:', '23120046', '->', 'GET', 'http://loca
+  │ lhost:3000/api/products?search=HW06-C C-073 setup 1796
+  │ 759292490'
+  └
+  GET http://localhost:3000/api/products?search=HW06-C C-073 setup 1796759292490 [200 OK, 442B, 2ms]
+  ✓  C-073 precondition: setup find id → body length == 1
+
+↳ C-073 PUT path id abc (non-numeric)
+  ┌
+  │ 'X-Student-Id:', '23120046', '->', 'PUT', 'http://loca
+  │ lhost:3000/api/products/abc'
+  └
+  PUT http://localhost:3000/api/products/abc [200 OK, 296B, 4ms]
+  5. C-073 status 400 (assumption)
+  ✓  C-073 no internal detail
+
+↳ C-073 read-back 1
+  ┌
+  │ 'X-Student-Id:', '23120046', '->', 'GET', 'http://loca
+  │ lhost:3000/api/products/8'
+  └
+  GET http://localhost:3000/api/products/8 [200 OK, 442B, 2ms]
+  ✓  C-073 read-back: GET /api/products/:id → body.name == "HW06-C C-073 setup <run id>" (assumption)
+
+↳ C-073 read-back 2
+  ┌
+  │ 'X-Student-Id:', '23120046', '->', 'GET', 'http://loca
+  │ lhost:3000/api/products'
+  └
+  GET http://localhost:3000/api/products [200 OK, 1.76kB, 3ms]
+  6. C-073 read-back: GET /api/products → none body[*].description == "HW06-C C-073 desc <run id>" (assumption)
+
+↳ C-074 setup create
+  ┌
+  │ 'X-Student-Id:', '23120046', '->', 'POST', 'http://loc
+  │ alhost:3000/api/products'
+  └
+  POST http://localhost:3000/api/products [200 OK, 303B, 5ms]
+  ✓  C-074 precondition: setup create status 2xx
+
+↳ C-074 setup find id
+  ┌
+  │ 'X-Student-Id:', '23120046', '->', 'GET', 'http://loca
+  │ lhost:3000/api/products?search=HW06-C C-074 setup 1796
+  │ 759292490'
+  └
+  GET http://localhost:3000/api/products?search=HW06-C C-074 setup 1796759292490 [200 OK, 442B, 2ms]
+  ✓  C-074 precondition: setup find id → body length == 1
+
+↳ C-074 PUT product that never existed
+  ┌
+  │ 'X-Student-Id:', '23120046', '->', 'PUT', 'http://loca
+  │ lhost:3000/api/products/999999999'
+  └
+  PUT http://localhost:3000/api/products/999999999 [200 OK, 296B, 3ms]
+  7. C-074 status 404 (assumption)
+  ✓  C-074 no internal detail
+
+↳ C-074 read-back 1
+  ┌
+  │ 'X-Student-Id:', '23120046', '->', 'GET', 'http://loca
+  │ lhost:3000/api/products/9'
+  └
+  GET http://localhost:3000/api/products/9 [200 OK, 440B, 2ms]
+  ✓  C-074 read-back: GET /api/products/:id → body.name == "HW06-C C-074 setup <run id>" (assumption)
+
+↳ C-074 read-back 2
+  ┌
+  │ 'X-Student-Id:', '23120046', '->', 'GET', 'http://loca
+  │ lhost:3000/api/products'
+  └
+  GET http://localhost:3000/api/products [200 OK, 1.93kB, 2ms]
+  8. C-074 read-back: GET /api/products → none body[*].description == "HW06-C C-074 desc <run id>" (assumption)
+
+↳ C-075 setup create
+  ┌
+  │ 'X-Student-Id:', '23120046', '->', 'POST', 'http://loc
+  │ alhost:3000/api/products'
+  └
+  POST http://localhost:3000/api/products [200 OK, 304B, 5ms]
+  ✓  C-075 precondition: setup create status 2xx
+
+↳ C-075 setup find id
+  ┌
+  │ 'X-Student-Id:', '23120046', '->', 'GET', 'http://loca
+  │ lhost:3000/api/products?search=HW06-C C-075 setup 1796
+  │ 759292490'
+  └
+  GET http://localhost:3000/api/products?search=HW06-C C-075 setup 1796759292490 [200 OK, 443B, 2ms]
+  ✓  C-075 precondition: setup find id → body length == 1
+
+↳ C-075 setup delete
+  ┌
+  │ 'X-Student-Id:', '23120046', '->', 'DELETE', 'http://l
+  │ ocalhost:3000/api/products/10'
+  └
+  DELETE http://localhost:3000/api/products/10 [200 OK, 296B, 4ms]
+  ✓  C-075 precondition: setup delete status 2xx
+
+↳ C-075 PUT product deleted earlier
+  ┌
+  │ 'X-Student-Id:', '23120046', '->', 'PUT', 'http://loca
+  │ lhost:3000/api/products/10'
+  └
+  PUT http://localhost:3000/api/products/10 [200 OK, 296B, 3ms]
+  9. C-075 status 404 (assumption)
+  ✓  C-075 no internal detail
+
+↳ C-075 read-back 1
+  ┌
+  │ 'X-Student-Id:', '23120046', '->', 'GET', 'http://loca
+  │ lhost:3000/api/products'
+  └
+  GET http://localhost:3000/api/products [200 OK, 1.93kB, 2ms]
+  ✓  C-075 read-back: GET /api/products → none body[*].description == "HW06-C C-075 desc <run id>" (assumption)
+
+↳ C-075 read-back 2
+  ┌
+  │ 'X-Student-Id:', '23120046', '->', 'GET', 'http://loca
+  │ lhost:3000/api/products?search=HW06-C C-075 setup 1796
+  │ 759292490'
+  └
+  GET http://localhost:3000/api/products?search=HW06-C C-075 setup 1796759292490 [200 OK, 267B, 2ms]
+  ✓  C-075 read-back: GET /api/products?search=<name> → none body[*].name == "HW06-C C-075 setup <run id>" (assumption)
+
+↳ C-076 setup create
+  ┌
+  │ 'X-Student-Id:', '23120046', '->', 'POST', 'http://loc
+  │ alhost:3000/api/products'
+  └
+  POST http://localhost:3000/api/products [200 OK, 304B, 4ms]
+  ✓  C-076 precondition: setup create status 2xx
+
+↳ C-076 setup find id
+  ┌
+  │ 'X-Student-Id:', '23120046', '->', 'GET', 'http://loca
+  │ lhost:3000/api/products?search=HW06-C C-076 setup 1796
+  │ 759292490'
+  └
+  GET http://localhost:3000/api/products?search=HW06-C C-076 setup 1796759292490 [200 OK, 443B, 2ms]
+  ✓  C-076 precondition: setup find id → body length == 1
+
+↳ C-076 setup create 2
+  ┌
+  │ 'X-Student-Id:', '23120046', '->', 'POST', 'http://loc
+  │ alhost:3000/api/products'
+  └
+  POST http://localhost:3000/api/products [200 OK, 304B, 4ms]
+  ✓  C-076 precondition: setup create 2 status 2xx
+
+↳ C-076 DELETE existing product, other product stays
+  ┌
+  │ 'X-Student-Id:', '23120046', '->', 'DELETE', 'http://l
+  │ ocalhost:3000/api/products/11'
+  └
+  DELETE http://localhost:3000/api/products/11 [200 OK, 296B, 4ms]
+  ✓  C-076 status 2xx
+
+↳ C-076 read-back 1
+  ┌
+  │ 'X-Student-Id:', '23120046', '->', 'GET', 'http://loca
+  │ lhost:3000/api/products?search=HW06-C C-076 setup 1796
+  │ 759292490'
+  └
+  GET http://localhost:3000/api/products?search=HW06-C C-076 setup 1796759292490 [200 OK, 267B, 3ms]
+  ✓  C-076 read-back: GET /api/products?search=<name> → none body[*].name == "HW06-C C-076 setup <run id>" (assumption)
+
+↳ C-076 read-back 2
+  ┌
+  │ 'X-Student-Id:', '23120046', '->', 'GET', 'http://loca
+  │ lhost:3000/api/products?search=HW06-C C-076 setup2 179
+  │ 6759292490'
+  └
+  GET http://localhost:3000/api/products?search=HW06-C C-076 setup2 1796759292490 [200 OK, 444B, 2ms]
+  ✓  C-076 read-back: GET /api/products?search=<name2> → some body[*].name == "HW06-C C-076 setup2 <run id>" (assumption)
+
+↳ C-081 setup create
+  ┌
+  │ 'X-Student-Id:', '23120046', '->', 'POST', 'http://loc
+  │ alhost:3000/api/products'
+  └
+  POST http://localhost:3000/api/products [200 OK, 304B, 4ms]
+  ✓  C-081 precondition: setup create status 2xx
+
+↳ C-081 setup find id
+  ┌
+  │ 'X-Student-Id:', '23120046', '->', 'GET', 'http://loca
+  │ lhost:3000/api/products?search=HW06-C C-081 setup 1796
+  │ 759292490'
+  └
+  GET http://localhost:3000/api/products?search=HW06-C C-081 setup 1796759292490 [200 OK, 443B, 2ms]
+  ✓  C-081 precondition: setup find id → body length == 1
+
+↳ C-081 setup create 2
+  ┌
+  │ 'X-Student-Id:', '23120046', '->', 'POST', 'http://loc
+  │ alhost:3000/api/products'
+  └
+  POST http://localhost:3000/api/products [200 OK, 304B, 4ms]
+  ✓  C-081 precondition: setup create 2 status 2xx
+
+↳ C-081 setup delete
+  ┌
+  │ 'X-Student-Id:', '23120046', '->', 'DELETE', 'http://l
+  │ ocalhost:3000/api/products/13'
+  └
+  DELETE http://localhost:3000/api/products/13 [200 OK, 296B, 4ms]
+  ✓  C-081 precondition: setup delete status 2xx
+
+↳ C-081 DELETE product deleted earlier (second delete)
+  ┌
+  │ 'X-Student-Id:', '23120046', '->', 'DELETE', 'http://l
+  │ ocalhost:3000/api/products/13'
+  └
+  DELETE http://localhost:3000/api/products/13 [200 OK, 296B, 3ms]
+ 10. C-081 status 404 (assumption)
+  ✓  C-081 no internal detail
+
+↳ C-081 read-back 1
+  ┌
+  │ 'X-Student-Id:', '23120046', '->', 'GET', 'http://loca
+  │ lhost:3000/api/products?search=HW06-C C-081 setup 1796
+  │ 759292490'
+  └
+  GET http://localhost:3000/api/products?search=HW06-C C-081 setup 1796759292490 [200 OK, 267B, 2ms]
+  ✓  C-081 read-back: GET /api/products?search=<name> → none body[*].name == "HW06-C C-081 setup <run id>" (assumption)
+
+↳ C-081 read-back 2
+  ┌
+  │ 'X-Student-Id:', '23120046', '->', 'GET', 'http://loca
+  │ lhost:3000/api/products?search=HW06-C C-081 setup2 179
+  │ 6759292490'
+  └
+  GET http://localhost:3000/api/products?search=HW06-C C-081 setup2 1796759292490 [200 OK, 444B, 2ms]
+  ✓  C-081 read-back: GET /api/products?search=<name2> → some body[*].name == "HW06-C C-081 setup2 <run id>" (assumption)
+
+❏ Pool C – FR-15 Product management / FR-15 Main / FR-15 State transitions
+↳ C-082 setup create
+  ┌
+  │ 'X-Student-Id:', '23120046', '->', 'POST', 'http://loc
+  │ alhost:3000/api/products'
+  └
+  POST http://localhost:3000/api/products [200 OK, 304B, 4ms]
+  ✓  C-082 precondition: setup create status 2xx
+
+↳ C-082 setup find id
+  ┌
+  │ 'X-Student-Id:', '23120046', '->', 'GET', 'http://loca
+  │ lhost:3000/api/products?search=HW06-C C-082 setup 1796
+  │ 759292490'
+  └
+  GET http://localhost:3000/api/products?search=HW06-C C-082 setup 1796759292490 [200 OK, 443B, 4ms]
+  ✓  C-082 precondition: setup find id → body length == 1
+
+↳ C-082 setup update
+  ┌
+  │ 'X-Student-Id:', '23120046', '->', 'PUT', 'http://loca
+  │ lhost:3000/api/products/15'
+  └
+  PUT http://localhost:3000/api/products/15 [200 OK, 296B, 5ms]
+  ✓  C-082 precondition: setup update status 2xx
+
+↳ C-082 PUT second update (update → update)
+  ┌
+  │ 'X-Student-Id:', '23120046', '->', 'PUT', 'http://loca
+  │ lhost:3000/api/products/15'
+  └
+  PUT http://localhost:3000/api/products/15 [200 OK, 296B, 4ms]
+  ✓  C-082 status 2xx
+
+↳ C-082 read-back
+  ┌
+  │ 'X-Student-Id:', '23120046', '->', 'GET', 'http://loca
+  │ lhost:3000/api/products/15'
+  └
+  GET http://localhost:3000/api/products/15 [200 OK, 435B, 3ms]
+  ✓  C-082 read-back: GET /api/products/:id → body.name == "HW06-C C-082 <run id>" (assumption)
+  ✓  C-082 read-back: GET /api/products/:id → body.price == 100000 (assumption)
+  ✓  C-082 read-back: GET /api/products/:id → body.description == "HW06-C C-082 desc <run id>" (assumption)
+  ✓  C-082 read-back: GET /api/products/:id → body.imageUrl == "http://example.com/hw06-c.png" (assumption)
+  ✓  C-082 read-back: GET /api/products/:id → body.category_id == <category id> (assumption)
+
+↳ C-083 setup create
+  ┌
+  │ 'X-Student-Id:', '23120046', '->', 'POST', 'http://loc
+  │ alhost:3000/api/products'
+  └
+  POST http://localhost:3000/api/products [200 OK, 304B, 5ms]
+  ✓  C-083 precondition: setup create status 2xx
+
+↳ C-083 setup find id
+  ┌
+  │ 'X-Student-Id:', '23120046', '->', 'GET', 'http://loca
+  │ lhost:3000/api/products?search=HW06-C C-083 setup 1796
+  │ 759292490'
+  └
+  GET http://localhost:3000/api/products?search=HW06-C C-083 setup 1796759292490 [200 OK, 443B, 3ms]
+  ✓  C-083 precondition: setup find id → body length == 1
+
+↳ C-083 setup update
+  ┌
+  │ 'X-Student-Id:', '23120046', '->', 'PUT', 'http://loca
+  │ lhost:3000/api/products/16'
+  └
+  PUT http://localhost:3000/api/products/16 [200 OK, 296B, 4ms]
+  ✓  C-083 precondition: setup update status 2xx
+
+↳ C-083 PUT refused (price 0) after an update keeps the updated values
+  ┌
+  │ 'X-Student-Id:', '23120046', '->', 'PUT', 'http://loca
+  │ lhost:3000/api/products/16'
+  └
+  PUT http://localhost:3000/api/products/16 [200 OK, 296B, 5ms]
+ 11. C-083 status 400 (assumption)
+  ✓  C-083 no internal detail
+
+↳ C-083 read-back
+  ┌
+  │ 'X-Student-Id:', '23120046', '->', 'GET', 'http://loca
+  │ lhost:3000/api/products/16'
+  └
+  GET http://localhost:3000/api/products/16 [200 OK, 432B, 2ms]
+ 12. C-083 read-back: GET /api/products/:id → body.name == "HW06-C C-083 upd1 <run id>" (assumption)
+ 13. C-083 read-back: GET /api/products/:id → body.price == 200000 (assumption)
+ 14. C-083 read-back: GET /api/products/:id → body.description == "HW06-C C-083 desc upd1 <run id>" (assumption)
+
+↳ C-084 setup create
+  ┌
+  │ 'X-Student-Id:', '23120046', '->', 'POST', 'http://loc
+  │ alhost:3000/api/products'
+  └
+  POST http://localhost:3000/api/products [200 OK, 304B, 5ms]
+  ✓  C-084 precondition: setup create status 2xx
+
+↳ C-084 setup find id
+  ┌
+  │ 'X-Student-Id:', '23120046', '->', 'GET', 'http://loca
+  │ lhost:3000/api/products?search=HW06-C C-084 setup 1796
+  │ 759292490'
+  └
+  GET http://localhost:3000/api/products?search=HW06-C C-084 setup 1796759292490 [200 OK, 443B, 3ms]
+  ✓  C-084 precondition: setup find id → body length == 1
+
+↳ C-084 setup create 2
+  ┌
+  │ 'X-Student-Id:', '23120046', '->', 'POST', 'http://loc
+  │ alhost:3000/api/products'
+  └
+  POST http://localhost:3000/api/products [200 OK, 304B, 5ms]
+  ✓  C-084 precondition: setup create 2 status 2xx
+
+↳ C-084 setup update
+  ┌
+  │ 'X-Student-Id:', '23120046', '->', 'PUT', 'http://loca
+  │ lhost:3000/api/products/17'
+  └
+  PUT http://localhost:3000/api/products/17 [200 OK, 296B, 5ms]
+  ✓  C-084 precondition: setup update status 2xx
+
+↳ C-084 DELETE updated product, other product stays
+  ┌
+  │ 'X-Student-Id:', '23120046', '->', 'DELETE', 'http://l
+  │ ocalhost:3000/api/products/17'
+  └
+  DELETE http://localhost:3000/api/products/17 [200 OK, 296B, 5ms]
+  ✓  C-084 status 2xx
+
+↳ C-084 read-back 1
+  ┌
+  │ 'X-Student-Id:', '23120046', '->', 'GET', 'http://loca
+  │ lhost:3000/api/products?search=HW06-C C-084 1796759292
+  │ 490'
+  └
+  GET http://localhost:3000/api/products?search=HW06-C C-084 1796759292490 [200 OK, 267B, 2ms]
+  ✓  C-084 read-back: GET /api/products?search=<name> → none body[*].name == "HW06-C C-084 <run id>" (assumption)
+
+↳ C-084 read-back 2
+  ┌
+  │ 'X-Student-Id:', '23120046', '->', 'GET', 'http://loca
+  │ lhost:3000/api/products?search=HW06-C C-084 setup 1796
+  │ 759292490'
+  └
+  GET http://localhost:3000/api/products?search=HW06-C C-084 setup 1796759292490 [200 OK, 267B, 2ms]
+  ✓  C-084 read-back: GET /api/products?search=<name3> → none body[*].name == "HW06-C C-084 setup <run id>" (assumption)
+
+↳ C-084 read-back 3
+  ┌
+  │ 'X-Student-Id:', '23120046', '->', 'GET', 'http://loca
+  │ lhost:3000/api/products?search=HW06-C C-084 setup2 179
+  │ 6759292490'
+  └
+  GET http://localhost:3000/api/products?search=HW06-C C-084 setup2 1796759292490 [200 OK, 444B, 2ms]
+  ✓  C-084 read-back: GET /api/products?search=<name2> → some body[*].name == "HW06-C C-084 setup2 <run id>" (assumption)
+
+↳ C-085 setup create
+  ┌
+  │ 'X-Student-Id:', '23120046', '->', 'POST', 'http://loc
+  │ alhost:3000/api/products'
+  └
+  POST http://localhost:3000/api/products [200 OK, 304B, 5ms]
+  ✓  C-085 precondition: setup create status 2xx
+
+↳ C-085 setup find id
+  ┌
+  │ 'X-Student-Id:', '23120046', '->', 'GET', 'http://loca
+  │ lhost:3000/api/products?search=HW06-C C-085 setup 1796
+  │ 759292490'
+  └
+  GET http://localhost:3000/api/products?search=HW06-C C-085 setup 1796759292490 [200 OK, 443B, 2ms]
+  ✓  C-085 precondition: setup find id → body length == 1
+
+↳ C-085 setup delete
+  ┌
+  │ 'X-Student-Id:', '23120046', '->', 'DELETE', 'http://l
+  │ ocalhost:3000/api/products/19'
+  └
+  DELETE http://localhost:3000/api/products/19 [200 OK, 296B, 4ms]
+  ✓  C-085 precondition: setup delete status 2xx
+
+↳ C-085 POST same name as a deleted product
+  ┌
+  │ 'X-Student-Id:', '23120046', '->', 'POST', 'http://loc
+  │ alhost:3000/api/products'
+  └
+  POST http://localhost:3000/api/products [200 OK, 304B, 4ms]
+  ✓  C-085 status 2xx
+
+↳ C-085 read-back
+  ┌
+  │ 'X-Student-Id:', '23120046', '->', 'GET', 'http://loca
+  │ lhost:3000/api/products?search=HW06-C C-085 setup 1796
+  │ 759292490'
+  └
+  GET http://localhost:3000/api/products?search=HW06-C C-085 setup 1796759292490 [200 OK, 443B, 2ms]
+  ✓  C-085 read-back: GET /api/products?search=<name> → body length == 1
+  ✓  C-085 read-back: GET /api/products?search=<name> → some body[*].name == "HW06-C C-085 setup <run id>" (assumption)
+  ✓  C-085 read-back: GET /api/products?search=<name> → some body[*].price == 200000 (assumption)
+  ✓  C-085 read-back: GET /api/products?search=<name> → some body[*].category_id == <category id> (assumption)
+
+↳ C-086 setup create
+  ┌
+  │ 'X-Student-Id:', '23120046', '->', 'POST', 'http://loc
+  │ alhost:3000/api/products'
+  └
+  POST http://localhost:3000/api/products [200 OK, 304B, 5ms]
+  ✓  C-086 precondition: setup create status 2xx
+
+↳ C-086 setup find id
+  ┌
+  │ 'X-Student-Id:', '23120046', '->', 'GET', 'http://loca
+  │ lhost:3000/api/products?search=HW06-C C-086 setup 1796
+  │ 759292490'
+  └
+  GET http://localhost:3000/api/products?search=HW06-C C-086 setup 1796759292490 [200 OK, 443B, 2ms]
+  ✓  C-086 precondition: setup find id → body length == 1
+
+↳ C-086 setup delete
+  ┌
+  │ 'X-Student-Id:', '23120046', '->', 'DELETE', 'http://l
+  │ ocalhost:3000/api/products/21'
+  └
+  DELETE http://localhost:3000/api/products/21 [200 OK, 296B, 5ms]
+  ✓  C-086 precondition: setup delete status 2xx
+
+↳ C-086 setup re-create
+  ┌
+  │ 'X-Student-Id:', '23120046', '->', 'POST', 'http://loc
+  │ alhost:3000/api/products'
+  └
+  POST http://localhost:3000/api/products [200 OK, 304B, 5ms]
+  ✓  C-086 precondition: setup re-create status 2xx
+
+↳ C-086 PUT deleted id while a new product has its name
+  ┌
+  │ 'X-Student-Id:', '23120046', '->', 'PUT', 'http://loca
+  │ lhost:3000/api/products/21'
+  └
+  PUT http://localhost:3000/api/products/21 [200 OK, 296B, 3ms]
+ 15. C-086 status 404 (assumption)
+  ✓  C-086 no internal detail
+
+↳ C-086 read-back 1
+  ┌
+  │ 'X-Student-Id:', '23120046', '->', 'GET', 'http://loca
+  │ lhost:3000/api/products?search=HW06-C C-086 1796759292
+  │ 490'
+  └
+  GET http://localhost:3000/api/products?search=HW06-C C-086 1796759292490 [200 OK, 267B, 2ms]
+  ✓  C-086 read-back: GET /api/products?search=<name> → none body[*].name == "HW06-C C-086 <run id>" (assumption)
+
+↳ C-086 read-back 2
+  ┌
+  │ 'X-Student-Id:', '23120046', '->', 'GET', 'http://loca
+  │ lhost:3000/api/products?search=HW06-C C-086 setup 1796
+  │ 759292490'
+  └
+  GET http://localhost:3000/api/products?search=HW06-C C-086 setup 1796759292490 [200 OK, 443B, 2ms]
+  ✓  C-086 read-back: GET /api/products?search=<name2> → body length == 1
+  ✓  C-086 read-back: GET /api/products?search=<name2> → some body[*].name == "HW06-C C-086 setup <run id>" (assumption)
+
+↳ C-087 setup create
+  ┌
+  │ 'X-Student-Id:', '23120046', '->', 'POST', 'http://loc
+  │ alhost:3000/api/products'
+  └
+  POST http://localhost:3000/api/products [200 OK, 304B, 4ms]
+  ✓  C-087 precondition: setup create status 2xx
+
+↳ C-087 setup find id
+  ┌
+  │ 'X-Student-Id:', '23120046', '->', 'GET', 'http://loca
+  │ lhost:3000/api/products?search=HW06-C C-087 setup 1796
+  │ 759292490'
+  └
+  GET http://localhost:3000/api/products?search=HW06-C C-087 setup 1796759292490 [200 OK, 443B, 2ms]
+  ✓  C-087 precondition: setup find id → body length == 1
+
+↳ C-087 setup delete
+  ┌
+  │ 'X-Student-Id:', '23120046', '->', 'DELETE', 'http://l
+  │ ocalhost:3000/api/products/23'
+  └
+  DELETE http://localhost:3000/api/products/23 [200 OK, 296B, 4ms]
+  ✓  C-087 precondition: setup delete status 2xx
+
+↳ C-087 setup re-create
+  ┌
+  │ 'X-Student-Id:', '23120046', '->', 'POST', 'http://loc
+  │ alhost:3000/api/products'
+  └
+  POST http://localhost:3000/api/products [200 OK, 304B, 5ms]
+  ✓  C-087 precondition: setup re-create status 2xx
+
+↳ C-087 DELETE deleted id while a new product has its name
+  ┌
+  │ 'X-Student-Id:', '23120046', '->', 'DELETE', 'http://l
+  │ ocalhost:3000/api/products/23'
+  └
+  DELETE http://localhost:3000/api/products/23 [200 OK, 296B, 3ms]
+ 16. C-087 status 404 (assumption)
+  ✓  C-087 no internal detail
+
+↳ C-087 read-back
+  ┌
+  │ 'X-Student-Id:', '23120046', '->', 'GET', 'http://loca
+  │ lhost:3000/api/products?search=HW06-C C-087 setup 1796
+  │ 759292490'
+  └
+  GET http://localhost:3000/api/products?search=HW06-C C-087 setup 1796759292490 [200 OK, 443B, 2ms]
+  ✓  C-087 read-back: GET /api/products?search=<name> → body length == 1
+  ✓  C-087 read-back: GET /api/products?search=<name> → some body[*].name == "HW06-C C-087 setup <run id>" (assumption)
+
+┌─────────────────────────┬─────────────────┬─────────────────┐
+│                         │        executed │          failed │
+├─────────────────────────┼─────────────────┼─────────────────┤
+│              iterations │               1 │               0 │
+├─────────────────────────┼─────────────────┼─────────────────┤
+│                requests │              78 │               0 │
+├─────────────────────────┼─────────────────┼─────────────────┤
+│            test-scripts │              78 │               0 │
+├─────────────────────────┼─────────────────┼─────────────────┤
+│      prerequest-scripts │              92 │               0 │
+├─────────────────────────┼─────────────────┼─────────────────┤
+│              assertions │             101 │              16 │
+├─────────────────────────┴─────────────────┴─────────────────┤
+│ total run duration: 2s                                      │
+├─────────────────────────────────────────────────────────────┤
+│ total data received: 13.73kB (approx)                       │
+├─────────────────────────────────────────────────────────────┤
+│ average response time: 3ms [min: 2ms, max: 45ms, s.d.: 4ms] │
+└─────────────────────────────────────────────────────────────┘
+
+   #  failure         detail                                                                                                                                                    
+                                                                                                                                                                                
+ 01.  AssertionError  C-071 status 400 (assumption)                                                                                                                             
+                      expected response to have status code 400 but got 200                                                                                                     
+                      at assertion:0 in test-script                                                                                                                             
+                      inside "Pool C – FR-15 Product management / FR-15 Main / FR-15 Domain – path id and product state / C-071 PUT path id 0 (integer ≤ 0)"                    
+                                                                                                                                                                                
+ 02.  AssertionError  C-071 read-back: GET /api/products → none body[*].description == "HW06-C C-071 desc <run id>" (assumption)                                                
+                      an item has description === the value that must be absent: expected true to deeply equal false                                                            
+                      at assertion:0 in test-script                                                                                                                             
+                      inside "Pool C – FR-15 Product management / FR-15 Main / FR-15 Domain – path id and product state / C-071 read-back 2"                                    
+                                                                                                                                                                                
+ 03.  AssertionError  C-072 status 400 (assumption)                                                                                                                             
+                      expected response to have status code 400 but got 200                                                                                                     
+                      at assertion:0 in test-script                                                                                                                             
+                      inside "Pool C – FR-15 Product management / FR-15 Main / FR-15 Domain – path id and product state / C-072 PUT path id 1.5 (fractional)"                   
+                                                                                                                                                                                
+ 04.  AssertionError  C-072 read-back: GET /api/products → none body[*].description == "HW06-C C-072 desc <run id>" (assumption)                                                
+                      an item has description === the value that must be absent: expected true to deeply equal false                                                            
+                      at assertion:0 in test-script                                                                                                                             
+                      inside "Pool C – FR-15 Product management / FR-15 Main / FR-15 Domain – path id and product state / C-072 read-back 2"                                    
+                                                                                                                                                                                
+ 05.  AssertionError  C-073 status 400 (assumption)                                                                                                                             
+                      expected response to have status code 400 but got 200                                                                                                     
+                      at assertion:0 in test-script                                                                                                                             
+                      inside "Pool C – FR-15 Product management / FR-15 Main / FR-15 Domain – path id and product state / C-073 PUT path id abc (non-numeric)"                  
+                                                                                                                                                                                
+ 06.  AssertionError  C-073 read-back: GET /api/products → none body[*].description == "HW06-C C-073 desc <run id>" (assumption)                                                
+                      an item has description === the value that must be absent: expected true to deeply equal false                                                            
+                      at assertion:0 in test-script                                                                                                                             
+                      inside "Pool C – FR-15 Product management / FR-15 Main / FR-15 Domain – path id and product state / C-073 read-back 2"                                    
+                                                                                                                                                                                
+ 07.  AssertionError  C-074 status 404 (assumption)                                                                                                                             
+                      expected response to have status code 404 but got 200                                                                                                     
+                      at assertion:0 in test-script                                                                                                                             
+                      inside "Pool C – FR-15 Product management / FR-15 Main / FR-15 Domain – path id and product state / C-074 PUT product that never existed"                 
+                                                                                                                                                                                
+ 08.  AssertionError  C-074 read-back: GET /api/products → none body[*].description == "HW06-C C-074 desc <run id>" (assumption)                                                
+                      an item has description === the value that must be absent: expected true to deeply equal false                                                            
+                      at assertion:0 in test-script                                                                                                                             
+                      inside "Pool C – FR-15 Product management / FR-15 Main / FR-15 Domain – path id and product state / C-074 read-back 2"                                    
+                                                                                                                                                                                
+ 09.  AssertionError  C-075 status 404 (assumption)                                                                                                                             
+                      expected response to have status code 404 but got 200                                                                                                     
+                      at assertion:0 in test-script                                                                                                                             
+                      inside "Pool C – FR-15 Product management / FR-15 Main / FR-15 Domain – path id and product state / C-075 PUT product deleted earlier"                    
+                                                                                                                                                                                
+ 10.  AssertionError  C-081 status 404 (assumption)                                                                                                                             
+                      expected response to have status code 404 but got 200                                                                                                     
+                      at assertion:0 in test-script                                                                                                                             
+                      inside "Pool C – FR-15 Product management / FR-15 Main / FR-15 Domain – path id and product state / C-081 DELETE product deleted earlier (second delete)" 
+                                                                                                                                                                                
+ 11.  AssertionError  C-083 status 400 (assumption)                                                                                                                             
+                      expected response to have status code 400 but got 200                                                                                                     
+                      at assertion:0 in test-script                                                                                                                             
+                      inside "Pool C – FR-15 Product management / FR-15 Main / FR-15 State transitions / C-083 PUT refused (price 0) after an update keeps the updated values"  
+                                                                                                                                                                                
+ 12.  AssertionError  C-083 read-back: GET /api/products/:id → body.name == "HW06-C C-083 upd1 <run id>" (assumption)                                                           
+                      expected 'HW06-C C-083 1796759292490' to deeply equal 'HW06-C C-083 upd1 1796759292490'                                                                   
+                      at assertion:0 in test-script                                                                                                                             
+                      inside "Pool C – FR-15 Product management / FR-15 Main / FR-15 State transitions / C-083 read-back"                                                       
+                                                                                                                                                                                
+ 13.  AssertionError  C-083 read-back: GET /api/products/:id → body.price == 200000 (assumption)                                                                                
+                      expected '0' to deeply equal 200000                                                                                                                       
+                      at assertion:1 in test-script                                                                                                                             
+                      inside "Pool C – FR-15 Product management / FR-15 Main / FR-15 State transitions / C-083 read-back"                                                       
+                                                                                                                                                                                
+ 14.  AssertionError  C-083 read-back: GET /api/products/:id → body.description == "HW06-C C-083 desc upd1 <run id>" (assumption)                                               
+                      expected 'HW06-C C-083 desc 1796759292490' to deeply equal 'HW06-C C-083 desc upd1 1796759292490'                                                         
+                      at assertion:2 in test-script                                                                                                                             
+                      inside "Pool C – FR-15 Product management / FR-15 Main / FR-15 State transitions / C-083 read-back"                                                       
+                                                                                                                                                                                
+ 15.  AssertionError  C-086 status 404 (assumption)                                                                                                                             
+                      expected response to have status code 404 but got 200                                                                                                     
+                      at assertion:0 in test-script                                                                                                                             
+                      inside "Pool C – FR-15 Product management / FR-15 Main / FR-15 State transitions / C-086 PUT deleted id while a new product has its name"                 
+                                                                                                                                                                                
+ 16.  AssertionError  C-087 status 404 (assumption)                                                                                                                             
+                      expected response to have status code 404 but got 200                                                                                                     
+                      at assertion:0 in test-script                                                                                                                             
+                      inside "Pool C – FR-15 Product management / FR-15 Main / FR-15 State transitions / C-087 DELETE deleted id while a new product has its name"              
