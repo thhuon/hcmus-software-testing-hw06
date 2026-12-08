@@ -2,7 +2,7 @@
 
 Design of the whole collection; filled for pool A (FR-03), with a placeholder for pools B and C. Written from `skills/api-test-automation/templates/collection-design.md`.
 
-**Status:** proposed by the agent on 08/12/2026, not yet reviewed. Every item listed under "Decisions needed" is still open. The folders, variables and mappings below assume the recommended answers, so they change if the student chooses another option. Nothing was run to write this design.
+**Status:** pool A proposed by the agent on 08/12/2026 and decided by the student on 08/12/2026 (Decisions needed below); pools B and C proposed on 09/12/2026 and decided by the student on 09/12/2026 (§9.7, §10.7). Every item listed under "Decisions needed" is still open. The folders, variables and mappings below assume the recommended answers, so they change if the student chooses another option. Nothing was run to write this design.
 
 **Input:** the 75 final cases of pool A. These are the 69 generated cases (`apis/pool-a/01_generation.md` §1.3–§4) with the audit corrections of `apis/pool-a/02_audit.md` §1 applied (A-043, A-053, A-063, A-067, A-068), plus the added cases A-070..A-075 (`apis/pool-a/03_extension.md`). "`## 0`" below means `01_generation.md` § 0 (conventions shared by the cases).
 
@@ -762,7 +762,7 @@ The probe collection for the echo pre-run would be pool B's own file, `postman/p
 
 ### 9.7 Decisions needed
 
-All items are open. The recommendation of each is agent judgement unless a source is named.
+**All items were decided by the student on 09/12/2026: the recommendation of each one** (prompt "đồng ý với các đề xuất của bạn, làm tiếp đi"; C-066..C-070 stay not automated while §1.1 Q6 is open). The open points left are the `Not verified` items, answered by the pre-run of the requests step.
 
 1. **Backend restarts (test data and reset)** (§9.3)
    - *Issue:* every case makes its own users (`## 0`), so the cases do not depend on each other. Only B-031 reads seed data (the admin's orders and cart). A backend start re-seeds the database and empties the in-memory carts (`code-facts.md`). The question is how many backend starts an official pool B run uses.
@@ -1161,6 +1161,8 @@ Each pre-run follows `skills/shared-rules.md` §2: a run plan, and an evidence f
 If a pre-run fails, the case (or the data row) is not automated, and its line in the execution file gives the reason (skill › Requests of one API).
 
 ### 10.7 Decisions needed
+
+**All items were decided by the student on 09/12/2026: the recommendation of each one** (prompt "đồng ý với các đề xuất của bạn, làm tiếp đi"; item 7: C-066..C-070 stay not automated while §1.1 Q6 is open). The open points left are the `Not verified` items, answered by the pre-run of the requests step.
 
 1. **Test data and reset** (§10.3)
    - *Issue:* pool C adds about 70 products per main run and never removes them. C-125's name has no run prefix. Pool B reads the first products of the catalogue, and pool C's injection cases could change every product if the system were vulnerable.
