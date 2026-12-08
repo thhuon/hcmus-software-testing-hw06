@@ -11,7 +11,7 @@
 | Not given to the AI | Backend code (`eshop-sut/backend/`), earlier bug reports (HW02–HW05 issues), `spec/eshop-openapi.yaml` |
 | AI tool | Claude Code (claude-opus-5-5): orchestrator + one sub-agent per sub-step or batch; briefs and outputs in `agent-runs/` |
 | Cases generated | 69 (§1.3.a: A-001..A-011; §1.3.b: A-012..A-020; §1.3.c: A-021..A-028; §1.3.d: A-029..A-039; §1.3.e: A-040..A-043; §2: A-044..A-050; §3: A-051..A-065; §4: A-066..A-069); target ≥ 35, brief §6.1. Counted by the orchestrator |
-| Open markers | §1.1: all 12 `[NEEDS_CONFIRMATION]` and 2 `[ASSUMPTION]` decided by the student on 08/12/2026 (`02_audit.md` §2). §1.2: the 2 `[NEEDS_CONFIRMATION]` and 1 `[ASSUMPTION]` decided by the student on 08/12/2026 (`02_audit.md` §2). Open: `[BLOCKED]` 1 (A-043, OTP past its lifetime, from decision Q3) · `[NEEDS_CONFIRMATION]` 5 cases (A-043: no status code for an expired OTP in §0; A-053, A-063, A-067, A-068: is an unknown body field ignored or rejected). Case flags waiting for the audit: `[ASSUMPTION]` 50 (status codes of §0; [OWASP-API]-only expectations of A-054, A-055, A-064, A-065; the content type of A-066). Counted by the orchestrator |
+| Open markers | §1.1: all 12 `[NEEDS_CONFIRMATION]` and 2 `[ASSUMPTION]` decided by the student on 08/12/2026 (`02_audit.md` §2). §1.2: the 2 `[NEEDS_CONFIRMATION]` and 1 `[ASSUMPTION]` decided by the student on 08/12/2026 (`02_audit.md` §2). Open: `[BLOCKED]` 1 (A-043, OTP past its lifetime, from decision Q3) · `[NEEDS_CONFIRMATION]` 0 (the 5 of A-043, A-053, A-063, A-067, A-068 decided by the student on 08/12/2026, `02_audit.md` §2; the case flags change in the audit corrections). Case flags waiting for the audit: `[ASSUMPTION]` 50 (status codes of §0; [OWASP-API]-only expectations of A-054, A-055, A-064, A-065; the content type of A-066). Counted by the orchestrator |
 | Classes in §1.2 | 53: 14 for `POST /api/forgot-password`, 39 for `POST /api/reset-password`; 15 valid, 38 invalid (counted by the orchestrator) |
 
 ## 0. Conventions shared by the case batches (orchestrator, 08/12/2026)
@@ -33,6 +33,8 @@ Kept by the orchestrator, like the header. Every case batch of sections 1.3–4 
 | Malformed or invalid input: no body, malformed JSON, non-object body, missing / `null` / wrong-type / empty field, `email` not in e-mail format, `newPassword` breaking FR-01, `resetToken` not 6 digits | `400` | `[ASSUMPTION] 400 – based on [SLIDE] p. 24 "malformed / invalid input"` |
 | `POST /api/forgot-password` for a well-formed e-mail with no account | `404` | `[ASSUMPTION] 404 – based on [SLIDE] p. 24 "resource does not exist"; decision Q4` |
 | A 6-digit `resetToken` that is not valid for the e-mail: wrong value, another e-mail's OTP, no OTP issued, OTP already used | `400` | `[ASSUMPTION] 400 – based on [SLIDE] p. 24 "invalid input"; 401 ("invalid auth") is the alternative, since the OTP is the credential (decision Q11)` |
+| A 6-digit `resetToken` sent after the OTP's lifetime (expired) | `400` | `[ASSUMPTION] 400 – based on [SLIDE] p. 24 "invalid input"` (added 08/12/2026, decision on A-043) |
+| An unknown or extra body field | as without the field (ignored) | none (decision on A-053, A-063, A-067, A-068, 08/12/2026) |
 | Success of `POST /api/reset-password` | `2xx` | none (decision Q1; a class, not a code) |
 
 **Category of a case** (coverage checklist of the skill):
