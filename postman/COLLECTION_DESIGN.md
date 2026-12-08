@@ -70,7 +70,7 @@ These constraints come from the Preconditions columns. Option (a) satisfies all 
 
 ### Pools B and C
 
-Placeholder: folders, order and reset of pool B (FR-08 checkout) and pool C (FR-15 product management) are added when those pools reach the automation step.
+Pool B (FR-08 checkout): §9. Pool C (FR-15 product management): §10. Each pool has its own top-level folder, `b…` / `c…` variables and `fr08_*` / `fr15_*` data files (`CLAUDE.md` › Parallel sessions).
 
 ## 2. Variables
 
@@ -452,3 +452,410 @@ Evidence: `evidence/runs/20261208-1132_prerun-pool-a-1/` and `…-2/` (agent run
 | `--folder` on a nested folder | Selected and run (P6) | The `FR-03 …` sub-folders can be run by name |
 
 **Change of 08/12/2026 (student):** the setup precondition of an OTP request checks `status 200` and that `resetToken` is present, not its format (see the Precondition row of §6). The dev run of batch R1 (`evidence/runs/20261208-1137_dev-pool-a-R1-folder2/`) showed 4-digit OTPs, which made the setup of A-011 fail; with the old check every case with an OTP setup would fail at its precondition.
+
+## 9. Pool B – FR-08 checkout
+
+**Status:** proposed by the agent on 09/12/2026, not yet reviewed. Every item under §9.7 "Decisions needed" is still open. The folders, variables and mappings below assume the recommended answers, so they change if the student chooses another option. Nothing was run to write this design.
+
+**Input:** the 50 final cases of pool B. These are the 41 generated cases (`apis/pool-b/01_generation.md` §1.3–§4) with the audit corrections of `apis/pool-b/02_audit.md` §1 applied (B-019, B-025..B-029, B-031..B-034, B-037, B-041), plus the added cases B-042..B-050 (`apis/pool-b/03_extension.md`). "`## 0`" below means `01_generation.md` § 0. "Decision row …" means a row of `02_audit.md` §2. "Pool A §n" means a section of this file.
+
+**What pool B takes over from pool A unchanged** (pool A decisions of 08/12/2026, general and binding):
+
+- request naming `<case ID> <short title>`, setup steps `<ID> setup <what>` with tests `<ID> precondition: <what>` (pool A header row "Request naming"; decision 4 option a);
+- the collection-level pre-request script (`X-Student-Id`, resolved URL, CI group selection), not touched by pool B (pool A §3; `CLAUDE.md` › Parallel sessions);
+- `(assumption)` only on the tests that the flag covers (decision 5 option a);
+- the `no internal detail` pattern list (pool A §6; decision 9 option a);
+- a "rejected" setup call checked as any `4xx` code (pool A §6 Precondition row; decision 10);
+- JSON data files, body templates with markers replaced in the pre-request script (pool A §5);
+- `protocolProfileBehavior.disabledSystemHeaders` for a request whose `Content-Type` must not be the automatic one (pool A pre-run results, A-075);
+- an empty raw body is sent with 0 body bytes (pool A pre-run results, P3);
+- `pm.execution.setNextRequest` loops a setup request (pool A pre-run results, P5);
+- setup steps are visible requests, never `pm.sendRequest`, so they carry `X-Student-Id` (pool A §3).
+
+| Item | Value for pool B |
+| --- | --- |
+| Endpoints | Case requests: `POST /api/checkout` ([API] §4.3), `GET /api/orders/:id` (B-032, B-047; [API] §4.5). Setup and read-back: `POST /api/register`, `POST /api/login` ([API] §1.1–1.2), `GET /api/products`, `GET /api/products/:id` ([API] §3.1–3.2), `PUT /api/users/me` (B-020; [API] §2.2), `GET /api/cart`, `POST /api/cart` ([API] §4.1–4.2), `GET /api/orders/my-orders` ([API] §4.4) |
+| Auth transport | `Authorization: Bearer <token>` ([API] §4 header note; §2 header note) |
+| Data files | `postman/data/fr08_accepted_bodies.json`, `postman/data/fr08_rejected_bodies.json` (§9.4; prefix `fr08_` from `CLAUDE.md` › Parallel sessions) |
+| Backend | Every use through `scripts/with_backend.sh -- <command>` (`CLAUDE.md` › Parallel sessions). A start drops and re-seeds the database (`code-facts.md` row 1) and empties every cart, because carts are kept in memory (`code-facts.md`, read-back shapes of pool B) |
+
+### 9.1 Folders and run order
+
+The top folder is `Pool B – FR-08 Checkout` (`CLAUDE.md` › Parallel sessions). Its sub-folders follow the sub-steps of the case files, as in pool A §1 (agent judgement there, kept here). Every sub-folder name starts with `FR-08`, so that `newman --folder` cannot match a folder of pool A or C (pool A decision 10, "folder names prefixed").
+
+| Order | Folder | Purpose | Cases | Changes shared state | Reset |
+| ---: | --- | --- | --- | --- | --- |
+| 0 | `FR-08 Setup` | Read P1, P2 once per run (§9.2, decision 4) | – | Nothing (reads only). The add-products branch of `## 0` writes products only if fewer than two exist (decision 4) | – |
+| 1 | `FR-08 Domain – cart, owner, default address` | §1.3.b cases that are not data-driven | B-015, B-016, B-017, B-018, B-019, B-020 | Each case: its own buyer (B-019 also its other user), their carts, and an order for the 2xx cases; B-020 also the buyer's profile | Not needed: the next case uses other users. The next backend start removes them (`code-facts.md` row 1; carts: read-back shapes row) |
+| 2 | `FR-08 State transitions` | §2 sequences | B-021, B-022, B-023, B-024 | Own buyer, cart, 1–2 orders | As above |
+| 3 | `FR-08 Security – auth matrix` | §3 credential classes | B-025, B-026, B-027, B-028, B-029, B-030, B-031 | Own buyer and cart. **B-031 changes the seed admin account**: one order, the admin cart filled then emptied | Admin: removed by the next backend start (`code-facts.md` row 1); a rerun on the same backend is covered by the B-031 correction (`02_audit.md` §1 B-031, decision row "§1 B-031") |
+| 4 | `FR-08 Security – object level, exposure, injection` | §3 other cases | B-032, B-033, B-034, B-035, B-036 | Own buyer and other user, their carts and orders | As folder 1 |
+| 5 | `FR-08 Schema and errors` | §4 case with a header difference | B-041 (only after its pre-run, §9.6) | Own buyer and cart | As folder 1 |
+| 6 | `FR-08 Added cases` | Added cases that are not data-driven | B-043, B-046, B-047, B-048 (B-048 only after its pre-run), B-049, B-050 | Own buyer (B-050 also an other user), cart, 1 order (B-046: the first one only) | As folder 1 |
+| 7 | `FR-08 Accepted bodies (data-driven)` | One checkout request per row, success read-backs (§9.4) | B-001..B-007, B-014, B-037, B-042, B-044, B-045 (12 rows; B-045 only after its pre-run) | Each row: own buyer, cart, 1 order | As folder 1 |
+| 8 | `FR-08 Rejected bodies (data-driven)` | One checkout request per row, rejection read-backs (§9.4) | B-008..B-013, B-038, B-039, B-040 (9 rows) | Each row: own buyer and cart, no order expected | As folder 1 |
+
+Count: 6 + 4 + 7 + 5 + 1 + 6 = 29 single cases, plus 12 + 9 = 21 data rows = 50 final cases (agent count from the tables of `01_generation.md` and `03_extension.md`). No case is dropped and none is left unautomated by a flag: the audit closed every `[NEEDS_CONFIRMATION]` (B-028, B-037, B-041: decision rows "§1.3–§4 B-028", "§3 B-037", "§4 B-041"), and B-043 / B-048 were decided (decision rows "§3 B-043", "§3 B-048"). Five cases wait for a pre-run (§9.6).
+
+**Setup that every case needs** (`## 0` "Test accounts", "Products and cart"):
+
+1. a fresh buyer: `<ID> setup register buyer` (`POST /api/register`, name `FR08 Buyer <case ID>`, e-mail `fr08.buyer.<case id>.<run id>@example.com`, password `Buyer123!`), then `<ID> setup login buyer` (stores `bBuyerToken`). B-031 is the only case without a buyer: it logs in the seed admin instead (`02_audit.md` §1 B-031);
+2. the other user, the same way, for B-019, B-032, B-033, B-034, B-050 (`## 0`; §1.1 Q15, Q17);
+3. P1 / P2 id, name and catalogue price: read once per run by `FR-08 Setup` (decision 4);
+4. the cart: one `POST /api/cart` per cart row as the case's Preconditions write it, with the token of the cart's owner (`## 0`; [API] §4.2). The default cart is 2 × P1 (1 row);
+5. `<cart total>`: computed in the test script of the last cart request, Σ catalogue price × quantity (§9.5.3).
+
+**Order inside a case.** Each case runs as one block: its setup requests in the order its Preconditions give, the case request, then its read-backs (`<ID> read-back orders`, `<ID> read-back cart`, and the variants with another token, §9.5.2). The per-case table is §9.5.4.
+
+**Order between folders.** Every case creates its own users and carts (`## 0`; §1.1 Q9), so no case reads the state another case left behind. The order between folders 1–8 is therefore not needed for correctness (agent judgement, the same argument as pool A §1). Two constraints remain:
+
+- `FR-08 Setup` runs first in every pool B Newman run, because every case reads `bP1Id`, `bP1Price`… from it. It is the first sub-folder in the collection. Each case's first request has the test `<ID> precondition: P1 and P2 read by FR-08 Setup`, so a run that leaves the folder out fails at the precondition, not with a wrong total.
+- B-031 is the only case that touches a seed account. On a fresh backend the admin has no order and an empty cart (`code-facts.md` row 1 seeds categories, users and products only; carts are in memory). Its folder can run anywhere in the run, because no other pool B case reads the admin's orders or cart (the add-products branch of decision 4 uses only the admin token).
+
+**Newman runs of pool B** (proposal; decisions 1 and 2). Each run is one `with_backend.sh` call, wrapped around the evidence wrapper (`CLAUDE.md` › Parallel sessions; skill › Run and triage step 3):
+
+1. Main run: `--folder "FR-08 Setup"` and `--folder` for each of the folders 1–6.
+2. Data run 1: `--folder "FR-08 Setup" --folder "FR-08 Accepted bodies (data-driven)" -d postman/data/fr08_accepted_bodies.json`.
+3. Data run 2: `--folder "FR-08 Setup" --folder "FR-08 Rejected bodies (data-driven)" -d postman/data/fr08_rejected_bodies.json`.
+
+Shape of one call (sketch; the exact flags are checked when the requests are run):
+
+```bash
+scripts/with_backend.sh -- \
+  skills/scripts/run_with_evidence.sh evidence/runs/<YYYYMMDD-HHMM>_pool-b-<main|accepted|rejected> --run-by <agent|human> \
+    --info "base URL=http://localhost:3000" --info "system commit=85af3ba" --version-cmd "npx newman --version" -- \
+    npx newman run postman/HW06_EShop_API.postman_collection.json -e postman/environments/local.postman_environment.json \
+      --folder "FR-08 Setup" --folder "<folder>" … [-d postman/data/fr08_<group>.json] \
+      -r cli,json,htmlextra --reporter-json-export <run>/report.json --reporter-htmlextra-export <run>/report.html
+```
+
+Why three runs: the same as pool A §1. A `-d` file applies to every request of the run, so `FR-08 Setup` repeats once per data row in the data runs (3 reads per row, no writes); that is accepted (agent judgement).
+
+### 9.2 Variables
+
+All pool B collection variables carry the prefix `b` (`CLAUDE.md` › Parallel sessions). Pool B uses **none** of the environment's `userToken` / `adminToken` (decision 7): pool C may set them, and a pool B value under its own name cannot be overwritten by pool C.
+
+**Run-level values** (set once per run, never unset by a case):
+
+| Variable | Scope | Set by | Used by |
+| --- | --- | --- | --- |
+| `baseUrl`, `studentId` | environment | environment file | every request; the collection pre-request script (pool A §2) |
+| `bBuyerPassword` = `Buyer123!`, `bOtherPassword` = `Other123!` | collection (initial value) | collection file; values from `## 0` "Test accounts" | register and login of the buyer / the other user |
+| `bAdminEmail` = `admin@eshop.com`, `bAdminPassword` = `Admin123!` | collection (initial value) | collection file; [SRS] §1 l. 23 (`## 0`) | B-031 setup login; the add-products branch (decision 4) |
+| `bAddress` = `123 Le Loi, TP.HCM` | collection (initial value) | `## 0` "Default valid body" ([API] §4.3) | setup checkouts and the default body of the single cases. Data rows write the address in their own `body` |
+| `bMalformedToken` = `not-a-jwt` | collection (initial value) | decision row "§1.1 Q18" | B-026 (`Authorization: Bearer {{bMalformedToken}}`) |
+| `bJwtKey` | collection (initial value) or run-time, per decision 5 | the backend's signing key (`code-facts.md`, JWT key row, added by the orchestrator on 09/12/2026) | B-028 pre-request script |
+| `bP1Id`, `bP1Name`, `bP1Price`, `bP2Id`, `bP2Name`, `bP2Price` | collection, set by script | `FR-08 Setup`: `id`, `name` of items 0 and 1 of `GET /api/products` ([API] §3.1; list of product rows with these columns: `code-facts.md`, read-back shapes of pool C); `price` of `GET /api/products/:id` of each ([API] §3.2; `## 0`) | every cart request; `<cart total>` computations; precondition tests of B-018 (price ≠ 1), B-023, B-034, B-046 (price ≠ 0) |
+| `bAdminToken` | collection, set by script | B-031 `setup admin login`; the add-products branch | B-031 requests and read-backs |
+
+**Case-level values** (the first setup request of each case or data row unsets all of them, so a value of the previous case can never reach the next one: pool A §2 "No stale values"):
+
+| Variable | Scope | Set by | Used by |
+| --- | --- | --- | --- |
+| `bCaseRunId` | collection, set by script | first setup request of the case: `Date.now()` (`<run id>` of `## 0`; decision 7) | the e-mails below |
+| `bBuyerEmail` | collection, set by script | same request: `fr08.buyer.<case id in lower case>.<bCaseRunId>@example.com`, for example `fr08.buyer.b016.1765260000000@example.com` (`## 0`) | buyer register and login |
+| `bBuyerId` | collection, set by script | `id` of the buyer's register response ([API] §1.1 l. 21) | B-028 (the `id` of the expired token's payload, `02_audit.md` §1 B-028) |
+| `bBuyerToken` | collection, set by script | `token` of the buyer's login response ([API] §1.2) | the buyer's setup, case request and read-backs; source of `bForgedToken`, `bExpiredToken`; B-030 header without `Bearer` |
+| `bOtherEmail`, `bOtherId`, `bOtherToken` | collection, set by script | register / login of the other user (`fr08.other.<case id>.<bCaseRunId>@example.com`, `## 0`) | B-019, B-032, B-033 (`bOtherId` in the body), B-034, B-050; the read-backs `(other user's token)` |
+| `bForgedToken` | collection, set by script | B-027 case pre-request: `bBuyerToken` with one character of its third part changed (§9.5.1) | B-027 |
+| `bExpiredToken`, `bControlToken` | collection, set by script | B-028 setup pre-request: payload of the buyer with `exp` in the past / in the future, signed with `bJwtKey` (§9.5.1) | B-028 case request / B-028 control request |
+| `bCartTotal` | collection, set by script | test script of the case's last cart request (§9.5.3). B-015: 0 (Σ over an empty cart, its Preconditions). B-031: from the admin's `GET /api/cart` | the case body (`<cart total>`), the read-back tests |
+| `bCartTotal1`, `bCartTotal2` | collection, set by script | B-023, B-046: after the first and the second cart | the setup checkout (total 1), the case body (total 2), the read-backs |
+| `bOtherTotal` | collection, set by script | B-034: 1 × `bP1Price` | the other user's setup checkout and its read-back tests |
+| `bOtherOrderId` | collection, set by script | B-032, B-034: field `id` of item 0 of the other user's `GET /api/orders/my-orders`, after a precondition `length == 1` (decision row "§1.1 Q9, Q10"; `code-facts.md`, read-back shapes of pool B) | B-032 path; B-034 body |
+| `bOwnOrderId` | collection, set by script | B-047: the same, from the buyer's list | B-047 path |
+| `bAdminOldTotals`, `bAdminAddCount` | collection, set by script | B-031: the `total_amount` values of the admin's `GET /api/orders/my-orders` before the checkout; the number of extra P1 added | B-031 loop and its precondition |
+| `bBody`, `bCartBody` | local (`pm.variables`) | pre-request script: the row's body template with its markers replaced (data folders); a cart body built with `JSON.stringify` (§9.5.3) | raw body `{{bBody}}` / `{{bCartBody}}` of that request |
+| `caseId`, `title`, `body`, `expectedStatus`, `statusAssumption` | data | data file row (§9.4) | data-driven folders only; same column names as pool A §5 |
+
+### 9.3 Test data and reset
+
+**What each case creates** (from the Preconditions columns; counts are agent counts, assuming every call behaves as the cases expect):
+
+| Data | Created by | Amount per full pool B run |
+| --- | --- | --- |
+| Users | every case except B-031 registers one buyer; B-019, B-032, B-033, B-034, B-050 also an other user | 49 buyers + 5 other users = 54 new users |
+| Cart rows | every case except B-015 (empty cart on purpose) and the first call of B-049; held in memory per user id (`code-facts.md`, read-back shapes of pool B) | 1–2 rows per cart |
+| Orders | each `2xx` checkout: 12 accepted data rows + 16 single cases (B-016..B-019, B-022..B-024, B-031, B-033..B-036, B-043, B-048..B-050); setup checkouts of B-021, B-023, B-032, B-034, B-046, B-047 | 34 orders, one of them the admin's (B-031) |
+| Profile | B-020 (`PUT /api/users/me`, its own buyer) | 1 |
+| Products | none (the add-products branch of decision 4 runs only if fewer than two exist) | 0 |
+
+**What a backend start resets.** Every start drops and re-seeds the database (users, products, categories; no orders: `code-facts.md` row 1) and empties every cart (carts live in memory, `code-facts.md`, read-back shapes of pool B). `scripts/with_backend.sh` starts a fresh backend for every call and refuses if something already answers on port 3000 (`CLAUDE.md` › Parallel sessions). So each `with_backend.sh` call starts from the seed state.
+
+**Does pool B need a fresh backend?** Not for correctness of the per-case data: users are new per case, e-mails carry a timestamp. Only B-031 uses seed data (the admin's orders and cart). Its audit correction makes it pass on a used backend as well: `<cart total>` must differ from every earlier admin order total, and the total is computed over every row of the admin cart (`02_audit.md` §1 B-031). A fresh backend per run keeps the official runs comparable (as pool A §1) and keeps B-031's cart free of rows from an earlier failed run. Options (decision 1):
+
+- **(a) One `with_backend.sh` call per Newman run (recommended, agent judgement).** Each of the three runs of §9.1 starts from the seed. The evidence folder of each run states "fresh backend, re-seeded" (shared rules §2, "Against what"). Cost: three backend starts per official run.
+- (b) One `with_backend.sh` call for the three runs (a small script runs them one after another). The data runs then see the users and orders of the main run. No case is affected (none of the data rows uses the admin). It saves two starts, but the evidence folders no longer each start from a known state.
+- (c) No restart rule (dev runs against whatever backend is up). Not possible in these sessions: `with_backend.sh` is the only allowed way to use the backend (`CLAUDE.md` › Parallel sessions).
+
+**Pools B and C never share a run.** Pool C writes products (`POST`, `PUT`, `DELETE /api/products`, `CLAUDE.md` › Selected APIs). If it ran in the same backend before pool B's setup, P1 could be a product pool C created or re-priced; if it ran between pool B's setup and a case, `bP1Price` would be stale and every `<cart total>` wrong. What keeps them apart:
+
+- the lock of `with_backend.sh`: one backend at a time, re-seeded at each start (`CLAUDE.md` › Parallel sessions);
+- every pool B Newman command selects only `FR-08 …` folders with `--folder`, never the whole collection and never an `FR-15` folder (agent judgement);
+- pool B's variables are all `b…`; pool B reads no environment token (§9.2);
+- data files `fr08_*` only.
+
+The CI run of the whole collection is decided after both pools (`CLAUDE.md` › Parallel sessions, "Left for after both pools finish"). In collection order pool B runs before pool C, so pool C's product changes come after pool B's reads; this is noted for that step and `Not verified` here.
+
+**On a rerun.** On a fresh backend (option a), a rerun is identical to the first run: new timestamps, new users, the admin back to no orders. A rerun of one folder (`--folder "FR-08 Setup" --folder "<folder>"`) needs nothing else, because each case sets up its own data. A rerun on a used backend (option b, or two Newman commands in one `with_backend.sh` call) still works: e-mails are new; B-031 handles the admin's earlier orders by its loop (at most 3 extra P1, §9.5.4) and fails at its precondition only if the admin cart holds a product other than P1 / P2 (agent judgement: such a row cannot come from pool B).
+
+### 9.4 Data-driven folders
+
+Two groups share one request, the same setup and the same assertion lines, and differ only in the body (and, for the rejected group, the flag that covers the status). JSON data files, as pool A §5 (decided, pool A decision 10).
+
+| Folder | Data file | Columns | Cases (one row each) |
+| --- | --- | --- | --- |
+| `FR-08 Accepted bodies (data-driven)` | `postman/data/fr08_accepted_bodies.json` | `caseId`, `title`, `body` (raw text template; marker `<CART_TOTAL>` replaced by `bCartTotal` as a JSON number), `expectedStatus` (`2xx` in every row), `statusAssumption` (`false` in every row) | B-001, B-002, B-003, B-004, B-005, B-006, B-007, B-014, B-037, B-042, B-044, B-045 (12) |
+| `FR-08 Rejected bodies (data-driven)` | `postman/data/fr08_rejected_bodies.json` | the same columns; `expectedStatus` `400` and `statusAssumption` `true` in every row (`## 0` mapping; decision row "`## 0` – status code mapping"); `body` empty for B-040 | B-008, B-009, B-010, B-011, B-012, B-013, B-038, B-039, B-040 (9) |
+
+**Requests of each data folder, in order** (default cart of `## 0`):
+
+1. `FR-08 <group> setup register buyer` (unsets the case-level values; e-mail from `{{caseId}}`);
+2. `FR-08 <group> setup login buyer`;
+3. `FR-08 <group> setup cart add P1` (2 × P1; its test script sets `bCartTotal` = 2 × `bP1Price`);
+4. `FR-08 <group> case request` (`POST /api/checkout`, buyer token, `Content-Type: application/json`, raw body `{{bBody}}`);
+5. `FR-08 <group> read-back orders` (`GET /api/orders/my-orders`, buyer token);
+6. `FR-08 <group> read-back cart` (`GET /api/cart`, buyer token).
+
+**Tests of each row**, each named with `{{caseId}}` (skill › Collection design; results built with `newman_results.py --id-from assertion`, skill › Run and triage step 4):
+
+- Accepted group (`## 0` "Checkout success"; every row's Expected assertions): status `2xx`; `read-back: GET /api/orders/my-orders → body length == 1`; `… every body[*].total_amount == <cart total>`; `… every body[*].status == "pending"`; `read-back: GET /api/cart → body length == 0`.
+- Rejected group (`## 0` "Checkout rejection"; every row): status `400 (assumption)`; `no internal detail`; `read-back: GET /api/orders/my-orders → body length == 0`; `read-back: GET /api/cart → body length == 1`.
+
+The body column holds the text exactly as Request data writes it, with `<cart total>` written as `<CART_TOTAL>`. Notes on single rows:
+
+- B-008: the closing brace is missing on purpose (raw text, as pool A's A-003 / A-014).
+- B-039: the body is the JSON string `"123 Le Loi, TP.HCM"`, quotes included.
+- B-040: empty `body` → 0 body bytes (pool A pre-run P3). The request still carries `Content-Type: application/json`, as pool A's A-002 / A-013 in their data folder did; Request data says only `none` (decision 7).
+- B-045: `1e20` stays literal in the data file's string; it is never built with `JSON.stringify`, which would print `100000000000000000000` (§9.6).
+- B-042: UTF-8 text with diacritics, written as is in the data file.
+
+**Kept out of the data folders, with the reason** (agent judgement, the same rules as pool A §5):
+
+- **B-036, B-043, B-048:** accepted bodies, but each has the extra test `no internal detail`. A column that switches a test on or off would put a check inside an `if` (skill › Review the requests). Three rows do not justify a third data run. B-048 is also at risk (§9.6).
+- **B-035:** two body tests on the checkout response (`body.password absent`, `body.token absent`).
+- **B-015:** empty cart, other setup and other read-back (`GET /api/cart → body length == 0`).
+- **B-016, B-017, B-018, B-019, B-020:** each has its own cart or profile setup.
+- **B-021..B-024, B-046, B-049:** a setup checkout before the case.
+- **B-025..B-031 (auth matrix):** they differ in the `Authorization` header, not in the body: one has no header (B-025), two need a token built by a script (B-027, B-028, with a control request for B-028), two are at risk (B-029, B-030), and B-031 uses the admin. A third data folder keyed on a header column is decision 3 option (d).
+- **B-032, B-047:** another endpoint (`GET /api/orders/:id`).
+- **B-033, B-034, B-050:** an other user and read-backs with its token.
+- **B-041:** a header difference (`Content-Type: text/plain`), as pool A's A-075.
+
+### 9.5 From the case columns to requests
+
+Pool A §7.1 applies, with the differences below.
+
+#### 9.5.1 Auth column and the auth matrix
+
+Every pool B request sets `auth` to `noauth` and sends the credential as an explicit `Authorization` header (agent judgement): an inherited or helper-built auth could add a second `Authorization` header or a `Bearer` the case does not want (B-025, B-029, B-030).
+
+| Auth in the case | Header sent | Source |
+| --- | --- | --- |
+| `buyer token` | `Authorization: Bearer {{bBuyerToken}}` | [API] §4 header note |
+| `admin token` (B-031) | `Authorization: Bearer {{bAdminToken}}` | [API] §4; §1.1 Q12 |
+| `none` (B-025) | no `Authorization` header at all | `## 0` mapping |
+| `malformed token` (B-026) | `Authorization: Bearer {{bMalformedToken}}` = `Bearer not-a-jwt` | decision row "§1.1 Q18" |
+| `forged token` (B-027) | `Authorization: Bearer {{bForgedToken}}`. Built in the case's pre-request script from `bBuyerToken`: the **first** character of the third dot-separated part (the signature) replaced by another base64url character (`A`, or `B` if it already is `A`). The first character is chosen because the last character of a 43-character HS256 signature carries 2 unused bits, so changing it might not change the decoded signature (agent judgement). Precondition test: `bForgedToken` ≠ `bBuyerToken`, three parts | Q18 ("one character of its signature changed") |
+| `expired token` (B-028) | `Authorization: Bearer {{bExpiredToken}}`. Built in the pre-request script of `B-028 setup control token`: payload = the buyer's real payload (`id`, `role` decoded from the middle part of `bBuyerToken`), `exp` = now − 3600 s for `bExpiredToken` and now + 3600 s for `bControlToken`; header `{"alg":"HS256","typ":"JWT"}`; signature HMAC-SHA256 over `<header>.<payload>` with `bJwtKey`, base64url (CryptoJS in the sandbox). Precondition tests: payload `id` == `bBuyerId` (`02_audit.md` §1 B-028); `B-028 setup control token` (`GET /api/cart` with `bControlToken`) is accepted (status `2xx`, agent judgement). The control shows that key and algorithm are right, so a `401` of the case comes from `exp`, not from a bad signature | `code-facts.md`, JWT row; decision row "§1.3–§4 B-028". `HS256`: `[ASSUMPTION] HS256 – reason: jwt.sign is called with no algorithm option (code-facts.md, JWT row), and HS256 is the library default – based on: agent judgement; checked by the control request` |
+| `header: Authorization="Bearer "` (B-029, Auth `malformed token`) | the header value `Bearer` followed by one space, written literally in the request | Request data; decision row "§1.2 Q1". At risk, §9.6 |
+| `header: Authorization=<buyer token>` (B-030, Auth `buyer token`) | `Authorization: {{bBuyerToken}}`, no scheme, for the case request only | Request data; skill › From the case format ("A `header:` in Request data overrides the transport for that case only"). At risk, §9.6 |
+
+Requests with a body send `Content-Type: application/json` explicitly (pool A §6), except B-041 (`text/plain`, §9.6) and B-040 (no body, §9.4). GET requests send no `Content-Type`.
+
+#### 9.5.2 Read-back forms
+
+A case has up to three read-back requests. Each line of Expected assertions becomes one `pm.test` named `<ID> <the line>` in the read-back request of its endpoint and token (skill › From the case format to a request):
+
+| Line form | Request | Token |
+| --- | --- | --- |
+| `read-back: GET /api/orders/my-orders → …` | `<ID> read-back orders` | the case's own credential: buyer token; B-031 admin token; B-030 the buyer token with `Bearer` (the header override is for the case request only) |
+| `read-back: GET /api/cart → …` | `<ID> read-back cart` | as above |
+| `read-back (buyer token): …` (B-025..B-029) | `<ID> read-back orders (buyer token)`, `<ID> read-back cart (buyer token)` | `bBuyerToken`, because the case's own credential is missing or invalid (decision row "§1 B-025..B-029, B-034") |
+| `read-back (other user's token): …` (B-019, B-033, B-034, B-050) | `<ID> read-back cart (other user's token)` (B-019) or `<ID> read-back orders (other user's token)` (B-033, B-034, B-050) | `bOtherToken` (decision rows "§1.3–§3 B-019, B-033", "§1 B-025..B-029, B-034") |
+
+Request names start with the case ID, so `newman_results.py` counts them for the case (pool A "Orchestrator review", row "How `newman_results.py` groups the setup requests").
+
+List forms (skill; `code-facts.md`: both read-backs answer JSON arrays):
+
+- `body length == n` → `pm.expect(list).to.have.lengthOf(n)`; B-031's `body length >= 1` → `pm.expect(list.length).to.be.at.least(1)`;
+- `every body[*].total_amount == <cart total>` → one `pm.expect(list.every(o => o.total_amount === total)).to.be.true`; `some` → `list.some(…)`;
+- a body that is not a JSON array fails the test (no `if` around it; pool A §6 "Helpers").
+
+`every` is true on an empty list; each case pairs it with a `body length` line, so an empty list still fails the case (agent check of the case tables). Totals are compared as JSON numbers with no conversion (agent judgement: a conversion would accept a string `"400000"`).
+
+Test names keep the placeholder text (`<cart total>`), so names are the same in every run; the value used is printed with `console.log` (agent judgement).
+
+#### 9.5.3 `<cart total>` and the body placeholders
+
+- **`<cart total>`** is computed in the test script of the case's last cart request, from the run-level catalogue prices, never from a response of the checkout or the read-back (`## 0` "Products and cart"; skill › Requests of one API "No assertion value may come from a response observed by the agent"):
+  - default cart: 2 × `bP1Price`; B-016: `bP1Price` + 3 × `bP2Price`; B-017: 2 × `bP1Price` (two calls of quantity 1); B-018: 2 × `bP1Price` (the cart row carries price `1`); B-019: 1 × `bP1Price`; B-015: 0;
+  - B-023, B-046: `bCartTotal1` = 2 × `bP1Price`, `bCartTotal2` = 1 × `bP1Price`; B-034: `bOtherTotal` = 1 × `bP1Price`;
+  - B-031: Σ catalogue price × `quantity` over every row of the admin's `GET /api/cart` (`02_audit.md` §1 B-031), using `bP1Price` / `bP2Price` for rows whose `id` is P1 / P2 (cart rows are the item bodies sent with `POST /api/cart`, `code-facts.md`, read-back shapes of pool B). A row of another product fails the precondition (agent judgement, §9.3).
+- **Cart bodies** are built in the pre-request script with `JSON.stringify({id, name, price, quantity})` into `bCartBody`, so a product name with a quote cannot break the JSON (agent judgement).
+- **Body placeholders of the case request:**
+
+| Placeholder in Request data | In the request |
+| --- | --- |
+| `<cart total>`, `<cart total 2>` | `{{bCartTotal}}`, `{{bCartTotal2}}`, unquoted (a JSON number); data rows: marker `<CART_TOTAL>` |
+| `<other user id>` (B-033) | `{{bOtherId}}`, unquoted |
+| `<other order id>` (B-034 body; B-032 path) | `{{bOtherOrderId}}`, unquoted in the body; path `/api/orders/{{bOtherOrderId}}` |
+| `<own order id>` (B-047) | path `/api/orders/{{bOwnOrderId}}` |
+| `<buyer token>` (B-030 header) | `{{bBuyerToken}}` |
+| `"123 Le Loi, TP.HCM"` and the other literal values | sent exactly as written (B-036's quotes, B-037's `<script>`, B-043's spaces, B-048's `\n`: §9.6) |
+
+#### 9.5.4 Requests per case (single-request folders)
+
+"buyer" = `setup register buyer` + `setup login buyer`; "other" = the same for the other user; "cart k × P" = one `POST /api/cart`. Every setup request has its precondition test (pool A decision 4): register `200` and `id` present ([API] §1.1 l. 21); login `200` and `token` present ([API] §1.2); a cart call `2xx`, a profile update `2xx` (agent judgement: [API] §4.2, §2.2 state no status); a setup checkout that "returned 2xx" `2xx`; a setup checkout that is "refused" any `4xx` (pool A §6); a setup `my-orders` read `length == 1`.
+
+| Case | Setup requests | Case request | Read-backs |
+| --- | --- | --- | --- |
+| B-015 | buyer (no cart) | checkout, total 0 | orders, cart |
+| B-016 | buyer; cart 1 × P1; cart 3 × P2 | checkout | orders, cart |
+| B-017 | buyer; cart 1 × P1; cart 1 × P1 again | checkout | orders, cart |
+| B-018 | buyer (precondition `bP1Price` ≠ 1); cart P1 with price 1, quantity 2 | checkout | orders, cart |
+| B-019 | buyer; other; buyer cart 1 × P1; other cart 3 × P2 (other token) | checkout | orders, cart; cart (other user's token) |
+| B-020 | buyer; `PUT /api/users/me` with the profile of the Preconditions; cart 2 × P1 | checkout without `shipping_address` | orders, cart |
+| B-021 | buyer; cart 2 × P1; first checkout (`2xx`) | checkout again | orders, cart |
+| B-022 | buyer; cart 2 × P1; checkout without `shipping_address` (`4xx`) | checkout | orders, cart |
+| B-023 | buyer (precondition `bP1Price` ≠ 0); cart 2 × P1; first checkout with `bCartTotal1` (`2xx`); cart 1 × P1 | checkout with `bCartTotal2` | orders, cart |
+| B-024 | buyer; cart 2 × P1; checkout with no `Authorization` (`4xx`) | checkout with the buyer token | orders, cart |
+| B-025 | buyer; cart 2 × P1 | checkout, no `Authorization` | orders, cart (buyer token) |
+| B-026 | as B-025 | checkout, `Bearer not-a-jwt` | as B-025 |
+| B-027 | as B-025 (the case pre-request builds `bForgedToken`) | checkout, forged token | as B-025 |
+| B-028 | as B-025; `setup control token` (builds both tokens; `GET /api/cart` with `bControlToken`) | checkout, expired token | as B-025 |
+| B-029 | as B-025 | checkout, `Authorization: Bearer ` | as B-025 |
+| B-030 | as B-025 | checkout, `Authorization: <token>` | orders, cart (plain form, buyer token) |
+| B-031 | admin login (`bAdminToken`); admin orders before (stores `bAdminOldTotals`); admin cart 2 × P1; admin cart read (computes `bCartTotal`; while it equals an old total, setNextRequest to "admin cart 1 × P1" and read again, at most 3 times, agent judgement) | checkout, admin token | orders, cart (admin token) |
+| B-032 | buyer; other; other cart 1 × P1; other checkout, total `1` (`2xx`); other `my-orders` (stores `bOtherOrderId`) | `GET /api/orders/{{bOtherOrderId}}`, buyer token | none (no state change) |
+| B-033 | buyer; other (stores `bOtherId`); buyer cart 2 × P1 | checkout with `"user_id"` | orders, cart; orders (other user's token) |
+| B-034 | buyer (precondition `bP1Price` ≠ 0); other; other cart 1 × P1; other checkout with `bOtherTotal` (`2xx`); other `my-orders` (stores `bOtherOrderId`); buyer cart 2 × P1 | checkout with `"id"` | orders, cart; orders (other user's token) |
+| B-035 | buyer; cart 2 × P1 | checkout (tests `body.password absent (assumption)`, `body.token absent (assumption)` on its response) | orders, cart |
+| B-036 | buyer; cart 2 × P1 | checkout, SQL metacharacters in the address | orders, cart |
+| B-041 | buyer; cart 2 × P1 | checkout, `Content-Type: text/plain` | orders, cart |
+| B-043 | buyer; cart 2 × P1 | checkout, spaces around the address | orders, cart |
+| B-046 | buyer (precondition `bP1Price` ≠ 0); cart 2 × P1; first checkout with `bCartTotal1` (`2xx`); cart 1 × P1 | checkout without `shipping_address` | orders, cart |
+| B-047 | buyer; cart 2 × P1; checkout (`2xx`); buyer `my-orders` (stores `bOwnOrderId`) | `GET /api/orders/{{bOwnOrderId}}` | none (the case changes nothing) |
+| B-048 | buyer; cart 2 × P1 | checkout, `\n` in the address | orders, cart |
+| B-049 | buyer; checkout with an empty cart, total `0` (`4xx`); cart 2 × P1 | checkout | orders, cart |
+| B-050 | buyer; other; buyer cart 2 × P1 | checkout | orders, cart; orders (other user's token) |
+
+**`(assumption)` suffix** (pool A decision 5 option a): the status tests of the 21 cases flagged with the `## 0` status mapping (B-008..B-013, B-015, B-020, B-021, B-025..B-030, B-032, B-038..B-041, B-046) and the two body tests of B-035 ([OWASP-API] API3). Total 22 flagged cases, all automated (agent count from the Flag columns after the audit corrections: the 20 flags of the generation header, plus B-041's new `[ASSUMPTION]`, plus B-046; B-028 and B-037 lost their `[NEEDS_CONFIRMATION]`). The orchestrator may recount them with `build_test_cases_xlsx.py`, as for pool A.
+
+### 9.6 Cases not automated or at risk
+
+No case is left unautomated by its Flag. The cases below are written only after a pre-run shows the mechanism works (shared rules §2: run plan, evidence folder). A pre-run checks the request that leaves Newman, or the validity of the test data; it reads no response value to use as an expected result (skill › Integrity). If a pre-run fails, the case gets a line in `04_execution.md` with the reason, as pool A did for A-043.
+
+| Case | State | Reason | What the pre-run must show |
+| --- | --- | --- | --- |
+| B-028 | At risk | The key is now in `code-facts.md` (JWT key row, orchestrator 09/12/2026). Open: HMAC-SHA256 with CryptoJS in the Newman 6.2.3 sandbox, and the `HS256` `[ASSUMPTION]` (§9.5.1) | Against the backend (through `with_backend.sh`): the control token (same payload, `exp` in the future) is accepted on `GET /api/cart`, and the decoded payload of `bExpiredToken` has `exp` < now and the buyer's `id`. `Not verified: CryptoJS.HmacSHA256 in Newman 6.2.3 and acceptance of a token signed by a script – nothing was run in this step`. If the control is refused: the key or algorithm is wrong, B-028 is not automated until fixed |
+| B-029 | At risk | The header value is `Bearer` followed by one space and nothing else (Request data). Postman / Newman, or the HTTP layer, may trim the trailing space or drop a header that looks empty | Sent once to the local echo listener used by pool A's pre-run (`postman/probes/echo_server.js`, pool A "Pre-run results"; not the backend): the raw request shows exactly one `Authorization` line, and its bytes (with or without the trailing space). `Not verified: whether Newman 6.2.3 keeps the trailing space of a header value – nothing was run in this step`. If the space is trimmed, the student decides whether `Authorization: Bearer` still represents the case (decision 6) |
+| B-030 | At risk | `Authorization: <token>` without the scheme must leave as written, with no `Bearer` added and no second `Authorization` header (request `auth` `noauth`, §9.5.1) | Echo listener: one `Authorization` line whose value is the token alone. The same probe checks B-025: no `Authorization` line at all. `Not verified – nothing was run in this step` |
+| B-041 | At risk | The valid JSON body must leave with `Content-Type: text/plain` only. A raw body with the JSON language adds `application/json` by itself (pool A pre-run P1, P2) | Proposed mechanism (agent judgement, from pool A's result): raw body with no JSON language option, `protocolProfileBehavior.disabledSystemHeaders` `{"content-type": true}`, and an explicit header `Content-Type: text/plain`. Echo listener: exactly one `Content-Type` line `text/plain`, body bytes unchanged. `Not verified: disabledSystemHeaders together with an explicit Content-Type header – pool A tested it with no Content-Type at all` |
+| B-045 | At risk | The raw body must carry the characters `1e20`. A body built with `JSON.stringify` or a number variable would send `100000000000000000000`, which is another value of the same class but not the student's case | Echo listener: the body bytes contain `1e20` after the marker `<CART_TOTAL>` was replaced in the template. `Not verified – nothing was run in this step` |
+| B-048 | At risk | The JSON text must contain a backslash and `n` (the JSON escape, Target of B-048) inside the string, not a raw line feed. In a data file or a script string, `\n` written once becomes a real line feed, which makes the JSON invalid and the case would fail for a reason that is not its own | The request is written with `\\n` in the collection JSON (single request, §9.4). Echo listener: the body bytes show `5c 6e` (`\` `n`) and no `0a` inside the address. `Not verified – nothing was run in this step` |
+| B-042 | Automated; check in the same probe | Diacritics must leave as UTF-8 | Echo listener: the address bytes are UTF-8 (for example `Lê` = `4c c3 aa`). `Not verified – nothing was run in this step` |
+| B-031 | Automated; mechanism to check in the review run | Its loop (extra P1 while the total equals an earlier admin order total) uses `pm.execution.setNextRequest`, verified for pool A (P5). On a fresh backend the loop never runs (no admin order) | `Not verified: the loop branch itself runs only on a used backend – not run` |
+| Every case | Precondition | `FR-08 Setup` needs at least two products. `code-facts.md` row 1 says the start seeds products but gives no count | The first dev run shows the precondition `at least 2 products` passing on a fresh backend. `Not verified: number of seeded products – not in code-facts.md, the backend code is outside this step` (decision 4) |
+
+The probe collection for the echo pre-run would be pool B's own file, `postman/probes/pool-b_prerun.postman_collection.json` (agent judgement, by analogy with pool A's `pool-a_prerun…`). `Not verified: the port of postman/probes/echo_server.js and whether it can run while the other pool holds the backend lock – the file was not opened in this step`.
+
+### 9.7 Decisions needed
+
+All items are open. The recommendation of each is agent judgement unless a source is named.
+
+1. **Backend restarts (test data and reset)** (§9.3)
+   - *Issue:* every case makes its own users (`## 0`), so the cases do not depend on each other. Only B-031 reads seed data (the admin's orders and cart). A backend start re-seeds the database and empties the in-memory carts (`code-facts.md`). The question is how many backend starts an official pool B run uses.
+   - *Why the student decides:* the reset strategy is the human's (skill › Overview, "Who decides"), and the official runs are the student's own evidence (`CLAUDE.md` › Postman / Newman).
+   - *Options:*
+     - (a) one `with_backend.sh` call per Newman run: each of the three runs starts from the seed;
+     - (b) one `with_backend.sh` call for the three runs, one after another;
+     - (c) no restart rule (not possible: `with_backend.sh` is the only allowed way to use the backend).
+   - *Recommendation:* (a). Each evidence folder then starts from a known state, and B-031's admin cart holds no row of an earlier run.
+
+2. **Run order and Newman runs** (§9.1)
+   - *Issue:* a `-d` file applies to every request of the run, so the data folders need their own runs. `FR-08 Setup` must run first in every run.
+   - *Why the student decides:* the run order is the human's (skill › Overview); it fixes the number of evidence folders and what CI later runs.
+   - *Options:*
+     - (a) three runs: main (`FR-08 Setup` + folders 1–6), accepted bodies, rejected bodies, each with `FR-08 Setup` first;
+     - (b) one run per folder (8 runs);
+     - (c) no data folders (item 3 c), one run.
+   - *Recommendation:* (a), as pool A decision 2.
+
+3. **Data-driven groups** (§9.4)
+   - *Issue:* 21 cases share one request each: 12 accepted bodies (2xx + success read-backs) and 9 rejected bodies (400 + rejection read-backs). The 6 auth-matrix rejections could form a third group keyed on the `Authorization` header.
+   - *Why the student decides:* it changes the structure of the collection, the number of runs and the CI step.
+   - *Options:*
+     - (a) the two body groups (12 + 9 rows); the auth matrix stays single;
+     - (b) only the rejected group (9 rows);
+     - (c) none: 50 single requests in one run;
+     - (d) (a) plus a third folder for B-025..B-030 with a header-template column (one row with no header, two with tokens built by script, two at risk).
+   - *Recommendation:* (a). It follows the skill rule and pool A's choice; (d) would put the setup differences of B-027 / B-028 and the at-risk headers inside one request.
+
+4. **Where P1 / P2 are read, and the add-products branch** (§9.1, §9.2)
+   - *Issue:* every case's Preconditions read P1 / P2 with `GET /api/products` and `GET /api/products/:id` (`## 0`). No pool B case changes a product, so the values are the same for the whole run. `## 0` also says the admin adds products if fewer than two exist; the seed count is not in `code-facts.md`.
+   - *Why the student decides:* it changes how the Preconditions are carried out (once per run instead of once per case) and whether a branch that writes products exists in pool B.
+   - *Options:*
+     - (a) once per run in `FR-08 Setup`, with a precondition `P1 and P2 read` in every case; the add-products branch (`POST /api/products` with the admin token, [API] §3.3 body) written only if the first dev run shows fewer than two products, otherwise the precondition `at least 2 products` stands;
+     - (b) once per run, with the add-products branch written now (setNextRequest);
+     - (c) per case: 2–4 more requests in every case.
+   - *Recommendation:* (a). The values cannot differ inside one run (pool C never shares it, §9.3), and a branch that never runs would be untested code.
+
+5. **B-028: the signing key and where it is kept** (§9.5.1, §9.6)
+   - *Issue:* B-028 signs a token with the backend's key (decision row "§1.3–§4 B-028"). The key value is now in `code-facts.md` (JWT key row, orchestrator 09/12/2026); it must be stored somewhere the pre-request script can read.
+   - *Why the student decides:* the skill keeps secrets out of git (skill › Core rules); this key is hard-coded in the public upstream code of the system, not the tester's credential. Passing it on the command line puts it into the committed `command.txt` of every evidence folder (shared rules §2).
+   - *Options:*
+     - (a) collection variable `bJwtKey`, with a note that it is the system's hard-coded key from `server.js` l. 9;
+     - (b) `--env-var bJwtKey=…` in the run command (it then appears in `command.txt`);
+     - (c) B-028 not automated, its line in `04_execution.md`.
+   - *Recommendation:* (a), after the orchestrator adds the key value to `code-facts.md` (file and line, as the JWT row). Also approve the control request `B-028 setup control token` (§9.5.1), which is not in the Preconditions but shows that a `401` comes from `exp`.
+
+6. **Pre-run of the at-risk cases** (§9.6)
+   - *Issue:* B-029, B-030 (with B-025), B-041, B-045, B-048 and B-042 depend on bytes that Newman may change; B-028 depends on a script signature.
+   - *Why the student decides:* a pre-run is a real run (shared rules §2), and the fallback leaves a case unautomated (B-042..B-048 are the student's own cases).
+   - *Options:*
+     - (a) one probe run against the echo listener for the header and body cases, plus one run through `with_backend.sh` for B-028's control token; the cases are written after;
+     - (b) write all cases now and judge them in the first dev run;
+     - (c) leave the at-risk cases out.
+   - *Recommendation:* (a), as pool A did. For B-029: if Newman trims the trailing space, the student decides whether `Authorization: Bearer` still stands for "Bearer with an empty token" or the case is recorded as not automatable.
+
+7. **Values the cases leave to the automation** (§9.2, §9.4, §9.5)
+   - *Issue:* the agent chose these values:
+     - `<run id>` = `Date.now()` taken per case (one value per case, not per run), case id in lower case in the e-mail;
+     - pool B uses `bAdminToken` and no environment token (`userToken`, `adminToken`), although pool A §2 planned the environment tokens for pools B and C;
+     - read-back request names `<ID> read-back orders` / `<ID> read-back cart` (+ the token in brackets);
+     - precondition checks: a cart call and a profile update `2xx`, B-028's control `2xx`;
+     - the forged token changes the **first** signature character;
+     - B-028's `exp` = now − 3600 s, the control's now + 3600 s;
+     - B-031's loop: at most 3 extra P1, and a cart row of another product fails its precondition;
+     - B-040 in the rejected data folder with `Content-Type: application/json` and no body (as pool A's A-002, A-013);
+     - every request `noauth` with an explicit `Authorization` header;
+     - cart bodies built with `JSON.stringify`; totals compared as JSON numbers without conversion;
+     - folder names prefixed `FR-08`, the probe file name `pool-b_prerun`.
+   - *Why the student decides:* each one shows in the collection or the report that is handed in.
+   - *Options:* (a) accept them as listed; (b) change any of them.
+   - *Recommendation:* (a).
+
+### 9.8 Not verified
+
+- Resolved by the orchestrator after this draft: the value of SECRET_KEY is in `code-facts.md` (JWT key row).
+- `Not verified: CryptoJS.HmacSHA256 in the Newman 6.2.3 sandbox, and the HS256 [ASSUMPTION] – nothing was run in this step.`
+- `Not verified: number of products seeded at a backend start – code-facts.md row 1 gives no count.`
+- `Not verified: with several --folder options Newman runs the folders in collection order (needed for FR-08 Setup first) – listed as not verified in pool A's design; pool A's pre-run P6 checked only the selection of a nested folder.`
+- `Not verified: the interface of scripts/with_backend.sh and its nesting with run_with_evidence.sh – the script was not opened; only its description in CLAUDE.md was read.`
+- `Not verified: port of postman/probes/echo_server.js – not opened in this step.`
+- `Not verified: how the CI group selection of the collection-level script (knownDefectCases) skips a data-driven row of pool B – ci/CI_REPORT.md and the collection file were not opened in this step.`
+- `Not verified: the shape of the GET /api/orders/:id response (B-032, B-047 assert body.total_amount / body.status on an object) – code-facts.md names only the shapes of GET /api/cart and GET /api/orders/my-orders. The case assertions stand as written; a different shape shows as a failure for triage.`
+- The B-029, B-030, B-041, B-045, B-048, B-042 and B-031 items of §9.6.
+
+### 9.9 Orchestrator review (09/12/2026)
+
+Checks and changes made by the orchestrator on the sub-agent's draft before it was placed here (run record `apis/pool-b/agent-runs/13_collection-design_output.md`):
+
+| Point | Check | Result / change |
+| --- | --- | --- |
+| The signing key of B-028 was `[BLOCKED]` | Read `server.js` l. 9, 51 | Added to `code-facts.md` (JWT key row: the key, HS256); the `[BLOCKED]` lines of §9.2, §9.6 and §9.8 are updated. Decision 5 (where the key is kept) stays open |
+| Seed products (decision 4) | Read `database.js` l. 97–102 | 5 products are seeded (`code-facts.md`, seed row), so P1 = id 1 and P2 = id 2 always exist after a start: under option a no add-products branch is needed |
+| Catalogue price read by `GET /api/products/:id` (§9.2 `bP1Price`, `bP2Price`) | Read `server.js` l. 159–165 | For an **even** id the backend turns `price` into a string (`code-facts.md`, `GET /api/products/:id` row). P2 is id 2, so `bP2Price` must be stored with `Number(…)` before any `<cart total>` is computed (the setup is a computation, not an assertion; no case's expected value changes) |
+| B-043, B-048 Target text still said "expected result open" | `03_extension.md` | Wording updated in the extension file (decision rows "§3 B-043", "§3 B-048") |
+| File access of the sub-agent | Run record | Only the permitted files were opened |
