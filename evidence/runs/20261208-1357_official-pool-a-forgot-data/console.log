@@ -1,0 +1,319 @@
+newman
+
+HW06 EShop API
+
+Iteration 1/11
+
+❏ Pool A – FR-03 Forgot password and reset / FR-03 Forgot-password rejections (data-driven)
+↳ FR-03 forgot rejections setup register user1
+  ┌
+  │ 'X-Student-Id:', '23120046', '->', 'POST', 'http://loc
+  │ alhost:3000/api/register'
+  └
+  POST http://localhost:3000/api/register [200 OK, 317B, 28ms]
+  ✓  A-002 precondition: register user1 status 200
+
+↳ FR-03 forgot rejections case request
+  ┌
+  │ 'X-Student-Id:', '23120046', '->', 'POST', 'http://loc
+  │ alhost:3000/api/forgot-password'
+  │ 'A-002', 'no body', 'body:', '""'
+  └
+  POST http://localhost:3000/api/forgot-password [404 Not Found, 300B, 5ms]
+  1. A-002 status 400 (assumption)
+  ✓  A-002 body.resetToken absent
+  ✓  A-002 no internal detail
+
+Iteration 2/11
+
+↳ FR-03 forgot rejections setup register user1
+  ┌
+  │ 'X-Student-Id:', '23120046', '->', 'POST', 'http://loc
+  │ alhost:3000/api/register'
+  └
+  POST http://localhost:3000/api/register [200 OK, 317B, 6ms]
+  ✓  A-003 precondition: register user1 status 200
+
+↳ FR-03 forgot rejections case request
+  ┌
+  │ 'X-Student-Id:', '23120046', '->', 'POST', 'http://loc
+  │ alhost:3000/api/forgot-password'
+  │ 'A-003', 'malformed JSON (closing brace missing)', 'bo
+  │ dy:', '"{\\"email\\": \\"fr03.user1.a003.1796713063764
+  │ @example.com\\""'
+  └
+  POST http://localhost:3000/api/forgot-password [400 Bad Request, 1.56kB, 5ms]
+  ✓  A-003 status 400 (assumption)
+  ✓  A-003 body.resetToken absent
+  2. A-003 no internal detail
+
+Iteration 3/11
+
+↳ FR-03 forgot rejections setup register user1
+  ┌
+  │ 'X-Student-Id:', '23120046', '->', 'POST', 'http://loc
+  │ alhost:3000/api/register'
+  └
+  POST http://localhost:3000/api/register [200 OK, 317B, 5ms]
+  ✓  A-004 precondition: register user1 status 200
+
+↳ FR-03 forgot rejections case request
+  ┌
+  │ 'X-Student-Id:', '23120046', '->', 'POST', 'http://loc
+  │ alhost:3000/api/forgot-password'
+  │ 'A-004', 'JSON array instead of an object', 'body:', '
+  │ "[\\"fr03.user1.a004.1796713063832@example.com\\"]"'
+  └
+  POST http://localhost:3000/api/forgot-password [404 Not Found, 300B, 3ms]
+  3. A-004 status 400 (assumption)
+  ✓  A-004 body.resetToken absent
+  ✓  A-004 no internal detail
+
+Iteration 4/11
+
+↳ FR-03 forgot rejections setup register user1
+  ┌
+  │ 'X-Student-Id:', '23120046', '->', 'POST', 'http://loc
+  │ alhost:3000/api/register'
+  └
+  POST http://localhost:3000/api/register [200 OK, 317B, 7ms]
+  ✓  A-005 precondition: register user1 status 200
+
+↳ FR-03 forgot rejections case request
+  ┌
+  │ 'X-Student-Id:', '23120046', '->', 'POST', 'http://loc
+  │ alhost:3000/api/forgot-password'
+  │ 'A-005', 'email missing (empty object)', 'body:', '"{}
+  │ "'
+  └
+  POST http://localhost:3000/api/forgot-password [404 Not Found, 300B, 4ms]
+  4. A-005 status 400 (assumption)
+  ✓  A-005 body.resetToken absent
+  ✓  A-005 no internal detail
+
+Iteration 5/11
+
+↳ FR-03 forgot rejections setup register user1
+  ┌
+  │ 'X-Student-Id:', '23120046', '->', 'POST', 'http://loc
+  │ alhost:3000/api/register'
+  └
+  POST http://localhost:3000/api/register [200 OK, 317B, 8ms]
+  ✓  A-006 precondition: register user1 status 200
+
+↳ FR-03 forgot rejections case request
+  ┌
+  │ 'X-Student-Id:', '23120046', '->', 'POST', 'http://loc
+  │ alhost:3000/api/forgot-password'
+  │ 'A-006', 'email null', 'body:', '"{\\"email\\": null}"
+  │ '
+  └
+  POST http://localhost:3000/api/forgot-password [404 Not Found, 300B, 4ms]
+  5. A-006 status 400 (assumption)
+  ✓  A-006 body.resetToken absent
+  ✓  A-006 no internal detail
+
+Iteration 6/11
+
+↳ FR-03 forgot rejections setup register user1
+  ┌
+  │ 'X-Student-Id:', '23120046', '->', 'POST', 'http://loc
+  │ alhost:3000/api/register'
+  └
+  POST http://localhost:3000/api/register [200 OK, 317B, 6ms]
+  ✓  A-007 precondition: register user1 status 200
+
+↳ FR-03 forgot rejections case request
+  ┌
+  │ 'X-Student-Id:', '23120046', '->', 'POST', 'http://loc
+  │ alhost:3000/api/forgot-password'
+  │ 'A-007', 'email wrong type (number)', 'body:', '"{\\"e
+  │ mail\\": 12345}"'
+  └
+  POST http://localhost:3000/api/forgot-password [404 Not Found, 300B, 3ms]
+  6. A-007 status 400 (assumption)
+  ✓  A-007 body.resetToken absent
+  ✓  A-007 no internal detail
+
+Iteration 7/11
+
+↳ FR-03 forgot rejections setup register user1
+  ┌
+  │ 'X-Student-Id:', '23120046', '->', 'POST', 'http://loc
+  │ alhost:3000/api/register'
+  └
+  POST http://localhost:3000/api/register [200 OK, 317B, 6ms]
+  ✓  A-008 precondition: register user1 status 200
+
+↳ FR-03 forgot rejections case request
+  ┌
+  │ 'X-Student-Id:', '23120046', '->', 'POST', 'http://loc
+  │ alhost:3000/api/forgot-password'
+  │ 'A-008', 'email empty string', 'body:', '"{\\"email\\"
+  │ : \\"\\"}"'
+  └
+  POST http://localhost:3000/api/forgot-password [404 Not Found, 300B, 4ms]
+  7. A-008 status 400 (assumption)
+  ✓  A-008 body.resetToken absent
+  ✓  A-008 no internal detail
+
+Iteration 8/11
+
+↳ FR-03 forgot rejections setup register user1
+  ┌
+  │ 'X-Student-Id:', '23120046', '->', 'POST', 'http://loc
+  │ alhost:3000/api/register'
+  └
+  POST http://localhost:3000/api/register [200 OK, 317B, 6ms]
+  ✓  A-009 precondition: register user1 status 200
+
+↳ FR-03 forgot rejections case request
+  ┌
+  │ 'X-Student-Id:', '23120046', '->', 'POST', 'http://loc
+  │ alhost:3000/api/forgot-password'
+  │ 'A-009', 'email not in format user@domain.com (no @)',
+  │  'body:', '"{\\"email\\": \\"fr03.user1.a009.179671306
+  │ 4125.example.com\\"}"'
+  └
+  POST http://localhost:3000/api/forgot-password [404 Not Found, 300B, 3ms]
+  8. A-009 status 400 (assumption)
+  ✓  A-009 body.resetToken absent
+  ✓  A-009 no internal detail
+
+Iteration 9/11
+
+↳ FR-03 forgot rejections setup register user1
+  ┌
+  │ 'X-Student-Id:', '23120046', '->', 'POST', 'http://loc
+  │ alhost:3000/api/register'
+  └
+  POST http://localhost:3000/api/register [200 OK, 317B, 6ms]
+  ✓  A-010 precondition: register user1 status 200
+
+↳ FR-03 forgot rejections case request
+  ┌
+  │ 'X-Student-Id:', '23120046', '->', 'POST', 'http://loc
+  │ alhost:3000/api/forgot-password'
+  │ 'A-010', 'unregistered well-formed email', 'body:', '"
+  │ {\\"email\\": \\"fr03.unregistered@example.com\\"}"'
+  └
+  POST http://localhost:3000/api/forgot-password [404 Not Found, 300B, 4ms]
+  ✓  A-010 status 404 (assumption)
+  ✓  A-010 body.resetToken absent
+  ✓  A-010 no internal detail
+
+Iteration 10/11
+
+↳ FR-03 forgot rejections setup register user1
+  ┌
+  │ 'X-Student-Id:', '23120046', '->', 'POST', 'http://loc
+  │ alhost:3000/api/register'
+  └
+  POST http://localhost:3000/api/register [200 OK, 317B, 5ms]
+  ✓  A-051 precondition: register user1 status 200
+
+↳ FR-03 forgot rejections case request
+  ┌
+  │ 'X-Student-Id:', '23120046', '->', 'POST', 'http://loc
+  │ alhost:3000/api/forgot-password'
+  │ 'A-051', 'SQL metacharacters in email', 'body:', `"{\\
+  │ "email\\": \\"' OR '1'='1' --\\"}"`
+  └
+  POST http://localhost:3000/api/forgot-password [404 Not Found, 300B, 2ms]
+  9. A-051 status 400 (assumption)
+  ✓  A-051 body.resetToken absent
+  ✓  A-051 no internal detail
+
+Iteration 11/11
+
+↳ FR-03 forgot rejections setup register user1
+  ┌
+  │ 'X-Student-Id:', '23120046', '->', 'POST', 'http://loc
+  │ alhost:3000/api/register'
+  └
+  POST http://localhost:3000/api/register [200 OK, 317B, 6ms]
+  ✓  A-052 precondition: register user1 status 200
+
+↳ FR-03 forgot rejections case request
+  ┌
+  │ 'X-Student-Id:', '23120046', '->', 'POST', 'http://loc
+  │ alhost:3000/api/forgot-password'
+  │ 'A-052', 'HTML / script in email', 'body:', '"{\\"emai
+  │ l\\": \\"<script>alert(1)</script>\\"}"'
+  └
+  POST http://localhost:3000/api/forgot-password [404 Not Found, 300B, 2ms]
+ 10. A-052 status 400 (assumption)
+  ✓  A-052 body.resetToken absent
+  ✓  A-052 no internal detail
+
+┌─────────────────────────┬─────────────────┬─────────────────┐
+│                         │        executed │          failed │
+├─────────────────────────┼─────────────────┼─────────────────┤
+│              iterations │              11 │               0 │
+├─────────────────────────┼─────────────────┼─────────────────┤
+│                requests │              22 │               0 │
+├─────────────────────────┼─────────────────┼─────────────────┤
+│            test-scripts │              22 │               0 │
+├─────────────────────────┼─────────────────┼─────────────────┤
+│      prerequest-scripts │              44 │               0 │
+├─────────────────────────┼─────────────────┼─────────────────┤
+│              assertions │              44 │              10 │
+├─────────────────────────┴─────────────────┴─────────────────┤
+│ total run duration: 718ms                                   │
+├─────────────────────────────────────────────────────────────┤
+│ total data received: 2.06kB (approx)                        │
+├─────────────────────────────────────────────────────────────┤
+│ average response time: 5ms [min: 2ms, max: 28ms, s.d.: 5ms] │
+└─────────────────────────────────────────────────────────────┘
+
+[31m   # [39m[31m failure        [39m[31m detail                                                                                                                                    [39m
+[90m     [39m[90m                [39m[90m                                                                                                                                           [39m
+ 01.  AssertionError  A-002 status 400 (assumption)                                                                                                             
+      iteration: 1    expected response to have status code 400 but got 404                                                                                     
+                      at assertion:0 in test-script                                                                                                             
+                      inside "Pool A – FR-03 Forgot password and reset / FR-03 Forgot-password rejections (data-driven) / FR-03 forgot rejections case request" 
+[90m     [39m[90m                [39m[90m                                                                                                                                           [39m
+ 02.  AssertionError  A-003 no internal detail                                                                                                                  
+      iteration: 2    internal detail patterns found: expected [ 'stack-frame line', …(3) ] to deeply equal []                                                  
+                      at assertion:2 in test-script                                                                                                             
+                      inside "Pool A – FR-03 Forgot password and reset / FR-03 Forgot-password rejections (data-driven) / FR-03 forgot rejections case request" 
+[90m     [39m[90m                [39m[90m                                                                                                                                           [39m
+ 03.  AssertionError  A-004 status 400 (assumption)                                                                                                             
+      iteration: 3    expected response to have status code 400 but got 404                                                                                     
+                      at assertion:0 in test-script                                                                                                             
+                      inside "Pool A – FR-03 Forgot password and reset / FR-03 Forgot-password rejections (data-driven) / FR-03 forgot rejections case request" 
+[90m     [39m[90m                [39m[90m                                                                                                                                           [39m
+ 04.  AssertionError  A-005 status 400 (assumption)                                                                                                             
+      iteration: 4    expected response to have status code 400 but got 404                                                                                     
+                      at assertion:0 in test-script                                                                                                             
+                      inside "Pool A – FR-03 Forgot password and reset / FR-03 Forgot-password rejections (data-driven) / FR-03 forgot rejections case request" 
+[90m     [39m[90m                [39m[90m                                                                                                                                           [39m
+ 05.  AssertionError  A-006 status 400 (assumption)                                                                                                             
+      iteration: 5    expected response to have status code 400 but got 404                                                                                     
+                      at assertion:0 in test-script                                                                                                             
+                      inside "Pool A – FR-03 Forgot password and reset / FR-03 Forgot-password rejections (data-driven) / FR-03 forgot rejections case request" 
+[90m     [39m[90m                [39m[90m                                                                                                                                           [39m
+ 06.  AssertionError  A-007 status 400 (assumption)                                                                                                             
+      iteration: 6    expected response to have status code 400 but got 404                                                                                     
+                      at assertion:0 in test-script                                                                                                             
+                      inside "Pool A – FR-03 Forgot password and reset / FR-03 Forgot-password rejections (data-driven) / FR-03 forgot rejections case request" 
+[90m     [39m[90m                [39m[90m                                                                                                                                           [39m
+ 07.  AssertionError  A-008 status 400 (assumption)                                                                                                             
+      iteration: 7    expected response to have status code 400 but got 404                                                                                     
+                      at assertion:0 in test-script                                                                                                             
+                      inside "Pool A – FR-03 Forgot password and reset / FR-03 Forgot-password rejections (data-driven) / FR-03 forgot rejections case request" 
+[90m     [39m[90m                [39m[90m                                                                                                                                           [39m
+ 08.  AssertionError  A-009 status 400 (assumption)                                                                                                             
+      iteration: 8    expected response to have status code 400 but got 404                                                                                     
+                      at assertion:0 in test-script                                                                                                             
+                      inside "Pool A – FR-03 Forgot password and reset / FR-03 Forgot-password rejections (data-driven) / FR-03 forgot rejections case request" 
+[90m     [39m[90m                [39m[90m                                                                                                                                           [39m
+ 09.  AssertionError  A-051 status 400 (assumption)                                                                                                             
+      iteration: 10   expected response to have status code 400 but got 404                                                                                     
+                      at assertion:0 in test-script                                                                                                             
+                      inside "Pool A – FR-03 Forgot password and reset / FR-03 Forgot-password rejections (data-driven) / FR-03 forgot rejections case request" 
+[90m     [39m[90m                [39m[90m                                                                                                                                           [39m
+ 10.  AssertionError  A-052 status 400 (assumption)                                                                                                             
+      iteration: 11   expected response to have status code 400 but got 404                                                                                     
+                      at assertion:0 in test-script                                                                                                             
+                      inside "Pool A – FR-03 Forgot password and reset / FR-03 Forgot-password rejections (data-driven) / FR-03 forgot rejections case request" 
