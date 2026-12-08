@@ -1,0 +1,65 @@
+[
+  {
+    "caseId": "B-008",
+    "title": "body not valid JSON (closing brace missing)",
+    "body": "{\"total_amount\": <CART_TOTAL>, \"shipping_address\": \"123 Le Loi, TP.HCM\"",
+    "expectedStatus": "400",
+    "statusAssumption": true
+  },
+  {
+    "caseId": "B-009",
+    "title": "shipping_address missing, profile address not set",
+    "body": "{\"total_amount\": <CART_TOTAL>}",
+    "expectedStatus": "400",
+    "statusAssumption": true
+  },
+  {
+    "caseId": "B-010",
+    "title": "shipping_address null",
+    "body": "{\"total_amount\": <CART_TOTAL>, \"shipping_address\": null}",
+    "expectedStatus": "400",
+    "statusAssumption": true
+  },
+  {
+    "caseId": "B-011",
+    "title": "shipping_address wrong type (number 123)",
+    "body": "{\"total_amount\": <CART_TOTAL>, \"shipping_address\": 123}",
+    "expectedStatus": "400",
+    "statusAssumption": true
+  },
+  {
+    "caseId": "B-012",
+    "title": "shipping_address empty string",
+    "body": "{\"total_amount\": <CART_TOTAL>, \"shipping_address\": \"\"}",
+    "expectedStatus": "400",
+    "statusAssumption": true
+  },
+  {
+    "caseId": "B-013",
+    "title": "shipping_address whitespace only (three spaces)",
+    "body": "{\"total_amount\": <CART_TOTAL>, \"shipping_address\": \"   \"}",
+    "expectedStatus": "400",
+    "statusAssumption": true
+  },
+  {
+    "caseId": "B-038",
+    "title": "body a JSON array holding the valid object",
+    "body": "[{\"total_amount\": <CART_TOTAL>, \"shipping_address\": \"123 Le Loi, TP.HCM\"}]",
+    "expectedStatus": "400",
+    "statusAssumption": true
+  },
+  {
+    "caseId": "B-039",
+    "title": "body a JSON string instead of an object",
+    "body": "\"123 Le Loi, TP.HCM\"",
+    "expectedStatus": "400",
+    "statusAssumption": true
+  },
+  {
+    "caseId": "B-040",
+    "title": "no body at all (zero bytes)",
+    "body": "",
+    "expectedStatus": "400",
+    "statusAssumption": true
+  }
+]
