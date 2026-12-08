@@ -1,0 +1,11 @@
+[
+  { "caseId": "C-077", "title": "DELETE path id 0 (integer ≤ 0)", "auth": "admin", "pathId": "0", "expectedStatus": 400, "statusAssumption": true },
+  { "caseId": "C-078", "title": "DELETE path id 1.5 (fractional)", "auth": "admin", "pathId": "1.5", "expectedStatus": 400, "statusAssumption": true },
+  { "caseId": "C-079", "title": "DELETE path id abc (non-numeric)", "auth": "admin", "pathId": "abc", "expectedStatus": 400, "statusAssumption": true },
+  { "caseId": "C-080", "title": "DELETE product that never existed", "auth": "admin", "pathId": "999999999", "expectedStatus": 404, "statusAssumption": true },
+  { "caseId": "C-098", "title": "DELETE with no token", "auth": "none", "pathId": "<SETUP_ID>", "expectedStatus": 401, "statusAssumption": true },
+  { "caseId": "C-099", "title": "DELETE with a malformed token", "auth": "malformed", "pathId": "<SETUP_ID>", "expectedStatus": 401, "statusAssumption": true },
+  { "caseId": "C-100", "title": "DELETE with a forged token (role admin, signature kept)", "auth": "forged", "pathId": "<SETUP_ID>", "expectedStatus": 401, "statusAssumption": true },
+  { "caseId": "C-101", "title": "DELETE with an expired admin token", "auth": "expired", "pathId": "<SETUP_ID>", "expectedStatus": 401, "statusAssumption": true },
+  { "caseId": "C-102", "title": "DELETE with a valid non-admin token", "auth": "user", "pathId": "<SETUP_ID>", "expectedStatus": 403, "statusAssumption": true }
+]

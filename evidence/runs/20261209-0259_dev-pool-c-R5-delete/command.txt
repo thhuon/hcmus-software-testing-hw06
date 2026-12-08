@@ -1,0 +1,2 @@
+npx newman run postman/HW06_EShop_API.postman_collection.json -e postman/environments/local.postman_environment.json --folder FR-15\ Setup --folder FR-15\ DELETE\ rejections\ \(data-driven\) -d postman/data/fr15_delete_rejections.json -r cli\,json --reporter-json-export evidence/runs/20261209-0259_dev-pool-c-R5-delete/report.json 
+working directory: /home/hg/source/software-testing/week06
