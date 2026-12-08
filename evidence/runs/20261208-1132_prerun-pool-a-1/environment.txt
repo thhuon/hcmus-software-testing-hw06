@@ -1,0 +1,9 @@
+started: 2026-12-08T11:32:24+07:00
+hostname: hg
+OS user: hg
+OS: Linux 7.0.0-44-generic x86_64
+run by: agent
+target=echo listener postman/probes/echo_server.js on 127.0.0.1:3999 (not the system under test)
+purpose=pre-run of the pool A requests: the Not verified points of postman/COLLECTION_DESIGN.md
+version (npx newman --version): 6.2.3
+ended: 2026-12-08T11:33:02+07:00

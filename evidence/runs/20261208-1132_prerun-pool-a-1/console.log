@@ -1,0 +1,107 @@
+newman
+
+Pool A pre-run probes
+
+→ P1 no Content-Type via disabledSystemHeaders
+  POST http://127.0.0.1:3999/p1 [200 OK, 520B, 29ms]
+  ┌
+  │ 'P1 headers', '{"x-student-id":"probe","user-agent":"P
+  │ ostmanRuntime/7.39.1","accept":"*/*","cache-control":"
+  │ no-cache","postman-token":"62553b35-4bd3-47ba-adf3-d08
+  │ d7c9a1c74","host":"127.0.0.1:3999","accept-encoding":"
+  │ gzip, deflate, br","connection":"keep-alive","content-
+  │ length":"26"}', 'bodyLength', 26
+  └
+  ✓  P1 body sent
+  ✓  P1 no content-type header
+
+→ P2 no Content-Type via headers.remove
+  POST http://127.0.0.1:3999/p2 [200 OK, 554B, 3ms]
+  ┌
+  │ 'P2 headers', '{"x-student-id":"probe","content-type":
+  │ "application/json","user-agent":"PostmanRuntime/7.39.1
+  │ ","accept":"*/*","cache-control":"no-cache","postman-t
+  │ oken":"904c7b19-e082-44e6-a8da-12f27cb19fa8","host":"1
+  │ 27.0.0.1:3999","accept-encoding":"gzip, deflate, br","
+  │ connection":"keep-alive","content-length":"26"}', 'bod
+  │ yLength', 26
+  └
+  ✓  P2 body sent
+  1. P2 no content-type header
+
+→ P3 empty raw body from an empty variable
+  POST http://127.0.0.1:3999/p3 [200 OK, 488B, 3ms]
+  ┌
+  │ 'P3 headers', '{"x-student-id":"probe","user-agent":"P
+  │ ostmanRuntime/7.39.1","accept":"*/*","cache-control":"
+  │ no-cache","postman-token":"26c417fa-f427-4e6b-8b8e-062
+  │ 65697d5b3","host":"127.0.0.1:3999","accept-encoding":"
+  │ gzip, deflate, br","connection":"keep-alive","content-
+  │ length":"0"}', 'bodyLength', 0
+  └
+  ✓  P3 no body bytes
+
+→ P4 setTimeout of 35 s in a pre-request script
+  ┌
+  │ 'P4 wait start', '2026-12-08T04:32:27.364Z'
+  └
+  ┌
+  │ 'P4 wait end', '2026-12-08T04:33:02.391Z'
+  └
+  GET http://127.0.0.1:3999/p4 [200 OK, 466B, 5ms]
+  ┌
+  │ 'P4 waited ms', 35027
+  └
+  ✓  P4 waited at least 35000 ms
+
+→ P5 setNextRequest loop
+  GET http://127.0.0.1:3999/p5 [200 OK, 466B, 4ms]
+  ┌
+  │ 'P5 pass', 1
+  └
+  ✓  P5 pass 1
+
+Attempting to set next request to P5 setNextRequest loop
+
+→ P5 setNextRequest loop
+  GET http://127.0.0.1:3999/p5 [200 OK, 466B, 2ms]
+  ┌
+  │ 'P5 pass', 2
+  └
+  ✓  P5 pass 2
+
+Attempting to set next request to P5 setNextRequest loop
+
+→ P5 setNextRequest loop
+  GET http://127.0.0.1:3999/p5 [200 OK, 466B, 3ms]
+  ┌
+  │ 'P5 pass', 3
+  └
+  ✓  P5 pass 3
+
+┌─────────────────────────┬─────────────────┬─────────────────┐
+│                         │        executed │          failed │
+├─────────────────────────┼─────────────────┼─────────────────┤
+│              iterations │               1 │               0 │
+├─────────────────────────┼─────────────────┼─────────────────┤
+│                requests │               7 │               0 │
+├─────────────────────────┼─────────────────┼─────────────────┤
+│            test-scripts │               7 │               0 │
+├─────────────────────────┼─────────────────┼─────────────────┤
+│      prerequest-scripts │              13 │               0 │
+├─────────────────────────┼─────────────────┼─────────────────┤
+│              assertions │               9 │               1 │
+├─────────────────────────┴─────────────────┴─────────────────┤
+│ total run duration: 35.2s                                   │
+├─────────────────────────────────────────────────────────────┤
+│ total data received: 2.33kB (approx)                        │
+├─────────────────────────────────────────────────────────────┤
+│ average response time: 7ms [min: 2ms, max: 29ms, s.d.: 9ms] │
+└─────────────────────────────────────────────────────────────┘
+
+  #  failure         detail                                                                         
+                                                                                                    
+ 1.  AssertionError  P2 no content-type header                                                      
+                     expected { 'x-student-id': 'probe', …(9) } to not have property 'content-type' 
+                     at assertion:1 in test-script                                                  
+                     inside "P2 no Content-Type via headers.remove"                                 

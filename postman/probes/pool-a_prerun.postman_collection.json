@@ -1,0 +1,209 @@
+{
+ "info": {
+  "name": "Pool A pre-run probes",
+  "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+ },
+ "event": [
+  {
+   "listen": "prerequest",
+   "script": {
+    "exec": [
+     "pm.request.headers.upsert({key:'X-Student-Id', value: pm.variables.get('studentId') || 'probe'});"
+    ]
+   }
+  }
+ ],
+ "item": [
+  {
+   "name": "P1 no Content-Type via disabledSystemHeaders",
+   "request": {
+    "method": "POST",
+    "url": "http://127.0.0.1:3999/p1",
+    "header": [],
+    "body": {
+     "mode": "raw",
+     "raw": "{\"email\": \"x@example.com\"}",
+     "options": {
+      "raw": {
+       "language": "json"
+      }
+     }
+    }
+   },
+   "event": [
+    {
+     "listen": "test",
+     "script": {
+      "exec": [
+       "const j=pm.response.json(); console.log('P1 headers', JSON.stringify(j.headers), 'bodyLength', j.bodyLength);",
+       "pm.test('P1 body sent', ()=>pm.expect(j.bodyLength).to.be.above(0));",
+       "pm.test('P1 no content-type header', ()=>pm.expect(j.headers).to.not.have.property('content-type'));"
+      ]
+     }
+    }
+   ],
+   "protocolProfileBehavior": {
+    "disabledSystemHeaders": {
+     "content-type": true
+    }
+   }
+  },
+  {
+   "name": "P2 no Content-Type via headers.remove",
+   "request": {
+    "method": "POST",
+    "url": "http://127.0.0.1:3999/p2",
+    "header": [],
+    "body": {
+     "mode": "raw",
+     "raw": "{\"email\": \"x@example.com\"}",
+     "options": {
+      "raw": {
+       "language": "json"
+      }
+     }
+    }
+   },
+   "event": [
+    {
+     "listen": "prerequest",
+     "script": {
+      "exec": [
+       "pm.request.headers.remove('Content-Type');"
+      ]
+     }
+    },
+    {
+     "listen": "test",
+     "script": {
+      "exec": [
+       "const j=pm.response.json(); console.log('P2 headers', JSON.stringify(j.headers), 'bodyLength', j.bodyLength);",
+       "pm.test('P2 body sent', ()=>pm.expect(j.bodyLength).to.be.above(0));",
+       "pm.test('P2 no content-type header', ()=>pm.expect(j.headers).to.not.have.property('content-type'));"
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "name": "P3 empty raw body from an empty variable",
+   "request": {
+    "method": "POST",
+    "url": "http://127.0.0.1:3999/p3",
+    "header": [],
+    "body": {
+     "mode": "raw",
+     "raw": "{{emptyBody}}",
+     "options": {
+      "raw": {
+       "language": "json"
+      }
+     }
+    }
+   },
+   "event": [
+    {
+     "listen": "prerequest",
+     "script": {
+      "exec": [
+       "pm.variables.set('emptyBody','');"
+      ]
+     }
+    },
+    {
+     "listen": "test",
+     "script": {
+      "exec": [
+       "const j=pm.response.json(); console.log('P3 headers', JSON.stringify(j.headers), 'bodyLength', j.bodyLength);",
+       "pm.test('P3 no body bytes', ()=>pm.expect(j.bodyLength).to.eql(0));"
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "name": "P4 setTimeout of 35 s in a pre-request script",
+   "request": {
+    "method": "GET",
+    "url": "http://127.0.0.1:3999/p4",
+    "header": []
+   },
+   "event": [
+    {
+     "listen": "prerequest",
+     "script": {
+      "exec": [
+       "const t0=Date.now(); console.log('P4 wait start', new Date(t0).toISOString());",
+       "setTimeout(()=>{ pm.variables.set('waitedMs', Date.now()-t0); console.log('P4 wait end', new Date().toISOString()); }, 35000);"
+      ]
+     }
+    },
+    {
+     "listen": "test",
+     "script": {
+      "exec": [
+       "const w=Number(pm.variables.get('waitedMs')); console.log('P4 waited ms', w);",
+       "pm.test('P4 waited at least 35000 ms', ()=>pm.expect(w).to.be.at.least(35000));"
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "name": "P5 setNextRequest loop",
+   "request": {
+    "method": "GET",
+    "url": "http://127.0.0.1:3999/p5",
+    "header": []
+   },
+   "event": [
+    {
+     "listen": "prerequest",
+     "script": {
+      "exec": [
+       "const n=Number(pm.collectionVariables.get('loopCount')||0)+1; pm.collectionVariables.set('loopCount', n);"
+      ]
+     }
+    },
+    {
+     "listen": "test",
+     "script": {
+      "exec": [
+       "const n=Number(pm.collectionVariables.get('loopCount')); console.log('P5 pass', n);",
+       "pm.test('P5 pass '+n, ()=>pm.expect(n).to.be.at.least(1));",
+       "if (n < 3) { pm.execution.setNextRequest('P5 setNextRequest loop'); } else { pm.execution.setNextRequest(null); }"
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "name": "Outer folder",
+   "item": [
+    {
+     "name": "FR-03 Inner folder",
+     "item": [
+      {
+       "name": "P6 request in a nested folder",
+       "request": {
+        "method": "GET",
+        "url": "http://127.0.0.1:3999/p6",
+        "header": []
+       },
+       "event": [
+        {
+         "listen": "test",
+         "script": {
+          "exec": [
+           "pm.test('P6 nested folder ran', ()=>pm.response.to.have.status(200));"
+          ]
+         }
+        }
+       ]
+      }
+     ]
+    }
+   ]
+  }
+ ]
+}

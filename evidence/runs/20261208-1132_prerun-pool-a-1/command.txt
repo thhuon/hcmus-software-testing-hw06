@@ -1,0 +1,2 @@
+npx newman run postman/probes/pool-a_prerun.postman_collection.json -r cli\,json --reporter-json-export evidence/runs/20261208-1132_prerun-pool-a-1/report.json 
+working directory: /home/hg/source/software-testing/week06
