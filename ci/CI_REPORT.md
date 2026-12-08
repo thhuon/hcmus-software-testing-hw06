@@ -53,3 +53,15 @@
 | Commit | Run | Failing case | Executed / passed / failed | Screenshot |
 | --- | --- | --- | --- | --- |
 | | | | | |
+
+## 4. Check runs of the workflow (pool A only, not the sample runs)
+
+Real runs on GitHub Actions while the workflow was built with the pool A folders (CI decision 2-a of 08/12/2026). Counts from the downloaded artifact `api-test-reports`, through `newman_results.py --id-from assertion`.
+
+| Commit | Run | Result | Cases |
+| --- | --- | --- | --- |
+| `f681d0d` | [48009839896](https://github.com/thhuon/hcmus-software-testing-hw06/actions/runs/48009839896) | Failure at "Check out the system under test": `actions/checkout` read the short SHA `85af3ba` as a branch name (`fetch … +refs/heads/85af3ba*`). Workflow defect, fixed in `ef9bc57` (full SHA) | none run |
+| `ebab180` | [48009896782](https://github.com/thhuon/hcmus-software-testing-hw06/actions/runs/48009896782) | Same failure (pushed before the fix) | none run |
+| `ef9bc57` | [48010038557](https://github.com/thhuon/hcmus-software-testing-hw06/actions/runs/48010038557) | **Success** (job green, 1 min 18 s). The three known-defects steps ended with exit code 1 under `continue-on-error` | Gate 39 executed / 39 passed / 0 failed (main 20, forgot-data 1, reset-data 18). Known defects 35 executed / 0 passed / 35 failed (14, 10, 11). Same per-group counts as the local checks `evidence/runs/20261208-1415_ci-local-*` |
+
+Annotation on every run: "Node.js 20 is deprecated" for `actions/checkout@v4`, `actions/setup-node@v4`, `actions/upload-artifact@v4` (a warning; the actions ran on Node.js 24).
