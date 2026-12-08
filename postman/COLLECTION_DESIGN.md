@@ -455,7 +455,7 @@ Evidence: `evidence/runs/20261208-1132_prerun-pool-a-1/` and `…-2/` (agent run
 
 ## 9. Pool B – FR-08 checkout
 
-**Status:** proposed by the agent on 09/12/2026, not yet reviewed. Every item under §9.7 "Decisions needed" is still open. The folders, variables and mappings below assume the recommended answers, so they change if the student chooses another option. Nothing was run to write this design.
+**Status:** proposed by the agent on 09/12/2026; every item of §9.7 decided by the student on 09/12/2026 (the recommended answer each time, which the folders, variables and mappings below already assume). Pre-run results: §9.10 (every point passed).
 
 **Input:** the 50 final cases of pool B. These are the 41 generated cases (`apis/pool-b/01_generation.md` §1.3–§4) with the audit corrections of `apis/pool-b/02_audit.md` §1 applied (B-019, B-025..B-029, B-031..B-034, B-037, B-041), plus the added cases B-042..B-050 (`apis/pool-b/03_extension.md`). "`## 0`" below means `01_generation.md` § 0. "Decision row …" means a row of `02_audit.md` §2. "Pool A §n" means a section of this file.
 
@@ -897,7 +897,7 @@ Orchestrator review (09/12/2026): exit codes 0, 0 and 0 re-read from `exit_code.
 
 ## 10. Pool C – FR-15 product management
 
-**Status:** the agent proposed this design on 09/12/2026. It has not been reviewed. Every item under "Decisions needed" (§10.7) is still open. The folders, variables and mappings below assume the recommended answers, so they change if the student picks another option. Nothing was run to write this design.
+**Status:** proposed by the agent on 09/12/2026; every item of §10.7 decided by the student on 09/12/2026 (the recommended answer each time, which the folders, variables and mappings below already assume; C-066..C-070 stay not automated). Pre-run results: §10.10 (every point passed).
 
 **Input:** the 133 final cases of pool C:
 
