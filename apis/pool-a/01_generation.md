@@ -11,7 +11,7 @@
 | Not given to the AI | Backend code (`eshop-sut/backend/`), earlier bug reports (HW02–HW05 issues), `spec/eshop-openapi.yaml` |
 | AI tool | Claude Code (claude-opus-5-5): orchestrator + one sub-agent per sub-step or batch; briefs and outputs in `agent-runs/` |
 | Cases generated | 0 (target: ≥ 35, brief §6.1) |
-| Open markers | §1.1: all 12 `[NEEDS_CONFIRMATION]` and 2 `[ASSUMPTION]` decided by the student on 08/12/2026 (`02_audit.md` §2). §1.2 (open): `[BLOCKED]` 1 (OTP past its lifetime, from decision Q3) · `[NEEDS_CONFIRMATION]` 2 · `[ASSUMPTION]` 1. Counted by the orchestrator |
+| Open markers | §1.1: all 12 `[NEEDS_CONFIRMATION]` and 2 `[ASSUMPTION]` decided by the student on 08/12/2026 (`02_audit.md` §2). §1.2: the 2 `[NEEDS_CONFIRMATION]` and 1 `[ASSUMPTION]` decided by the student on 08/12/2026 (`02_audit.md` §2). Open: `[BLOCKED]` 1 (class "OTP past its lifetime", from decision Q3). Counted by the orchestrator |
 | Classes in §1.2 | 53: 14 for `POST /api/forgot-password`, 39 for `POST /api/reset-password`; 15 valid, 38 invalid (counted by the orchestrator) |
 
 ## 1. Model and domain partitions
