@@ -563,13 +563,13 @@ components:
           type: string
           minLength: 1
           maxLength: 255
-          x-source: "[SRS] FR-15 (required, at most 255 characters)"
+          x-source: "[SRS] FR-15 (at most 255 characters); whether it must be sent on PUT is open (schema x-spec-gap)"
           x-assumption: "minLength 1: 'bắt buộc' read as not empty, as FR-14 l. 189 / FR-16 l. 208 state for category and imported names; whitespace-only names are not stated."
         price:
           type: number
           minimum: 0
           exclusiveMinimum: true
-          x-source: "[SRS] FR-15 (required, positive > 0)"
+          x-source: "[SRS] FR-15 (positive > 0); whether it must be sent on PUT is open (schema x-spec-gap)"
         description:
           type: string
           x-source: "[API] §3.3 (no rule in [SRS])"
@@ -578,7 +578,7 @@ components:
           x-source: "[API] §3.3 (no rule in [SRS])"
         category_id:
           type: integer
-          x-source: "[SRS] FR-15 (required, chosen from the existing list = an id from GET /api/categories)"
+          x-source: "[SRS] FR-15 (chosen from the existing list = an id from GET /api/categories); whether it must be sent on PUT is open (schema x-spec-gap)"
       x-source: "[API] §3.3 l. 91–99; [SRS] FR-15"
       x-spec-gap: "Full or partial update not stated, so no required list."
 
