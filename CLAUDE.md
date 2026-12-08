@@ -154,3 +154,4 @@ Pools B and C run at the same time: **one orchestrator session** runs both flows
 - **AI-02 row in the same turn as every artifact** (`AI-02_AI_Audit_Report.md` §3, Vietnamese), committed on its own (`[forms] Add AI-02 row for <artifact>`). Skill changes are `Artifact #Sn`. Small follow-up changes within one step go into that step's existing row.
 - Prompt log: `prompt_log.md`, filled with the `ai-session-logging` skill at the end of each work session.
 - Before submission: delete the Vietnamese copies and the course materials from the repo and the zip; export the PDFs (`pdf/`), `git_log.txt`, zip `23120046_HW06_AI_API_<grade>.zip`.
+- `orchestration-rules.md` is **not** put into the submission zip (student 09/12/2026); it stays in the repository.

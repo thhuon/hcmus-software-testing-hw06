@@ -79,6 +79,7 @@ Mục tiêu: **≥ 35 test case AI sinh / API** (đề §6.1) + ≥ 5 test case 
 - [ ] README: bảng tự đánh giá + test summary (số API; test case sinh, thêm, chạy, pass, fail; số bug).
 - [ ] Ảnh trang GitHub Issues (`bugs/screenshots/`).
 - [ ] **Dọn trước khi nộp**: xóa các bản tiếng Việt, đề bài, tài liệu môn học khỏi repo và zip.
+- [ ] Không đưa `orchestration-rules.md` vào zip nộp bài (SV 09/12/2026; file vẫn giữ trong repo).
 - [ ] PDF (`pdf/`: report, AI-02, AI Critique, …), `git_log.txt`, repo **PUBLIC**, zip `23120046_HW06_AI_API_<điểm>.zip`.
 
 ## 7. Đối chiếu danh mục nộp (đề §14)
