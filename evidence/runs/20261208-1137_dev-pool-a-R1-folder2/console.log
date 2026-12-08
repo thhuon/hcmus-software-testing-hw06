@@ -1,0 +1,102 @@
+newman
+
+HW06 EShop API
+
+❏ Pool A – FR-03 Forgot password and reset / FR-03 Domain – forgot-password
+↳ A-001 setup register user1
+  ┌
+  │ 'X-Student-Id:', '23120046', '->', 'POST', 'http://loc
+  │ alhost:3000/api/register'
+  └
+  POST http://localhost:3000/api/register [200 OK, 316B, 45ms]
+  ✓  A-001 precondition: register user1 status 200
+
+↳ A-001 forgot-password user1
+  ┌
+  │ 'X-Student-Id:', '23120046', '->', 'POST', 'http://loc
+  │ alhost:3000/api/forgot-password'
+  └
+  POST http://localhost:3000/api/forgot-password [200 OK, 350B, 7ms]
+  ✓  A-001 status 200
+  ✓  A-001 body.message == "Mã đặt lại mật khẩu đã được tạo"
+  1. A-001 body.resetToken matches ^[0-9]{6}$
+
+↳ A-001 read-back
+  ┌
+  │ 'X-Student-Id:', '23120046', '->', 'POST', 'http://loc
+  │ alhost:3000/api/login'
+  └
+  POST http://localhost:3000/api/login [200 OK, 664B, 7ms]
+  ✓  A-001 read-back: POST /api/login → body.token exists
+
+↳ A-011 setup register user1
+  ┌
+  │ 'X-Student-Id:', '23120046', '->', 'POST', 'http://loc
+  │ alhost:3000/api/register'
+  └
+  POST http://localhost:3000/api/register [200 OK, 316B, 5ms]
+  ✓  A-011 precondition: register user1 status 200
+
+↳ A-011 setup OTP user1
+  ┌
+  │ 'X-Student-Id:', '23120046', '->', 'POST', 'http://loc
+  │ alhost:3000/api/forgot-password'
+  └
+  POST http://localhost:3000/api/forgot-password [200 OK, 350B, 6ms]
+  ✓  A-011 precondition: OTP user1 status 200
+  2. A-011 precondition: OTP user1 resetToken matches ^[0-9]{6}$
+
+↳ A-011 forgot-password user1 (second request)
+  ┌
+  │ 'X-Student-Id:', '23120046', '->', 'POST', 'http://loc
+  │ alhost:3000/api/forgot-password'
+  └
+  POST http://localhost:3000/api/forgot-password [200 OK, 350B, 6ms]
+  ✓  A-011 status 200
+  ✓  A-011 body.message == "Mã đặt lại mật khẩu đã được tạo"
+  3. A-011 body.resetToken matches ^[0-9]{6}$
+
+↳ A-011 read-back
+  ┌
+  │ 'X-Student-Id:', '23120046', '->', 'POST', 'http://loc
+  │ alhost:3000/api/login'
+  └
+  POST http://localhost:3000/api/login [200 OK, 664B, 6ms]
+  ✓  A-011 read-back: POST /api/login → body.token exists
+
+┌─────────────────────────┬──────────────────┬──────────────────┐
+│                         │         executed │           failed │
+├─────────────────────────┼──────────────────┼──────────────────┤
+│              iterations │                1 │                0 │
+├─────────────────────────┼──────────────────┼──────────────────┤
+│                requests │                7 │                0 │
+├─────────────────────────┼──────────────────┼──────────────────┤
+│            test-scripts │                7 │                0 │
+├─────────────────────────┼──────────────────┼──────────────────┤
+│      prerequest-scripts │                9 │                0 │
+├─────────────────────────┼──────────────────┼──────────────────┤
+│              assertions │               12 │                3 │
+├─────────────────────────┴──────────────────┴──────────────────┤
+│ total run duration: 293ms                                     │
+├───────────────────────────────────────────────────────────────┤
+│ total data received: 1.14kB (approx)                          │
+├───────────────────────────────────────────────────────────────┤
+│ average response time: 11ms [min: 5ms, max: 45ms, s.d.: 13ms] │
+└───────────────────────────────────────────────────────────────┘
+
+  #  failure         detail                                                                                                                            
+                                                                                                                                                       
+ 1.  AssertionError  A-001 body.resetToken matches ^[0-9]{6}$                                                                                          
+                     expected '7154' to match /^[0-9]{6}$/                                                                                             
+                     at assertion:2 in test-script                                                                                                     
+                     inside "Pool A – FR-03 Forgot password and reset / FR-03 Domain – forgot-password / A-001 forgot-password user1"                  
+                                                                                                                                                       
+ 2.  AssertionError  A-011 precondition: OTP user1 resetToken matches ^[0-9]{6}$                                                                       
+                     expected '6456' to match /^[0-9]{6}$/                                                                                             
+                     at assertion:1 in test-script                                                                                                     
+                     inside "Pool A – FR-03 Forgot password and reset / FR-03 Domain – forgot-password / A-011 setup OTP user1"                        
+                                                                                                                                                       
+ 3.  AssertionError  A-011 body.resetToken matches ^[0-9]{6}$                                                                                          
+                     expected '9256' to match /^[0-9]{6}$/                                                                                             
+                     at assertion:2 in test-script                                                                                                     
+                     inside "Pool A – FR-03 Forgot password and reset / FR-03 Domain – forgot-password / A-011 forgot-password user1 (second request)" 
