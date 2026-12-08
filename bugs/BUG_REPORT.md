@@ -9,7 +9,7 @@
 | Run | Official Newman run of pool A by the student, 08/12/2026 13:57 (`evidence/runs/20261208-1357_official-pool-a-*`); triage confirmed by the student, [`apis/pool-a/04_execution.md`](../apis/pool-a/04_execution.md) §3 |
 | Screenshots | `screenshots/<case ID>.png`: the failed request's card in the Requests tab of the official run's `report.html` (request headers with `X-Student-Id`, body, response, tests), captured by the agent with headless Chrome on 08/12/2026 (student decision 3-a); JWTs replaced by `<JWT masked>` in the page before the capture. Plus the student's own terminal screenshots, linked where they show the failure |
 | Proof (Issues page) | `screenshots/issues-hw06.png` – after filing |
-| Count | Bugs: 6 · New in this tracker: 6 (4 of them already reported in the HW02 group tracker, see Outcome) · Filed: 0 |
+| Count | Bugs: 6 · New in this tracker: 6 (4 of them already reported in the HW02 group tracker, see Outcome) · Filed: 6 (#1–#6) |
 
 ## 1. Severity / priority scale
 
@@ -34,12 +34,12 @@ Priority scale: proposed by the agent (the group tracker has none), adopted by t
 
 | Bug ID | Requirement | Title | Found by (case ID, data row) | Where it fails | Outcome | Tracker | Severity / Priority |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| BUG-01 | [SRS] FR-03 l. 51, SEC-07 l. 284 | `POST /api/forgot-password` returns a 4-digit OTP instead of 6 digits (`"9310"`) | A-001, A-011, A-045, A-053, A-054, A-055, A-066, A-067 | `localhost:3000`, `85af3ba` | New in this tracker; same defect as group #3 | not filed | High / P1 (confirmed by the student, 08/12/2026) |
-| BUG-02 | [SRS] FR-03 l. 58 → FR-01 l. 34 | `POST /api/reset-password` accepts a `newPassword` that breaks the password rule, also a missing, `null` or empty one, and changes the password | A-029..A-033, A-035..A-039 (reset data rows); A-041 blocked | `localhost:3000`, `85af3ba` | New in this tracker; same defect as group #2, #8 | not filed | High / P1 (confirmed by the student, 08/12/2026) |
-| BUG-03 | [API] §1.4 l. 50 | `POST /api/reset-password` accepts `resetToken` sent as a JSON number (`1732`) and changes the password | A-023 | `localhost:3000`, `85af3ba` | New | not filed | Medium / P3 (confirmed by the student, 08/12/2026) |
-| BUG-04 | [SLIDE] p. 22, [OWASP-API] API8 | Malformed JSON or a body with no `Content-Type` on `/api/forgot-password` and `/api/reset-password` returns an HTML error page with a stack trace and absolute server paths (`500` without `Content-Type`) | A-003 (forgot data row), A-014 (reset data row), A-075 | `localhost:3000`, `85af3ba` | New; same behaviour on other endpoints in group #124, #126, #132 | not filed | Medium / P2 (confirmed by the student, 08/12/2026) |
-| BUG-05 | [SRS] FR-02 l. 42 | The account is still locked 35 s after the 3rd failed login (403 "Tài khoản đã bị khóa…"), not 30 s | A-073 | `localhost:3000`, `85af3ba` | New in this tracker; same defect as group #91 | not filed | Medium / P2 (confirmed by the student, 08/12/2026) |
-| BUG-06 | [SRS] SEC-01 l. 278; [OWASP-API] API3 | `POST /api/login` returns the user record with the password in clear text (`"password":"NewPass1!"`), `reset_token`, `login_attempts`, `locked_until` | Seen in the read-back of A-012 (and every read-back login of pool A); no case asserts it (`04_execution.md` §5) | `localhost:3000`, `85af3ba` | New in this tracker; same defect as group #121 | not filed | Critical / P1 (confirmed by the student, 08/12/2026) |
+| BUG-01 | [SRS] FR-03 l. 51, SEC-07 l. 284 | `POST /api/forgot-password` returns a 4-digit OTP instead of 6 digits (`"9310"`) | A-001, A-011, A-045, A-053, A-054, A-055, A-066, A-067 | `localhost:3000`, `85af3ba` | New in this tracker; same defect as group #3 | [#1](https://github.com/thhuon/hcmus-software-testing-hw06/issues/1) | High / P1 (confirmed by the student, 08/12/2026) |
+| BUG-02 | [SRS] FR-03 l. 58 → FR-01 l. 34 | `POST /api/reset-password` accepts a `newPassword` that breaks the password rule, also a missing, `null` or empty one, and changes the password | A-029..A-033, A-035..A-039 (reset data rows); A-041 blocked | `localhost:3000`, `85af3ba` | New in this tracker; same defect as group #2, #8 | [#2](https://github.com/thhuon/hcmus-software-testing-hw06/issues/2) | High / P1 (confirmed by the student, 08/12/2026) |
+| BUG-03 | [API] §1.4 l. 50 | `POST /api/reset-password` accepts `resetToken` sent as a JSON number (`1732`) and changes the password | A-023 | `localhost:3000`, `85af3ba` | New | [#3](https://github.com/thhuon/hcmus-software-testing-hw06/issues/3) | Medium / P3 (confirmed by the student, 08/12/2026) |
+| BUG-04 | [SLIDE] p. 22, [OWASP-API] API8 | Malformed JSON or a body with no `Content-Type` on `/api/forgot-password` and `/api/reset-password` returns an HTML error page with a stack trace and absolute server paths (`500` without `Content-Type`) | A-003 (forgot data row), A-014 (reset data row), A-075 | `localhost:3000`, `85af3ba` | New; same behaviour on other endpoints in group #124, #126, #132 | [#4](https://github.com/thhuon/hcmus-software-testing-hw06/issues/4) | Medium / P2 (confirmed by the student, 08/12/2026) |
+| BUG-05 | [SRS] FR-02 l. 42 | The account is still locked 35 s after the 3rd failed login (403 "Tài khoản đã bị khóa…"), not 30 s | A-073 | `localhost:3000`, `85af3ba` | New in this tracker; same defect as group #91 | [#5](https://github.com/thhuon/hcmus-software-testing-hw06/issues/5) | Medium / P2 (confirmed by the student, 08/12/2026) |
+| BUG-06 | [SRS] SEC-01 l. 278; [OWASP-API] API3 | `POST /api/login` returns the user record with the password in clear text (`"password":"NewPass1!"`), `reset_token`, `login_attempts`, `locked_until` | Seen in the read-back of A-012 (and every read-back login of pool A); no case asserts it (`04_execution.md` §5) | `localhost:3000`, `85af3ba` | New in this tracker; same defect as group #121 | [#6](https://github.com/thhuon/hcmus-software-testing-hw06/issues/6) | Critical / P1 (confirmed by the student, 08/12/2026) |
 
 Outcome: "same defect as group #n" = the same requirement sentence and the same wrong behaviour as issue #n of the HW02 group tracker. Student decision of 08/12/2026 (1-a): every bug is a new issue in this tracker, with a `Related:` line to the group issue; no comment on the group tracker.
 
@@ -61,7 +61,7 @@ Outcome: "same defect as group #n" = the same requirement sentence and the same 
 | Actual | `200 {"message":"Mã đặt lại mật khẩu đã được tạo","resetToken":"9310"}`: 4 digits. Assertion `A-001 body.resetToken matches ^[0-9]{6}$`: expected '9310' to match `/^[0-9]{6}$/` |
 | Evidence | `evidence/runs/20261208-1357_official-pool-a-main/`: `results.md` rows A-001…A-067, `console.log` l. 12, 38, 383, 686, 712, 739, 1152, 1181; `report.json` (response of `A-001 forgot-password user1`); [report.html](../evidence/runs/20261208-1357_official-pool-a-main/report.html) · screenshot [A-001.png](screenshots/A-001.png) |
 | Outcome | New in this tracker. Same requirement sentence and same wrong behaviour as group issue [#3](https://github.com/angquoc/software-testing-2026-HW02-group/issues/3) (`[23120046][FR-03][Web] OTP has 4 digits instead of 6`), found then on the Web UI, now by the API tests |
-| Tracker | not filed |
+| Tracker | [https://github.com/thhuon/hcmus-software-testing-hw06/issues/1](https://github.com/thhuon/hcmus-software-testing-hw06/issues/1) (filed 08/12/2026, labels `bug`, `severity: …`, `pool: A`) |
 | Severity / Priority | High / P1 (confirmed by the student, 08/12/2026): the system issues a code with 10⁴ instead of 10⁶ values, which the user cannot avoid; group #3 has `severity: high` |
 
 ### BUG-02
@@ -80,7 +80,7 @@ Outcome: "same defect as group #n" = the same requirement sentence and the same 
 | Actual | `200 {"message":"Password reset successfully"}` for all ten rows, and the read-back login with `Init123!` answers `401 {"error":"Invalid email or password"}`: the password was changed. Assertions `<ID> status 400 (assumption)`: expected 400 but got 200; `<ID> read-back: POST /api/login → body.token exists`: false |
 | Evidence | `evidence/runs/20261208-1357_official-pool-a-reset-data/`: `results.md` rows A-029…A-039, `console.log` l. 574, 614, 654, 694, 734, 775, 816, 857, 898, 939; `report.json` (iterations 15–24); [report.html](../evidence/runs/20261208-1357_official-pool-a-reset-data/report.html); the student's [terminal-summary.png](../evidence/runs/20261208-1357_official-pool-a-reset-data/terminal-summary.png) (failures 02–08: A-029…A-032) · screenshot [A-033.png](screenshots/A-033.png) |
 | Outcome | New in this tracker. Same requirement sentence and same wrong behaviour as group issues [#2](https://github.com/angquoc/software-testing-2026-HW02-group/issues/2) (weak and empty password accepted) and [#8](https://github.com/angquoc/software-testing-2026-HW02-group/issues/8) (no `newPassword` accepted); this run adds `null`, a number and each missing character class |
-| Tracker | not filed |
+| Tracker | [https://github.com/thhuon/hcmus-software-testing-hw06/issues/2](https://github.com/thhuon/hcmus-software-testing-hw06/issues/2) (filed 08/12/2026, labels `bug`, `severity: …`, `pool: A`) |
 | Severity / Priority | High / P1 (confirmed by the student, 08/12/2026): the system accepts a password that breaks FR-01, and the user cannot avoid it; group #2 and #8 have `severity: high` |
 
 ### BUG-03
@@ -99,7 +99,7 @@ Outcome: "same defect as group #n" = the same requirement sentence and the same 
 | Actual | `200 {"message":"Password reset successfully"}`; read-back login with `Init123!` → `401 {"error":"Invalid email or password"}`. Assertions `A-023 status 400 (assumption)`: expected 400 but got 200; `A-023 read-back: POST /api/login → body.token exists`: false |
 | Evidence | `evidence/runs/20261208-1357_official-pool-a-main/`: `results.md` row A-023, `console.log` l. 162, 182–192; `report.json`; [report.html](../evidence/runs/20261208-1357_official-pool-a-main/report.html) · screenshot [A-023.png](screenshots/A-023.png) |
 | Outcome | New: no issue in either tracker accepts a numeric OTP (search `resetToken number`, `FR-03`) |
-| Tracker | not filed |
+| Tracker | [https://github.com/thhuon/hcmus-software-testing-hw06/issues/3](https://github.com/thhuon/hcmus-software-testing-hw06/issues/3) (filed 08/12/2026, labels `bug`, `severity: …`, `pool: A`) |
 | Severity / Priority | Medium / P3 (confirmed by the student, 08/12/2026): a validation rule is broken, but only the right OTP is accepted, so the effect on data is small |
 
 ### BUG-04
@@ -118,7 +118,7 @@ Outcome: "same defect as group #n" = the same requirement sentence and the same 
 | Actual | A-003, A-014: `400`, HTML page `<pre>SyntaxError: Expected ',' or '}' after property value in JSON at position 53 … at JSON.parse (<anonymous>) at parse (/home/hg/source/software-testing/week06/eshop-sut/backend/node_modules/body-parser/lib/types/json.js:72:19) …`. A-075: `500`, HTML page `TypeError: Cannot destructure property 'email' of 'req.body' as it is undefined. at /home/hg/source/software-testing/week06/eshop-sut/backend/server.js:69:11 …`. Assertion `<ID> no internal detail`: patterns found `stack-frame line`, `node_modules`, `absolute file path`, `Error: followed by a stack` |
 | Evidence | forgot-data run `console.log` l. 35 and `report.json` iteration 2 (A-003); reset-data run `console.log` l. 52 and iteration 2 (A-014); main run `console.log` l. 1441 and `report.json` (A-075); the student's [terminal-summary.png](../evidence/runs/20261208-1357_official-pool-a-reset-data/terminal-summary.png) (failure 01: A-014) · screenshot [A-075.png](screenshots/A-075.png) |
 | Outcome | New for these two endpoints. The same behaviour on other endpoints is in group issues [#124](https://github.com/angquoc/software-testing-2026-HW02-group/issues/124) (`/api/register`), [#126](https://github.com/angquoc/software-testing-2026-HW02-group/issues/126) (`/api/cart`), [#132](https://github.com/angquoc/software-testing-2026-HW02-group/issues/132) (`/api/admin/orders/:id/status`): related, not the same issue (another endpoint) |
-| Tracker | not filed |
+| Tracker | [https://github.com/thhuon/hcmus-software-testing-hw06/issues/4](https://github.com/thhuon/hcmus-software-testing-hw06/issues/4) (filed 08/12/2026, labels `bug`, `severity: …`, `pool: A`) |
 | Severity / Priority | Medium / P2 (confirmed by the student, 08/12/2026): information disclosure without data loss; group #124 and #126 have `severity: medium` |
 
 ### BUG-05
@@ -137,7 +137,7 @@ Outcome: "same defect as group #n" = the same requirement sentence and the same 
 | Actual | `403 {"error":"Tài khoản đã bị khóa. Vui lòng thử lại sau."}` 35014 ms after the 3rd failed login. Assertion `A-073 read-back: POST /api/login → body.token exists`: false |
 | Evidence | `evidence/runs/20261208-1357_official-pool-a-main/`: `console.log` l. 1363 (case start), 1388 (3rd failed login at 06:57:06.266Z), 1402–1429 (OTP 8 ms, reset 28 ms, read-back 35014 ms after it); `report.json` (`A-073 setup failed login 3`, `A-073 read-back`); the student's [newman-console-x-student-id.png](../evidence/x-student-id/newman-console-x-student-id.png) (A-073 during the 35 s wait) · screenshot [A-073.png](screenshots/A-073.png) |
 | Outcome | New in this tracker. Same requirement sentence and same wrong behaviour as group issue [#91](https://github.com/angquoc/software-testing-2026-HW02-group/issues/91) (`[23120017][FR-02][Web] Tài khoản bị khóa khoảng 180 giây thay vì 30 giây`, another member). This run shows only "longer than 35 s"; it did not measure the lock's length. A reset during the lock may also matter: this case reset the password inside the lock |
-| Tracker | not filed |
+| Tracker | [https://github.com/thhuon/hcmus-software-testing-hw06/issues/5](https://github.com/thhuon/hcmus-software-testing-hw06/issues/5) (filed 08/12/2026, labels `bug`, `severity: …`, `pool: A`) |
 | Severity / Priority | Medium / P2 (confirmed by the student, 08/12/2026): the user can wait longer; group #91 has `severity: medium` |
 
 ### BUG-06
@@ -156,5 +156,5 @@ Outcome: "same defect as group #n" = the same requirement sentence and the same 
 | Actual | `200 {"message":"Login successful","token":"<JWT masked>","user":{"id":5,"name":"FR03 User1","email":"fr03.user1.a012.1796713023581@example.com","password":"NewPass1!","role":"user","login_attempts":0,"locked_until":null,"reset_token":null,"shipping_address":null,"phone":null}}` |
 | Evidence | `evidence/runs/20261208-1357_official-pool-a-main/report.json`, response of `A-012 read-back` (`console.log` l. 93); [report.html](../evidence/runs/20261208-1357_official-pool-a-main/report.html) · screenshot [A-012-read-back.png](screenshots/A-012-read-back.png) |
 | Outcome | New in this tracker. Same wrong behaviour as group issue [#121](https://github.com/angquoc/software-testing-2026-HW02-group/issues/121) (`[23120061][FR-02][API][Load] POST /api/login và GET /api/users/me trả về mật khẩu dạng rõ`, another member) |
-| Tracker | not filed |
+| Tracker | [https://github.com/thhuon/hcmus-software-testing-hw06/issues/6](https://github.com/thhuon/hcmus-software-testing-hw06/issues/6) (filed 08/12/2026, labels `bug`, `severity: …`, `pool: A`) |
 | Severity / Priority | Critical / P1 (confirmed by the student, 08/12/2026): the answer exposes the password (question 1 of the scale: "lộ dữ liệu"). Group #121 used `severity: high` |
