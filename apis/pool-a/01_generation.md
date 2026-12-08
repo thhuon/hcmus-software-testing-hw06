@@ -14,6 +14,47 @@
 | Open markers | §1.1: all 12 `[NEEDS_CONFIRMATION]` and 2 `[ASSUMPTION]` decided by the student on 08/12/2026 (`02_audit.md` §2). §1.2: the 2 `[NEEDS_CONFIRMATION]` and 1 `[ASSUMPTION]` decided by the student on 08/12/2026 (`02_audit.md` §2). Open: `[BLOCKED]` 1 (class "OTP past its lifetime", from decision Q3). Counted by the orchestrator |
 | Classes in §1.2 | 53: 14 for `POST /api/forgot-password`, 39 for `POST /api/reset-password`; 15 valid, 38 invalid (counted by the orchestrator) |
 
+## 0. Conventions shared by the case batches (orchestrator, 08/12/2026)
+
+Kept by the orchestrator, like the header. Every case batch of sections 1.3–4 uses them, so that the batches agree. Every status code here is an `[ASSUMPTION]` for the student's audit (`CLAUDE.md` › Source of truth, decision 1).
+
+**Test accounts** (decision Q12). Registered in setup with `POST /api/register` ([API] §1.1 l. 11–21, body `name`, `email`, `password`). The passwords are test data chosen by the orchestrator; they meet [SRS] FR-01 l. 34.
+
+| Account | `name` | `email` | Initial password |
+| --- | --- | --- | --- |
+| user1 | `FR03 User1` | `fr03.user1@example.com` | `Init123!` |
+| user2 | `FR03 User2` | `fr03.user2@example.com` | `Init456!` |
+| unregistered | – | `fr03.unregistered@example.com` (never registered) | – |
+
+**Status codes for rejections.** Only [SLIDE] p. 24 gives codes. It reads, verbatim: "400 Bad Request – malformed / invalid input", "401 Unauthorized – missing / invalid auth", "404 Not Found – resource does not exist". Mapping (orchestrator judgement):
+
+| Rejection | Expected status | Flag of the case |
+| --- | --- | --- |
+| Malformed or invalid input: no body, malformed JSON, non-object body, missing / `null` / wrong-type / empty field, `email` not in e-mail format, `newPassword` breaking FR-01, `resetToken` not 6 digits | `400` | `[ASSUMPTION] 400 – based on [SLIDE] p. 24 "malformed / invalid input"` |
+| `POST /api/forgot-password` for a well-formed e-mail with no account | `404` | `[ASSUMPTION] 404 – based on [SLIDE] p. 24 "resource does not exist"; decision Q4` |
+| A 6-digit `resetToken` that is not valid for the e-mail: wrong value, another e-mail's OTP, no OTP issued, OTP already used | `400` | `[ASSUMPTION] 400 – based on [SLIDE] p. 24 "invalid input"; 401 ("invalid auth") is the alternative, since the OTP is the credential (decision Q11)` |
+| Success of `POST /api/reset-password` | `2xx` | none (decision Q1; a class, not a code) |
+
+**Category of a case** (coverage checklist of the skill):
+
+- valid classes: `Happy path`;
+- input errors (presence, type, format, boundary, FR-01 rules, body encoding): `Validation & bad input`;
+- an OTP not valid for the e-mail (wrong value, another e-mail's OTP): `AuthN / AuthZ`;
+- no account, no OTP issued, OTP used, OTP expired: `State & data errors`.
+
+**Expected assertions** (forms of the skill):
+
+| Case | Assertions | Source |
+| --- | --- | --- |
+| Forgot-password success | `body.message == "Mã đặt lại mật khẩu đã được tạo"`<br>`body.resetToken matches ^[0-9]{6}$` | [API] §1.3 l. 42; [SRS] FR-03 l. 51 (the value `123456` in [API] is an example, never asserted) |
+| Forgot-password rejection | `body.resetToken absent`<br>`no internal detail` | decision Q4; [OWASP-API] API8 |
+| Reset success | `read-back: POST /api/login → body.token exists` (login with the new password) | [API] §1.2 l. 32; decision Q1 |
+| Reset rejection | `no internal detail`<br>`read-back: POST /api/login → body.token exists` (login with the unchanged password) | [SRS] FR-03 l. 58, 60; §1.1 state table |
+
+- The login of a read-back uses body `{"email": …, "password": …}` ([API] §1.2 l. 25–31). Name the password used in Preconditions or Target.
+- Plan at most 2 consecutive failed logins per account ([SRS] FR-02 l. 42).
+- **Source** always holds at least one code in brackets, for example `[SRS] FR-03 l. 60; 02_audit.md §2 Q6`.
+
 ## 1. Model and domain partitions
 
 ### 1.1 Input and output model
