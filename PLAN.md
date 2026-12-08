@@ -25,7 +25,7 @@
 | Nơi báo bug: repo nhóm HW02 (như HW04, HW05) hay Issues của repo cá nhân `hcmus-software-testing-hw06` (đề §6.5 ghi "your GitHub Issues page") | **SV chốt 08/12: Issues của repo `hcmus-software-testing-hw06`** |
 | Quy ước commit: `[A-FRxx][generate] …` theo README nhóm §3 (đề xuất) hay mục HW06 riêng nếu nhóm thêm | **SV chốt 08/12: giữ `[A-FRxx][generate] …`** |
 | Công cụ: Postman + Newman (mặc định, đề §8) hay Karate / RestAssured | **SV chốt 08/12: Postman + Newman** |
-| CI "pass toàn bộ": các test case phát hiện bug thật luôn fail → chạy CI trên folder nào / xử lý thế nào | Quyết định ở bước CI/CD (SV đồng ý 08/12) |
+| CI "pass toàn bộ": các test case phát hiện bug thật luôn fail → chạy CI trên folder nào / xử lý thế nào | **SV chốt 08/12 (1-a): hai nhóm Newman – nhóm gate (case pass trên hệ thống hiện tại, quyết định kết quả job) và nhóm known-defects (lỗi đã xác nhận + phát hiện về đặc tả, `continue-on-error`); danh sách ID trong environment riêng của CI, collection bỏ qua request bằng `pm.execution.skipRequest()`. Commit mẫu "1 fail": chuyển đúng 1 case lỗi thật vào gate. (2-a): viết workflow và chạy thật với pool A ngay; 2 commit mẫu + `ci/CI_REPORT.md` sau pool B, C** |
 | Mã test case | **SV chốt 08/12: `<pool>-<NNN>` cho mọi case, AI sinh hay SV thêm đều đánh số chung một dãy; ai viết thì xem cột Origin trong workbook** |
 
 ## 2. Giai đoạn 0 – Chuẩn bị

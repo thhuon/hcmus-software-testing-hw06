@@ -79,7 +79,8 @@ Each step is its own prompt (or several prompts for generation), its own commit,
 
 - GitHub Actions workflow `.github/workflows/api-tests.yml` in this repo: check out `ttbhanh/eshop-sut` at `85af3ba`, install the backend, start it on `localhost:3000`, run Newman, upload the HTML report as an artifact.
 - Two sample commits: one run with all API cases passing, one run with exactly one failing case. Report `ci/CI_REPORT.md` (configuration, both runs, screenshots `ci/screenshots/`, links to the runs).
-- Open question: cases that detect a genuine bug fail on every run — how the "all passing" run treats them is decided in the CI step (PLAN.md).
+- Known-defect cases (student 08/12/2026, CI decision 1-a): two Newman groups. The **gate** group runs the cases that pass on the current system and decides the job result; the **known-defects** group runs the cases whose failure is a confirmed product defect or a specification-gap finding (`apis/pool-<x>/04_execution.md` §3), in steps with `continue-on-error: true`, so the report still shows them. The list of known-defect case IDs lives in a CI-only environment; the collection skips the other group's requests (`pm.execution.skipRequest()`), never by weakening an assertion. Sample commit "one failing": move exactly one known-defect case into the gate.
+- Timing (student 08/12/2026, CI decision 2-a): the workflow is written now and run for real with pool A; the two sample commits and `ci/CI_REPORT.md` come after pools B and C.
 
 ## AI test generator (brief §7)
 
