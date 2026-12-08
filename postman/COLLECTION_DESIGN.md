@@ -322,7 +322,7 @@ Below, "OTP u1" means a step-1 call for the case's user1 that stores `aOtp`. Eac
 
 ## Decisions needed
 
-Every item below is open. The design above assumes the recommendation of each one.
+**All ten items were decided by the student on 08/12/2026: the recommendation of each one** (prompt "đồng ý với các đề xuất, tiếp tục viết request"). The open points left are the `Not verified` items, answered by the pre-run of the requests step.
 
 1. **Test data isolation** (§4.1)
    - *Issue:* the cases change user1's password and OTP. Read-back logins with a wrong password count towards the FR-02 lock ([SRS] FR-02 l. 41–42; `## 0`: at most 2 consecutive failures). A registered e-mail cannot be registered again ([SRS] FR-01 l. 33). With the fixed e-mails of `## 0`, the cases depend on each other's leftovers.
