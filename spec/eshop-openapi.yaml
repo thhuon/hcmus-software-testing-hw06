@@ -111,7 +111,10 @@ paths:
         - [API] §4.3 gives no success response (status, order id, status of the new order).
         - Behaviour with an empty cart is not specified.
         - Rules for `shipping_address` (required? length? format?) are not specified; FR-18 only says it must be displayed safely.
-        - How the order's stored total can be checked is not specified (needs an order-reading endpoint, e.g. [API] §4.4–4.5).
+        - [API] §4.4–4.5 give the order-reading endpoints but no response: whether the order shows its stored `total_amount` and `status` is not specified.
+        - Whether a missing `shipping_address` falls back to the profile address (FR-04, [API] §2.2) is not specified.
+        - Whether a failed checkout leaves the cart unchanged is not specified.
+        - [SRS] FR-09 lets the user enter a coupon at checkout and FR-08 requires the backend to recompute the total, but the [API] §4.3 body has no coupon field; whether a coupon changes the stored total is not specified.
       security:
         - bearerAuth: []
       requestBody:
@@ -131,6 +134,7 @@ paths:
           description: Missing or invalid token
           x-source: "[API] §4 (header required); [SRS] FR-08, SEC-02"
           x-assumption: "Status 401 from [SLIDE] p. 24 (missing / invalid auth)."
+          x-spec-gap: "Error body not specified in [API] / [SRS]; negative cases check the status and that no stack trace is returned."
 
   /api/products:
     get:
@@ -321,16 +325,13 @@ paths:
       security:
         - bearerAuth: []
       responses:
-        '200':
+        '2XX':
           description: Items in the cart
-          x-assumption: "200 from [SLIDE] p. 24; [API] §4.1 gives no response."
-          content:
-            application/json:
-              schema:
-                type: array
-                items:
-                  $ref: '#/components/schemas/CartItem'
-                x-assumption: "An array of the items added with POST /api/cart; [API] §4.1 gives no response shape."
+          x-spec-gap: "Exact status and body not specified in [API] §4.1 (also how an empty cart is shown)."
+        '401':
+          description: Missing or invalid token
+          x-source: "[API] §4; SEC-02"
+          x-assumption: "Status 401 from [SLIDE] p. 24."
     post:
       tags: [Support]
       summary: Add an item to the cart (FR-08 precondition)
@@ -353,6 +354,51 @@ paths:
         '2XX':
           description: Item added; adding the same product again increases the quantity ([SRS] FR-07)
           x-spec-gap: "Exact status and body not specified in [API] §4.2."
+        '401':
+          description: Missing or invalid token
+          x-source: "[API] §4; SEC-02"
+          x-assumption: "Status 401 from [SLIDE] p. 24."
+
+  /api/orders/my-orders:
+    get:
+      tags: [Support]
+      summary: Orders of the logged-in user (FR-08 read-back of the new order)
+      operationId: listMyOrders
+      x-source: "[API] §4.4; [SRS] FR-11"
+      security:
+        - bearerAuth: []
+      responses:
+        '2XX':
+          description: The user's own orders ([SRS] FR-11)
+          x-spec-gap: "Status and body not specified in [API] §4.4."
+          x-assumption: "Each order carries total_amount and status ([SRS] FR-13 l. 183, FR-11 l. 167); decided by the student on 08/12/2026."
+        '401':
+          description: Missing or invalid token
+          x-assumption: "Status 401 from [SLIDE] p. 24."
+
+  /api/orders/{id}:
+    get:
+      tags: [Support]
+      summary: One order of the logged-in user (FR-08 read-back)
+      operationId: getOrder
+      x-source: "[API] §4.5; [SRS] FR-11"
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+          x-assumption: "integer; [API] examples use numeric ids"
+      security:
+        - bearerAuth: []
+      responses:
+        '2XX':
+          description: The order ([SRS] FR-11)
+          x-spec-gap: "Body, and status for another user's or an unknown order, not specified."
+          x-assumption: "Each order carries total_amount and status ([SRS] FR-13 l. 183, FR-11 l. 167); decided by the student on 08/12/2026."
+        '401':
+          description: Missing or invalid token
+          x-assumption: "[SLIDE] p. 24"
 
 components:
   securitySchemes:
@@ -431,7 +477,8 @@ components:
           $ref: '#/components/schemas/Email'
         password:
           type: string
-      x-source: "[API] §1.2"
+      x-source: "[API] §1.2; [SRS] FR-02"
+      x-assumption: "Both fields required (FR-02: the user enters e-mail and password); e-mail format from FR-01 / FR-02, a UI rule."
 
     LoginResponse:
       type: object
@@ -453,6 +500,7 @@ components:
         shipping_address:
           type: string
           description: Must be displayed safely, not rendered as HTML ([SRS] FR-18, SEC-04 – a UI rule).
+          x-risk: "SEC-04 / FR-18: the address is stored and shown in the admin order list; an HTML payload is a stored-XSS risk for the UI. SEC-05: stored by a DB query. API cases check it is stored and read back as plain text."
       x-source: "[API] §4.3; [SRS] FR-08, FR-18"
       x-spec-gap: "Required fields are not stated; both appear in the [API] example."
 
@@ -468,9 +516,9 @@ components:
         quantity:
           type: integer
           minimum: 1
-          x-source: "[SRS] FR-06 (positive integer, at least 1)"
+          x-assumption: "minimum 1 from [SRS] FR-06, a rule of the UI quantity box; [API] §4.2 states no rule; no error status is assumed for quantity < 1."
       x-source: "[API] §4.2"
-      x-spec-gap: "Required fields not stated; whether the server trusts the client's `price` / `name` is not stated (FR-08 only says the total is recomputed)."
+      x-spec-gap: "Required fields not stated; whether the server trusts the client's `price` / `name` is not stated (FR-08 only says the total is recomputed). `id` is not described: the product's id ([API] §3.2) or a cart-line id; FR-07 'cùng một sản phẩm' needs the product id."
 
     ProductInput:
       type: object
