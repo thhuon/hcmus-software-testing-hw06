@@ -118,9 +118,13 @@ Generic skills: no homework, course or student names, no slide pages. Values com
   | Postman cloud features (workspace, monitor, mock server) | The student's own account |
   | Column 5 of AI-02 ("Bản SV sửa") | AI-02 form |
 
-- `[NEEDS_CONFIRMATION]` Two items the brief does not settle:
-  - **AI Critique** (brief §10: "Write a paragraph of 200–300 words critiquing the AI"): may the agent draft it for the student to rewrite, or is it written by the student only?
-  - **Self-assessed grades** in README (brief §14–15): the agent can draft the evidence per criterion, but may it propose the grades?
+- **Drafted by the agent, then reviewed and rewritten by the student** (student 08/12/2026):
+  - the AI Critique (brief §10), drafted from AI-02 and the logs;
+  - the self-assessed grades in README (brief §14–15), proposed per criterion with their evidence.
+- **Pause points of the case sub-steps** (student 08/12/2026, `orchestration-rules.md` §8 phase 4):
+  - The student reviews the model and the class table.
+  - The case batches then run one after another, each reviewed by the orchestrator.
+  - The student reviews again when all case sub-steps are done, or earlier on a `[BLOCKED]` item.
 
 ## Bug reports
 
