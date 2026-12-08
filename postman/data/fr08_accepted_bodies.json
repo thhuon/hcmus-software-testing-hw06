@@ -1,0 +1,86 @@
+[
+  {
+    "caseId": "B-001",
+    "title": "valid body: total equal to the cart total, non-empty address",
+    "body": "{\"total_amount\": <CART_TOTAL>, \"shipping_address\": \"123 Le Loi, TP.HCM\"}",
+    "expectedStatus": "2xx",
+    "statusAssumption": false
+  },
+  {
+    "caseId": "B-002",
+    "title": "total_amount different from the cart total (1)",
+    "body": "{\"total_amount\": 1, \"shipping_address\": \"123 Le Loi, TP.HCM\"}",
+    "expectedStatus": "2xx",
+    "statusAssumption": false
+  },
+  {
+    "caseId": "B-003",
+    "title": "total_amount missing",
+    "body": "{\"shipping_address\": \"123 Le Loi, TP.HCM\"}",
+    "expectedStatus": "2xx",
+    "statusAssumption": false
+  },
+  {
+    "caseId": "B-004",
+    "title": "total_amount null",
+    "body": "{\"total_amount\": null, \"shipping_address\": \"123 Le Loi, TP.HCM\"}",
+    "expectedStatus": "2xx",
+    "statusAssumption": false
+  },
+  {
+    "caseId": "B-005",
+    "title": "total_amount a non-numeric string",
+    "body": "{\"total_amount\": \"abc\", \"shipping_address\": \"123 Le Loi, TP.HCM\"}",
+    "expectedStatus": "2xx",
+    "statusAssumption": false
+  },
+  {
+    "caseId": "B-006",
+    "title": "total_amount zero",
+    "body": "{\"total_amount\": 0, \"shipping_address\": \"123 Le Loi, TP.HCM\"}",
+    "expectedStatus": "2xx",
+    "statusAssumption": false
+  },
+  {
+    "caseId": "B-007",
+    "title": "total_amount negative",
+    "body": "{\"total_amount\": -200000, \"shipping_address\": \"123 Le Loi, TP.HCM\"}",
+    "expectedStatus": "2xx",
+    "statusAssumption": false
+  },
+  {
+    "caseId": "B-014",
+    "title": "extra field status delivered (mass assignment)",
+    "body": "{\"total_amount\": <CART_TOTAL>, \"shipping_address\": \"123 Le Loi, TP.HCM\", \"status\": \"delivered\"}",
+    "expectedStatus": "2xx",
+    "statusAssumption": false
+  },
+  {
+    "caseId": "B-037",
+    "title": "HTML / script in shipping_address",
+    "body": "{\"total_amount\": <CART_TOTAL>, \"shipping_address\": \"<script>alert(1)</script>123 Le Loi\"}",
+    "expectedStatus": "2xx",
+    "statusAssumption": false
+  },
+  {
+    "caseId": "B-042",
+    "title": "Vietnamese address with diacritics and a slash",
+    "body": "{\"total_amount\": <CART_TOTAL>, \"shipping_address\": \"12/4A Lê Lợi, P. Bến Nghé, Q.1, TP.HCM\"}",
+    "expectedStatus": "2xx",
+    "statusAssumption": false
+  },
+  {
+    "caseId": "B-044",
+    "title": "total_amount a JSON boolean (true)",
+    "body": "{\"total_amount\": true, \"shipping_address\": \"123 Le Loi, TP.HCM\"}",
+    "expectedStatus": "2xx",
+    "statusAssumption": false
+  },
+  {
+    "caseId": "B-045",
+    "title": "total_amount 1e20, beyond the safe integer range",
+    "body": "{\"total_amount\": 1e20, \"shipping_address\": \"123 Le Loi, TP.HCM\"}",
+    "expectedStatus": "2xx",
+    "statusAssumption": false
+  }
+]
