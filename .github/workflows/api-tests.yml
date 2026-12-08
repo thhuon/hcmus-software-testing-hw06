@@ -1,4 +1,6 @@
-# API tests of the EShop backend with Newman (ci/CI_REPORT.md §1).
+# API tests of the EShop backend with Newman (ci/CI_REPORT.md §1): pools A (FR-03), B (FR-08) and C (FR-15),
+# with the folders and data files of each pool's official runs, against one backend started once for the job.
+# Order: every gate step (pool A, B, C), then every known-defects step (pool A, B, C).
 # Two groups of cases (student decision of 08/12/2026, CLAUDE.md › CI/CD):
 # - gate: the cases that pass on the current system; these steps decide the job result;
 # - known-defects: the cases listed in knownDefectCases (postman/environments/ci.postman_environment.json),
@@ -65,7 +67,7 @@ jobs:
       # Gate group. Every gate step runs once the API answers, even when an earlier gate step failed
       # (!cancelled() instead of the default success()). A failed gate step has no continue-on-error,
       # so the job still ends red.
-      - name: Gate – main folders
+      - name: Gate – pool A main folders
         if: ${{ !cancelled() && steps.wait-api.outcome == 'success' }}
         run: >-
           npx newman run "$COLLECTION" -e "$CI_ENVIRONMENT" --env-var "ciGroup=gate"
@@ -81,7 +83,7 @@ jobs:
           --reporter-json-export reports/ci/gate-main/report.json
           --reporter-htmlextra-export reports/ci/gate-main/report.html
 
-      - name: Gate – forgot-password data rows
+      - name: Gate – pool A forgot-password data rows
         if: ${{ !cancelled() && steps.wait-api.outcome == 'success' }}
         run: >-
           npx newman run "$COLLECTION" -e "$CI_ENVIRONMENT" --env-var "ciGroup=gate"
@@ -91,7 +93,7 @@ jobs:
           --reporter-json-export reports/ci/gate-forgot-data/report.json
           --reporter-htmlextra-export reports/ci/gate-forgot-data/report.html
 
-      - name: Gate – reset-password data rows
+      - name: Gate – pool A reset-password data rows
         if: ${{ !cancelled() && steps.wait-api.outcome == 'success' }}
         run: >-
           npx newman run "$COLLECTION" -e "$CI_ENVIRONMENT" --env-var "ciGroup=gate"
@@ -101,8 +103,88 @@ jobs:
           --reporter-json-export reports/ci/gate-reset-data/report.json
           --reporter-htmlextra-export reports/ci/gate-reset-data/report.html
 
+      - name: Gate – pool B main folders
+        if: ${{ !cancelled() && steps.wait-api.outcome == 'success' }}
+        run: >-
+          npx newman run "$COLLECTION" -e "$CI_ENVIRONMENT" --env-var "ciGroup=gate"
+          --folder "FR-08 Setup"
+          --folder "FR-08 Domain – cart, owner, default address"
+          --folder "FR-08 State transitions"
+          --folder "FR-08 Security – auth matrix"
+          --folder "FR-08 Security – object level, exposure, injection"
+          --folder "FR-08 Schema and errors"
+          --folder "FR-08 Added cases"
+          -r cli,json,htmlextra
+          --reporter-json-export reports/ci/gate-pool-b-main/report.json
+          --reporter-htmlextra-export reports/ci/gate-pool-b-main/report.html
+
+      - name: Gate – pool B accepted bodies data rows
+        if: ${{ !cancelled() && steps.wait-api.outcome == 'success' }}
+        run: >-
+          npx newman run "$COLLECTION" -e "$CI_ENVIRONMENT" --env-var "ciGroup=gate"
+          --folder "FR-08 Setup"
+          --folder "FR-08 Accepted bodies (data-driven)"
+          -d postman/data/fr08_accepted_bodies.json
+          -r cli,json,htmlextra
+          --reporter-json-export reports/ci/gate-pool-b-accepted/report.json
+          --reporter-htmlextra-export reports/ci/gate-pool-b-accepted/report.html
+
+      - name: Gate – pool B rejected bodies data rows
+        if: ${{ !cancelled() && steps.wait-api.outcome == 'success' }}
+        run: >-
+          npx newman run "$COLLECTION" -e "$CI_ENVIRONMENT" --env-var "ciGroup=gate"
+          --folder "FR-08 Setup"
+          --folder "FR-08 Rejected bodies (data-driven)"
+          -d postman/data/fr08_rejected_bodies.json
+          -r cli,json,htmlextra
+          --reporter-json-export reports/ci/gate-pool-b-rejected/report.json
+          --reporter-htmlextra-export reports/ci/gate-pool-b-rejected/report.html
+
+      - name: Gate – pool C main folders
+        if: ${{ !cancelled() && steps.wait-api.outcome == 'success' }}
+        run: >-
+          npx newman run "$COLLECTION" -e "$CI_ENVIRONMENT" --env-var "ciGroup=gate"
+          --folder "FR-15 Setup"
+          --folder "FR-15 Main"
+          -r cli,json,htmlextra
+          --reporter-json-export reports/ci/gate-pool-c-main/report.json
+          --reporter-htmlextra-export reports/ci/gate-pool-c-main/report.html
+
+      - name: Gate – pool C POST rejections data rows
+        if: ${{ !cancelled() && steps.wait-api.outcome == 'success' }}
+        run: >-
+          npx newman run "$COLLECTION" -e "$CI_ENVIRONMENT" --env-var "ciGroup=gate"
+          --folder "FR-15 Setup"
+          --folder "FR-15 POST rejections (data-driven)"
+          -d postman/data/fr15_post_rejections.json
+          -r cli,json,htmlextra
+          --reporter-json-export reports/ci/gate-pool-c-post/report.json
+          --reporter-htmlextra-export reports/ci/gate-pool-c-post/report.html
+
+      - name: Gate – pool C PUT rejections data rows
+        if: ${{ !cancelled() && steps.wait-api.outcome == 'success' }}
+        run: >-
+          npx newman run "$COLLECTION" -e "$CI_ENVIRONMENT" --env-var "ciGroup=gate"
+          --folder "FR-15 Setup"
+          --folder "FR-15 PUT rejections (data-driven)"
+          -d postman/data/fr15_put_rejections.json
+          -r cli,json,htmlextra
+          --reporter-json-export reports/ci/gate-pool-c-put/report.json
+          --reporter-htmlextra-export reports/ci/gate-pool-c-put/report.html
+
+      - name: Gate – pool C DELETE rejections data rows
+        if: ${{ !cancelled() && steps.wait-api.outcome == 'success' }}
+        run: >-
+          npx newman run "$COLLECTION" -e "$CI_ENVIRONMENT" --env-var "ciGroup=gate"
+          --folder "FR-15 Setup"
+          --folder "FR-15 DELETE rejections (data-driven)"
+          -d postman/data/fr15_delete_rejections.json
+          -r cli,json,htmlextra
+          --reporter-json-export reports/ci/gate-pool-c-delete/report.json
+          --reporter-htmlextra-export reports/ci/gate-pool-c-delete/report.html
+
       # Known-defects group: expected to fail until the defects are fixed; reported, never deciding the job result.
-      - name: Known defects – main folders
+      - name: Known defects – pool A main folders
         if: ${{ !cancelled() && steps.wait-api.outcome == 'success' }}
         continue-on-error: true
         run: >-
@@ -119,7 +201,7 @@ jobs:
           --reporter-json-export reports/ci/known-defects-main/report.json
           --reporter-htmlextra-export reports/ci/known-defects-main/report.html
 
-      - name: Known defects – forgot-password data rows
+      - name: Known defects – pool A forgot-password data rows
         if: ${{ !cancelled() && steps.wait-api.outcome == 'success' }}
         continue-on-error: true
         run: >-
@@ -130,7 +212,7 @@ jobs:
           --reporter-json-export reports/ci/known-defects-forgot-data/report.json
           --reporter-htmlextra-export reports/ci/known-defects-forgot-data/report.html
 
-      - name: Known defects – reset-password data rows
+      - name: Known defects – pool A reset-password data rows
         if: ${{ !cancelled() && steps.wait-api.outcome == 'success' }}
         continue-on-error: true
         run: >-
@@ -140,6 +222,93 @@ jobs:
           -r cli,json,htmlextra
           --reporter-json-export reports/ci/known-defects-reset-data/report.json
           --reporter-htmlextra-export reports/ci/known-defects-reset-data/report.html
+
+      - name: Known defects – pool B main folders
+        if: ${{ !cancelled() && steps.wait-api.outcome == 'success' }}
+        continue-on-error: true
+        run: >-
+          npx newman run "$COLLECTION" -e "$CI_ENVIRONMENT" --env-var "ciGroup=known-defects"
+          --folder "FR-08 Setup"
+          --folder "FR-08 Domain – cart, owner, default address"
+          --folder "FR-08 State transitions"
+          --folder "FR-08 Security – auth matrix"
+          --folder "FR-08 Security – object level, exposure, injection"
+          --folder "FR-08 Schema and errors"
+          --folder "FR-08 Added cases"
+          -r cli,json,htmlextra
+          --reporter-json-export reports/ci/known-defects-pool-b-main/report.json
+          --reporter-htmlextra-export reports/ci/known-defects-pool-b-main/report.html
+
+      - name: Known defects – pool B accepted bodies data rows
+        if: ${{ !cancelled() && steps.wait-api.outcome == 'success' }}
+        continue-on-error: true
+        run: >-
+          npx newman run "$COLLECTION" -e "$CI_ENVIRONMENT" --env-var "ciGroup=known-defects"
+          --folder "FR-08 Setup"
+          --folder "FR-08 Accepted bodies (data-driven)"
+          -d postman/data/fr08_accepted_bodies.json
+          -r cli,json,htmlextra
+          --reporter-json-export reports/ci/known-defects-pool-b-accepted/report.json
+          --reporter-htmlextra-export reports/ci/known-defects-pool-b-accepted/report.html
+
+      - name: Known defects – pool B rejected bodies data rows
+        if: ${{ !cancelled() && steps.wait-api.outcome == 'success' }}
+        continue-on-error: true
+        run: >-
+          npx newman run "$COLLECTION" -e "$CI_ENVIRONMENT" --env-var "ciGroup=known-defects"
+          --folder "FR-08 Setup"
+          --folder "FR-08 Rejected bodies (data-driven)"
+          -d postman/data/fr08_rejected_bodies.json
+          -r cli,json,htmlextra
+          --reporter-json-export reports/ci/known-defects-pool-b-rejected/report.json
+          --reporter-htmlextra-export reports/ci/known-defects-pool-b-rejected/report.html
+
+      - name: Known defects – pool C main folders
+        if: ${{ !cancelled() && steps.wait-api.outcome == 'success' }}
+        continue-on-error: true
+        run: >-
+          npx newman run "$COLLECTION" -e "$CI_ENVIRONMENT" --env-var "ciGroup=known-defects"
+          --folder "FR-15 Setup"
+          --folder "FR-15 Main"
+          -r cli,json,htmlextra
+          --reporter-json-export reports/ci/known-defects-pool-c-main/report.json
+          --reporter-htmlextra-export reports/ci/known-defects-pool-c-main/report.html
+
+      - name: Known defects – pool C POST rejections data rows
+        if: ${{ !cancelled() && steps.wait-api.outcome == 'success' }}
+        continue-on-error: true
+        run: >-
+          npx newman run "$COLLECTION" -e "$CI_ENVIRONMENT" --env-var "ciGroup=known-defects"
+          --folder "FR-15 Setup"
+          --folder "FR-15 POST rejections (data-driven)"
+          -d postman/data/fr15_post_rejections.json
+          -r cli,json,htmlextra
+          --reporter-json-export reports/ci/known-defects-pool-c-post/report.json
+          --reporter-htmlextra-export reports/ci/known-defects-pool-c-post/report.html
+
+      - name: Known defects – pool C PUT rejections data rows
+        if: ${{ !cancelled() && steps.wait-api.outcome == 'success' }}
+        continue-on-error: true
+        run: >-
+          npx newman run "$COLLECTION" -e "$CI_ENVIRONMENT" --env-var "ciGroup=known-defects"
+          --folder "FR-15 Setup"
+          --folder "FR-15 PUT rejections (data-driven)"
+          -d postman/data/fr15_put_rejections.json
+          -r cli,json,htmlextra
+          --reporter-json-export reports/ci/known-defects-pool-c-put/report.json
+          --reporter-htmlextra-export reports/ci/known-defects-pool-c-put/report.html
+
+      - name: Known defects – pool C DELETE rejections data rows
+        if: ${{ !cancelled() && steps.wait-api.outcome == 'success' }}
+        continue-on-error: true
+        run: >-
+          npx newman run "$COLLECTION" -e "$CI_ENVIRONMENT" --env-var "ciGroup=known-defects"
+          --folder "FR-15 Setup"
+          --folder "FR-15 DELETE rejections (data-driven)"
+          -d postman/data/fr15_delete_rejections.json
+          -r cli,json,htmlextra
+          --reporter-json-export reports/ci/known-defects-pool-c-delete/report.json
+          --reporter-htmlextra-export reports/ci/known-defects-pool-c-delete/report.html
 
       - name: Print the backend log
         if: always()
