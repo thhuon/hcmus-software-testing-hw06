@@ -8,7 +8,7 @@
 | Inputs to this audit | A first review of the file (15 comments) and a review of that review (both AI, pasted by the student on 07/12/2026); the student's decisions on 07/12/2026 |
 | Role of the file | Not given to the AI in the generation steps (student 07/12/2026). Never a source of truth: a friendly, easy-to-read view of [API] / [SRS] only (student 08/12/2026) |
 | Audit order (student 07/12/2026) | Pool A elements now (§1); pool B elements when pool B starts; pool C elements when pool C starts (§3) |
-| Structural check | YAML parses, every `$ref` resolves, `operationId`s unique (Python). The Spectral lint (`spectral:oas`) has not run yet: the `npx` call was refused by the tool permissions |
+| Structural check | YAML parses, every `$ref` resolves, `operationId`s unique (Python). Spectral lint (`spectral:oas`): the student allowed it on 08/12/2026, but the agent's run was refused again by the tool permissions on 08/12/2026: `[BLOCKED] run – needed from: the student's own run` with `skills/scripts/run_with_evidence.sh … -- npx --yes @stoplight/spectral-cli@6 lint spec/eshop-openapi.yaml --ruleset spec/.spectral.yaml` (ruleset `extends: ["spectral:oas"]`); evidence goes to `evidence/runs/<YYYYMMDD-HHMM>_spectral-openapi/` |
 
 Labels are proposals of the agent until the student confirms them in the last column.
 
