@@ -1,0 +1,374 @@
+newman
+
+HW06 EShop API
+
+❏ Pool A – FR-03 Forgot password and reset / FR-03 State transitions
+↳ A-044 setup register user1
+  ┌
+  │ 'X-Student-Id:', '23120046', '->', 'POST', 'http://loc
+  │ alhost:3000/api/register'
+  └
+  POST http://localhost:3000/api/register [200 OK, 316B, 71ms]
+  ✓  A-044 precondition: register user1 status 200
+
+↳ A-044 setup OTP user1
+  ┌
+  │ 'X-Student-Id:', '23120046', '->', 'POST', 'http://loc
+  │ alhost:3000/api/forgot-password'
+  └
+  POST http://localhost:3000/api/forgot-password [200 OK, 350B, 13ms]
+  ✓  A-044 precondition: OTP user1 status 200
+  ✓  A-044 precondition: OTP user1 resetToken exists
+
+↳ A-044 reset NewPass1! with valid OTP
+  ┌
+  │ 'X-Student-Id:', '23120046', '->', 'POST', 'http://loc
+  │ alhost:3000/api/reset-password'
+  └
+  POST http://localhost:3000/api/reset-password [200 OK, 308B, 9ms]
+  ✓  A-044 status 2xx
+
+↳ A-044 read-back 1
+  ┌
+  │ 'X-Student-Id:', '23120046', '->', 'POST', 'http://loc
+  │ alhost:3000/api/login'
+  └
+  POST http://localhost:3000/api/login [401 Unauthorized, 314B, 9ms]
+  ✓  A-044 read-back: POST /api/login → body.token absent
+
+↳ A-044 read-back 2
+  ┌
+  │ 'X-Student-Id:', '23120046', '->', 'POST', 'http://loc
+  │ alhost:3000/api/login'
+  └
+  POST http://localhost:3000/api/login [200 OK, 663B, 16ms]
+  ✓  A-044 read-back: POST /api/login → body.token exists
+
+↳ A-045 setup register user1
+  ┌
+  │ 'X-Student-Id:', '23120046', '->', 'POST', 'http://loc
+  │ alhost:3000/api/register'
+  └
+  POST http://localhost:3000/api/register [200 OK, 316B, 9ms]
+  ✓  A-045 precondition: register user1 status 200
+
+↳ A-045 setup OTP user1
+  ┌
+  │ 'X-Student-Id:', '23120046', '->', 'POST', 'http://loc
+  │ alhost:3000/api/forgot-password'
+  └
+  POST http://localhost:3000/api/forgot-password [200 OK, 350B, 9ms]
+  ✓  A-045 precondition: OTP user1 status 200
+  ✓  A-045 precondition: OTP user1 resetToken exists
+
+↳ A-045 setup reset NewPass1! (2xx)
+  ┌
+  │ 'X-Student-Id:', '23120046', '->', 'POST', 'http://loc
+  │ alhost:3000/api/reset-password'
+  └
+  POST http://localhost:3000/api/reset-password [200 OK, 308B, 10ms]
+  ✓  A-045 precondition: reset NewPass1! status 2xx
+
+↳ A-045 forgot-password after a successful reset
+  ┌
+  │ 'X-Student-Id:', '23120046', '->', 'POST', 'http://loc
+  │ alhost:3000/api/forgot-password'
+  └
+  POST http://localhost:3000/api/forgot-password [200 OK, 350B, 14ms]
+  ✓  A-045 status 200
+  ✓  A-045 body.message == "Mã đặt lại mật khẩu đã được tạo"
+  1. A-045 body.resetToken matches ^[0-9]{6}$
+
+↳ A-045 read-back
+  ┌
+  │ 'X-Student-Id:', '23120046', '->', 'POST', 'http://loc
+  │ alhost:3000/api/login'
+  └
+  POST http://localhost:3000/api/login [200 OK, 665B, 7ms]
+  ✓  A-045 read-back: POST /api/login → body.token exists
+
+↳ A-046 setup register user1
+  ┌
+  │ 'X-Student-Id:', '23120046', '->', 'POST', 'http://loc
+  │ alhost:3000/api/register'
+  └
+  POST http://localhost:3000/api/register [200 OK, 316B, 8ms]
+  ✓  A-046 precondition: register user1 status 200
+
+↳ A-046 setup OTP user1
+  ┌
+  │ 'X-Student-Id:', '23120046', '->', 'POST', 'http://loc
+  │ alhost:3000/api/forgot-password'
+  └
+  POST http://localhost:3000/api/forgot-password [200 OK, 350B, 8ms]
+  ✓  A-046 precondition: OTP user1 status 200
+  ✓  A-046 precondition: OTP user1 resetToken exists
+
+↳ A-046 setup reset NewPass1! (2xx)
+  ┌
+  │ 'X-Student-Id:', '23120046', '->', 'POST', 'http://loc
+  │ alhost:3000/api/reset-password'
+  └
+  POST http://localhost:3000/api/reset-password [200 OK, 308B, 7ms]
+  ✓  A-046 precondition: reset NewPass1! status 2xx
+
+↳ A-046 setup second OTP user1
+  ┌
+  │ 'X-Student-Id:', '23120046', '->', 'POST', 'http://loc
+  │ alhost:3000/api/forgot-password'
+  └
+  POST http://localhost:3000/api/forgot-password [200 OK, 350B, 8ms]
+  ✓  A-046 precondition: second OTP user1 status 200
+  ✓  A-046 precondition: second OTP user1 resetToken exists
+
+↳ A-046 second reset NewPass2@ with new OTP
+  ┌
+  │ 'X-Student-Id:', '23120046', '->', 'POST', 'http://loc
+  │ alhost:3000/api/reset-password'
+  └
+  POST http://localhost:3000/api/reset-password [200 OK, 308B, 6ms]
+  ✓  A-046 status 2xx
+
+↳ A-046 read-back 1
+  ┌
+  │ 'X-Student-Id:', '23120046', '->', 'POST', 'http://loc
+  │ alhost:3000/api/login'
+  └
+  POST http://localhost:3000/api/login [401 Unauthorized, 314B, 4ms]
+  ✓  A-046 read-back: POST /api/login → body.token absent
+
+↳ A-046 read-back 2
+  ┌
+  │ 'X-Student-Id:', '23120046', '->', 'POST', 'http://loc
+  │ alhost:3000/api/login'
+  └
+  POST http://localhost:3000/api/login [200 OK, 663B, 8ms]
+  ✓  A-046 read-back: POST /api/login → body.token exists
+
+↳ A-047 setup register user1
+  ┌
+  │ 'X-Student-Id:', '23120046', '->', 'POST', 'http://loc
+  │ alhost:3000/api/register'
+  └
+  POST http://localhost:3000/api/register [200 OK, 316B, 6ms]
+  ✓  A-047 precondition: register user1 status 200
+
+↳ A-047 setup OTP user1
+  ┌
+  │ 'X-Student-Id:', '23120046', '->', 'POST', 'http://loc
+  │ alhost:3000/api/forgot-password'
+  └
+  POST http://localhost:3000/api/forgot-password [200 OK, 350B, 6ms]
+  ✓  A-047 precondition: OTP user1 status 200
+  ✓  A-047 precondition: OTP user1 resetToken exists
+
+↳ A-047 setup second OTP user1
+  ┌
+  │ 'X-Student-Id:', '23120046', '->', 'POST', 'http://loc
+  │ alhost:3000/api/forgot-password'
+  └
+  POST http://localhost:3000/api/forgot-password [200 OK, 350B, 7ms]
+  ✓  A-047 precondition: second OTP user1 status 200
+  ✓  A-047 precondition: second OTP user1 resetToken exists
+
+↳ A-047 reset NewPass1! with newest of two OTPs
+  ┌
+  │ 'X-Student-Id:', '23120046', '->', 'POST', 'http://loc
+  │ alhost:3000/api/reset-password'
+  └
+  POST http://localhost:3000/api/reset-password [200 OK, 308B, 6ms]
+  ✓  A-047 status 2xx
+
+↳ A-047 read-back
+  ┌
+  │ 'X-Student-Id:', '23120046', '->', 'POST', 'http://loc
+  │ alhost:3000/api/login'
+  └
+  POST http://localhost:3000/api/login [200 OK, 663B, 4ms]
+  ✓  A-047 read-back: POST /api/login → body.token exists
+
+↳ A-048 setup register user1
+  ┌
+  │ 'X-Student-Id:', '23120046', '->', 'POST', 'http://loc
+  │ alhost:3000/api/register'
+  └
+  POST http://localhost:3000/api/register [200 OK, 316B, 5ms]
+  ✓  A-048 precondition: register user1 status 200
+
+↳ A-048 setup register user2
+  ┌
+  │ 'X-Student-Id:', '23120046', '->', 'POST', 'http://loc
+  │ alhost:3000/api/register'
+  └
+  POST http://localhost:3000/api/register [200 OK, 316B, 5ms]
+  ✓  A-048 precondition: register user2 status 200
+
+↳ A-048 setup OTP user1
+  ┌
+  │ 'X-Student-Id:', '23120046', '->', 'POST', 'http://loc
+  │ alhost:3000/api/forgot-password'
+  └
+  POST http://localhost:3000/api/forgot-password [200 OK, 350B, 8ms]
+  ✓  A-048 precondition: OTP user1 status 200
+  ✓  A-048 precondition: OTP user1 resetToken exists
+
+↳ A-048 setup OTP user2
+  ┌
+  │ 'X-Student-Id:', '23120046', '->', 'POST', 'http://loc
+  │ alhost:3000/api/forgot-password'
+  └
+  POST http://localhost:3000/api/forgot-password [200 OK, 350B, 7ms]
+  ✓  A-048 precondition: OTP user2 status 200
+  ✓  A-048 precondition: OTP user2 resetToken exists
+
+↳ A-048 setup reset user1 NewPass1! (2xx)
+  ┌
+  │ 'X-Student-Id:', '23120046', '->', 'POST', 'http://loc
+  │ alhost:3000/api/reset-password'
+  └
+  POST http://localhost:3000/api/reset-password [200 OK, 308B, 7ms]
+  ✓  A-048 precondition: reset user1 NewPass1! status 2xx
+
+↳ A-048 reset user2 with its own OTP after user1 reset
+  ┌
+  │ 'X-Student-Id:', '23120046', '->', 'POST', 'http://loc
+  │ alhost:3000/api/reset-password'
+  └
+  POST http://localhost:3000/api/reset-password [200 OK, 308B, 6ms]
+  ✓  A-048 status 2xx
+
+↳ A-048 read-back
+  ┌
+  │ 'X-Student-Id:', '23120046', '->', 'POST', 'http://loc
+  │ alhost:3000/api/login'
+  └
+  POST http://localhost:3000/api/login [200 OK, 663B, 5ms]
+  ✓  A-048 read-back: POST /api/login → body.token exists
+
+↳ A-049 setup register user1
+  ┌
+  │ 'X-Student-Id:', '23120046', '->', 'POST', 'http://loc
+  │ alhost:3000/api/register'
+  └
+  POST http://localhost:3000/api/register [200 OK, 316B, 6ms]
+  ✓  A-049 precondition: register user1 status 200
+
+↳ A-049 setup register user2
+  ┌
+  │ 'X-Student-Id:', '23120046', '->', 'POST', 'http://loc
+  │ alhost:3000/api/register'
+  └
+  POST http://localhost:3000/api/register [200 OK, 317B, 7ms]
+  ✓  A-049 precondition: register user2 status 200
+
+↳ A-049 setup OTP user1
+  ┌
+  │ 'X-Student-Id:', '23120046', '->', 'POST', 'http://loc
+  │ alhost:3000/api/forgot-password'
+  └
+  POST http://localhost:3000/api/forgot-password [200 OK, 350B, 7ms]
+  ✓  A-049 precondition: OTP user1 status 200
+  ✓  A-049 precondition: OTP user1 resetToken exists
+
+↳ A-049 setup OTP user2
+  ┌
+  │ 'X-Student-Id:', '23120046', '->', 'POST', 'http://loc
+  │ alhost:3000/api/forgot-password'
+  └
+  POST http://localhost:3000/api/forgot-password [200 OK, 350B, 6ms]
+  ✓  A-049 precondition: OTP user2 status 200
+  ✓  A-049 precondition: OTP user2 resetToken exists
+
+↳ A-049 setup reset with user2 e-mail and user1 OTP (rejected)
+  ┌
+  │ 'X-Student-Id:', '23120046', '->', 'POST', 'http://loc
+  │ alhost:3000/api/reset-password'
+  └
+  POST http://localhost:3000/api/reset-password [400 Bad Request, 310B, 4ms]
+  ✓  A-049 precondition: reset with user2 e-mail and user1 OTP rejected (4xx)
+
+↳ A-049 reset user1 after rejected call with user2 e-mail
+  ┌
+  │ 'X-Student-Id:', '23120046', '->', 'POST', 'http://loc
+  │ alhost:3000/api/reset-password'
+  └
+  POST http://localhost:3000/api/reset-password [200 OK, 308B, 7ms]
+  ✓  A-049 status 2xx
+
+↳ A-049 read-back
+  ┌
+  │ 'X-Student-Id:', '23120046', '->', 'POST', 'http://loc
+  │ alhost:3000/api/login'
+  └
+  POST http://localhost:3000/api/login [200 OK, 663B, 5ms]
+  ✓  A-049 read-back: POST /api/login → body.token exists
+
+↳ A-050 setup register user1
+  ┌
+  │ 'X-Student-Id:', '23120046', '->', 'POST', 'http://loc
+  │ alhost:3000/api/register'
+  └
+  POST http://localhost:3000/api/register [200 OK, 317B, 6ms]
+  ✓  A-050 precondition: register user1 status 200
+
+↳ A-050 setup OTP user1
+  ┌
+  │ 'X-Student-Id:', '23120046', '->', 'POST', 'http://loc
+  │ alhost:3000/api/forgot-password'
+  └
+  POST http://localhost:3000/api/forgot-password [200 OK, 350B, 7ms]
+  ✓  A-050 precondition: OTP user1 status 200
+  ✓  A-050 precondition: OTP user1 resetToken exists
+
+↳ A-050 setup reset with wrong OTP (rejected)
+  ┌
+  │ 'X-Student-Id:', '23120046', '->', 'POST', 'http://loc
+  │ alhost:3000/api/reset-password'
+  │ 'A-050 OTP from setup:', '"4166"', 'wrong OTP sent:', 
+  │ '"4167"'
+  └
+  POST http://localhost:3000/api/reset-password [400 Bad Request, 310B, 3ms]
+  ✓  A-050 precondition: reset with wrong OTP rejected (4xx)
+
+↳ A-050 reset with right OTP after a wrong guess
+  ┌
+  │ 'X-Student-Id:', '23120046', '->', 'POST', 'http://loc
+  │ alhost:3000/api/reset-password'
+  └
+  POST http://localhost:3000/api/reset-password [200 OK, 308B, 6ms]
+  ✓  A-050 status 2xx
+
+↳ A-050 read-back
+  ┌
+  │ 'X-Student-Id:', '23120046', '->', 'POST', 'http://loc
+  │ alhost:3000/api/login'
+  └
+  POST http://localhost:3000/api/login [200 OK, 666B, 5ms]
+  ✓  A-050 read-back: POST /api/login → body.token exists
+
+┌─────────────────────────┬──────────────────┬─────────────────┐
+│                         │         executed │          failed │
+├─────────────────────────┼──────────────────┼─────────────────┤
+│              iterations │                1 │               0 │
+├─────────────────────────┼──────────────────┼─────────────────┤
+│                requests │               41 │               0 │
+├─────────────────────────┼──────────────────┼─────────────────┤
+│            test-scripts │               41 │               0 │
+├─────────────────────────┼──────────────────┼─────────────────┤
+│      prerequest-scripts │               49 │               0 │
+├─────────────────────────┼──────────────────┼─────────────────┤
+│              assertions │               54 │               1 │
+├─────────────────────────┴──────────────────┴─────────────────┤
+│ total run duration: 1474ms                                   │
+├──────────────────────────────────────────────────────────────┤
+│ total data received: 4.71kB (approx)                         │
+├──────────────────────────────────────────────────────────────┤
+│ average response time: 8ms [min: 3ms, max: 71ms, s.d.: 10ms] │
+└──────────────────────────────────────────────────────────────┘
+
+  #  failure         detail                                                                                                                       
+                                                                                                                                                  
+ 1.  AssertionError  A-045 body.resetToken matches ^[0-9]{6}$                                                                                     
+                     expected '1020' to match /^[0-9]{6}$/                                                                                        
+                     at assertion:2 in test-script                                                                                                
+                     inside "Pool A – FR-03 Forgot password and reset / FR-03 State transitions / A-045 forgot-password after a successful reset" 
