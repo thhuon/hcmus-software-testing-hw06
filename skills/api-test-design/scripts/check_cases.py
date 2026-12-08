@@ -202,7 +202,8 @@ def main():
 
     seen = {}
     for c in cases:
-        key = tuple(re.sub(r"\s+", " ", c.get(k, "")).strip().lower()
+        # letter case is kept: values that differ only in case can be different classes (upper / lower case rules)
+        key = tuple(re.sub(r"\s+", " ", c.get(k, "")).strip()
                     for k in ("Endpoint", "Auth", "Request data", "Preconditions"))
         seen.setdefault(key, []).append(c["ID"])
     for ids in seen.values():
