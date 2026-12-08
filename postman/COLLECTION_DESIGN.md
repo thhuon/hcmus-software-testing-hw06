@@ -859,3 +859,423 @@ Checks and changes made by the orchestrator on the sub-agent's draft before it w
 | Catalogue price read by `GET /api/products/:id` (§9.2 `bP1Price`, `bP2Price`) | Read `server.js` l. 159–165 | For an **even** id the backend turns `price` into a string (`code-facts.md`, `GET /api/products/:id` row). P2 is id 2, so `bP2Price` must be stored with `Number(…)` before any `<cart total>` is computed (the setup is a computation, not an assertion; no case's expected value changes) |
 | B-043, B-048 Target text still said "expected result open" | `03_extension.md` | Wording updated in the extension file (decision rows "§3 B-043", "§3 B-048") |
 | File access of the sub-agent | Run record | Only the permitted files were opened |
+
+## 10. Pool C – FR-15 product management
+
+**Status:** the agent proposed this design on 09/12/2026. It has not been reviewed. Every item under "Decisions needed" (§10.7) is still open. The folders, variables and mappings below assume the recommended answers, so they change if the student picks another option. Nothing was run to write this design.
+
+**Input:** the 133 final cases of pool C:
+
+- the 124 generated cases (`apis/pool-c/01_generation.md` §1.3–§4), with the audit corrections of `apis/pool-c/02_audit.md` §1 applied to C-001, C-035, C-065, C-066, C-071..C-073, C-084, C-086, C-087, C-091, C-096, C-101, C-107, C-108, C-119, C-121..C-124;
+- the added cases C-125..C-133 (`apis/pool-c/03_extension.md`).
+
+"`## 0`" means `01_generation.md` § 0. A "decision" is a row of `02_audit.md` §2, cited by its question, for example "decision §1.1 Q3". The general rules of §1–§9 hold for pool C unless this section says otherwise: request naming, the collection-level script, the assertion pattern of §6, the `no internal detail` patterns (decision 9), `(assumption)` only on the tests the flag covers (decision 5a), visible setup requests with `<ID> precondition: …` tests (decision 4a), and JSON data files.
+
+| Item | Value for pool C |
+| --- | --- |
+| Endpoints under test | `POST /api/products`, `PUT /api/products/:id`, `DELETE /api/products/:id` ([API] §3.3 l. 87–99); `GET /api/products/:id` for C-133 only (`03_extension.md`) |
+| Support endpoints | `POST /api/login` ([API] §1.2 l. 23–32), `GET /api/categories` ([API] §3.4 l. 103), `GET /api/products[?search=]` and `GET /api/products/:id` ([API] §3.1–3.2 l. 80–85) |
+| Accounts | `admin@eshop.com` / `Admin123!` and `test@eshop.com` / `Test1234!` ([SRS] §1 l. 23–24; `## 0` Accounts) |
+| Auth | `Authorization: Bearer <token>` (decision §1.1 Q17). The read-back GETs and `GET /api/categories` send no token (decision §1.1 Q18) |
+| Backend | Every use goes through `scripts/with_backend.sh -- <command>`. The script waits for a lock, starts a fresh backend, runs the command, then stops that backend (`CLAUDE.md` › Parallel sessions). Each start drops and re-seeds the database (`code-facts.md`, row 1) |
+| Folder and variable names | Top-level folder `Pool C – FR-15 Product management`. Collection variables use the prefix `c…`. Data files are `postman/data/fr15_*.json` (`CLAUDE.md` › Parallel sessions). Sub-folder names start with `FR-15`, as pool A's start with `FR-03` (§1), so that `--folder` cannot match a folder of another pool |
+
+### 10.1 Folders and run order
+
+Every case creates its own products, with names unique to the run (decision §1.1 Q22; `## 0` Test data). No case reads data that another case left behind. Every case needs the same three setup values (`## 0`): the admin token, the category id from `GET /api/categories`, and the run id. The non-admin token is needed only by the forged-token and non-admin rows. So one setup folder per run is enough. Each case then adds only its own product setup.
+
+| Order | Folder | Purpose | Cases | Changes shared state | Reset |
+| ---: | --- | --- | --- | --- | --- |
+| 1 | `FR-15 Setup` | Sets `cRunId`. Logs in admin and user, with the right passwords only. Builds the forged token and the expired token. Reads `GET /api/categories` | – | None. The logins succeed and change no account (`## 0` Accounts) | – |
+| 2 | `FR-15 Main` › `FR-15 Domain – POST` | Valid POST cases and the POST rejections that do not fit data folder D1 (§1.3.a–c) | C-001, C-007, C-008, C-010, C-011, C-012, C-015, C-026..C-033, C-035 (16) | Adds products named `HW06-C <ID> … <run id>`. C-007 adds `X` | The next backend start (`code-facts.md`, row 1) |
+| 3 | `FR-15 Main` › `FR-15 Domain – PUT` | Valid PUT cases (§1.3.d–f) | C-036, C-041, C-042, C-044, C-045, C-046, C-049, C-058, C-059, C-061, C-062, C-063, C-065 (13). C-066..C-070 are not automated (§10.6) | Adds and changes the case's own setup products | As above |
+| 4 | `FR-15 Main` › `FR-15 Domain – path id and product state` | §1.3.g cases that are not in data folder D3 | C-071, C-072, C-073, C-074, C-075, C-076, C-081 (7) | Adds the case's own setup products. C-075, C-076 and C-081 delete them | As above |
+| 5 | `FR-15 Main` › `FR-15 State transitions` | §2 sequences | C-082..C-087 (6) | Adds, updates, deletes and re-creates the case's own products | As above |
+| 6 | `FR-15 Main` › `FR-15 Security – exposure and HTML` | §3.b cases that cannot destroy data | C-107, C-108, C-109, C-110, C-111 (5) | Own products | As above |
+| 7 | `FR-15 Main` › `FR-15 Schema and errors` | §4 cases that are not data-driven | C-118, C-119, C-124 (3); C-119 and C-124 only after their pre-run (§10.6) | Own setup product (C-124) | As above |
+| 8 | `FR-15 Main` › `FR-15 Added cases` | Added cases that are not data-driven | C-125, C-126, C-129, C-131, C-132, C-133 (6) | Own products. C-125 adds `Áo thun polo nam 240gsm (Bản giới hạn)`, with no run prefix | As above. C-125 also has a guard (§10.3) |
+| 9 | `FR-15 Main` › `FR-15 Security – injection (last)` | §3.b injection cases | C-103, C-104, C-105, C-106, C-112, C-113, C-114 (7) | Own products. If the system were vulnerable, these cases could change or delete **every** product (below) | As above |
+| 10 | `FR-15 POST rejections (data-driven)` | D1, §10.4 | 29 rows | None if the system behaves as the cases expect | As above |
+| 11 | `FR-15 PUT rejections (data-driven)` | D2, §10.4 | 27 rows | One setup product per row | As above |
+| 12 | `FR-15 DELETE rejections (data-driven)` | D3, §10.4 | 9 rows | One setup product per row | As above |
+
+Count: 16 + 13 + 7 + 6 + 5 + 3 + 6 + 7 = 63 single cases. Add 29 + 27 + 9 = 65 data rows, which makes 128 automated. Add the 5 cases that are not automated (C-066..C-070, §10.6): 133 final cases. The agent counted these from the case IDs; the request-writing step re-counts them (skill › Review the requests, "Count").
+
+**Order inside the main run.** Folders 2–9 run in the order above, and the cases inside each folder run in ID order. Each case is one block of requests: its own setup requests, the case request, then its read-backs (table below). Under the recommended data option (§10.3) the order matters in only two places:
+
+- **`FR-15 Setup` runs first,** in every Newman run. Every case uses `cAdminToken`, `cCategoryId` and `cRunId`.
+- **The injection folder runs last.** This is agent judgement. If the system were open to SQL injection ([SRS] SEC-05 l. 282), these cases would reach other products:
+  - C-104 sends `'; DROP TABLE products; --`;
+  - C-105 sends `', price = 1 WHERE '1'='1' --`;
+  - C-106 sends `O'Brien'); --`, a comment that would cut off a `WHERE`;
+  - C-113 and C-114 send the path id `<id> OR 1=1`.
+
+  Run earlier, a vulnerability would also make every later case fail for a reason that is not its own. Inside the folder, the cases that only insert (C-103, C-112) run before the ones that update or delete (agent judgement).
+
+**Setup requests of each case.** These come from the Preconditions column. Each request carries the case ID (`<ID> setup …`) and has a `<ID> precondition: …` test (pool A decision 4a):
+
+| Setup pattern | Requests, in order | Cases |
+| --- | --- | --- |
+| none | only `FR-15 Setup` | C-001, C-007, C-008, C-010, C-012, C-015, C-026..C-033, C-035, C-103, C-107, C-109, C-112, C-118, C-119, C-126, C-129, C-131, C-132; every D1 row |
+| guard | `C-125 setup guard`: `GET /api/products?search=<name>` → `body length == 0` (§10.3) | C-125 |
+| one product, no id | `setup create`: POST with the admin token and the default valid body, name `HW06-C <ID> setup <run id>`, precondition `2xx` | C-011, C-104 |
+| one product | `setup create`; `setup find id`: `GET /api/products?search=<setup name>`, precondition `body length == 1`; its test script stores `cSetupId = body[0].id` (decision §1.1 Q3; `code-facts.md`, read-back shapes of pool C: column `id`) | C-041, C-042, C-044, C-046, C-049, C-058, C-059, C-061..C-063, C-065, C-071..C-074, C-106, C-108, C-110, C-111, C-124; every D2 and D3 row |
+| two products | `setup create`, `setup find id`, `setup create 2` (`… setup2 …`), `setup find id 2` (stores `cSetup2Id`, only where a case reads by `<setup2 id>`) | C-036, C-045, C-076, C-105, C-113, C-114 |
+| product, then deleted | one product; `setup delete` (admin token, precondition `2xx`) | C-075, C-085, C-133 |
+| two products, the first deleted | two products, where the second is created **before** the delete (C-081 Preconditions); then `setup delete` | C-081 |
+| product, then updated | one product; `setup update` (PUT `upd1` body of the case, precondition `2xx`) | C-082, C-083 |
+| two products, the first updated | two products; `setup update` (name `HW06-C C-084 <run id>`) | C-084 |
+| deleted, then re-created with the same name | one product; `setup delete`; `setup re-create` (POST, same name, precondition `2xx`) | C-086, C-087 |
+
+**Newman runs for pool C** (proposal; see "Decisions needed" item 2). Each run is its own `scripts/with_backend.sh` call and gets its own evidence folder (`skills/shared-rules.md` §2):
+
+1. **Main run:** `--folder "FR-15 Setup" --folder "FR-15 Main"`.
+2. **D1:** `--folder "FR-15 Setup" --folder "FR-15 POST rejections (data-driven)" -d postman/data/fr15_post_rejections.json`.
+3. **D2:** the same, with the PUT folder and `fr15_put_rejections.json`.
+4. **D3:** the same, with the DELETE folder and `fr15_delete_rejections.json`.
+
+The runs are split for the same reason as in pool A: a `-d` file applies to every request of the run (§1). With `-d`, `FR-15 Setup` runs again for every row. Each row then logs in, reads the categories and gets its own run id. This is harmless: each login uses the right password, and each row creates and reads only its own products.
+
+### 10.2 Variables
+
+These come in addition to the variables of §2. Every variable that pool C sets has the prefix `c` (`CLAUDE.md` › Parallel sessions).
+
+| Variable | Scope | Set by | Used by |
+| --- | --- | --- | --- |
+| `baseUrl`, `studentId` | environment | environment file (§2) | every request; the collection-level script |
+| `adminToken`, `userToken` | environment (secret, empty) | – | Not used by pool C under the recommendation of decision item 4. Pool C keeps its own tokens, so it does not depend on pool B's choice for these two names |
+| `cRunId` | collection, set by script | Pre-request script of `FR-15 setup login admin`, the first request of every run and of every data row: `String(Date.now())`, 13 digits, set every time and never reused (agent judgement) | every `<run id>` in names, descriptions, search URLs and tests |
+| `cAdminToken` | collection, set by script | Test script of `FR-15 setup login admin`: `body.token` ([API] §1.2 l. 32). Precondition test: the token exists | `admin token` requests; every setup create, find, update and delete request |
+| `cUserToken` | collection, set by script | Test script of `FR-15 setup login user` (`test@eshop.com`, [SRS] §1 l. 24) | the `user token` cases C-092, C-097 and C-102; the source of `cForgedToken` |
+| `cMalformedToken` | collection, initial value `not-a-jwt` | collection file (§1.1 Auth transport table; decision §1.1 Q23) | C-089, C-094, C-099 |
+| `cForgedToken` | collection, set by script | Test script of `FR-15 setup login user`: `cUserToken` with its payload's `role` set to `"admin"` and the original signature kept (§10.5) | C-090, C-095, C-100 |
+| `cJwtKey` | collection, initial value (see decision item 5) | the requests step copies it from `eshop-sut/backend/server.js` l. 9 (`code-facts.md`, JWT row; that row names the place, not the value) | the expired-token builder only |
+| `cExpiredToken` | collection, set by script | Test script of `FR-15 setup login admin`: the admin payload `{ id, role }` with an `exp` in the past, signed with `cJwtKey` (§10.5; decision §3 C-091, C-096, C-101) | C-091, C-096, C-101 |
+| `cCategoryId` | collection, set by script | Test script of `FR-15 setup categories`: the first id returned (`## 0` Test data) | every `<category id>`: unquoted in bodies, quoted in C-025 and C-057; read-back tests |
+| `cCategoryNotInList` | collection, set by script | same request: the largest id returned + 1000 (`## 0` Test data) | C-021 (D1), C-054 (D2) |
+| `cSetupId`, `cSetup2Id` | collection, set by script | `<ID> setup find id` / `find id 2` (§10.1). The first setup request of each case unsets them, together with `cNewId` and `cLongName`, so no value from the previous case can reach the next one (the "No stale values" rule of §2) | the path of the case request; the read-backs by id |
+| `cNewId` | collection, set by script | C-109 read-back 1 (the search): the id of the product found | C-109 read-back 2 (by id) |
+| `cLongName` | collection, set by script | Pre-request script of the case request of C-008, C-010, C-042 and C-044: the 255-character name built by rule (§10.5) | that case's body, its search read-back and its tests |
+| `cBody`, `cPathId`, `cAuthHeader` | local (`pm.variables`) | pre-request script of a data-driven case request: the row's body template with its markers replaced; the path id of a D3 row; the row's `Authorization` value | that request only |
+| `caseId`, `title`, `auth`, `body`, `pathId`, `readBackDescription`, `expectedStatus`, `statusAssumption` | data | data file row (§10.4) | the data-driven folders only |
+
+The non-existent id `999999999` (decision §1.2 Q5) and the path ids `0`, `1.5` and `abc` (decision §1.1 Q4, Q5) are written as they are in the URL or in the data row. They are not variables.
+
+### 10.3 Test data and reset
+
+**What each case creates.** These are the agent's counts from the Preconditions columns, assuming every accepted POST succeeds:
+
+| Group | Creates | Deletes |
+| --- | --- | --- |
+| POST success cases: C-001, C-007, C-008, C-010, C-011, C-012, C-015, C-026..C-028, C-030..C-033, C-035, C-085, C-103, C-104, C-107, C-109, C-112, C-125, C-126, C-131, C-132 | 1 product each (25) | – |
+| Cases with a setup product, main run | 1 or 2 setup products each. C-086 and C-087 also re-create one. About 47 in all | C-075, C-076, C-081, C-084, C-085, C-086, C-087, C-111 and C-133 each delete their own setup product (9) |
+| Rejection cases (D1, C-029, C-118, C-119, C-129) | nothing, if the system refuses them (decision §1.1 Q21) | – |
+| D2 and D3 rows | 1 setup product per row (27 + 9) | none, if the system refuses the DELETE |
+| Accounts, categories, carts, orders | never changed by pool C: logins only, and `GET /api/categories` reads only (`## 0`) | – |
+
+Data that a case creates is never removed by the case. The next backend start removes it, because every start drops and re-seeds the database (`code-facts.md`, row 1).
+
+**Does pool C need a fresh backend?** Every backend use goes through `scripts/with_backend.sh`, which always starts a fresh backend (`CLAUDE.md` › Parallel sessions). So each Newman run starts on seed data without any extra step. Only one case **needs** the fresh start: C-125 (below). Every other case uses names with the run's unique `cRunId`, so it gets the same result on a backend that already holds earlier runs' products.
+
+**The seed accounts are only logged in to.** `## 0` says: "Every login uses the right password: no case may lock an account". [SRS] FR-02 l. 42 locks an account for 30 s after 3 or more consecutive failed logins. Both seed accounts are shared with pool B. Pool C never sends a wrong password, so it can never lock them. The malformed, forged and expired tokens are not logins, so they do not count as failed logins (agent judgement, reading FR-02 l. 42 "đăng nhập sai"). With `-d`, the logins of `FR-15 Setup` run once per data row: 65 rows × 2 successful logins. FR-02 l. 42 counts only failures.
+
+**Pool B and pool C must never share a run or a backend start.**
+
+- Pool B reads the first products of the catalogue. This comes from the orchestrator's brief for this step; pool B's files were not opened.
+- Pool C adds about 70 products in its main run.
+- If the system were vulnerable, C-104, C-105, C-106, C-113 and C-114 could change or delete seed products.
+- [API] §3.1 does not state the order of `GET /api/products`, so the effect of pool C's new products on "the first products" cannot be ruled out.
+
+Rule: pool C's folders are never selected in the same Newman command as pool B's, and every pool C run is its own `with_backend.sh` call. The lock already makes the two pools' runs sequential, and the fresh start removes whatever the other pool left (`CLAUDE.md` › Parallel sessions).
+
+**C-125 has no run prefix.** Its name, `Áo thun polo nam 240gsm (Bản giới hạn)`, is unique only because the data is re-seeded at every start (C-125 Preconditions; `code-facts.md`, row 1). On a backend that already holds a product with this name, for example after a rerun in the Postman app, its three `some body[*]…` read-back tests would pass on the old product even if the new one were never stored. That would be a false pass.
+
+- (a) **Recommended:** fresh start through `with_backend.sh`, plus a guard request `C-125 setup guard`: `GET /api/products?search=<name>` with the precondition `body length == 0`. On a backend that is not fresh, C-125 then fails at its precondition, and triage reads that as an environment failure.
+- (b) Fresh start only, with no guard. This is correct under `with_backend.sh`, but gives no protection in the Postman app.
+- (c) Delete any old product with this name before the case. Not recommended: the cleanup would depend on `DELETE`, which is under test (the same reason as pool A's option c, §4.1).
+
+**A rerun** gets a new `cRunId`, so every name it creates is new. On a fresh backend the rerun matches the first run. On a backend that is not fresh (several runs in one `with_backend.sh` call, or the Postman app), every case still works except C-125, which fails at its guard. The run id has a fixed length of 13 digits, so one run's names are never a substring of another run's names. This matters because `?search=` matches by substring (`code-facts.md`, read-back shapes of pool C: `name LIKE '%…%'`). The run id also holds no `%` and no `_`, the LIKE wildcards (agent judgement).
+
+**Options for test data and reset** (decision item 1):
+
+- (a) **Recommended:** every Newman run is its own `with_backend.sh` call, so each starts fresh. Cases use the run id, C-125 has its guard, and no cleanup requests are added.
+- (b) All four runs in one `with_backend.sh` call. This saves three backend starts. The main run must then come first, because of C-125.
+- (c) Cleanup requests that delete each case's products. Not recommended: they depend on `DELETE` under test, and the restart already resets the data.
+
+### 10.4 Data-driven folders
+
+The groups below send one request each, keep the same setup and read-back, and differ only in input (body, token, path id) and expected status (skill › Collection design). As in pool A, the data files are JSON rather than CSV: the bodies hold quotes, brackets, a JSON array, a double-encoded JSON string and an invalid JSON text (§5).
+
+| Folder | Data file | Columns | Cases (one row each) |
+| --- | --- | --- | --- |
+| D1 `FR-15 POST rejections (data-driven)` | `postman/data/fr15_post_rejections.json` | `caseId`; `title`; `auth` (`admin` / `none` / `malformed` / `forged` / `expired` / `user`); `body` (raw text template, markers `<RUN_ID>`, `<CATEGORY_ID>`, `<CATEGORY_NOT_IN_LIST>`, `<NAME_256>`); `readBackDescription` (template `HW06-C <ID> desc <RUN_ID>`); `expectedStatus`; `statusAssumption` (always true here) | C-002..C-006, C-009, C-013, C-014, C-016..C-025, C-034 (body rejections, 400); C-088..C-091 (401) and C-092 (403), the POST auth matrix; C-115, C-116, C-117 (400); C-127, C-130 (400): 29 rows |
+| D2 `FR-15 PUT rejections (data-driven)` | `postman/data/fr15_put_rejections.json` | `caseId`; `title`; `auth`; `body` (as D1; empty for C-123, which sends no body, §5 / pool A pre-run P3); `expectedStatus`; `statusAssumption` | C-037..C-040, C-043, C-047, C-048, C-050..C-057, C-060, C-064 (400); C-093..C-096 (401) and C-097 (403), the PUT auth matrix; C-120..C-123 (400); C-128 (400): 27 rows |
+| D3 `FR-15 DELETE rejections (data-driven)` | `postman/data/fr15_delete_rejections.json` | `caseId`; `title`; `auth`; `pathId` (`<SETUP_ID>`, or `0`, `1.5`, `abc`, `999999999`); `expectedStatus`; `statusAssumption` | C-077, C-078, C-079 (400); C-080 (404); C-098..C-101 (401) and C-102 (403), the DELETE auth matrix: 9 rows |
+
+**Requests and tests per row.** Every test name starts with `{{caseId}}`.
+
+- **D1:**
+  1. `FR-15 POST rejections case request`: `POST /api/products`, header `Authorization` from `auth` (none for `none`), `Content-Type: application/json`, raw body `{{cBody}}`.
+  2. `FR-15 POST rejections read-back`: `GET /api/products`.
+
+  Tests:
+  - `status <code> (assumption)`;
+  - `no internal detail`;
+  - `read-back: GET /api/products → none body[*].description == "<readBackDescription>" (assumption)`.
+
+  These are the "POST rejection" assertions of `## 0` and of the rows.
+- **D2:**
+  1. `setup create`;
+  2. `setup find id`;
+  3. `case request`: `PUT /api/products/{{cSetupId}}`, auth from `auth`, raw body `{{cBody}}`;
+  4. `read-back`: `GET /api/products/{{cSetupId}}`.
+
+  Tests:
+  - the status `(assumption)`;
+  - `no internal detail`;
+  - `read-back: GET /api/products/:id → body.name == "HW06-C <ID> setup <run id>" (assumption)` ("PUT rejection" of `## 0`).
+- **D3:**
+  1. `setup create`;
+  2. `setup find id`;
+  3. `case request`: `DELETE /api/products/{{cPathId}}`, auth from `auth`;
+  4. `read-back`: `GET /api/products?search=HW06-C <ID> setup <run id>`.
+
+  Tests:
+  - the status `(assumption)`;
+  - `no internal detail`;
+  - `read-back: … → some body[*].name == "HW06-C <ID> setup <run id>" (assumption)` ("DELETE rejection" of `## 0`).
+
+The auth rows fit these folders because their setup and read-back are the same as for the body rows, and only the token and the expected status change (§3.a: "every other input is valid"). For the auth rows, the setup requests still use `cAdminToken` (Preconditions: "admin logged in … for the setup only").
+
+**Kept out of the data folders, with the reason** (agent judgement):
+
+- **C-029, C-129:** their read-back searches by name (`none body[*].name == …`), not the full list by description.
+- **C-118:** it has no read-back.
+- **C-119, C-124:** they use another `Content-Type` header, and they depend on a pre-run (§10.6).
+- **C-071..C-074:** a PUT with an extra full-list read-back (C-071..C-073 audit correction; C-074). They are 4 rows that could form their own data folder; they stay as single requests so that pool C needs no fifth Newman run (see "Decisions needed" item 3).
+- **C-075, C-081, C-083, C-086, C-087:** a different setup (deleted, updated, re-created).
+- **C-113, C-114:** a second setup product and extra read-backs.
+- **Every success case:** the number of read-back lines differs per case. They are kept as single requests, as pool A kept A-001, A-011, A-054, A-066 and A-067.
+
+**Rows that depend on a pre-run:** C-090, C-091 (D1), C-095, C-096 (D2), C-100, C-101 (D3), C-115 (D1) and C-120 (D2), all in §10.6. If a pre-run fails, the row is left out of the data file, and the execution file gets a line with the reason.
+
+### 10.5 From the case columns to requests
+
+Only what differs from §7.1 is listed here.
+
+| Case column | Pool C |
+| --- | --- |
+| Endpoint | `POST {{baseUrl}}/api/products`, `PUT {{baseUrl}}/api/products/{{cSetupId}}` (or the literal path id), `DELETE` the same way, and `GET {{baseUrl}}/api/products/{{cSetupId}}` for C-133. C-113 and C-114 put `{{cSetupId}}%20OR%201=1` in the path, URL-encoded as the case states (§10.6) |
+| Auth | Each request carries an explicit `Authorization` header (§1.1 Auth transport table; decision §1.1 Q17), and the pool C folder sets its auth to `noauth` so that nothing is inherited (agent judgement). The values are listed after this table |
+| Request data | `body:` → raw text with `Content-Type: application/json`, exactly as written. That includes invalid JSON (C-115, C-120), an array (C-116, C-121) and a double-encoded string (C-117, C-122). `header:` → explicit header: `Content-Type: text/plain` for C-119 and C-124, `application/json` for C-115, C-118, C-120 and C-123. No body (C-118, C-123) → empty raw body (pool A pre-run P3: 0 body bytes) |
+| Preconditions | `FR-15 Setup` plus the case's setup pattern (§10.1) |
+| Expected assertions | The list forms (`some` / `none` / `every` / `body length`) are one `pm.test` each, holding two expects: first `pm.expect(body).to.be.an('array')`, then the list check. A response that is not an array then fails `none …` instead of passing it vacuously (agent judgement: skill › Review the requests, "none is always true") |
+| Flag | `[NEEDS_CONFIRMATION]` still open only on C-066..C-070 (§1.1 Q6): not automated (§10.6) |
+
+The `Authorization` value for each kind of credential:
+
+- `admin token`: `Bearer {{cAdminToken}}`;
+- `user token`: `Bearer {{cUserToken}}`;
+- `malformed token`: `Bearer {{cMalformedToken}}`;
+- `forged token`: `Bearer {{cForgedToken}}`;
+- `expired token`: `Bearer {{cExpiredToken}}`;
+- `none`: no `Authorization` header at all.
+
+In the data folders, the case request's pre-request script adds the header from the `auth` column with `pm.request.headers.upsert`, and adds nothing for `none`.
+
+**The forged token** (C-090, C-095, C-100; decision §1.1 Q23; `## 0` Auth transport table). The test script of `FR-15 setup login user` builds it:
+
+1. Split `cUserToken` on `.`.
+2. Base64url-decode the second part and parse it as JSON.
+3. Set `role` to `"admin"`.
+4. Stringify it, base64url-encode it without padding, and join the original first part, the new payload and the original third part (the signature).
+
+Two precondition tests, named `FR-15 setup precondition: …`, check that:
+
+- the decoded user payload has a `role` that is not `admin` (decision §1.1 Q19), so the forged token really differs from the user token;
+- the header and signature parts of the forged token are the same as the user token's.
+
+**The expired token** (C-091, C-096, C-101; decision §3 C-091, C-096, C-101; `code-facts.md`, JWT row). The test script of `FR-15 setup login admin` builds it:
+
+1. Decode the admin token's payload to get `id` and `role`. These are the payload fields of `jwt.sign({ id: user.id, role: user.role }, SECRET_KEY)`, `code-facts.md`. This avoids relying on the `user` object of the login response, whose fields [API] §1.2 l. 32 does not state.
+2. Build the payload `{ id, role, exp }`, exactly the fields of `code-facts.md` (JWT row), with `exp` = now − 1 h in seconds. The offset is agent judgement; `code-facts.md` asks only for "a time in the past".
+3. Use the header `{"alg":"HS256","typ":"JWT"}`. HS256 is the default of `jwt.sign` when no algorithm is given; this is tool behaviour, `Not verified` here and checked by the pre-run.
+4. Sign with HMAC-SHA256 (`CryptoJS.HmacSHA256`) under `cJwtKey`.
+
+The expected status stays `401` from `## 0` (decision §3 C-091…). The code is used only to build the precondition.
+
+**Read-backs** (`## 0` Expected assertions; decision §1.1 Q2, Q3). All send no token (decision §1.1 Q18):
+
+- **By name:** `GET {{baseUrl}}/api/products?search=<name>`, with the name written out, for example `?search=HW06-C C-001 {{cRunId}}`, or `{{cLongName}}`. Postman encodes the spaces (§10.6 for diacritics). `code-facts.md` (read-back shapes of pool C) says the search matches by substring, so the unique run-specific names make it exact.
+- **By id:** `GET {{baseUrl}}/api/products/{{cSetupId}}` or `{{cSetup2Id}}`; the response is one row object (`code-facts.md`).
+- **Full list:** `GET {{baseUrl}}/api/products`, a JSON array (`code-facts.md`). It is used when the sent value is not unique or must not be sent as a keyword: the POST rejections, C-071..C-075, C-103, C-107, C-113, C-131 and C-132.
+
+**Naming of the read-backs.** A case whose read-back lines use one URL gets one request, `<ID> read-back`, with one test per line. A case that uses several URLs numbers them in the order of its lines: `<ID> read-back 1`, `read-back 2`, `read-back 3` (the same naming as §1 and decision 10). These cases have several read-backs:
+
+- C-036, C-105: by setup id, then by setup2 id;
+- C-071..C-074: by id, then the full list;
+- C-075: the full list, then a search;
+- C-076, C-081, C-086, C-104, C-114: two searches;
+- C-084: three searches;
+- C-109: a search (which stores `cNewId`), then by id;
+- C-113: by id twice, then the full list.
+
+**Placeholders.**
+
+| Placeholder | In the request |
+| --- | --- |
+| `<run id>` | `{{cRunId}}` |
+| `<category id>` | `{{cCategoryId}}`, written as a JSON number; `"{{cCategoryId}}"` in C-025 and C-057 |
+| `<largest category id + 1000>` | `{{cCategoryNotInList}}` |
+| `<setup id>` / `<setup2 id>` | `{{cSetupId}}` / `{{cSetup2Id}}` |
+| `<name>` in Target | the name written out, the same way as in the body |
+| The 255 / 256-character names (C-008, C-009, C-010, C-042, C-043, C-044) | Built in the pre-request script from the rule in Request data. Let `p = 'HW06-C <ID> ' + cRunId + ' '`. Then the name is `p + 'x'.repeat(255 − p.length)` (or 256), or `p + 'ệ'.repeat(255 − p.length)` for C-010 and C-044 (U+1EC7 is one UTF-16 unit, so one JS character). A guard `[...name].length === 255` fails the case at its precondition if the rule breaks. In D1 and D2 the marker `<NAME_256>` is replaced the same way |
+| `\n`, `\r\n` (C-131, C-132) | Sent as the JSON escape text (backslash + letter) in the raw body. The test compares with a JS string that holds the real U+000A / U+000D (§10.6) |
+
+**The read-back field-name `[ASSUMPTION]`** (decision §1.1 Q2). Per decision 5a, only the tests the flag covers end with `(assumption)`:
+
+- every read-back test that compares `name`, `price`, `description`, `imageUrl` or `category_id`, for example `C-001 read-back: GET /api/products?search=<name> → some body[*].price == 100000 (assumption)`;
+- the status test of every case with a status flag;
+- the `body.password absent` and `body.token absent` tests of C-109..C-111 (their `[ASSUMPTION]` API3 flag);
+- `body.name absent` of C-133 (covered by the field-name flag).
+
+`body length == n` tests carry no suffix, because the flag does not cover them. For the `none body[*].id == 999999` tests of C-035 and C-065, see "Decisions needed" item 10.
+
+### 10.6 Cases not automated or at risk
+
+Each pre-run follows `skills/shared-rules.md` §2: a run plan, and an evidence folder `evidence/runs/<YYYYMMDD-HHMM>_prerun-pool-c-<n>/`. Unless stated otherwise, a pre-run is sent to pool A's local echo listener `postman/probes/echo_server.js`, not to the backend, so it takes no backend lock (`CLAUDE.md` › Parallel sessions). A pre-run checks the mechanism only. It never reads a response value to use as an expected result (skill › Integrity).
+
+| Case | State | Reason | What the pre-run must show before the request is written |
+| --- | --- | --- | --- |
+| C-066..C-070 | **Not automated** while the question is open | `[NEEDS_CONFIRMATION] full replacement or partial update – kept open by the student (§1.1 Q6)` on all five; decision §1.1 Q6. Their expected `2xx` holds only under partial update. Under full replacement a missing field may be refused. The skill does not automate a case with `[NEEDS_CONFIRMATION]` (skill › From the case format to a request, Flag) | Nothing to pre-run. They are automated only if the student settles §1.1 Q6. Until then each gets a line in the execution file with this reason |
+| C-091, C-096, C-101 | **At risk**: written only after a pre-run | The expired token is signed in a script with `cJwtKey` (§10.5). A wrong key, encoding or algorithm would make the token fail on its signature. The backend would then answer `401` for the wrong reason, and the case would pass while testing the forged-token class | A run of the builder alone, with no backend: `node` with `jsonwebtoken` loaded from `eshop-sut/backend/node_modules` calls `jwt.verify(<cExpiredToken>, <key>)`. The error must be `TokenExpiredError`, not `JsonWebTokenError`. That proves the signature is valid and only the expiry is wrong. Also that `CryptoJS.HmacSHA256` and base64url encoding run in the Newman 6.2.3 sandbox. `Not verified: CryptoJS and atob/btoa in the Newman 6.2.3 sandbox; the presence of jsonwebtoken in eshop-sut/backend/node_modules – nothing was run, and the backend folder was not opened in this step` |
+| C-090, C-095, C-100 | **At risk**: written only after a pre-run | The forged token is built by base64url decode and re-encode in the sandbox (§10.5). A wrong encoding would give a malformed token, which is another class (C-089) | The same offline check. Parts 1 and 3 of `cForgedToken` must equal those of `cUserToken`. Part 2 must decode to the user payload with `role` `"admin"`. `jwt.verify` must fail with `invalid signature`. `Not verified: base64url decode / encode in the Newman 6.2.3 sandbox – not run` |
+| C-119, C-124 | **At risk**: written only after a pre-run | The final cases send `Content-Type: text/plain`, not "no Content-Type" (C-119 and C-124 Request data; decision §4 C-119, C-124, expected `400`). Postman / Newman may add `application/json` for a raw JSON body next to the explicit header or in its place. Pool A's binding `disabledSystemHeaders` decision covers a request with **no** `Content-Type`. Here the mechanism is: raw body with no language option, the explicit header `Content-Type: text/plain`, and `protocolProfileBehavior.disabledSystemHeaders: {"content-type": true}`, as in pool A's P1 (agent judgement) | The request as it leaves Newman, seen at the echo listener: exactly one `Content-Type` line, with the value `text/plain`, and the body present. `Not verified: whether Newman 6.2.3 keeps an explicit text/plain header on a raw body, with or without disabledSystemHeaders – not run` |
+| C-115, C-120 | **At risk** (rows of D1 and D2) | The body is deliberately not valid JSON. The client must send it byte for byte and must not reject or "fix" it. §7.1 sends pool A's A-003 / A-014 the same way, but that is pool A's design, not a pool C run | At the echo listener, the body bytes equal the template with `{{cRunId}}` and `{{cCategoryId}}` resolved and no closing `}`, together with `Content-Type: application/json`. `Not verified: Newman 6.2.3 sends an invalid raw JSON body unchanged – not checked for pool C` |
+| C-118, C-123 | Automated; check in the review run | No body, but with `Content-Type: application/json`. Pool A's P3 shows 0 body bytes for an empty raw body (`evidence/runs/20261208-1132_prerun-pool-a-*`) | `Not verified: the Content-Type header is still sent when the raw body is empty – P3 checked the body length, as reported in §"Pre-run results"` |
+| C-125, C-126, C-010 | **At risk**: written only after a pre-run | `?search=` carries diacritics (`Á`, `ả`, `ơ`, `ắ`), brackets and spaces (C-125, C-126), or 3-byte `ệ` characters (C-010's 255-character name, up to about 2.3 KB once percent-encoded). If the client encodes the query wrongly, the search finds nothing and the case fails at its read-back for a reason in the test, not in the system | At the echo listener, the decoded query value (`new URL(req.url, …).searchParams.get('search')`) is exactly the name sent, character for character, including `(`, `)` and the 255 × `ệ` name. `Not verified: postman-url-encoder of Newman 6.2.3 percent-encodes non-ASCII query characters as UTF-8 – not run`. How SQLite `LIKE` treats non-ASCII is a property of the system; a failure there is triaged, not pre-run |
+| C-131, C-132 | **At risk**: written only after a pre-run | The case writes `\n` and `\r\n` as JSON escapes. If the raw body held a real line break inside a JSON string, the body would be invalid JSON and the `400` would look like a finding. The escaping has to survive the collection JSON written by script (`\\n` in the file) | At the echo listener, the body bytes hold `5C 6E` (and `5C 72 5C 6E`) and no raw `0A` inside the string, and `JSON.parse(body).name` contains U+000A. `Not verified – not run` |
+| C-113, C-114 | Automated; check in the review run | The path `{{cSetupId}}%20OR%201=1` must not be encoded twice (`%2520`) | At the echo listener, the request line holds `/api/products/<id>%20OR%201=1`. `Not verified – not run` |
+| C-008, C-009, C-010, C-042, C-043, C-044 | Automated | The names are built by rule, and the guard of §10.5 fails the case at its precondition if the length is wrong | – |
+
+If a pre-run fails, the case (or the data row) is not automated, and its line in the execution file gives the reason (skill › Requests of one API).
+
+### 10.7 Decisions needed
+
+1. **Test data and reset** (§10.3)
+   - *Issue:* pool C adds about 70 products per main run and never removes them. C-125's name has no run prefix. Pool B reads the first products of the catalogue, and pool C's injection cases could change every product if the system were vulnerable.
+   - *Why the student decides:* the test data and reset strategy is the human's decision (skill › Overview, "Who decides"). C-125 is the student's own case, and its Preconditions rely on the re-seed.
+   - *Options:*
+     - (a) one `with_backend.sh` call per Newman run (a fresh start each time), run-id names, a guard request for C-125 (`body length == 0` before the POST), no cleanup requests;
+     - (b) all four Newman runs in one `with_backend.sh` call, with the main run first;
+     - (c) cleanup requests that delete each case's products.
+   - *Recommendation:* (a). Pool C and pool B are never in the same Newman command or the same backend start.
+
+2. **Run order and Newman runs** (§10.1)
+   - *Issue:* a `-d` file applies to every request of the run (§1). The injection cases could damage the data of later cases.
+   - *Why the student decides:* the run order is the human's (skill › Overview), and the official runs are the student's own evidence (brief §11).
+   - *Options:*
+     - (a) four runs (main, D1, D2, D3), each `--folder "FR-15 Setup" --folder <…>`; the main run nests folders 2–9 under `FR-15 Main` with the injection folder last;
+     - (b) the same runs, with the injection folder in its natural place (§3.b, before §4);
+     - (c) one Newman run per sub-folder.
+   - *Recommendation:* (a).
+
+3. **Data-driven groups** (§10.4)
+   - *Issue:* 65 cases share one request per method and differ only in body, token, path id and status. Folding the auth matrix (C-088..C-102) into the per-method rejection folders keeps pool C at 3 data runs.
+   - *Why the student decides:* the choice sets the structure of the collection, the number of evidence folders and what CI runs.
+   - *Options:*
+     - (a) D1, D2 and D3 as proposed, with the auth rows inside them;
+     - (b) separate auth-matrix data folders (3 more data runs);
+     - (c) also a data folder for C-071..C-074 (4 rows, a fifth run);
+     - (d) no data folders: 128 single requests in one run.
+   - *Recommendation:* (a).
+
+4. **Token variables** (§10.2)
+   - *Issue:* the environment has `adminToken` / `userToken` "for pools B and C" (§2). `CLAUDE.md` › Parallel sessions asks for each pool's own variables with a prefix. Pool B is being designed at the same time, and its use of the two environment names is not known here.
+   - *Why the student decides:* the collection is shared, and the two pools' sessions write it at the same time.
+   - *Options:*
+     - (a) `cAdminToken` / `cUserToken` as pool C collection variables, leaving the environment entries untouched;
+     - (b) the environment `adminToken` / `userToken`, which is safe only because the pools never share a run.
+   - *Recommendation:* (a).
+
+5. **The expired token: signing key and pre-run** (§10.2, §10.5, §10.6)
+   - *Issue:* C-091, C-096 and C-101 need a token signed with the backend key (decision §3 C-091…). The key is written in `server.js` l. 9 (`code-facts.md`). The skill says "Secrets stay out of git". The key is the system's own hard-coded value in public upstream code, not a credential of the tester.
+   - *Why the student decides:* the choice puts a value from the system's code into a submitted file. It should also match pool B, which uses the same method ("As pool B", decision §3 C-091…).
+   - *Options:*
+     - (a) collection variable `cJwtKey` with an initial value copied from `server.js` l. 9 at commit `85af3ba`, with a comment naming the source;
+     - (b) passed only at run time with `--env-var cJwtKey=<value>`, which makes the official command longer and must be repeated in CI;
+     - (c) not automated.
+   - *Recommendation:* (a), aligned with pool B's choice. The pre-run of §10.6 (`TokenExpiredError`) comes before the requests are written. The offset (`exp` = now − 1 h) is agent judgement.
+
+6. **The forged token: build and pre-run** (§10.5, §10.6)
+   - *Issue:* the sandbox must decode and re-encode base64url correctly. Otherwise C-090, C-095 and C-100 test a malformed token instead.
+   - *Why the student decides:* a pre-run is a real run (shared rules §2), and the fallback leaves security cases unautomated.
+   - *Options:*
+     - (a) build it in the test script of `FR-15 setup login user`, with two precondition tests, after the offline pre-run;
+     - (b) a fixed forged token written into the collection, made once from a token the agent observed. Not recommended: it freezes a value taken from an observed response (skill › Integrity), and it would no longer be derived from the run's own user token;
+     - (c) not automated.
+   - *Recommendation:* (a).
+
+7. **C-066..C-070 and §1.1 Q6** (§10.6)
+   - *Issue:* the student kept the full-or-partial PUT question open. The five cases carry `[NEEDS_CONFIRMATION]`, and their `2xx` depends on the answer.
+   - *Why the student decides:* only the student can close §1.1 Q6 (decision §1.1 Q6, "kept open").
+   - *Options:*
+     - (a) not automated, with a line in the execution file;
+     - (b) the student decides partial update now, and the cases are automated with their current assertions;
+     - (c) the student decides full replacement, and the cases go back to the audit (the expected status changes).
+   - *Recommendation:* (a) unless the student wants to settle Q6 now.
+
+8. **C-119 / C-124: header mechanism and pre-run** (§10.6)
+   - *Issue:* the cases send `Content-Type: text/plain` (the final Request data). The brief for this step described them as "without Content-Type". Newman may add `application/json` by itself.
+   - *Why the student decides:* the fallback leaves two cases unautomated.
+   - *Options:*
+     - (a) raw body with no language, the explicit `text/plain` header and `disabledSystemHeaders`, after the echo-listener pre-run;
+     - (b) the explicit header only;
+     - (c) not automated.
+   - *Recommendation:* try (a), then (b), in the pre-run; (c) only if both fail.
+
+9. **Shared setup and its precondition tests** (§10.1)
+   - *Issue:* pool A had no shared setup, while pool C logs in, reads the categories and builds the tokens once per run (and once per data row). The test names `FR-15 setup precondition: …` carry no case ID, so a setup failure shows as a row without a case, and every case after it fails at its own precondition.
+   - *Why the student decides:* it decides how a setup failure looks in the report and in triage.
+   - *Options:*
+     - (a) one `FR-15 Setup` folder per run, with tests named `FR-15 setup precondition: …`;
+     - (b) setup requests repeated in each case, `<ID> setup login …`, about 130 more logins in the main run;
+     - (c) as (a), but with the setup tests named after the first case of the run.
+   - *Recommendation:* (a).
+
+10. **Values the cases leave to the automation**
+    - *Issue:* the agent chose these values:
+      - the run id: 13 digits from `Date.now()`, with no `%` or `_`;
+      - the folder names prefixed `FR-15`, and `FR-15 Main`;
+      - the read-back numbering `read-back 1/2/3`;
+      - the list tests that first expect an array;
+      - the guard `[...name].length`;
+      - `(assumption)` also on `none body[*].id == 999999` in C-035 and C-065, because `id` is a response field name that [API] does not specify (decision §1.3 C-035, C-065 kept the check, but `id` is outside the field-name list of §1.1 Q2);
+      - `[ASSUMPTION] GET /api/categories answers a JSON array of objects with a numeric id – reason: [API] §3.4 l. 103 gives no response, and code-facts.md names the product shapes only – based on: ## 0 ("the first id returned", "the largest id returned"); agent judgement`. `FR-15 setup categories` has a precondition test for it, so a different shape fails the setup visibly.
+    - *Why the student decides:* each one shows in the report or in the collection that is handed in.
+    - *Options:*
+      - (a) accept them as listed;
+      - (b) change any of them.
+    - *Recommendation:* (a).
+
+### 10.8 Not verified
+
+- `Not verified: newman --folder with two folders ("FR-15 Setup" and another) runs them in collection order – pool A's P6 checked one nested folder only.` The pool C order depends on it.
+- `Not verified: newman_results.py lists the requests and tests named "FR-15 setup …" (no case ID) – the script was not opened in this step.`
+- `Not verified: collection variables set by script in one data iteration are still set in the next – not needed under the recommended design, because Setup runs again in every iteration.`
+- `Not verified: the shape of GET /api/categories – no source allowed in this step states it` (decision item 10).
+- `Not verified: how the collection-level CI group skip (§3, change of 08/12/2026) treats the case IDs of data rows – a CI step, left for after both pools (CLAUDE.md › Parallel sessions).`
+- The `Not verified` items of §10.6.
+
+### 10.9 Orchestrator review (09/12/2026)
+
+Checks and changes made by the orchestrator on the sub-agent's draft before it was placed here (run record `apis/pool-c/agent-runs/24_collection-design_output.md`):
+
+| Point | Check | Result / change |
+| --- | --- | --- |
+| Brief error: C-119, C-124 were described as "a JSON body without `Content-Type`" | Their final Request data (audit corrections) | They send `Content-Type: text/plain`, as the sub-agent designed them; the brief was wrong, the design is right |
+| The JWT key (decision 5) | `code-facts.md` | The key and HS256 are in `code-facts.md` (JWT key row); pool B's design asks the same question (§9.7 decision 5), so one answer serves both pools |
+| `GET /api/categories` shape, marked `[ASSUMPTION]` in decision 10 | Read `server.js` l. 243–247, `database.js` l. 23–26, 84–87 | A JSON array of rows `{ id, name }`, 3 seeded categories (`code-facts.md`, categories row): the setup precondition test stands, the `[ASSUMPTION]` is resolved |
+| Read-back by `GET /api/products/:id` | Read `server.js` l. 159–165 | For an even id the backend returns `price` as a string, and for an unknown id `200 {}` (`code-facts.md`). The design keeps the cases' assertions as written (`body.price == <number>`, C-133's `404`): such failures are for the triage, not changes to the cases |
+| Token variables (decision 4) | Pool B's design (§9.2) | Pool B also keeps its own `bAdminToken` and does not use the environment tokens: option (a) is consistent across the two pools |
+| File access of the sub-agent | Run record | Only the permitted files were opened |
