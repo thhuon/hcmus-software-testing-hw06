@@ -130,6 +130,8 @@ Write list checks (length, order, paging) only for what the specification states
 
 Values are copied verbatim from the source. Write a `|` inside a cell as `\|`.
 
+A placeholder for a value that comes from setup (`<name>`, `<cart total>`) has **no space** when it sits in the path of a read-back, because the path ends at the first space; say in Target what it stands for (`?search=<name>`, with `<name>` = the setup name).
+
 **One case = one request + its read-back.** A case that needs two different actions is two cases. A sequence (use → reuse) is written as a precondition of the later case.
 
 ### Batches
