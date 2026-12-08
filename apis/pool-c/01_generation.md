@@ -67,6 +67,7 @@ Kept by the orchestrator, like the header. Every case batch of sections 1.3–4 
 - The 1-character name (§1.2 Q4): the POST case asserts the status only (plus `no internal detail`); the PUT case reads it back with `GET /api/products/:id`.
 - **Source** always holds at least one code in brackets, for example `[SRS] FR-15 l. 195; 02_audit.md §2 (§1.1 Q7)`.
 - **A decision of the student is cited by its question**, never with the words "assumption" or "spec gap" outside the Flag: those words make `check_cases.py` ask for a marker.
+- **A placeholder inside a read-back path has no space:** write `?search=<name>` (or `<name2>` for a second product) and say in Target what it stands for, for example `<name>` = the setup name `HW06-C C-0NN setup <run id>`. The forms `?search=<setup name>` / `<setup2 name>` above are written that way in the cases (added 09/12/2026 after the same error in batches 1.3.a and 1.3.g).
 - **IDs:** `C-001`, `C-002` … in one sequence across all batches.
 
 ## 1. Model and domain partitions
