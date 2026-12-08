@@ -109,10 +109,11 @@ def main():
     console = open(a.console, encoding="utf-8", errors="replace").read().splitlines() if a.console else None
 
     def console_line(names):
-        # the cli reporter starts each request with a line "→ <request name>"
+        # the cli reporter starts each request with "→ <request name>" at the top level of the collection
+        # and with "↳ <request name>" for a request inside a folder
         for n in names:
             for i, line in enumerate(console):
-                if line.strip().lstrip("→").strip() == n:
+                if line.strip().lstrip("→↳").strip() == n:
                     return str(i + 1)
         return "not found"
 
