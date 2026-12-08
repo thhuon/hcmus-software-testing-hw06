@@ -1,0 +1,218 @@
+[
+  {
+    "caseId": "C-037",
+    "title": "PUT name null",
+    "auth": "admin",
+    "body": "{\"name\": null, \"price\": 100000, \"description\": \"HW06-C C-037 desc <RUN_ID>\", \"imageUrl\": \"http://example.com/hw06-c.png\", \"category_id\": <CATEGORY_ID>}",
+    "expectedStatus": 400,
+    "statusAssumption": true
+  },
+  {
+    "caseId": "C-038",
+    "title": "PUT name wrong type (number)",
+    "auth": "admin",
+    "body": "{\"name\": 12345, \"price\": 100000, \"description\": \"HW06-C C-038 desc <RUN_ID>\", \"imageUrl\": \"http://example.com/hw06-c.png\", \"category_id\": <CATEGORY_ID>}",
+    "expectedStatus": 400,
+    "statusAssumption": true
+  },
+  {
+    "caseId": "C-039",
+    "title": "PUT name empty string (length 0, min - 1)",
+    "auth": "admin",
+    "body": "{\"name\": \"\", \"price\": 100000, \"description\": \"HW06-C C-039 desc <RUN_ID>\", \"imageUrl\": \"http://example.com/hw06-c.png\", \"category_id\": <CATEGORY_ID>}",
+    "expectedStatus": 400,
+    "statusAssumption": true
+  },
+  {
+    "caseId": "C-040",
+    "title": "PUT name whitespace only (3 spaces)",
+    "auth": "admin",
+    "body": "{\"name\": \"   \", \"price\": 100000, \"description\": \"HW06-C C-040 desc <RUN_ID>\", \"imageUrl\": \"http://example.com/hw06-c.png\", \"category_id\": <CATEGORY_ID>}",
+    "expectedStatus": 400,
+    "statusAssumption": true
+  },
+  {
+    "caseId": "C-043",
+    "title": "PUT name length 256 (max + 1)",
+    "auth": "admin",
+    "body": "{\"name\": \"<NAME_256>\", \"price\": 100000, \"description\": \"HW06-C C-043 desc <RUN_ID>\", \"imageUrl\": \"http://example.com/hw06-c.png\", \"category_id\": <CATEGORY_ID>}",
+    "expectedStatus": 400,
+    "statusAssumption": true
+  },
+  {
+    "caseId": "C-047",
+    "title": "PUT price 0 (invalid side of 0 / 1)",
+    "auth": "admin",
+    "body": "{\"name\": \"HW06-C C-047 <RUN_ID>\", \"price\": 0, \"description\": \"HW06-C C-047 desc <RUN_ID>\", \"imageUrl\": \"http://example.com/hw06-c.png\", \"category_id\": <CATEGORY_ID>}",
+    "expectedStatus": 400,
+    "statusAssumption": true
+  },
+  {
+    "caseId": "C-048",
+    "title": "PUT price negative",
+    "auth": "admin",
+    "body": "{\"name\": \"HW06-C C-048 <RUN_ID>\", \"price\": -100000, \"description\": \"HW06-C C-048 desc <RUN_ID>\", \"imageUrl\": \"http://example.com/hw06-c.png\", \"category_id\": <CATEGORY_ID>}",
+    "expectedStatus": 400,
+    "statusAssumption": true
+  },
+  {
+    "caseId": "C-050",
+    "title": "PUT price null",
+    "auth": "admin",
+    "body": "{\"name\": \"HW06-C C-050 <RUN_ID>\", \"price\": null, \"description\": \"HW06-C C-050 desc <RUN_ID>\", \"imageUrl\": \"http://example.com/hw06-c.png\", \"category_id\": <CATEGORY_ID>}",
+    "expectedStatus": 400,
+    "statusAssumption": true
+  },
+  {
+    "caseId": "C-051",
+    "title": "PUT price empty string",
+    "auth": "admin",
+    "body": "{\"name\": \"HW06-C C-051 <RUN_ID>\", \"price\": \"\", \"description\": \"HW06-C C-051 desc <RUN_ID>\", \"imageUrl\": \"http://example.com/hw06-c.png\", \"category_id\": <CATEGORY_ID>}",
+    "expectedStatus": 400,
+    "statusAssumption": true
+  },
+  {
+    "caseId": "C-052",
+    "title": "PUT price non-numeric string",
+    "auth": "admin",
+    "body": "{\"name\": \"HW06-C C-052 <RUN_ID>\", \"price\": \"abc\", \"description\": \"HW06-C C-052 desc <RUN_ID>\", \"imageUrl\": \"http://example.com/hw06-c.png\", \"category_id\": <CATEGORY_ID>}",
+    "expectedStatus": 400,
+    "statusAssumption": true
+  },
+  {
+    "caseId": "C-053",
+    "title": "PUT price numeric string",
+    "auth": "admin",
+    "body": "{\"name\": \"HW06-C C-053 <RUN_ID>\", \"price\": \"100000\", \"description\": \"HW06-C C-053 desc <RUN_ID>\", \"imageUrl\": \"http://example.com/hw06-c.png\", \"category_id\": <CATEGORY_ID>}",
+    "expectedStatus": 400,
+    "statusAssumption": true
+  },
+  {
+    "caseId": "C-054",
+    "title": "PUT category_id not in the category list",
+    "auth": "admin",
+    "body": "{\"name\": \"HW06-C C-054 <RUN_ID>\", \"price\": 100000, \"description\": \"HW06-C C-054 desc <RUN_ID>\", \"imageUrl\": \"http://example.com/hw06-c.png\", \"category_id\": <CATEGORY_NOT_IN_LIST>}",
+    "expectedStatus": 400,
+    "statusAssumption": true
+  },
+  {
+    "caseId": "C-055",
+    "title": "PUT category_id null",
+    "auth": "admin",
+    "body": "{\"name\": \"HW06-C C-055 <RUN_ID>\", \"price\": 100000, \"description\": \"HW06-C C-055 desc <RUN_ID>\", \"imageUrl\": \"http://example.com/hw06-c.png\", \"category_id\": null}",
+    "expectedStatus": 400,
+    "statusAssumption": true
+  },
+  {
+    "caseId": "C-056",
+    "title": "PUT category_id empty string",
+    "auth": "admin",
+    "body": "{\"name\": \"HW06-C C-056 <RUN_ID>\", \"price\": 100000, \"description\": \"HW06-C C-056 desc <RUN_ID>\", \"imageUrl\": \"http://example.com/hw06-c.png\", \"category_id\": \"\"}",
+    "expectedStatus": 400,
+    "statusAssumption": true
+  },
+  {
+    "caseId": "C-057",
+    "title": "PUT category_id numeric string",
+    "auth": "admin",
+    "body": "{\"name\": \"HW06-C C-057 <RUN_ID>\", \"price\": 100000, \"description\": \"HW06-C C-057 desc <RUN_ID>\", \"imageUrl\": \"http://example.com/hw06-c.png\", \"category_id\": \"<CATEGORY_ID>\"}",
+    "expectedStatus": 400,
+    "statusAssumption": true
+  },
+  {
+    "caseId": "C-060",
+    "title": "PUT description wrong type (number)",
+    "auth": "admin",
+    "body": "{\"name\": \"HW06-C C-060 <RUN_ID>\", \"price\": 100000, \"description\": 12345, \"imageUrl\": \"http://example.com/hw06-c.png\", \"category_id\": <CATEGORY_ID>}",
+    "expectedStatus": 400,
+    "statusAssumption": true
+  },
+  {
+    "caseId": "C-064",
+    "title": "PUT imageUrl wrong type (number)",
+    "auth": "admin",
+    "body": "{\"name\": \"HW06-C C-064 <RUN_ID>\", \"price\": 100000, \"description\": \"HW06-C C-064 desc <RUN_ID>\", \"imageUrl\": 12345, \"category_id\": <CATEGORY_ID>}",
+    "expectedStatus": 400,
+    "statusAssumption": true
+  },
+  {
+    "caseId": "C-093",
+    "title": "PUT no token",
+    "auth": "none",
+    "body": "{\"name\": \"HW06-C C-093 <RUN_ID>\", \"price\": 100000, \"description\": \"HW06-C C-093 desc <RUN_ID>\", \"imageUrl\": \"http://example.com/hw06-c.png\", \"category_id\": <CATEGORY_ID>}",
+    "expectedStatus": 401,
+    "statusAssumption": true
+  },
+  {
+    "caseId": "C-094",
+    "title": "PUT malformed token",
+    "auth": "malformed",
+    "body": "{\"name\": \"HW06-C C-094 <RUN_ID>\", \"price\": 100000, \"description\": \"HW06-C C-094 desc <RUN_ID>\", \"imageUrl\": \"http://example.com/hw06-c.png\", \"category_id\": <CATEGORY_ID>}",
+    "expectedStatus": 401,
+    "statusAssumption": true
+  },
+  {
+    "caseId": "C-095",
+    "title": "PUT forged token (role admin, signature kept)",
+    "auth": "forged",
+    "body": "{\"name\": \"HW06-C C-095 <RUN_ID>\", \"price\": 100000, \"description\": \"HW06-C C-095 desc <RUN_ID>\", \"imageUrl\": \"http://example.com/hw06-c.png\", \"category_id\": <CATEGORY_ID>}",
+    "expectedStatus": 401,
+    "statusAssumption": true
+  },
+  {
+    "caseId": "C-096",
+    "title": "PUT expired admin token",
+    "auth": "expired",
+    "body": "{\"name\": \"HW06-C C-096 <RUN_ID>\", \"price\": 100000, \"description\": \"HW06-C C-096 desc <RUN_ID>\", \"imageUrl\": \"http://example.com/hw06-c.png\", \"category_id\": <CATEGORY_ID>}",
+    "expectedStatus": 401,
+    "statusAssumption": true
+  },
+  {
+    "caseId": "C-097",
+    "title": "PUT valid token without role admin",
+    "auth": "user",
+    "body": "{\"name\": \"HW06-C C-097 <RUN_ID>\", \"price\": 100000, \"description\": \"HW06-C C-097 desc <RUN_ID>\", \"imageUrl\": \"http://example.com/hw06-c.png\", \"category_id\": <CATEGORY_ID>}",
+    "expectedStatus": 403,
+    "statusAssumption": true
+  },
+  {
+    "caseId": "C-120",
+    "title": "PUT body not valid JSON (closing brace left out)",
+    "auth": "admin",
+    "body": "{\"name\": \"HW06-C C-120 <RUN_ID>\", \"price\": 100000, \"description\": \"HW06-C C-120 desc <RUN_ID>\", \"imageUrl\": \"http://example.com/hw06-c.png\", \"category_id\": <CATEGORY_ID>",
+    "expectedStatus": 400,
+    "statusAssumption": true
+  },
+  {
+    "caseId": "C-121",
+    "title": "PUT body a JSON array",
+    "auth": "admin",
+    "body": "[{\"name\": \"HW06-C C-121 <RUN_ID>\", \"price\": 100000, \"description\": \"HW06-C C-121 desc <RUN_ID>\", \"imageUrl\": \"http://example.com/hw06-c.png\", \"category_id\": <CATEGORY_ID>}]",
+    "expectedStatus": 400,
+    "statusAssumption": true
+  },
+  {
+    "caseId": "C-122",
+    "title": "PUT body a JSON string (double-encoded)",
+    "auth": "admin",
+    "body": "\"{\\\"name\\\": \\\"HW06-C C-122 <RUN_ID>\\\", \\\"price\\\": 100000, \\\"description\\\": \\\"HW06-C C-122 desc <RUN_ID>\\\", \\\"imageUrl\\\": \\\"http://example.com/hw06-c.png\\\", \\\"category_id\\\": <CATEGORY_ID>}\"",
+    "expectedStatus": 400,
+    "statusAssumption": true
+  },
+  {
+    "caseId": "C-123",
+    "title": "PUT no body, Content-Type application/json",
+    "auth": "admin",
+    "body": "",
+    "expectedStatus": 400,
+    "statusAssumption": true
+  },
+  {
+    "caseId": "C-128",
+    "title": "PUT category_id wrong type (boolean)",
+    "auth": "admin",
+    "body": "{\"name\": \"HW06-C C-128 <RUN_ID>\", \"price\": 100000, \"description\": \"HW06-C C-128 desc <RUN_ID>\", \"imageUrl\": \"http://example.com/hw06-c.png\", \"category_id\": true}",
+    "expectedStatus": 400,
+    "statusAssumption": true
+  }
+]
