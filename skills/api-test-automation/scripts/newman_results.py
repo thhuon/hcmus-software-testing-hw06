@@ -108,7 +108,15 @@ def main():
 
     console = open(a.console, encoding="utf-8", errors="replace").read().splitlines() if a.console else None
 
-    def console_line(names):
+    def console_line(names, cid):
+        # --id-from assertion: the requests of a data-driven folder share their names across iterations, so the
+        # case starts at the first assertion line that names its ID ("✓  A-029 …", "✗ …" or a numbered failure)
+        if a.id_from == "assertion":
+            mark = re.compile(r"^\s*(✓|✗|\d+\.)\s+" + re.escape(cid) + r"(\s|$)")
+            for i, line in enumerate(console):
+                if mark.match(line):
+                    return str(i + 1)
+            return "not found"
         # the cli reporter starts each request with "→ <request name>" at the top level of the collection
         # and with "↳ <request name>" for a request inside a folder
         for n in names:
@@ -132,7 +140,7 @@ def main():
         first = next((x["first"] for x in exs if x["first"]), "")
         print(f"| {cid} | {req} | {', '.join(codes)} | {sum(x['failed'] for x in exs)} / "
               f"{sum(x['total'] for x in exs)} | {res} | {cell(first)} |"
-              + (f" {console_line(list(names))} |" if console else ""))
+              + (f" {console_line(list(names), cid)} |" if console else ""))
 
     print(f"\nCases: {len(cases)} executed, {tally['Pass']} passed, {tally['Fail']} failed, "
           f"{tally['No assertions']} without assertions.")
