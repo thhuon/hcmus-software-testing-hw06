@@ -13,6 +13,52 @@
 | Cases generated | 0 (target: ≥ 35, brief §6.1) |
 | Open markers | `[BLOCKED]` 0 · `[NEEDS_CONFIRMATION]` 0 open (12 raised in §1.1 and 3 in §1.2, all decided by the student on 08–09/12/2026: `02_audit.md` §2) · `[ASSUMPTION]` 0 open (6 raised in §1.1 and 2 in §1.2, all accepted: `02_audit.md` §2) |
 
+## 0. Conventions shared by the case batches (orchestrator, 09/12/2026)
+
+Kept by the orchestrator, like the header. Every case batch of sections 1.3–4 uses them, so that the batches agree. Every status code here is an `[ASSUMPTION]` for the student's audit (`CLAUDE.md` › Source of truth, decision 1). Decisions are cited as `02_audit.md` §2 (§1.1 Qn) or (§1.2 Qn), after the table they belong to.
+
+**Test accounts** (§1.1 Q9, Q17; §1.2 Q4). Registered in setup with `POST /api/register` ([API] §1.1 l. 11–21, body `name`, `email`, `password`) and logged in with `POST /api/login` ([API] §1.2 l. 23–32). The passwords are test data chosen by the orchestrator; they meet [SRS] FR-01 l. 34. Every login uses the right password: no case may lock an account ([SRS] FR-02 l. 42).
+
+| Account | `name` | `email` | Password | Used for |
+| --- | --- | --- | --- | --- |
+| buyer (a fresh one per case) | `FR08 Buyer <case ID>` | `fr08.buyer.<case ID>.<run id>@example.com` | `Buyer123!` | Every case: its `GET /api/orders/my-orders` then holds only the orders of that case (§1.1 Q9) |
+| other user | `FR08 Other <case ID>` | `fr08.other.<case ID>.<run id>@example.com` | `Other123!` | Cart-owner and object-level cases (§1.1 Q15, Q17) |
+| admin | – | `admin@eshop.com` | `Admin123!` ([SRS] §1 l. 23) | The admin-token class (§1.1 Q12); adding P1, P2 when fewer than two products exist (§1.2 Q4) |
+
+**Products and cart** (§1.1 Q4, Q14; §1.2 Q4). P1, P2 = the first two products of `GET /api/products` ([API] §3.1 l. 81); their catalogue price is read with `GET /api/products/:id` ([API] §3.2 l. 85). A cart item is added with `POST /api/cart` and body `{"id": <P1 id>, "name": "<P1 name>", "price": <P1 price>, "quantity": 2}` ([API] §4.2 l. 117–127). The **default cart** of a case is 2 × P1 (one row) unless the case targets the cart. `<cart total>` = Σ catalogue price × quantity of the cart, computed in setup.
+
+**Default valid body** of `POST /api/checkout`: `{"total_amount": <cart total>, "shipping_address": "123 Le Loi, TP.HCM"}` ([API] §4.3 l. 133–136). A case changes one part of it only.
+
+**Status codes for rejections.** Only [SLIDE] gives codes. p. 24 reads, verbatim: "400 Bad Request – malformed / invalid input", "401 Unauthorized – missing / invalid auth", "403 Forbidden – authenticated, not allowed (RBAC/BOLA)", "404 Not Found – resource does not exist"; p. 17 (auth matrix): "BOLA: A requests B's account -> must 403". Mapping (orchestrator judgement):
+
+| Rejection | Expected status | Flag of the case |
+| --- | --- | --- |
+| No `Authorization` header; malformed, forged or expired token; `Bearer` with an empty token; a token without the `Bearer` scheme (§1.2 Q1) | `401` | `[ASSUMPTION] 401 – based on [SLIDE] p. 24 "missing / invalid auth"` |
+| Invalid input: body not valid JSON; `shipping_address` missing, `null`, wrong type, empty or whitespace only (§1.1 Q7; §1.2 Q3) | `400` | `[ASSUMPTION] 400 – based on [SLIDE] p. 24 "malformed / invalid input"` |
+| Empty cart (§1.1 Q3) | `400` | `[ASSUMPTION] 400 – based on [SLIDE] p. 24 "invalid input"; the request itself is well-formed, so another 4xx is the alternative` |
+| Another user's order read with `GET /api/orders/:id` (security sub-step only) | `403` | `[ASSUMPTION] 403 – based on [SLIDE] p. 17 "BOLA: A requests B's account -> must 403"; 404 is the alternative` |
+| `total_amount` of any value or missing; an extra body field (§1.1 Q1, Q2; §1.2 Q2) | as without it: `2xx` | none |
+| Success of `POST /api/checkout` (§1.1 Q8) | `2xx` | none (a class, not a code) |
+
+**Category of a case** (coverage checklist of the skill):
+
+- valid classes, also an ignored `total_amount` or extra field: `Happy path`;
+- body format and `shipping_address` errors: `Validation & bad input`;
+- credential classes, another user's cart or order: `AuthN / AuthZ`;
+- empty cart, a second checkout, cart state after a rejection: `State & data errors`.
+
+**Expected assertions** (forms of the skill). The response bodies of checkout, the cart and the orders are not specified; the read-backs below follow §1.1 Q9, Q10, Q13, Q16 (the list shape and the order id field are named at the audit), so they are cited by those questions and need no marker.
+
+| Case | Assertions | Source |
+| --- | --- | --- |
+| Checkout success | `read-back: GET /api/orders/my-orders → body length == 1`<br>`read-back: GET /api/orders/my-orders → every body[*].total_amount == <cart total>`<br>`read-back: GET /api/orders/my-orders → every body[*].status == "pending"`<br>`read-back: GET /api/cart → body length == 0` | [SRS] FR-08 l. 107–108; FR-10 l. 143–156; `02_audit.md` §2 (§1.1 Q9, Q10, Q13) |
+| Checkout rejection | `no internal detail`<br>`read-back: GET /api/orders/my-orders → body length == 0`<br>`read-back: GET /api/cart → body length == <rows of the cart in setup>` (1 for the default cart) | [OWASP-API] API8; `02_audit.md` §2 (§1.1 Q16) |
+
+- `body length ==` takes a number: write the row count of the case's cart (1 for the default cart, 2 for P1 + P2, 1 for the same product added twice).
+- **Source** always holds at least one code in brackets, for example `[SRS] FR-08 l. 107; 02_audit.md §2 (§1.1 Q1)`.
+- **A decision of the student is cited by its question** (`02_audit.md` §2 (§1.1 Q7)), never with the words "assumption" or "spec gap": those words make `check_cases.py` ask for a marker, although the point is decided.
+- **IDs:** `B-001`, `B-002` … in one sequence across all batches.
+
 ## 1. Model and domain partitions
 
 ### 1.1 Input and output model
