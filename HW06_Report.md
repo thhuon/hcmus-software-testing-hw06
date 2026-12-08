@@ -243,6 +243,13 @@ Every official run has its own evidence folder with `report.html` (htmlextra), `
 
 ## 8. CI/CD
 
+Full report: [ci/CI_REPORT.md](ci/CI_REPORT.md). Pipeline: GitHub Actions, [.github/workflows/api-tests.yml](.github/workflows/api-tests.yml). The job checks out the system under test (`ttbhanh/eshop-sut` @ `85af3ba`), starts the backend on `localhost:3000`, runs the collection with Newman in ten calls per group (pool A 3, pool B 3, pool C 4, the same folders and data files as the official runs) and uploads the HTML and JSON reports as the artifact `api-test-reports`.
+
+- **Two groups of cases:** the **gate** (74 cases: A 39, B 4, C 31) decides the job result; the **known defects** (178 cases: A 35, B 46, C 97) run with `continue-on-error`, so the reports still show their failed assertions. The list is `knownDefectCases` in [postman/environments/ci.postman_environment.json](postman/environments/ci.postman_environment.json); the collection-level script skips the other group's requests. No assertion is weakened.
+- **Difference from the triage tables:** eight pool C cases that passed in the official run are listed as known defects, because their read-back by id passes only on an odd product id (BUG-15) and the ids shift when the known-defect cases are skipped (my decision of 09/12/2026, CI report §1).
+- **Sample run with all cases passing:** commit `546507b`, run [48174194085](https://github.com/thhuon/hcmus-software-testing-hw06/actions/runs/48174194085), green, gate 74 / 74 passed ([screenshot](ci/screenshots/run-all-passing.png)).
+- **Sample run with one failing case:** commit `7e9d14a` moves B-032 (BUG-11, reading another user's order) into the gate; run [48174786774](https://github.com/thhuon/hcmus-software-testing-hw06/actions/runs/48174786774) is red at the step "Gate – pool B main folders" with exactly one failed case, B-032 ([screenshot](ci/screenshots/run-one-failing.png)). Commit `12f1feb` puts B-032 back; its run [48175369218](https://github.com/thhuon/hcmus-software-testing-hw06/actions/runs/48175369218) is green.
+
 ## 9. Bugs
 
 All bugs: [bugs/BUG_REPORT.md](bugs/BUG_REPORT.md), filed on the Issues page of this repository: <https://github.com/thhuon/hcmus-software-testing-hw06/issues> (#1–#6 for pool A, #7–#11 for pool B, #12–#15 for pool C). Each bug quotes the requirement it breaks and the evidence of the official run.
