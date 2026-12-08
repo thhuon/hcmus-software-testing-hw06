@@ -45,3 +45,8 @@ The open questions of §1.1 are numbered Q1–Q23 in the order of the list.
 | §1.1 Q21 – `[ASSUMPTION]` a rejected POST, PUT or DELETE changes no data | negative cases | Accepted | Student, 08/12/2026 | Agent judgement |
 | §1.1 Q22 – `[ASSUMPTION]` each case creates its own product in setup | all cases | Accepted | Student, 08/12/2026 | [SRS] §1 lists no seed products |
 | §1.1 Q23 – `[ASSUMPTION]` malformed token `Bearer not-a-jwt`; forged token = the non-admin token with `role` changed to `"admin"`, signature kept | auth matrix | Accepted | Student, 08/12/2026 | No sample in the sources; SEC-03 l. 280 |
+| §1.2 Q1 – smallest valid price next to the boundary 0 | price boundary cases | `1` (whole đồng): boundary pair 0 / 1; the class `0.5` covers values between 0 and 1 (option a) | Student, 09/12/2026 | [API] §3.3 l. 95; [SRS] FR-05 l. 76 |
+| §1.2 Q2 – `name` sent as a JSON number | name type case | Rejected: `4xx` (option a) | Student, 09/12/2026 | Same answer as Q11 |
+| §1.2 Q3 – `description`, `imageUrl` sent as `null` or as a number | description and imageUrl cases | `null` accepted as "no value"; a number rejected with `4xx` | Student, 09/12/2026 | [API] §3.3 l. 96–97 show strings; Q11 |
+| §1.2 Q4 – read-back of the 1-character name | 1-character name cases | PUT the 1-character name on a product created with a unique name and read it back with `GET /api/products/:id`; the POST case with a 1-character name asserts the status only | Student, 09/12/2026 | Q3 search by unique name cannot find a 1-character name |
+| §1.2 Q5 – `[ASSUMPTION]` no product has the id `999999999` | not-found cases | Accepted | Student, 09/12/2026 | No seed product is documented; Q22 |
