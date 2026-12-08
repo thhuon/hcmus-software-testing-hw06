@@ -10,8 +10,8 @@
 | Test basis given to the AI | [API] `eshop-sut/api_specification.md` §1.2–1.4; [SRS] `eshop-sut/README.md` §1 (seed accounts), FR-01 (password rules, referred to by FR-03), FR-02 (login, lockout), FR-03, SEC-01–SEC-07; source-of-truth rules in `CLAUDE.md` › Source of truth |
 | Not given to the AI | Backend code (`eshop-sut/backend/`), earlier bug reports (HW02–HW05 issues), `spec/eshop-openapi.yaml` |
 | AI tool | Claude Code (claude-opus-5-5): orchestrator + one sub-agent per sub-step or batch; briefs and outputs in `agent-runs/` |
-| Cases generated | 65 (§1.3.a: A-001..A-011; §1.3.b: A-012..A-020; §1.3.c: A-021..A-028; §1.3.d: A-029..A-039; §1.3.e: A-040..A-043; §2: A-044..A-050; §3: A-051..A-065); target ≥ 35, brief §6.1. Counted by the orchestrator |
-| Open markers | §1.1: all 12 `[NEEDS_CONFIRMATION]` and 2 `[ASSUMPTION]` decided by the student on 08/12/2026 (`02_audit.md` §2). §1.2: the 2 `[NEEDS_CONFIRMATION]` and 1 `[ASSUMPTION]` decided by the student on 08/12/2026 (`02_audit.md` §2). Open: `[BLOCKED]` 1 (A-043, OTP past its lifetime, from decision Q3) · `[NEEDS_CONFIRMATION]` 3 (A-043: no status code for an expired OTP in §0; A-053, A-063: is an unknown body field ignored or rejected). Case flags waiting for the audit: `[ASSUMPTION]` 48 (status codes of §0, plus the [OWASP-API]-only expectations of A-054, A-055, A-064, A-065). Counted by the orchestrator |
+| Cases generated | 69 (§1.3.a: A-001..A-011; §1.3.b: A-012..A-020; §1.3.c: A-021..A-028; §1.3.d: A-029..A-039; §1.3.e: A-040..A-043; §2: A-044..A-050; §3: A-051..A-065; §4: A-066..A-069); target ≥ 35, brief §6.1. Counted by the orchestrator |
+| Open markers | §1.1: all 12 `[NEEDS_CONFIRMATION]` and 2 `[ASSUMPTION]` decided by the student on 08/12/2026 (`02_audit.md` §2). §1.2: the 2 `[NEEDS_CONFIRMATION]` and 1 `[ASSUMPTION]` decided by the student on 08/12/2026 (`02_audit.md` §2). Open: `[BLOCKED]` 1 (A-043, OTP past its lifetime, from decision Q3) · `[NEEDS_CONFIRMATION]` 5 cases (A-043: no status code for an expired OTP in §0; A-053, A-063, A-067, A-068: is an unknown body field ignored or rejected). Case flags waiting for the audit: `[ASSUMPTION]` 50 (status codes of §0; [OWASP-API]-only expectations of A-054, A-055, A-064, A-065; the content type of A-066). Counted by the orchestrator |
 | Classes in §1.2 | 53: 14 for `POST /api/forgot-password`, 39 for `POST /api/reset-password`; 15 valid, 38 invalid (counted by the orchestrator) |
 
 ## 0. Conventions shared by the case batches (orchestrator, 08/12/2026)
@@ -443,6 +443,12 @@ Objects modelled (FR-03 has no state machine of its own, so the states it touche
 
 | ID | Endpoint | Category | Technique | Target | Preconditions | Auth | Request data | Expected status | Expected assertions | Source | Flag |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| A-066 | POST /api/forgot-password | Happy path | Schema | Schema of the only response [API] documents for the two endpoints, the success of step 1 ([API] §1.3 l. 42): the body is a JSON object with `message` (string, the documented value) and `resetToken` (string of 6 digits, row 13), and the content type is JSON. A-001 checks the two values but not the types or the content type; the secret-field check (no `password`) is A-054. Read-back login: user1 with the current password `Init123!` | user1 registered with `POST /api/register` (§0 test accounts), current password `Init123!` (no successful reset of user1 before); changes shared data: issues an OTP for user1 | none | body: {"email": "fr03.user1@example.com"} | 200 | schema: POST /api/forgot-password success response ([API] §1.3 l. 42)<br>body is object<br>header Content-Type == application/json<br>body.message == "Mã đặt lại mật khẩu đã được tạo"<br>body.resetToken matches ^[0-9]{6}$<br>read-back: POST /api/login → body.token exists | [API] §1.3 l. 34–42; [SRS] FR-03 l. 50–51; [API] §1.2 l. 25–32 (read-back); 02_audit.md §2 Q12, row 13 (every field a string), row 14; [RFC9110] §8.3 (content type) | [ASSUMPTION] header Content-Type == application/json, the media type only (a parameter such as `charset` is not compared) – based on [API] §1.3 l. 42 (JSON body) and [RFC9110] §8.3 |
+| A-067 | POST /api/forgot-password | Validation & bad input | Error handling | Unknown or extra field: a field [API] §1.3 does not list, `note` = `"x"`, with no meaning for the server, sent with a valid registered `email`; unknown field on purpose (A-053 sends a server-owned field, `resetToken`; this case only the extra field). Read-back login: user1 with the current password `Init123!` | user1 registered with `POST /api/register` (§0 test accounts), current password `Init123!` (no successful reset of user1 before); changes shared data (option a of the Flag): issues an OTP for user1 | none | body: {"email": "fr03.user1@example.com", "note": "x"} | 200 | body.message == "Mã đặt lại mật khẩu đã được tạo"<br>body.resetToken matches ^[0-9]{6}$<br>read-back: POST /api/login → body.token exists | [API] §1.3 l. 34–42 (l. 37–41: `email` only); [SRS] FR-03 l. 50–51; [API] §1.2 l. 25–32 (read-back); 02_audit.md §2 Q12, row 14 | [NEEDS_CONFIRMATION] whether an unknown body field of `POST /api/forgot-password` is ignored or rejected (the question of A-053) – options: a) ignored: 200 with a server-generated OTP (the expected result written here) / b) rejected: 400 and `body.resetToken absent` – recommended: a) |
+| A-068 | POST /api/reset-password | Validation & bad input | Error handling | Unknown or extra field: a field [API] §1.4 does not list, `note` = `"x"`, with no meaning for the server, sent with a valid `email`, `resetToken` and `newPassword`; unknown field on purpose (A-063 sends a server-owned field, `id`; this case only the extra field). Read-back login: user1 with the new password `NewPass1!` (option a of the Flag) | user1 registered with `POST /api/register` (§0 test accounts), current password `Init123!` (no successful reset of user1 before); `POST /api/forgot-password` body {"email": "fr03.user1@example.com"} called right before this case, `<OTP from setup>` = its `resetToken`, not yet used; changes shared data (option a of the Flag): user1's password becomes `NewPass1!` and the OTP becomes used | none | body: {"email": "fr03.user1@example.com", "resetToken": "<OTP from setup>", "newPassword": "NewPass1!", "note": "x"} | 2xx | read-back: POST /api/login → body.token exists | [API] §1.4 l. 44–53 (l. 47–53: three fields only); [SRS] FR-03 l. 55–60, FR-01 l. 34; [API] §1.2 l. 25–32 (read-back); 02_audit.md §2 Q1, Q12, row 14 and the §1.2 row on a reset sent right after its OTP request (decided by the student on 08/12/2026) | [NEEDS_CONFIRMATION] whether an unknown body field of `POST /api/reset-password` is ignored or rejected (the question of A-063) – options: a) ignored: 2xx and user1's password becomes `NewPass1!` (the expected result written here) / b) rejected: 400, user1's password stays `Init123!` and the OTP stays valid (decision Q6) – recommended: a) |
+| A-069 | POST /api/reset-password | State & data errors | Error handling | Resource not found: `email` is a well-formed e-mail with no account (`fr03.unregistered@example.com`), sent with user1's valid OTP and a valid `newPassword`. No OTP can have been issued for that e-mail, and user1's OTP belongs to another e-mail (§0, row of a 6-digit `resetToken` not valid for the e-mail). Read-back login: user1, the owner of the OTP, with the unchanged password `Init123!` | user1 registered with `POST /api/register` (§0 test accounts), current password `Init123!` (no successful reset of user1 before); `fr03.unregistered@example.com` never registered (§0 test accounts); `POST /api/forgot-password` body {"email": "fr03.user1@example.com"} called, `<OTP from setup>` = its `resetToken`, not yet used (rejected resets do not use it, decision Q6); setup issues an OTP for user1; the case changes no shared data | none | body: {"email": "fr03.unregistered@example.com", "resetToken": "<OTP from setup>", "newPassword": "NewPass1!"} | 400 | no internal detail<br>read-back: POST /api/login → body.token exists | [SRS] FR-03 l. 50, 58, 60 ("không thể dùng cho email khác"); [API] §1.4 l. 44–53; [API] §1.2 l. 25–32 (read-back); [SLIDE] p. 24; [OWASP-API] API8; 02_audit.md §2 Q6, Q11, Q12 | [ASSUMPTION] 400 – based on [SLIDE] p. 24 "invalid input"; 401 ("invalid auth") is the alternative, since the OTP is the credential (decision Q11) |
+
+Responses [API] does not document get no schema case (no error body schema is invented, SKILL.md › Schema and error responses): the success of `POST /api/reset-password` is checked as `2xx` plus the login read-back (02_audit.md §2 Q1); the rejections of both endpoints are checked by their status and `no internal detail` (§0 expected assertions; 02_audit.md §2 Q4 for `POST /api/forgot-password`). See 5.2.
 
 ## 5. Coverage
 
@@ -452,10 +458,116 @@ Every endpoint × every checklist item of the skill: case IDs, `N/A – <reason 
 
 | Endpoint | Category | Checklist item | Cases | Not applicable / marker |
 | --- | --- | --- | --- | --- |
+| POST /api/forgot-password | Happy path | A valid request with every required input | A-001, A-011, A-045 | |
+| POST /api/forgot-password | Happy path | Each documented success response | A-001, A-066 (schema), A-054 (no password) | |
+| POST /api/forgot-password | Happy path | The read-back of each side effect (state-changing endpoints) | A-001, A-011, A-045 (login with the unchanged password) | The issued OTP is read from `resetToken` of the same response; its acceptance is read back by the reset cases of the next endpoint (§1.1 side-effect table) |
+| POST /api/forgot-password | Validation & bad input | A missing required field (each one) | A-005 (`email`, the only field) | |
+| POST /api/forgot-password | Validation & bad input | A wrong type | A-007 (`email` as a number), A-004 (body not an object) | |
+| POST /api/forgot-password | Validation & bad input | Below and above each stated boundary | | N/A – no length or other boundary is stated for `email` ([API] §1.3 l. 39; [SRS] FR-03 l. 50); no upper bound by 02_audit.md §2 Q10 |
+| POST /api/forgot-password | Validation & bad input | An empty string | A-008 | |
+| POST /api/forgot-password | Validation & bad input | Special characters and injection strings | A-051 (SQL), A-052 (HTML / script) | |
+| POST /api/forgot-password | Validation & bad input | `null` | A-006 | |
+| POST /api/forgot-password | Validation & bad input | An unknown or extra field | A-067 | |
+| POST /api/forgot-password | AuthN / AuthZ | No token | | N/A – public endpoint: [API] §1.3 l. 34–42 gives no auth header, and SEC-02 does not apply to the reset flow (02_audit.md §2 Q11) |
+| POST /api/forgot-password | AuthN / AuthZ | An expired token | | N/A – the endpoint takes no token ([API] §1.3 l. 34–42; 02_audit.md §2 Q11) |
+| POST /api/forgot-password | AuthN / AuthZ | A malformed or forged token | | N/A – the endpoint takes no token ([API] §1.3 l. 34–42; 02_audit.md §2 Q11) |
+| POST /api/forgot-password | AuthN / AuthZ | A valid token of the wrong role (function level) | | N/A – no token and no role in the flow ([API] §1.3 l. 34–42; [SRS] SEC-03 l. 280 covers admin APIs only) |
+| POST /api/forgot-password | AuthN / AuthZ | Another user's object (object level) | | N/A – the request names an account only by `email` and takes no credential: any registered e-mail may request an OTP ([SRS] FR-03 l. 50), and the OTP in the response is accepted for the demo environment (02_audit.md §2 row 14). The object-level checks of the flow are on `POST /api/reset-password` |
+| POST /api/forgot-password | AuthN / AuthZ | Fields the client must not set (property level) | A-053 (client-chosen `resetToken`) | |
+| POST /api/forgot-password | State & data errors | Resource not found | A-010 | |
+| POST /api/forgot-password | State & data errors | Conflict or duplicate | | N/A – no uniqueness rule for an OTP request: a second request is a valid class ([SRS] FR-03 l. 50–51; 02_audit.md §2 Q5) |
+| POST /api/forgot-password | State & data errors | A call in a state where it must be refused (invalid transition) | A-010 (no account, the only refused state in §2) | |
+| POST /api/forgot-password | State & data errors | A repeated call, only where the test basis states a rule | | N/A – [SRS] FR-03 l. 48–53 and SEC-07 l. 284 state no rule on a repeated OTP request (02_audit.md §2 Q5) |
+| POST /api/forgot-password | State & data errors | Failure of a dependency, only where the test environment can cause it | | N/A – the local backend offers no way to make a dependency fail through [API] §1.3, and the e-mail delivery of the OTP is not observable ([SRS] FR-03 l. 51; §1.1 list of rules not observable through [API]) |
+| POST /api/reset-password | Happy path | A valid request with every required input | A-012, A-034, A-044, A-046, A-047, A-048, A-049, A-050 | |
+| POST /api/reset-password | Happy path | Each documented success response | | N/A – [API] §1.4 l. 44–53 documents no response; the success is checked as `2xx` plus the login read-back (02_audit.md §2 Q1) |
+| POST /api/reset-password | Happy path | The read-back of each side effect (state-changing endpoints) | A-012 (new password works), A-044, A-046 (old password no longer works) | |
+| POST /api/reset-password | Validation & bad input | A missing required field (each one) | A-016 (`email`), A-021 (`resetToken`), A-029 (`newPassword`) | |
+| POST /api/reset-password | Validation & bad input | A wrong type | A-018 (`email`), A-023 (`resetToken`), A-031 (`newPassword`), A-015 (body not an object) | |
+| POST /api/reset-password | Validation & bad input | Below and above each stated boundary | A-025 (`resetToken` 5 digits), A-026 (`resetToken` 7 digits), A-033 (`newPassword` 7 characters) | The valid boundary 8 of `newPassword` is a happy-path case of §1.3.d; no upper bound for `newPassword` or `email` (02_audit.md §2 Q10) |
+| POST /api/reset-password | Validation & bad input | An empty string | A-019 (`email`), A-024 (`resetToken`), A-032 (`newPassword`) | |
+| POST /api/reset-password | Validation & bad input | Special characters and injection strings | A-056, A-057 (`email`), A-058, A-059 (`resetToken`) | Injection strings in `newPassword` meet FR-01 and are valid classes, so they are happy-path cases of §3 |
+| POST /api/reset-password | Validation & bad input | `null` | A-017 (`email`), A-022 (`resetToken`), A-030 (`newPassword`) | |
+| POST /api/reset-password | Validation & bad input | An unknown or extra field | A-068 | |
+| POST /api/reset-password | AuthN / AuthZ | No token | | N/A – [API] §1.4 l. 44–53 gives no auth header; SEC-02 does not apply, the OTP is the credential of the endpoint (02_audit.md §2 Q11). A missing OTP is a validation item above |
+| POST /api/reset-password | AuthN / AuthZ | An expired token | | N/A – the endpoint takes no token (02_audit.md §2 Q11); the expired OTP is the state item "a call in a state where it must be refused" below (02_audit.md §2 Q3) |
+| POST /api/reset-password | AuthN / AuthZ | A malformed or forged token | A-028 (wrong 6-digit OTP), A-065 (brute-force probe) | The OTP is the credential (02_audit.md §2 Q11) |
+| POST /api/reset-password | AuthN / AuthZ | A valid token of the wrong role (function level) | | N/A – no token and no role in the flow ([API] §1.4 l. 44–53; [SRS] SEC-03 l. 280 covers admin APIs only) |
+| POST /api/reset-password | AuthN / AuthZ | Another user's object (object level) | A-020, A-062, A-063 | |
+| POST /api/reset-password | AuthN / AuthZ | Fields the client must not set (property level) | A-063 (`id` of another user) | |
+| POST /api/reset-password | State & data errors | Resource not found | A-069 (no account for the e-mail), A-040 (no OTP issued for the e-mail) | |
+| POST /api/reset-password | State & data errors | Conflict or duplicate | | N/A – no uniqueness rule on `newPassword`; a new password equal to the current one is not a class (02_audit.md §2, §1.2 row on `newPassword` equal to the current password) |
+| POST /api/reset-password | State & data errors | A call in a state where it must be refused (invalid transition) | A-040 (OTP `none`), A-042 (OTP `used`), A-043 (OTP `expired`) | A-043 is `[BLOCKED] OTP lifetime – needed from: document` (02_audit.md §2 Q3) |
+| POST /api/reset-password | State & data errors | A repeated call, only where the test basis states a rule | A-042 (reuse of a used OTP) | The rule on a repeated call: "vô hiệu hóa sau khi dùng" ([SRS] SEC-07 l. 284) |
+| POST /api/reset-password | State & data errors | Failure of a dependency, only where the test environment can cause it | | N/A – the local backend offers no way to make a dependency fail through [API] §1.4 |
 
 ### 5.2 Model coverage
 
 | Input / rule / transition / requirement | Cases |
 | --- | --- |
+| Input (§1.1, §1.2): body encoding of `POST /api/forgot-password` – JSON object · no body · malformed JSON · not an object | A-001, A-011 · A-002 · A-003 · A-004 |
+| Input (§1.1, §1.2): `email` of `POST /api/forgot-password` – registered · missing · `null` · number · empty · not in e-mail format | A-001, A-011 · A-005 · A-006 · A-007 · A-008 · A-009; also A-051, A-052 (injection), A-066 (schema), A-067 (extra field) |
+| Input (§1.1, §1.2): account exists for `email` (state) – registered · no account | A-001, A-011 · A-010 |
+| Input (§1.1, §1.2): OTP already issued for `email` (state) – none before · an unused one before | A-001 · A-011; also A-045 (after a used OTP). Validity of the earlier OTP: no case (02_audit.md §2 Q5) |
+| Input (§1.1, §1.2): body encoding of `POST /api/reset-password` – JSON object · no body · malformed JSON · not an object | A-012 · A-013 · A-014 · A-015 |
+| Input (§1.1, §1.2): `email` of `POST /api/reset-password` – the e-mail that requested the OTP · missing · `null` · number · empty | A-012 · A-016 · A-017 · A-018 · A-019; also A-056, A-057 (injection), A-068 (extra field) |
+| Input (§1.1, §1.2): e-mail that requested the OTP (state) – the same e-mail · another registered e-mail with its own OTP | A-012 · A-020; also A-062 (victim with no OTP), A-069 (e-mail with no account) |
+| Input (§1.1, §1.2): `resetToken` – the issued OTP (6 digits) · missing · `null` · number · empty · 5 digits · 7 digits · a non-digit · 6 wrong digits | A-012 · A-021 · A-022 · A-023 · A-024 · A-025 · A-026 · A-027 · A-028; also A-058, A-059 (injection), A-065 (brute-force probe) |
+| Input (§1.1, §1.2): `newPassword` – meets FR-01 · missing · `null` · number · empty · 7 characters · 8 characters · no uppercase · no lowercase · no digit · no symbol · symbol outside the FR-01 list | A-012 · A-029 · A-030 · A-031 · A-032 · A-033 · A-034 · A-035 · A-036 · A-037 · A-038 · A-039; also A-060, A-061 (injection strings that meet FR-01) |
+| Input (§1.1, §1.2): OTP issued for `email` (state) – issued · never issued | A-012 · A-040; also A-069 (no account, so no OTP) |
+| Input (§1.1, §1.2): OTP already used (state) – not used · sent only in rejected calls · used in a successful reset | A-012 · A-041 · A-042 |
+| Input (§1.1, §1.2): OTP age (state) – within the lifetime · past the lifetime | A-012 · A-043 (`[BLOCKED]`, 02_audit.md §2 Q3) |
+| Input (§1.1): account lockout state of `POST /api/reset-password` | No case – no expected interaction with the reset flow (02_audit.md §2 Q8); the read-backs keep to at most 2 consecutive failed logins (§0) |
+| Input (§1.1): `email`, `password` of `POST /api/login` (support) | No case – support call for setup and read-back only (02_audit.md §2 Q12) |
+| Input (§1.1): failed-login counter and lock of `POST /api/login` (support) | No case – support call (02_audit.md §2 Q8, Q12); §0 limit of 2 consecutive failed logins ([SRS] FR-02 l. 41–42) |
+| Response (§1.1): `POST /api/forgot-password` success, 200 OK, `message` and `resetToken` ([API] §1.3 l. 42) | A-066 (schema), A-001, A-011, A-045, A-053, A-054 (no password), A-055, A-067 |
+| Response (§1.1): `POST /api/forgot-password` rejection (not documented) | No schema case – the body is not documented and not invented; `4xx`, no `resetToken`, no internal detail (02_audit.md §2 Q4; §0): A-002..A-010, A-051, A-052 |
+| Response (§1.1): `POST /api/reset-password` success (not documented) | No schema case – `2xx` plus the login read-back (02_audit.md §2 Q1): A-012, A-034, A-041, A-044, A-046..A-050, A-060, A-061, A-063, A-064 (no password echoed), A-068 |
+| Response (§1.1): `POST /api/reset-password` rejection (not documented) | No schema case – the error body is not invented (SKILL.md › Schema and error responses; §0 row of a reset rejection): A-013..A-033, A-035..A-040, A-042, A-043, A-056..A-059, A-062, A-065, A-069 |
+| Response (§1.1): `POST /api/login` success and rejection (support) | No case – read-back only (02_audit.md §2 Q12); used in every read-back, the rejection in A-044, A-046 |
+| Rule: a registered e-mail is required for step 1 ([SRS] FR-03 l. 50) | A-001, A-010 |
+| Rule: the OTP is 6 random digits, returned in the demo environment ([SRS] FR-03 l. 51; [API] §1.3 l. 42) | A-001, A-066, A-053, A-055; length A-025, A-026, A-027 |
+| Rule: `newPassword` follows FR-01 ([SRS] FR-03 l. 58, FR-01 l. 34) | A-033..A-039; the FR-01 symbol list is exhaustive (02_audit.md §2 Q9): A-039, A-060, A-061 |
+| Rule: the OTP is valid only for the e-mail that requested it ([SRS] FR-03 l. 60) | A-020, A-062, A-069; A-048 (OTPs of two e-mails are independent) |
+| Rule: the OTP is invalid after use ([SRS] SEC-07 l. 284); a rejected call does not use it (02_audit.md §2 Q6) | A-042; A-041, A-049, A-050 |
+| Rule: the OTP has a lifetime ([SRS] SEC-07 l. 284) | A-043 (`[BLOCKED]`, 02_audit.md §2 Q3) |
+| Rule: no limit on wrong OTP attempts is expected (02_audit.md §2 Q7) | A-065 |
+| Rule: "Xác nhận mật khẩu mới" and the match of the two passwords ([SRS] FR-03 l. 57, 59) | No case – UI-only rule; the API cases send no confirm field (02_audit.md §2 Q2) |
+| Rule: maximum length of `email` and `newPassword` | No case – not stated, no upper boundary (02_audit.md §2 Q10) |
+| Rule: letter case and surrounding spaces of `email` and `resetToken`; `newPassword` equal to the current password | No case – no rule in [API] / [SRS], no class (02_audit.md §2, §1.2 rows) |
+| Side effect (§1.1): step 1 does not change the password | A-001, A-011, A-045, A-066, A-067 (login with the unchanged password) |
+| Side effect (§1.1): a reset changes the password, the new one works and the old one no longer does | A-012, A-034, A-044, A-046 |
+| Side effect (§1.1): a rejected reset leaves the password unchanged | The read-back of every reset rejection, for example A-013, A-020, A-028, A-040, A-042, A-062, A-069 |
+| Side effect (§1.1): the stored password is not plaintext ([SRS] SEC-01 l. 278) | No case – not observable through [API]; related: A-054, A-064 (no password returned) |
+| Side effect (§1.1): failed read-back logins add to the FR-02 counter | No case – §0 plans at most 2 consecutive failed logins per account ([SRS] FR-02 l. 42) |
+| UI-only rules (§1.1): step indicator, back button ([SRS] FR-03 l. 52–53), `type="email"` ([SRS] FR-02 l. 44) | No case – UI rules, not testable through [API] |
+| Not observable (§1.1): the OTP sent by e-mail or shown on screen ([SRS] FR-03 l. 51) | No case – no mail endpoint in [API]; through the API the `resetToken` of the response is checked (A-001, A-066; 02_audit.md §2 row 14) |
+| Transition (§2): OTP `none` → `issued`, `POST /api/forgot-password` | A-001 |
+| Transition (§2): no account → refused, `POST /api/forgot-password` | A-010 |
+| Transition (§2): OTP `issued` → `issued`, `POST /api/forgot-password` (second request) | A-011, A-047 |
+| Transition (§2): OTP `used` → `issued`, `POST /api/forgot-password` | A-045 |
+| Transition (§2): OTP `expired` → `issued`, `POST /api/forgot-password` | No case – `[BLOCKED]` OTP lifetime – needed from: document (02_audit.md §2 Q3) |
+| Transition (§2): OTP `issued` → `used`, password `initial` → `reset` | A-012, A-034, A-041, A-044, A-047, A-049, A-050 |
+| Transition (§2): OTP `issued` → `used`, password `reset` → `reset` (second reset) | A-046 |
+| Transition (§2): OTP of user2 `issued` → `used` while user1's OTP is `used` | A-048 |
+| Transition (§2): OTP `issued` → `issued`, reset with an input error | A-013..A-019, A-021..A-027, A-029..A-033, A-035..A-039; A-041 |
+| Transition (§2): OTP of user1 `issued` → `issued`, reset with another e-mail | A-020, A-049; also A-069 (e-mail with no account) |
+| Transition (§2): OTP `issued` → `issued`, reset with a wrong 6-digit `resetToken` | A-028, A-050, A-065 |
+| Transition (§2): OTP `none` → `none`, `POST /api/reset-password` | A-040 |
+| Transition (§2): OTP `used` → `used`, reset with the used OTP | A-042 |
+| Transition (§2): OTP `issued` → `expired`, time passes | No case – `[BLOCKED]` OTP lifetime – needed from: document (02_audit.md §2 Q3); A-043 waits for it |
+| Transition (§2): OTP `expired` → refused, `POST /api/reset-password` | A-043 (`[BLOCKED]`, 02_audit.md §2 Q3) |
+| SEC-01 (passwords not stored as plaintext) | No case – not observable through [API] ([SRS] SEC-01 l. 278); related: A-054, A-064 |
+| SEC-02 (secured APIs require a valid JWT) | No case – does not apply, the OTP is the credential (02_audit.md §2 Q11) |
+| SEC-03 (admin APIs check `role = 'admin'`) | No case – no admin API and no token in the flow ([SRS] SEC-03 l. 280) |
+| SEC-04 (user input escaped on display) | No case as an API expected result – UI rule ([SRS] SEC-04 l. 281); probes: A-052, A-057, A-059, A-061 |
+| SEC-05 (parameterized queries) | A-051, A-056, A-058, A-060 |
+| SEC-06 (profile update must not change `role`) | No case – covers the profile update API only ([SRS] SEC-06 l. 283); mass assignment on these endpoints: A-053, A-063 |
+| SEC-07 (OTP entropy, lifetime, invalid after use) | Entropy: A-001, A-025..A-027, A-053, A-055, A-066; lifetime: A-043 (`[BLOCKED]`, Q3); invalid after use: A-042 |
+| [OWASP-API] API1, object level (§3) | A-020, A-062, A-063 |
+| [OWASP-API] API2, broken authentication (§3) | A-055, A-065 |
+| [OWASP-API] API3, mass assignment and data exposure (§3) | A-053, A-063; A-054, A-064, A-065 |
+| [OWASP-API] API5, function level (§3) | No case – no admin function in the flow ([API] §1.3–1.4; [SRS] FR-03 l. 46–60) |
+| [OWASP-API] API8, no internal detail in errors | Every rejection case, listed in the two rejection rows above |
 
-Total: 0 cases (target: ≥ 35, brief §6.1).
+Total: 69 cases, A-001..A-069 (target: ≥ 35, brief §6.1).
