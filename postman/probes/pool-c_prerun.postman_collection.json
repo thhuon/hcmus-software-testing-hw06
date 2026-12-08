@@ -1,0 +1,1003 @@
+{
+ "info": {
+  "name": "Pool C pre-run probes",
+  "description": "Pre-run of the tool behaviours the pool C requests depend on, sent to the local echo listener postman/probes/echo_server.js (not the system under test). Tokens use the sample payload {\"id\": 9999, \"role\": \"user\"}; cJwtKey is the key of code-facts.md (JWT key row, server.js l. 9, commit 85af3ba).",
+  "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+ },
+ "event": [
+  {
+   "listen": "prerequest",
+   "script": {
+    "type": "text/javascript",
+    "exec": [
+     "pm.request.headers.upsert({ key: 'X-Student-Id', value: pm.variables.get('studentId') || 'probe' });",
+     "console.log('->', pm.request.method, pm.variables.replaceIn(pm.request.url.toString()));"
+    ]
+   }
+  }
+ ],
+ "variable": [
+  {
+   "key": "echoUrl",
+   "value": "http://127.0.0.1:3997"
+  },
+  {
+   "key": "probeRunId",
+   "value": "1765238400000"
+  },
+  {
+   "key": "probeCategoryId",
+   "value": "1"
+  },
+  {
+   "key": "probeSetupId",
+   "value": "42"
+  },
+  {
+   "key": "cJwtKey",
+   "value": "super_secret_key_that_should_not_be_here"
+  },
+  {
+   "key": "probeOrder",
+   "value": ""
+  }
+ ],
+ "item": [
+  {
+   "name": "F-Setup",
+   "item": [
+    {
+     "name": "S1 sample login (token built in the sandbox, no backend)",
+     "request": {
+      "method": "GET",
+      "header": [],
+      "url": "{{echoUrl}}/s1-login"
+     },
+     "event": [
+      {
+       "listen": "prerequest",
+       "script": {
+        "type": "text/javascript",
+        "exec": [
+         "pm.collectionVariables.set('probeOrder', (pm.collectionVariables.get('probeOrder') || '') + 'F-Setup/S1;'); console.log('ORDER', 'F-Setup/S1', pm.collectionVariables.get('probeOrder'));",
+         "console.log('P9 sandbox: typeof CryptoJS', typeof CryptoJS, 'typeof atob', typeof atob, 'typeof btoa', typeof btoa);",
+         "const b64urlEnc = s => CryptoJS.enc.Base64.stringify(CryptoJS.enc.Utf8.parse(s)).replace(/\\+/g, '-').replace(/\\//g, '_').replace(/=+$/, '');",
+         "const b64urlDec = s => { let t = s.replace(/-/g, '+').replace(/_/g, '/'); while (t.length % 4) t += '='; return CryptoJS.enc.Base64.parse(t).toString(CryptoJS.enc.Utf8); };",
+         "const sign = (headerB64, payloadB64, key) => CryptoJS.HmacSHA256(headerB64 + '.' + payloadB64, key).toString(CryptoJS.enc.Base64).replace(/\\+/g, '-').replace(/\\//g, '_').replace(/=+$/, '');",
+         "// stand-in for the backend's login token: jwt.sign({ id, role }) adds iat; sample payload {id: 9999, role: 'user'}",
+         "const h = b64urlEnc(JSON.stringify({ alg: 'HS256', typ: 'JWT' }));",
+         "const pl = b64urlEnc(JSON.stringify({ id: 9999, role: 'user', iat: Math.floor(Date.now() / 1000) }));",
+         "pm.collectionVariables.set('cUserToken', h + '.' + pl + '.' + sign(h, pl, pm.collectionVariables.get('cJwtKey')));"
+        ]
+       }
+      },
+      {
+       "listen": "test",
+       "script": {
+        "type": "text/javascript",
+        "exec": [
+         "const b64urlEnc = s => CryptoJS.enc.Base64.stringify(CryptoJS.enc.Utf8.parse(s)).replace(/\\+/g, '-').replace(/\\//g, '_').replace(/=+$/, '');",
+         "const b64urlDec = s => { let t = s.replace(/-/g, '+').replace(/_/g, '/'); while (t.length % 4) t += '='; return CryptoJS.enc.Base64.parse(t).toString(CryptoJS.enc.Utf8); };",
+         "const sign = (headerB64, payloadB64, key) => CryptoJS.HmacSHA256(headerB64 + '.' + payloadB64, key).toString(CryptoJS.enc.Base64).replace(/\\+/g, '-').replace(/\\//g, '_').replace(/=+$/, '');",
+         "// forged token (§10.5): payload role -> admin, original header and signature kept",
+         "const user = pm.collectionVariables.get('cUserToken'); const parts = user.split('.');",
+         "const up = JSON.parse(b64urlDec(parts[1]));",
+         "pm.test('FR-15 setup precondition: decoded user payload role is not admin', () => pm.expect(up.role).to.not.eql('admin'));",
+         "const fp = Object.assign({}, up, { role: 'admin' });",
+         "const forged = [parts[0], b64urlEnc(JSON.stringify(fp)), parts[2]].join('.');",
+         "pm.collectionVariables.set('cForgedToken', forged);",
+         "pm.test('FR-15 setup precondition: forged header and signature == user token', () => { const f = forged.split('.'); pm.expect(f[0]).to.eql(parts[0]); pm.expect(f[2]).to.eql(parts[2]); pm.expect(f[1]).to.not.eql(parts[1]); });",
+         "// expired token (§10.5): payload {id, role, exp: now - 3600}, HS256, cJwtKey; control: exp now + 3600",
+         "const now = Math.floor(Date.now() / 1000);",
+         "const h = b64urlEnc(JSON.stringify({ alg: 'HS256', typ: 'JWT' }));",
+         "const mk = exp => { const p = b64urlEnc(JSON.stringify({ id: up.id, role: up.role, exp })); return h + '.' + p + '.' + sign(h, p, pm.collectionVariables.get('cJwtKey')); };",
+         "pm.collectionVariables.set('cExpiredToken', mk(now - 3600));",
+         "pm.collectionVariables.set('cControlToken', mk(now + 3600));",
+         "console.log('P9-P11 built at', now, 'user', user); console.log('forged', forged); console.log('expired', pm.collectionVariables.get('cExpiredToken')); console.log('control', pm.collectionVariables.get('cControlToken'));"
+        ]
+       }
+      }
+     ]
+    },
+    {
+     "name": "S2 send the four tokens to the echo listener",
+     "request": {
+      "method": "GET",
+      "header": [
+       {
+        "key": "Authorization",
+        "value": "Bearer {{cExpiredToken}}"
+       },
+       {
+        "key": "X-Probe-User-Token",
+        "value": "{{cUserToken}}"
+       },
+       {
+        "key": "X-Probe-Forged-Token",
+        "value": "{{cForgedToken}}"
+       },
+       {
+        "key": "X-Probe-Expired-Token",
+        "value": "{{cExpiredToken}}"
+       },
+       {
+        "key": "X-Probe-Control-Token",
+        "value": "{{cControlToken}}"
+       }
+      ],
+      "url": "{{echoUrl}}/s2-tokens"
+     },
+     "event": [
+      {
+       "listen": "prerequest",
+       "script": {
+        "type": "text/javascript",
+        "exec": [
+         "pm.collectionVariables.set('probeOrder', (pm.collectionVariables.get('probeOrder') || '') + 'F-Setup/S2;'); console.log('ORDER', 'F-Setup/S2', pm.collectionVariables.get('probeOrder'));"
+        ]
+       }
+      },
+      {
+       "listen": "test",
+       "script": {
+        "type": "text/javascript",
+        "exec": [
+         "let j; try { j = pm.response.json(); } catch (e) { j = null; }",
+         "console.log('S2 received token headers', JSON.stringify({ user: j.headers['x-probe-user-token'], forged: j.headers['x-probe-forged-token'], expired: j.headers['x-probe-expired-token'], control: j.headers['x-probe-control-token'], authorization: j.headers['authorization'] }));",
+         "pm.test('S2 tokens received as sent', () => { pm.expect(j.headers['x-probe-forged-token']).to.eql(pm.collectionVariables.get('cForgedToken')); pm.expect(j.headers['x-probe-expired-token']).to.eql(pm.collectionVariables.get('cExpiredToken')); pm.expect(j.headers['authorization']).to.eql('Bearer ' + pm.collectionVariables.get('cExpiredToken')); });",
+         "console.log('P8 order at end of F-Setup', pm.collectionVariables.get('probeOrder'));"
+        ]
+       }
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "name": "F-Case",
+   "item": [
+    {
+     "name": "P1a text/plain + disabledSystemHeaders, raw no language",
+     "request": {
+      "method": "POST",
+      "header": [
+       {
+        "key": "Content-Type",
+        "value": "text/plain"
+       }
+      ],
+      "url": "{{echoUrl}}/p1a",
+      "body": {
+       "mode": "raw",
+       "raw": "{\"name\": \"HW06-C C-119 {{probeRunId}}\", \"price\": 100000, \"description\": \"HW06-C C-119 desc {{probeRunId}}\", \"imageUrl\": \"http://example.com/hw06-c.png\", \"category_id\": {{probeCategoryId}}}"
+      }
+     },
+     "protocolProfileBehavior": {
+      "disabledSystemHeaders": {
+       "content-type": true
+      }
+     },
+     "event": [
+      {
+       "listen": "prerequest",
+       "script": {
+        "type": "text/javascript",
+        "exec": [
+         "pm.collectionVariables.set('probeOrder', (pm.collectionVariables.get('probeOrder') || '') + 'F-Case/P1a;'); console.log('ORDER', 'F-Case/P1a', pm.collectionVariables.get('probeOrder'));"
+        ]
+       }
+      },
+      {
+       "listen": "test",
+       "script": {
+        "type": "text/javascript",
+        "exec": [
+         "let j; try { j = pm.response.json(); } catch (e) { j = null; }",
+         "const ctSent = pm.request.headers.all().filter(h => !h.disabled && h.key.toLowerCase() === 'content-type'); console.log('CT headers in Newman request', JSON.stringify(ctSent.map(h => h.value)));",
+         "console.log('P1a received headers', JSON.stringify(j.headers), 'bodyLength', j.bodyLength);",
+         "pm.test('P1a body present', () => pm.expect(j.bodyLength).to.be.above(0));",
+         "pm.test('P1a echo content-type == text/plain', () => pm.expect(j.headers['content-type']).to.eql('text/plain'));",
+         "pm.test('P1a exactly one Content-Type in the Newman request, value text/plain', () => pm.expect(ctSent.map(h => h.value)).to.eql(['text/plain']));",
+         "pm.test('P1a body equals the template resolved', () => pm.expect(j.body).to.eql(pm.variables.replaceIn(pm.request.body.raw)));"
+        ]
+       }
+      }
+     ]
+    },
+    {
+     "name": "P1b text/plain explicit header only, raw no language",
+     "request": {
+      "method": "POST",
+      "header": [
+       {
+        "key": "Content-Type",
+        "value": "text/plain"
+       }
+      ],
+      "url": "{{echoUrl}}/p1b",
+      "body": {
+       "mode": "raw",
+       "raw": "{\"name\": \"HW06-C C-119 {{probeRunId}}\", \"price\": 100000, \"description\": \"HW06-C C-119 desc {{probeRunId}}\", \"imageUrl\": \"http://example.com/hw06-c.png\", \"category_id\": {{probeCategoryId}}}"
+      }
+     },
+     "event": [
+      {
+       "listen": "prerequest",
+       "script": {
+        "type": "text/javascript",
+        "exec": [
+         "pm.collectionVariables.set('probeOrder', (pm.collectionVariables.get('probeOrder') || '') + 'F-Case/P1b;'); console.log('ORDER', 'F-Case/P1b', pm.collectionVariables.get('probeOrder'));"
+        ]
+       }
+      },
+      {
+       "listen": "test",
+       "script": {
+        "type": "text/javascript",
+        "exec": [
+         "let j; try { j = pm.response.json(); } catch (e) { j = null; }",
+         "const ctSent = pm.request.headers.all().filter(h => !h.disabled && h.key.toLowerCase() === 'content-type'); console.log('CT headers in Newman request', JSON.stringify(ctSent.map(h => h.value)));",
+         "console.log('P1b received headers', JSON.stringify(j.headers), 'bodyLength', j.bodyLength);",
+         "pm.test('P1b body present', () => pm.expect(j.bodyLength).to.be.above(0));",
+         "pm.test('P1b echo content-type == text/plain', () => pm.expect(j.headers['content-type']).to.eql('text/plain'));",
+         "pm.test('P1b exactly one Content-Type in the Newman request, value text/plain', () => pm.expect(ctSent.map(h => h.value)).to.eql(['text/plain']));",
+         "pm.test('P1b body equals the template resolved', () => pm.expect(j.body).to.eql(pm.variables.replaceIn(pm.request.body.raw)));"
+        ]
+       }
+      }
+     ]
+    },
+    {
+     "name": "P1c text/plain explicit header, raw language json (informative)",
+     "request": {
+      "method": "POST",
+      "header": [
+       {
+        "key": "Content-Type",
+        "value": "text/plain"
+       }
+      ],
+      "url": "{{echoUrl}}/p1c",
+      "body": {
+       "mode": "raw",
+       "raw": "{\"name\": \"HW06-C C-119 {{probeRunId}}\", \"price\": 100000, \"description\": \"HW06-C C-119 desc {{probeRunId}}\", \"imageUrl\": \"http://example.com/hw06-c.png\", \"category_id\": {{probeCategoryId}}}",
+       "options": {
+        "raw": {
+         "language": "json"
+        }
+       }
+      }
+     },
+     "event": [
+      {
+       "listen": "prerequest",
+       "script": {
+        "type": "text/javascript",
+        "exec": [
+         "pm.collectionVariables.set('probeOrder', (pm.collectionVariables.get('probeOrder') || '') + 'F-Case/P1c;'); console.log('ORDER', 'F-Case/P1c', pm.collectionVariables.get('probeOrder'));"
+        ]
+       }
+      },
+      {
+       "listen": "test",
+       "script": {
+        "type": "text/javascript",
+        "exec": [
+         "let j; try { j = pm.response.json(); } catch (e) { j = null; }",
+         "const ctSent = pm.request.headers.all().filter(h => !h.disabled && h.key.toLowerCase() === 'content-type'); console.log('CT headers in Newman request', JSON.stringify(ctSent.map(h => h.value)));",
+         "console.log('P1c received headers', JSON.stringify(j.headers), 'bodyLength', j.bodyLength);",
+         "pm.test('P1c body present', () => pm.expect(j.bodyLength).to.be.above(0));",
+         "pm.test('P1c echo content-type == text/plain', () => pm.expect(j.headers['content-type']).to.eql('text/plain'));",
+         "pm.test('P1c exactly one Content-Type in the Newman request, value text/plain', () => pm.expect(ctSent.map(h => h.value)).to.eql(['text/plain']));",
+         "pm.test('P1c body equals the template resolved', () => pm.expect(j.body).to.eql(pm.variables.replaceIn(pm.request.body.raw)));"
+        ]
+       }
+      }
+     ]
+    },
+    {
+     "name": "P1d text/plain explicit header, raw language json, disabledSystemHeaders",
+     "request": {
+      "method": "PUT",
+      "header": [
+       {
+        "key": "Content-Type",
+        "value": "text/plain"
+       }
+      ],
+      "url": "{{echoUrl}}/p1d",
+      "body": {
+       "mode": "raw",
+       "raw": "{\"name\": \"HW06-C C-119 {{probeRunId}}\", \"price\": 100000, \"description\": \"HW06-C C-119 desc {{probeRunId}}\", \"imageUrl\": \"http://example.com/hw06-c.png\", \"category_id\": {{probeCategoryId}}}",
+       "options": {
+        "raw": {
+         "language": "json"
+        }
+       }
+      }
+     },
+     "protocolProfileBehavior": {
+      "disabledSystemHeaders": {
+       "content-type": true
+      }
+     },
+     "event": [
+      {
+       "listen": "prerequest",
+       "script": {
+        "type": "text/javascript",
+        "exec": [
+         "pm.collectionVariables.set('probeOrder', (pm.collectionVariables.get('probeOrder') || '') + 'F-Case/P1d;'); console.log('ORDER', 'F-Case/P1d', pm.collectionVariables.get('probeOrder'));"
+        ]
+       }
+      },
+      {
+       "listen": "test",
+       "script": {
+        "type": "text/javascript",
+        "exec": [
+         "let j; try { j = pm.response.json(); } catch (e) { j = null; }",
+         "const ctSent = pm.request.headers.all().filter(h => !h.disabled && h.key.toLowerCase() === 'content-type'); console.log('CT headers in Newman request', JSON.stringify(ctSent.map(h => h.value)));",
+         "console.log('P1d received headers', JSON.stringify(j.headers), 'bodyLength', j.bodyLength);",
+         "pm.test('P1d body present', () => pm.expect(j.bodyLength).to.be.above(0));",
+         "pm.test('P1d echo content-type == text/plain', () => pm.expect(j.headers['content-type']).to.eql('text/plain'));",
+         "pm.test('P1d exactly one Content-Type in the Newman request, value text/plain', () => pm.expect(ctSent.map(h => h.value)).to.eql(['text/plain']));",
+         "pm.test('P1d body equals the template resolved', () => pm.expect(j.body).to.eql(pm.variables.replaceIn(pm.request.body.raw)));"
+        ]
+       }
+      }
+     ]
+    },
+    {
+     "name": "P2a invalid JSON raw body, explicit application/json, language json",
+     "request": {
+      "method": "POST",
+      "header": [
+       {
+        "key": "Content-Type",
+        "value": "application/json"
+       }
+      ],
+      "url": "{{echoUrl}}/p2a",
+      "body": {
+       "mode": "raw",
+       "raw": "{\"name\": \"HW06-C C-115 {{probeRunId}}\", \"price\": 100000, \"description\": \"HW06-C C-115 desc {{probeRunId}}\", \"imageUrl\": \"http://example.com/hw06-c.png\", \"category_id\": {{probeCategoryId}}",
+       "options": {
+        "raw": {
+         "language": "json"
+        }
+       }
+      }
+     },
+     "event": [
+      {
+       "listen": "prerequest",
+       "script": {
+        "type": "text/javascript",
+        "exec": [
+         "pm.collectionVariables.set('probeOrder', (pm.collectionVariables.get('probeOrder') || '') + 'F-Case/P2a;'); console.log('ORDER', 'F-Case/P2a', pm.collectionVariables.get('probeOrder'));"
+        ]
+       }
+      },
+      {
+       "listen": "test",
+       "script": {
+        "type": "text/javascript",
+        "exec": [
+         "let j; try { j = pm.response.json(); } catch (e) { j = null; }",
+         "const ctSent = pm.request.headers.all().filter(h => !h.disabled && h.key.toLowerCase() === 'content-type'); console.log('CT headers in Newman request', JSON.stringify(ctSent.map(h => h.value)));",
+         "const expected = pm.variables.replaceIn(pm.request.body.raw);",
+         "console.log('P2a sent template resolved', JSON.stringify(expected)); console.log('P2a received body', JSON.stringify(j.body), 'bodyLength', j.bodyLength, 'content-type', j.headers['content-type']);",
+         "pm.test('P2a received body == resolved template, byte for byte', () => { pm.expect(j.body).to.eql(expected); pm.expect(j.bodyLength).to.eql(unescape(encodeURIComponent(expected)).length); });",
+         "pm.test('P2a body ends without closing brace', () => pm.expect(j.body.endsWith('}')).to.eql(false));",
+         "pm.test('P2a received content-type application/json', () => pm.expect(j.headers['content-type']).to.eql('application/json'));",
+         "pm.test('P2a exactly one Content-Type in the Newman request', () => pm.expect(ctSent.map(h => h.value)).to.eql(['application/json']));"
+        ]
+       }
+      }
+     ]
+    },
+    {
+     "name": "P2b invalid JSON from a local variable (data-folder form)",
+     "request": {
+      "method": "PUT",
+      "header": [
+       {
+        "key": "Content-Type",
+        "value": "application/json"
+       }
+      ],
+      "url": "{{echoUrl}}/p2b",
+      "body": {
+       "mode": "raw",
+       "raw": "{{cBody}}",
+       "options": {
+        "raw": {
+         "language": "json"
+        }
+       }
+      }
+     },
+     "event": [
+      {
+       "listen": "prerequest",
+       "script": {
+        "type": "text/javascript",
+        "exec": [
+         "pm.collectionVariables.set('probeOrder', (pm.collectionVariables.get('probeOrder') || '') + 'F-Case/P2b;'); console.log('ORDER', 'F-Case/P2b', pm.collectionVariables.get('probeOrder'));",
+         "const tpl = '{\"name\": \"HW06-C C-120 <RUN_ID>\", \"price\": 100000, \"description\": \"HW06-C C-120 desc <RUN_ID>\", \"imageUrl\": \"http://example.com/hw06-c.png\", \"category_id\": <CATEGORY_ID>';",
+         "const b = tpl.split('<RUN_ID>').join(pm.collectionVariables.get('probeRunId')).split('<CATEGORY_ID>').join(pm.collectionVariables.get('probeCategoryId'));",
+         "pm.variables.set('cBody', b); pm.collectionVariables.set('p2bExpected', b);"
+        ]
+       }
+      },
+      {
+       "listen": "test",
+       "script": {
+        "type": "text/javascript",
+        "exec": [
+         "let j; try { j = pm.response.json(); } catch (e) { j = null; }",
+         "const ctSent = pm.request.headers.all().filter(h => !h.disabled && h.key.toLowerCase() === 'content-type'); console.log('CT headers in Newman request', JSON.stringify(ctSent.map(h => h.value)));",
+         "const expected = pm.collectionVariables.get('p2bExpected');",
+         "console.log('P2b received body', JSON.stringify(j.body), 'bodyLength', j.bodyLength, 'content-type', j.headers['content-type']);",
+         "pm.test('P2b received body == built body, byte for byte', () => { pm.expect(j.body).to.eql(expected); pm.expect(j.bodyLength).to.eql(unescape(encodeURIComponent(expected)).length); });",
+         "pm.test('P2b exactly one Content-Type in the Newman request', () => pm.expect(ctSent.map(h => h.value)).to.eql(['application/json']));"
+        ]
+       }
+      }
+     ]
+    },
+    {
+     "name": "P3a POST empty raw body, explicit application/json",
+     "request": {
+      "method": "POST",
+      "header": [
+       {
+        "key": "Content-Type",
+        "value": "application/json"
+       }
+      ],
+      "url": "{{echoUrl}}/p3a",
+      "body": {
+       "mode": "raw",
+       "raw": "",
+       "options": {
+        "raw": {
+         "language": "json"
+        }
+       }
+      }
+     },
+     "event": [
+      {
+       "listen": "prerequest",
+       "script": {
+        "type": "text/javascript",
+        "exec": [
+         "pm.collectionVariables.set('probeOrder', (pm.collectionVariables.get('probeOrder') || '') + 'F-Case/P3a;'); console.log('ORDER', 'F-Case/P3a', pm.collectionVariables.get('probeOrder'));"
+        ]
+       }
+      },
+      {
+       "listen": "test",
+       "script": {
+        "type": "text/javascript",
+        "exec": [
+         "let j; try { j = pm.response.json(); } catch (e) { j = null; }",
+         "const ctSent = pm.request.headers.all().filter(h => !h.disabled && h.key.toLowerCase() === 'content-type'); console.log('CT headers in Newman request', JSON.stringify(ctSent.map(h => h.value)));",
+         "console.log('P3a received headers', JSON.stringify(j.headers), 'bodyLength', j.bodyLength);",
+         "pm.test('P3a bodyLength 0', () => pm.expect(j.bodyLength).to.eql(0));",
+         "pm.test('P3a content-type still received: application/json', () => pm.expect(j.headers['content-type']).to.eql('application/json'));"
+        ]
+       }
+      }
+     ]
+    },
+    {
+     "name": "P3b PUT empty body from a local variable, explicit application/json",
+     "request": {
+      "method": "PUT",
+      "header": [
+       {
+        "key": "Content-Type",
+        "value": "application/json"
+       }
+      ],
+      "url": "{{echoUrl}}/p3b",
+      "body": {
+       "mode": "raw",
+       "raw": "{{cBody}}",
+       "options": {
+        "raw": {
+         "language": "json"
+        }
+       }
+      }
+     },
+     "event": [
+      {
+       "listen": "prerequest",
+       "script": {
+        "type": "text/javascript",
+        "exec": [
+         "pm.collectionVariables.set('probeOrder', (pm.collectionVariables.get('probeOrder') || '') + 'F-Case/P3b;'); console.log('ORDER', 'F-Case/P3b', pm.collectionVariables.get('probeOrder'));",
+         "pm.variables.set('cBody', '');"
+        ]
+       }
+      },
+      {
+       "listen": "test",
+       "script": {
+        "type": "text/javascript",
+        "exec": [
+         "let j; try { j = pm.response.json(); } catch (e) { j = null; }",
+         "const ctSent = pm.request.headers.all().filter(h => !h.disabled && h.key.toLowerCase() === 'content-type'); console.log('CT headers in Newman request', JSON.stringify(ctSent.map(h => h.value)));",
+         "console.log('P3b received headers', JSON.stringify(j.headers), 'bodyLength', j.bodyLength);",
+         "pm.test('P3b bodyLength 0', () => pm.expect(j.bodyLength).to.eql(0));",
+         "pm.test('P3b content-type still received: application/json', () => pm.expect(j.headers['content-type']).to.eql('application/json'));"
+        ]
+       }
+      }
+     ]
+    },
+    {
+     "name": "P4a search C-125 name written in the URL",
+     "request": {
+      "method": "GET",
+      "header": [],
+      "url": "{{echoUrl}}/api/products?search=Áo thun polo nam 240gsm (Bản giới hạn)"
+     },
+     "event": [
+      {
+       "listen": "prerequest",
+       "script": {
+        "type": "text/javascript",
+        "exec": [
+         "pm.collectionVariables.set('probeOrder', (pm.collectionVariables.get('probeOrder') || '') + 'F-Case/P4a;'); console.log('ORDER', 'F-Case/P4a', pm.collectionVariables.get('probeOrder'));"
+        ]
+       }
+      },
+      {
+       "listen": "test",
+       "script": {
+        "type": "text/javascript",
+        "exec": [
+         "let j; try { j = pm.response.json(); } catch (e) { j = null; }",
+         "const name = \"Áo thun polo nam 240gsm (Bản giới hạn)\";",
+         "const raw = j.url.split('?search=')[1];",
+         "console.log('P4a received url', j.url);",
+         "pm.test('P4a no raw non-ASCII or space in the received url', () => pm.expect(/^[\\x21-\\x7e]+$/.test(j.url)).to.eql(true));",
+         "pm.test('P4a no double encoding (%25)', () => pm.expect(j.url).to.not.include('%25'));",
+         "pm.test('P4a decodeURIComponent once == the name', () => pm.expect(decodeURIComponent(raw)).to.eql(name));"
+        ]
+       }
+      }
+     ]
+    },
+    {
+     "name": "P4b search C-010 255 x U+1EC7 name from a variable",
+     "request": {
+      "method": "GET",
+      "header": [],
+      "url": "{{echoUrl}}/api/products?search={{cLongName}}"
+     },
+     "event": [
+      {
+       "listen": "prerequest",
+       "script": {
+        "type": "text/javascript",
+        "exec": [
+         "pm.collectionVariables.set('probeOrder', (pm.collectionVariables.get('probeOrder') || '') + 'F-Case/P4b;'); console.log('ORDER', 'F-Case/P4b', pm.collectionVariables.get('probeOrder'));",
+         "const p = 'HW06-C C-010 ' + pm.collectionVariables.get('probeRunId') + ' ';",
+         "const name = p + '\\u1EC7'.repeat(255 - p.length);",
+         "pm.collectionVariables.set('cLongName', name); console.log('P4b name chars', [...name].length, 'utf8 bytes', unescape(encodeURIComponent(name)).length);"
+        ]
+       }
+      },
+      {
+       "listen": "test",
+       "script": {
+        "type": "text/javascript",
+        "exec": [
+         "let j; try { j = pm.response.json(); } catch (e) { j = null; }",
+         "const name = pm.collectionVariables.get('cLongName');",
+         "const raw = j.url.split('?search=')[1];",
+         "console.log('P4b received url length', j.url.length, 'first 120', j.url.slice(0, 120));",
+         "pm.test('P4b no raw non-ASCII or space in the received url', () => pm.expect(/^[\\x21-\\x7e]+$/.test(j.url)).to.eql(true));",
+         "pm.test('P4b no double encoding (%25)', () => pm.expect(j.url).to.not.include('%25'));",
+         "pm.test('P4b decodeURIComponent once == the 255-character name', () => { const d = decodeURIComponent(raw); pm.expect(d).to.eql(name); pm.expect([...d].length).to.eql(255); });"
+        ]
+       }
+      }
+     ]
+    },
+    {
+     "name": "P4c search C-126 name (trimmed) with a variable run id",
+     "request": {
+      "method": "GET",
+      "header": [],
+      "url": "{{echoUrl}}/api/products?search=HW06-C C-126 Áo sơ mi trắng {{probeRunId}}"
+     },
+     "event": [
+      {
+       "listen": "prerequest",
+       "script": {
+        "type": "text/javascript",
+        "exec": [
+         "pm.collectionVariables.set('probeOrder', (pm.collectionVariables.get('probeOrder') || '') + 'F-Case/P4c;'); console.log('ORDER', 'F-Case/P4c', pm.collectionVariables.get('probeOrder'));"
+        ]
+       }
+      },
+      {
+       "listen": "test",
+       "script": {
+        "type": "text/javascript",
+        "exec": [
+         "let j; try { j = pm.response.json(); } catch (e) { j = null; }",
+         "const name = 'HW06-C C-126 Áo sơ mi trắng ' + pm.collectionVariables.get('probeRunId');",
+         "const raw = j.url.split('?search=')[1];",
+         "console.log('P4c received url', j.url);",
+         "pm.test('P4c no raw non-ASCII or space in the received url', () => pm.expect(/^[\\x21-\\x7e]+$/.test(j.url)).to.eql(true));",
+         "pm.test('P4c no double encoding (%25)', () => pm.expect(j.url).to.not.include('%25'));",
+         "pm.test('P4c decodeURIComponent once == the name', () => pm.expect(decodeURIComponent(raw)).to.eql(name));"
+        ]
+       }
+      }
+     ]
+    },
+    {
+     "name": "P5 line breaks as JSON escapes in the raw body",
+     "request": {
+      "method": "POST",
+      "header": [
+       {
+        "key": "Content-Type",
+        "value": "application/json"
+       }
+      ],
+      "url": "{{echoUrl}}/p5",
+      "body": {
+       "mode": "raw",
+       "raw": "{\"name\": \"HW06-C C-131 line1\\nline2 {{probeRunId}}\", \"price\": 100000, \"description\": \"HW06-C C-132 desc line1\\r\\nline2 {{probeRunId}}\", \"imageUrl\": \"http://example.com/hw06-c.png\", \"category_id\": {{probeCategoryId}}}",
+       "options": {
+        "raw": {
+         "language": "json"
+        }
+       }
+      }
+     },
+     "event": [
+      {
+       "listen": "prerequest",
+       "script": {
+        "type": "text/javascript",
+        "exec": [
+         "pm.collectionVariables.set('probeOrder', (pm.collectionVariables.get('probeOrder') || '') + 'F-Case/P5;'); console.log('ORDER', 'F-Case/P5', pm.collectionVariables.get('probeOrder'));"
+        ]
+       }
+      },
+      {
+       "listen": "test",
+       "script": {
+        "type": "text/javascript",
+        "exec": [
+         "let j; try { j = pm.response.json(); } catch (e) { j = null; }",
+         "console.log('P5 received body', JSON.stringify(j.body));",
+         "pm.test('P5 body holds 5C 6E and 5C 72 5C 6E', () => { pm.expect(j.body).to.include('line1\\\\nline2'); pm.expect(j.body).to.include('line1\\\\r\\\\nline2'); });",
+         "pm.test('P5 no raw 0A or 0D byte in the body', () => { pm.expect(j.body.indexOf(String.fromCharCode(10))).to.eql(-1); pm.expect(j.body.indexOf(String.fromCharCode(13))).to.eql(-1); });",
+         "pm.test('P5 JSON.parse(body).name holds U+000A', () => pm.expect(JSON.parse(j.body).name).to.eql('HW06-C C-131 line1\\nline2 ' + pm.collectionVariables.get('probeRunId')));",
+         "pm.test('P5 JSON.parse(body).description holds U+000D U+000A', () => pm.expect(JSON.parse(j.body).description).to.eql('HW06-C C-132 desc line1\\r\\nline2 ' + pm.collectionVariables.get('probeRunId')));"
+        ]
+       }
+      }
+     ]
+    },
+    {
+     "name": "P6a PUT path id %20OR%201=1",
+     "request": {
+      "method": "PUT",
+      "header": [
+       {
+        "key": "Content-Type",
+        "value": "application/json"
+       }
+      ],
+      "url": "{{echoUrl}}/api/products/{{probeSetupId}}%20OR%201=1",
+      "body": {
+       "mode": "raw",
+       "raw": "{\"name\": \"x\"}",
+       "options": {
+        "raw": {
+         "language": "json"
+        }
+       }
+      }
+     },
+     "event": [
+      {
+       "listen": "prerequest",
+       "script": {
+        "type": "text/javascript",
+        "exec": [
+         "pm.collectionVariables.set('probeOrder', (pm.collectionVariables.get('probeOrder') || '') + 'F-Case/P6a;'); console.log('ORDER', 'F-Case/P6a', pm.collectionVariables.get('probeOrder'));"
+        ]
+       }
+      },
+      {
+       "listen": "test",
+       "script": {
+        "type": "text/javascript",
+        "exec": [
+         "let j; try { j = pm.response.json(); } catch (e) { j = null; }",
+         "console.log('P6a received url', j.url);",
+         "pm.test('P6a url == /api/products/<id>%20OR%201=1', () => pm.expect(j.url).to.eql('/api/products/' + pm.collectionVariables.get('probeSetupId') + '%20OR%201=1'));",
+         "pm.test('P6a no %2520', () => pm.expect(j.url).to.not.include('%2520'));"
+        ]
+       }
+      }
+     ]
+    },
+    {
+     "name": "P6b DELETE path id %20OR%201=1",
+     "request": {
+      "method": "DELETE",
+      "header": [],
+      "url": "{{echoUrl}}/api/products/{{probeSetupId}}%20OR%201=1"
+     },
+     "event": [
+      {
+       "listen": "prerequest",
+       "script": {
+        "type": "text/javascript",
+        "exec": [
+         "pm.collectionVariables.set('probeOrder', (pm.collectionVariables.get('probeOrder') || '') + 'F-Case/P6b;'); console.log('ORDER', 'F-Case/P6b', pm.collectionVariables.get('probeOrder'));"
+        ]
+       }
+      },
+      {
+       "listen": "test",
+       "script": {
+        "type": "text/javascript",
+        "exec": [
+         "let j; try { j = pm.response.json(); } catch (e) { j = null; }",
+         "console.log('P6b received url', j.url);",
+         "pm.test('P6b url == /api/products/<id>%20OR%201=1', () => pm.expect(j.url).to.eql('/api/products/' + pm.collectionVariables.get('probeSetupId') + '%20OR%201=1'));",
+         "pm.test('P6b no %2520', () => pm.expect(j.url).to.not.include('%2520'));"
+        ]
+       }
+      }
+     ]
+    },
+    {
+     "name": "P7a C-008 255-character name in the body",
+     "request": {
+      "method": "POST",
+      "header": [
+       {
+        "key": "Content-Type",
+        "value": "application/json"
+       }
+      ],
+      "url": "{{echoUrl}}/p7a",
+      "body": {
+       "mode": "raw",
+       "raw": "{\"name\": \"{{cLongName}}\", \"price\": 100000, \"description\": \"HW06-C C-008 desc {{probeRunId}}\", \"imageUrl\": \"http://example.com/hw06-c.png\", \"category_id\": {{probeCategoryId}}}",
+       "options": {
+        "raw": {
+         "language": "json"
+        }
+       }
+      }
+     },
+     "event": [
+      {
+       "listen": "prerequest",
+       "script": {
+        "type": "text/javascript",
+        "exec": [
+         "pm.collectionVariables.set('probeOrder', (pm.collectionVariables.get('probeOrder') || '') + 'F-Case/P7a;'); console.log('ORDER', 'F-Case/P7a', pm.collectionVariables.get('probeOrder'));",
+         "const p = 'HW06-C C-008 ' + pm.collectionVariables.get('probeRunId') + ' ';",
+         "const name = p + 'x'.repeat(255 - p.length);",
+         "pm.test('P7a guard [...name].length === 255', () => pm.expect([...name].length).to.eql(255));",
+         "pm.collectionVariables.set('cLongName', name);"
+        ]
+       }
+      },
+      {
+       "listen": "test",
+       "script": {
+        "type": "text/javascript",
+        "exec": [
+         "let j; try { j = pm.response.json(); } catch (e) { j = null; }",
+         "const name = pm.collectionVariables.get('cLongName');",
+         "const got = JSON.parse(j.body).name;",
+         "console.log('P7a received name chars', [...got].length, 'utf16', got.length, 'utf8 bytes', unescape(encodeURIComponent(got)).length, 'bodyLength', j.bodyLength);",
+         "pm.test('P7a received name == built name, 255 characters', () => { pm.expect(got).to.eql(name); pm.expect([...got].length).to.eql(255); });",
+         "pm.test('P7a bodyLength == UTF-8 bytes of the resolved body', () => pm.expect(j.bodyLength).to.eql(unescape(encodeURIComponent(pm.variables.replaceIn(pm.request.body.raw))).length));"
+        ]
+       }
+      }
+     ]
+    },
+    {
+     "name": "P7c C-010 255-character name in the body",
+     "request": {
+      "method": "POST",
+      "header": [
+       {
+        "key": "Content-Type",
+        "value": "application/json"
+       }
+      ],
+      "url": "{{echoUrl}}/p7c",
+      "body": {
+       "mode": "raw",
+       "raw": "{\"name\": \"{{cLongName}}\", \"price\": 100000, \"description\": \"HW06-C C-010 desc {{probeRunId}}\", \"imageUrl\": \"http://example.com/hw06-c.png\", \"category_id\": {{probeCategoryId}}}",
+       "options": {
+        "raw": {
+         "language": "json"
+        }
+       }
+      }
+     },
+     "event": [
+      {
+       "listen": "prerequest",
+       "script": {
+        "type": "text/javascript",
+        "exec": [
+         "pm.collectionVariables.set('probeOrder', (pm.collectionVariables.get('probeOrder') || '') + 'F-Case/P7c;'); console.log('ORDER', 'F-Case/P7c', pm.collectionVariables.get('probeOrder'));",
+         "const p = 'HW06-C C-010 ' + pm.collectionVariables.get('probeRunId') + ' ';",
+         "const name = p + '\\u1EC7'.repeat(255 - p.length);",
+         "pm.test('P7c guard [...name].length === 255', () => pm.expect([...name].length).to.eql(255));",
+         "pm.collectionVariables.set('cLongName', name);"
+        ]
+       }
+      },
+      {
+       "listen": "test",
+       "script": {
+        "type": "text/javascript",
+        "exec": [
+         "let j; try { j = pm.response.json(); } catch (e) { j = null; }",
+         "const name = pm.collectionVariables.get('cLongName');",
+         "const got = JSON.parse(j.body).name;",
+         "console.log('P7c received name chars', [...got].length, 'utf16', got.length, 'utf8 bytes', unescape(encodeURIComponent(got)).length, 'bodyLength', j.bodyLength);",
+         "pm.test('P7c received name == built name, 255 characters', () => { pm.expect(got).to.eql(name); pm.expect([...got].length).to.eql(255); });",
+         "pm.test('P7c bodyLength == UTF-8 bytes of the resolved body', () => pm.expect(j.bodyLength).to.eql(unescape(encodeURIComponent(pm.variables.replaceIn(pm.request.body.raw))).length));"
+        ]
+       }
+      }
+     ]
+    },
+    {
+     "name": "P7b C-009 256-character name through the <NAME_256> marker (data-folder form)",
+     "request": {
+      "method": "POST",
+      "header": [
+       {
+        "key": "Content-Type",
+        "value": "application/json"
+       }
+      ],
+      "url": "{{echoUrl}}/p7b",
+      "body": {
+       "mode": "raw",
+       "raw": "{{cBody}}",
+       "options": {
+        "raw": {
+         "language": "json"
+        }
+       }
+      }
+     },
+     "event": [
+      {
+       "listen": "prerequest",
+       "script": {
+        "type": "text/javascript",
+        "exec": [
+         "pm.collectionVariables.set('probeOrder', (pm.collectionVariables.get('probeOrder') || '') + 'F-Case/P7b;'); console.log('ORDER', 'F-Case/P7b', pm.collectionVariables.get('probeOrder'));",
+         "const p = 'HW06-C C-009 ' + pm.collectionVariables.get('probeRunId') + ' ';",
+         "const name = p + 'x'.repeat(256 - p.length);",
+         "pm.test('P7b guard [...name].length === 256', () => pm.expect([...name].length).to.eql(256));",
+         "const tpl = '{\"name\": \"<NAME_256>\", \"price\": 100000, \"description\": \"HW06-C C-009 desc <RUN_ID>\", \"imageUrl\": \"http://example.com/hw06-c.png\", \"category_id\": <CATEGORY_ID>}';",
+         "pm.variables.set('cBody', tpl.split('<NAME_256>').join(name).split('<RUN_ID>').join(pm.collectionVariables.get('probeRunId')).split('<CATEGORY_ID>').join(pm.collectionVariables.get('probeCategoryId')));",
+         "pm.collectionVariables.set('cLongName', name);"
+        ]
+       }
+      },
+      {
+       "listen": "test",
+       "script": {
+        "type": "text/javascript",
+        "exec": [
+         "let j; try { j = pm.response.json(); } catch (e) { j = null; }",
+         "const name = pm.collectionVariables.get('cLongName');",
+         "const got = JSON.parse(j.body).name;",
+         "console.log('P7b received name chars', [...got].length, 'bodyLength', j.bodyLength);",
+         "pm.test('P7b received name == built name, 256 characters', () => { pm.expect(got).to.eql(name); pm.expect([...got].length).to.eql(256); });"
+        ]
+       }
+      }
+     ]
+    },
+    {
+     "name": "P7d C-126 name with spaces at both ends in the body",
+     "request": {
+      "method": "POST",
+      "header": [
+       {
+        "key": "Content-Type",
+        "value": "application/json"
+       }
+      ],
+      "url": "{{echoUrl}}/p7d",
+      "body": {
+       "mode": "raw",
+       "raw": "{\"name\": \" HW06-C C-126 Áo sơ mi trắng {{probeRunId}}  \", \"price\": 100000, \"description\": \"HW06-C C-126 desc {{probeRunId}}\", \"imageUrl\": \"http://example.com/hw06-c.png\", \"category_id\": {{probeCategoryId}}}",
+       "options": {
+        "raw": {
+         "language": "json"
+        }
+       }
+      }
+     },
+     "event": [
+      {
+       "listen": "prerequest",
+       "script": {
+        "type": "text/javascript",
+        "exec": [
+         "pm.collectionVariables.set('probeOrder', (pm.collectionVariables.get('probeOrder') || '') + 'F-Case/P7d;'); console.log('ORDER', 'F-Case/P7d', pm.collectionVariables.get('probeOrder'));"
+        ]
+       }
+      },
+      {
+       "listen": "test",
+       "script": {
+        "type": "text/javascript",
+        "exec": [
+         "let j; try { j = pm.response.json(); } catch (e) { j = null; }",
+         "const expected = ' HW06-C C-126 Áo sơ mi trắng ' + pm.collectionVariables.get('probeRunId') + '  ';",
+         "const got = JSON.parse(j.body).name;",
+         "console.log('P7d received name', JSON.stringify(got));",
+         "pm.test('P7d received name keeps 1 leading and 2 trailing spaces', () => pm.expect(got).to.eql(expected));"
+        ]
+       }
+      }
+     ]
+    },
+    {
+     "name": "P8 last request of F-Case: order so far",
+     "request": {
+      "method": "GET",
+      "header": [],
+      "url": "{{echoUrl}}/p8-case-end"
+     },
+     "event": [
+      {
+       "listen": "prerequest",
+       "script": {
+        "type": "text/javascript",
+        "exec": [
+         "pm.collectionVariables.set('probeOrder', (pm.collectionVariables.get('probeOrder') || '') + 'F-Case/END;'); console.log('ORDER', 'F-Case/END', pm.collectionVariables.get('probeOrder'));"
+        ]
+       }
+      },
+      {
+       "listen": "test",
+       "script": {
+        "type": "text/javascript",
+        "exec": [
+         "console.log('P8 order at end of F-Case', pm.collectionVariables.get('probeOrder'));",
+         "pm.test('P8 order at end of F-Case: ' + pm.collectionVariables.get('probeOrder'), () => pm.expect(pm.collectionVariables.get('probeOrder')).to.be.a('string'));"
+        ]
+       }
+      }
+     ]
+    }
+   ]
+  }
+ ]
+}

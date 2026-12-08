@@ -1,0 +1,9 @@
+started: 2026-12-09T02:25:37+07:00
+hostname: hg
+OS user: hg
+OS: Linux 7.0.0-44-generic x86_64
+run by: agent
+target=offline token check (no network, no backend); tokens from evidence/runs/20261209-0225_prerun-pool-c-1/report.json
+library=eshop-sut/backend/node_modules/jsonwebtoken; key=code-facts.md JWT key row (server.js l. 9, commit 85af3ba)
+version (node --version): v22.22.1
+ended: 2026-12-09T02:25:38+07:00

@@ -1,0 +1,457 @@
+newman
+
+Pool C pre-run probes
+
+❏ F-Setup
+↳ S1 sample login (token built in the sandbox, no backend)
+  ┌
+  │ '->', 'GET', 'http://127.0.0.1:3997/s1-login'
+  │ 'ORDER', 'F-Setup/S1', 'F-Setup/S1;'
+  │ 'P9 sandbox: typeof CryptoJS', 'object', 'typeof atob'
+  │ , 'function', 'typeof btoa', 'function'
+  │ `Using "CryptoJS" is deprecated. Use "require('crypto-
+  │ js')" instead.`
+  └
+  GET http://127.0.0.1:3997/s1-login [200 OK, 472B, 35ms]
+  ┌
+  │ `Using "CryptoJS" is deprecated. Use "require('crypto-
+  │ js')" instead.`
+  └
+  ✓  FR-15 setup precondition: decoded user payload role is not admin
+  ✓  FR-15 setup precondition: forged header and signature == user token
+  ┌
+  │ 'P9-P11 built at', 1796757924, 'user', 'eyJhbGciOiJIUz
+  │ I1NiIsInR5cCI6IkpXVCJ9.eyJpZCI6OTk5OSwicm9sZSI6InVzZXI
+  │ iLCJpYXQiOjE3OTY3NTc5MjR9.ftlORFJUFtfO6ifF8yAwmG0YrN4l
+  │ M_O-_tNlsQUgPoU'
+  │ 'forged', 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpZC
+  │ I6OTk5OSwicm9sZSI6ImFkbWluIiwiaWF0IjoxNzk2NzU3OTI0fQ.f
+  │ tlORFJUFtfO6ifF8yAwmG0YrN4lM_O-_tNlsQUgPoU'
+  │ 'expired', 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpZ
+  │ CI6OTk5OSwicm9sZSI6InVzZXIiLCJleHAiOjE3OTY3NTQzMjR9.kF
+  │ wAE6oujO-GLi7ABu-twCwurN0ElDHEbntkpqpGgz8'
+  │ 'control', 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpZ
+  │ CI6OTk5OSwicm9sZSI6InVzZXIiLCJleHAiOjE3OTY3NjE1MjR9.NO
+  │ J4jVN9svRAQeZH5TNG_V-7NFQp0ysbmb3A8w7_cuU'
+  └
+
+↳ S2 send the four tokens to the echo listener
+  ┌
+  │ '->', 'GET', 'http://127.0.0.1:3997/s2-tokens'
+  │ 'ORDER', 'F-Setup/S2', 'F-Setup/S1;F-Setup/S2;'
+  └
+  GET http://127.0.0.1:3997/s2-tokens [200 OK, 1.29kB, 4ms]
+  ┌
+  │ 'S2 received token headers', '{"user":"eyJhbGciOiJIUzI
+  │ 1NiIsInR5cCI6IkpXVCJ9.eyJpZCI6OTk5OSwicm9sZSI6InVzZXIi
+  │ LCJpYXQiOjE3OTY3NTc5MjR9.ftlORFJUFtfO6ifF8yAwmG0YrN4lM
+  │ _O-_tNlsQUgPoU","forged":"eyJhbGciOiJIUzI1NiIsInR5cCI6
+  │ IkpXVCJ9.eyJpZCI6OTk5OSwicm9sZSI6ImFkbWluIiwiaWF0IjoxN
+  │ zk2NzU3OTI0fQ.ftlORFJUFtfO6ifF8yAwmG0YrN4lM_O-_tNlsQUg
+  │ PoU","expired":"eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.e
+  │ yJpZCI6OTk5OSwicm9sZSI6InVzZXIiLCJleHAiOjE3OTY3NTQzMjR
+  │ 9.kFwAE6oujO-GLi7ABu-twCwurN0ElDHEbntkpqpGgz8","contro
+  │ l":"eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpZCI6OTk5O
+  │ Swicm9sZSI6InVzZXIiLCJleHAiOjE3OTY3NjE1MjR9.NOJ4jVN9sv
+  │ RAQeZH5TNG_V-7NFQp0ysbmb3A8w7_cuU","authorization":"Be
+  │ arer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpZCI6OTk5
+  │ OSwicm9sZSI6InVzZXIiLCJleHAiOjE3OTY3NTQzMjR9.kFwAE6ouj
+  │ O-GLi7ABu-twCwurN0ElDHEbntkpqpGgz8"}'
+  └
+  ✓  S2 tokens received as sent
+  ┌
+  │ 'P8 order at end of F-Setup', 'F-Setup/S1;F-Setup/S2;'
+  └
+
+❏ F-Case
+↳ P1a text/plain + disabledSystemHeaders, raw no language
+  ┌
+  │ '->', 'POST', 'http://127.0.0.1:3997/p1a'
+  │ 'ORDER', 'F-Case/P1a', 'F-Setup/S1;F-Setup/S2;F-Case/P
+  │ 1a;'
+  └
+  POST http://127.0.0.1:3997/p1a [200 OK, 705B, 5ms]
+  ┌
+  │ 'CT headers in Newman request', '["text/plain"]'
+  │ 'P1a received headers', '{"content-type":"text/plain",
+  │ "x-student-id":"probe","user-agent":"PostmanRuntime/7.
+  │ 39.1","accept":"*/*","cache-control":"no-cache","postm
+  │ an-token":"1dafaced-d27d-414f-b06c-6d29fd0eb492","host
+  │ ":"127.0.0.1:3997","accept-encoding":"gzip, deflate, b
+  │ r","connection":"keep-alive","content-length":"168"}',
+  │  'bodyLength', 168
+  └
+  ✓  P1a body present
+  ✓  P1a echo content-type == text/plain
+  ✓  P1a exactly one Content-Type in the Newman request, value text/plain
+  ✓  P1a body equals the template resolved
+
+↳ P1b text/plain explicit header only, raw no language
+  ┌
+  │ '->', 'POST', 'http://127.0.0.1:3997/p1b'
+  │ 'ORDER', 'F-Case/P1b', 'F-Setup/S1;F-Setup/S2;F-Case/P
+  │ 1a;F-Case/P1b;'
+  └
+  POST http://127.0.0.1:3997/p1b [200 OK, 705B, 3ms]
+  ┌
+  │ 'CT headers in Newman request', '["text/plain"]'
+  │ 'P1b received headers', '{"content-type":"text/plain",
+  │ "x-student-id":"probe","user-agent":"PostmanRuntime/7.
+  │ 39.1","accept":"*/*","cache-control":"no-cache","postm
+  │ an-token":"5316e734-a797-49a0-a2ad-45be259e3579","host
+  │ ":"127.0.0.1:3997","accept-encoding":"gzip, deflate, b
+  │ r","connection":"keep-alive","content-length":"168"}',
+  │  'bodyLength', 168
+  └
+  ✓  P1b body present
+  ✓  P1b echo content-type == text/plain
+  ✓  P1b exactly one Content-Type in the Newman request, value text/plain
+  ✓  P1b body equals the template resolved
+
+↳ P1c text/plain explicit header, raw language json (informative)
+  ┌
+  │ '->', 'POST', 'http://127.0.0.1:3997/p1c'
+  │ 'ORDER', 'F-Case/P1c', 'F-Setup/S1;F-Setup/S2;F-Case/P
+  │ 1a;F-Case/P1b;F-Case/P1c;'
+  └
+  POST http://127.0.0.1:3997/p1c [200 OK, 705B, 5ms]
+  ┌
+  │ 'CT headers in Newman request', '["text/plain"]'
+  │ 'P1c received headers', '{"content-type":"text/plain",
+  │ "x-student-id":"probe","user-agent":"PostmanRuntime/7.
+  │ 39.1","accept":"*/*","cache-control":"no-cache","postm
+  │ an-token":"dbc64a5b-805b-4045-82f7-0ade72674dba","host
+  │ ":"127.0.0.1:3997","accept-encoding":"gzip, deflate, b
+  │ r","connection":"keep-alive","content-length":"168"}',
+  │  'bodyLength', 168
+  └
+  ✓  P1c body present
+  ✓  P1c echo content-type == text/plain
+  ✓  P1c exactly one Content-Type in the Newman request, value text/plain
+  ✓  P1c body equals the template resolved
+
+↳ P1d text/plain explicit header, raw language json, disabledSystemHeaders
+  ┌
+  │ '->', 'PUT', 'http://127.0.0.1:3997/p1d'
+  │ 'ORDER', 'F-Case/P1d', 'F-Setup/S1;F-Setup/S2;F-Case/P
+  │ 1a;F-Case/P1b;F-Case/P1c;F-Case/P1d;'
+  └
+  PUT http://127.0.0.1:3997/p1d [200 OK, 704B, 4ms]
+  ┌
+  │ 'CT headers in Newman request', '["text/plain"]'
+  │ 'P1d received headers', '{"content-type":"text/plain",
+  │ "x-student-id":"probe","user-agent":"PostmanRuntime/7.
+  │ 39.1","accept":"*/*","cache-control":"no-cache","postm
+  │ an-token":"fba8cf7f-151a-4349-8158-560f1aae83c3","host
+  │ ":"127.0.0.1:3997","accept-encoding":"gzip, deflate, b
+  │ r","connection":"keep-alive","content-length":"168"}',
+  │  'bodyLength', 168
+  └
+  ✓  P1d body present
+  ✓  P1d echo content-type == text/plain
+  ✓  P1d exactly one Content-Type in the Newman request, value text/plain
+  ✓  P1d body equals the template resolved
+
+↳ P2a invalid JSON raw body, explicit application/json, language json
+  ┌
+  │ '->', 'POST', 'http://127.0.0.1:3997/p2a'
+  │ 'ORDER', 'F-Case/P2a', 'F-Setup/S1;F-Setup/S2;F-Case/P
+  │ 1a;F-Case/P1b;F-Case/P1c;F-Case/P1d;F-Case/P2a;'
+  └
+  POST http://127.0.0.1:3997/p2a [200 OK, 710B, 4ms]
+  ┌
+  │ 'CT headers in Newman request', '["application/json"]'
+  │ 'P2a sent template resolved', '"{\\"name\\": \\"HW06-C
+  │  C-115 1765238400000\\", \\"price\\": 100000, \\"descr
+  │ iption\\": \\"HW06-C C-115 desc 1765238400000\\", \\"i
+  │ mageUrl\\": \\"http://example.com/hw06-c.png\\", \\"ca
+  │ tegory_id\\": 1"'
+  │ 'P2a received body', '"{\\"name\\": \\"HW06-C C-115 17
+  │ 65238400000\\", \\"price\\": 100000, \\"description\\"
+  │ : \\"HW06-C C-115 desc 1765238400000\\", \\"imageUrl\\
+  │ ": \\"http://example.com/hw06-c.png\\", \\"category_id
+  │ \\": 1"', 'bodyLength', 167, 'content-type', 'applicat
+  │ ion/json'
+  └
+  ✓  P2a received body == resolved template, byte for byte
+  ✓  P2a body ends without closing brace
+  ✓  P2a received content-type application/json
+  ✓  P2a exactly one Content-Type in the Newman request
+
+↳ P2b invalid JSON from a local variable (data-folder form)
+  ┌
+  │ '->', 'PUT', 'http://127.0.0.1:3997/p2b'
+  │ 'ORDER', 'F-Case/P2b', 'F-Setup/S1;F-Setup/S2;F-Case/P
+  │ 1a;F-Case/P1b;F-Case/P1c;F-Case/P1d;F-Case/P2a;F-Case/
+  │ P2b;'
+  └
+  PUT http://127.0.0.1:3997/p2b [200 OK, 709B, 3ms]
+  ┌
+  │ 'CT headers in Newman request', '["application/json"]'
+  │ 'P2b received body', '"{\\"name\\": \\"HW06-C C-120 17
+  │ 65238400000\\", \\"price\\": 100000, \\"description\\"
+  │ : \\"HW06-C C-120 desc 1765238400000\\", \\"imageUrl\\
+  │ ": \\"http://example.com/hw06-c.png\\", \\"category_id
+  │ \\": 1"', 'bodyLength', 167, 'content-type', 'applicat
+  │ ion/json'
+  └
+  ✓  P2b received body == built body, byte for byte
+  ✓  P2b exactly one Content-Type in the Newman request
+
+↳ P3a POST empty raw body, explicit application/json
+  ┌
+  │ '->', 'POST', 'http://127.0.0.1:3997/p3a'
+  │ 'ORDER', 'F-Case/P3a', 'F-Setup/S1;F-Setup/S2;F-Case/P
+  │ 1a;F-Case/P1b;F-Case/P1c;F-Case/P1d;F-Case/P2a;F-Case/
+  │ P2b;F-Case/P3a;'
+  └
+  POST http://127.0.0.1:3997/p3a [200 OK, 523B, 4ms]
+  ┌
+  │ 'CT headers in Newman request', '["application/json"]'
+  │ 'P3a received headers', '{"content-type":"application/
+  │ json","x-student-id":"probe","user-agent":"PostmanRunt
+  │ ime/7.39.1","accept":"*/*","cache-control":"no-cache",
+  │ "postman-token":"22123cfa-800c-4a67-ac54-fe1b9e83a99b"
+  │ ,"host":"127.0.0.1:3997","accept-encoding":"gzip, defl
+  │ ate, br","connection":"keep-alive","content-length":"0
+  │ "}', 'bodyLength', 0
+  └
+  ✓  P3a bodyLength 0
+  ✓  P3a content-type still received: application/json
+
+↳ P3b PUT empty body from a local variable, explicit application/json
+  ┌
+  │ '->', 'PUT', 'http://127.0.0.1:3997/p3b'
+  │ 'ORDER', 'F-Case/P3b', 'F-Setup/S1;F-Setup/S2;F-Case/P
+  │ 1a;F-Case/P1b;F-Case/P1c;F-Case/P1d;F-Case/P2a;F-Case/
+  │ P2b;F-Case/P3a;F-Case/P3b;'
+  └
+  PUT http://127.0.0.1:3997/p3b [200 OK, 522B, 3ms]
+  ┌
+  │ 'CT headers in Newman request', '["application/json"]'
+  │ 'P3b received headers', '{"content-type":"application/
+  │ json","x-student-id":"probe","user-agent":"PostmanRunt
+  │ ime/7.39.1","accept":"*/*","cache-control":"no-cache",
+  │ "postman-token":"be2297b8-0f74-42fa-96c6-1a5f06fae842"
+  │ ,"host":"127.0.0.1:3997","accept-encoding":"gzip, defl
+  │ ate, br","connection":"keep-alive","content-length":"0
+  │ "}', 'bodyLength', 0
+  └
+  ✓  P3b bodyLength 0
+  ✓  P3b content-type still received: application/json
+
+↳ P4a search C-125 name written in the URL
+  ┌
+  │ '->', 'GET', 'http://127.0.0.1:3997/api/products?searc
+  │ h=Áo thun polo nam 240gsm (Bản giới hạn)'
+  │ 'ORDER', 'F-Case/P4a', 'F-Setup/S1;F-Setup/S2;F-Case/P
+  │ 1a;F-Case/P1b;F-Case/P1c;F-Case/P1d;F-Case/P2a;F-Case/
+  │ P2b;F-Case/P3a;F-Case/P3b;F-Case/P4a;'
+  └
+  GET http://127.0.0.1:3997/api/products?search=Áo thun polo nam 240gsm (Bản giới hạn) [200 OK, 565B, 2ms]
+  ┌
+  │ 'P4a received url', '/api/products?search=%C3%81o%20th
+  │ un%20polo%20nam%20240gsm%20(B%E1%BA%A3n%20gi%E1%BB%9Bi
+  │ %20h%E1%BA%A1n)'
+  └
+  ✓  P4a no raw non-ASCII or space in the received url
+  ✓  P4a no double encoding (%25)
+  ✓  P4a decodeURIComponent once == the name
+
+↳ P4b search C-010 255 x U+1EC7 name from a variable
+  ┌
+  │ '->', 'GET', 'http://127.0.0.1:3997/api/products?searc
+  │ h={{cLongName}}'
+  │ 'ORDER', 'F-Case/P4b', 'F-Setup/S1;F-Setup/S2;F-Case/P
+  │ 1a;F-Case/P1b;F-Case/P1c;F-Case/P1d;F-Case/P2a;F-Case/
+  │ P2b;F-Case/P3a;F-Case/P3b;F-Case/P4a;F-Case/P4b;'
+  │ 'P4b name chars', 255, 'utf8 bytes', 711
+  └
+  GET http://127.0.0.1:3997/api/products?search=HW06-C C-010 1765238400000 ệệệệệệệệệệệệệệệệệệệệệệệệệệệệệệệệệệệệệệệệệệệệệệệệệệệệệệệệệệệệệệệệệệệệệệệệệệệệệệệệệệệệệệệệệệệệệệệệệệệệệệệệệệệệệệệệệệệệệệệệệệệệệệệệệệệệệệệệệệệệệệệệệệệệệệệệệệệệệệệệệệệệệệệệệệệệệệệệệệệệệệệệệệệệệệệệệệệệệệệệệệệệệệệệệệệệệệệệệệệệệệệệệệệệ [200 OK, 2.57kB, 2ms]
+  ┌
+  │ 'P4b received url length', 2106, 'first 120', '/api/pr
+  │ oducts?search=HW06-C%20C-010%201765238400000%20%E1%BB%
+  │ 87%E1%BB%87%E1%BB%87%E1%BB%87%E1%BB%87%E1%BB%87%E1%BB%
+  │ 87%E1'
+  └
+  ✓  P4b no raw non-ASCII or space in the received url
+  ✓  P4b no double encoding (%25)
+  ✓  P4b decodeURIComponent once == the 255-character name
+
+↳ P4c search C-126 name (trimmed) with a variable run id
+  ┌
+  │ '->', 'GET', 'http://127.0.0.1:3997/api/products?searc
+  │ h=HW06-C C-126 Áo sơ mi trắng 1765238400000'
+  │ 'ORDER', 'F-Case/P4c', 'F-Setup/S1;F-Setup/S2;F-Case/P
+  │ 1a;F-Case/P1b;F-Case/P1c;F-Case/P1d;F-Case/P2a;F-Case/
+  │ P2b;F-Case/P3a;F-Case/P3b;F-Case/P4a;F-Case/P4b;F-Case
+  │ /P4c;'
+  └
+  GET http://127.0.0.1:3997/api/products?search=HW06-C C-126 Áo sơ mi trắng 1765238400000 [200 OK, 555B, 3ms]
+  ┌
+  │ 'P4c received url', '/api/products?search=HW06-C%20C-1
+  │ 26%20%C3%81o%20s%C6%A1%20mi%20tr%E1%BA%AFng%2017652384
+  │ 00000'
+  └
+  ✓  P4c no raw non-ASCII or space in the received url
+  ✓  P4c no double encoding (%25)
+  ✓  P4c decodeURIComponent once == the name
+
+↳ P5 line breaks as JSON escapes in the raw body
+  ┌
+  │ '->', 'POST', 'http://127.0.0.1:3997/p5'
+  │ 'ORDER', 'F-Case/P5', 'F-Setup/S1;F-Setup/S2;F-Case/P1
+  │ a;F-Case/P1b;F-Case/P1c;F-Case/P1d;F-Case/P2a;F-Case/P
+  │ 2b;F-Case/P3a;F-Case/P3b;F-Case/P4a;F-Case/P4b;F-Case/
+  │ P4c;F-Case/P5;'
+  └
+  POST http://127.0.0.1:3997/p5 [200 OK, 741B, 1ms]
+  ┌
+  │ 'P5 received body', '"{\\"name\\": \\"HW06-C C-131 lin
+  │ e1\\\\nline2 1765238400000\\", \\"price\\": 100000, \\
+  │ "description\\": \\"HW06-C C-132 desc line1\\\\r\\\\nl
+  │ ine2 1765238400000\\", \\"imageUrl\\": \\"http://examp
+  │ le.com/hw06-c.png\\", \\"category_id\\": 1}"'
+  └
+  ✓  P5 body holds 5C 6E and 5C 72 5C 6E
+  ✓  P5 no raw 0A or 0D byte in the body
+  ✓  P5 JSON.parse(body).name holds U+000A
+  ✓  P5 JSON.parse(body).description holds U+000D U+000A
+
+↳ P6a PUT path id %20OR%201=1
+  ┌
+  │ '->', 'PUT', 'http://127.0.0.1:3997/api/products/42%20
+  │ OR%201=1'
+  │ 'ORDER', 'F-Case/P6a', 'F-Setup/S1;F-Setup/S2;F-Case/P
+  │ 1a;F-Case/P1b;F-Case/P1c;F-Case/P1d;F-Case/P2a;F-Case/
+  │ P2b;F-Case/P3a;F-Case/P3b;F-Case/P4a;F-Case/P4b;F-Case
+  │ /P4c;F-Case/P5;F-Case/P6a;'
+  └
+  PUT http://127.0.0.1:3997/api/products/42%20OR%201=1 [200 OK, 564B, 2ms]
+  ┌
+  │ 'P6a received url', '/api/products/42%20OR%201=1'
+  └
+  ✓  P6a url == /api/products/<id>%20OR%201=1
+  ✓  P6a no %2520
+
+↳ P6b DELETE path id %20OR%201=1
+  ┌
+  │ '->', 'DELETE', 'http://127.0.0.1:3997/api/products/42
+  │ %20OR%201=1'
+  │ 'ORDER', 'F-Case/P6b', 'F-Setup/S1;F-Setup/S2;F-Case/P
+  │ 1a;F-Case/P1b;F-Case/P1c;F-Case/P1d;F-Case/P2a;F-Case/
+  │ P2b;F-Case/P3a;F-Case/P3b;F-Case/P4a;F-Case/P4b;F-Case
+  │ /P4c;F-Case/P5;F-Case/P6a;F-Case/P6b;'
+  └
+  DELETE http://127.0.0.1:3997/api/products/42%20OR%201=1 [200 OK, 493B, 2ms]
+  ┌
+  │ 'P6b received url', '/api/products/42%20OR%201=1'
+  └
+  ✓  P6b url == /api/products/<id>%20OR%201=1
+  ✓  P6b no %2520
+
+↳ P7a C-008 255-character name in the body
+  ┌
+  │ '->', 'POST', 'http://127.0.0.1:3997/p7a'
+  │ 'ORDER', 'F-Case/P7a', 'F-Setup/S1;F-Setup/S2;F-Case/P
+  │ 1a;F-Case/P1b;F-Case/P1c;F-Case/P1d;F-Case/P2a;F-Case/
+  │ P2b;F-Case/P3a;F-Case/P3b;F-Case/P4a;F-Case/P4b;F-Case
+  │ /P4c;F-Case/P5;F-Case/P6a;F-Case/P6b;F-Case/P7a;'
+  └
+  ✓  P7a guard [...name].length === 255
+  POST http://127.0.0.1:3997/p7a [200 OK, 940B, 2ms]
+  ┌
+  │ 'P7a received name chars', 255, 'utf16', 255, 'utf8 by
+  │ tes', 255, 'bodyLength', 397
+  └
+  ✓  P7a received name == built name, 255 characters
+  ✓  P7a bodyLength == UTF-8 bytes of the resolved body
+
+↳ P7c C-010 255-character name in the body
+  ┌
+  │ '->', 'POST', 'http://127.0.0.1:3997/p7c'
+  │ 'ORDER', 'F-Case/P7c', 'F-Setup/S1;F-Setup/S2;F-Case/P
+  │ 1a;F-Case/P1b;F-Case/P1c;F-Case/P1d;F-Case/P2a;F-Case/
+  │ P2b;F-Case/P3a;F-Case/P3b;F-Case/P4a;F-Case/P4b;F-Case
+  │ /P4c;F-Case/P5;F-Case/P6a;F-Case/P6b;F-Case/P7a;F-Case
+  │ /P7c;'
+  └
+  ✓  P7c guard [...name].length === 255
+  POST http://127.0.0.1:3997/p7c [200 OK, 1.4kB, 2ms]
+  ┌
+  │ 'P7c received name chars', 255, 'utf16', 255, 'utf8 by
+  │ tes', 711, 'bodyLength', 853
+  └
+  ✓  P7c received name == built name, 255 characters
+  ✓  P7c bodyLength == UTF-8 bytes of the resolved body
+
+↳ P7b C-009 256-character name through the <NAME_256> marker (data-folder form)
+  ┌
+  │ '->', 'POST', 'http://127.0.0.1:3997/p7b'
+  │ 'ORDER', 'F-Case/P7b', 'F-Setup/S1;F-Setup/S2;F-Case/P
+  │ 1a;F-Case/P1b;F-Case/P1c;F-Case/P1d;F-Case/P2a;F-Case/
+  │ P2b;F-Case/P3a;F-Case/P3b;F-Case/P4a;F-Case/P4b;F-Case
+  │ /P4c;F-Case/P5;F-Case/P6a;F-Case/P6b;F-Case/P7a;F-Case
+  │ /P7c;F-Case/P7b;'
+  └
+  ✓  P7b guard [...name].length === 256
+  POST http://127.0.0.1:3997/p7b [200 OK, 941B, 2ms]
+  ┌
+  │ 'P7b received name chars', 256, 'bodyLength', 398
+  └
+  ✓  P7b received name == built name, 256 characters
+
+↳ P7d C-126 name with spaces at both ends in the body
+  ┌
+  │ '->', 'POST', 'http://127.0.0.1:3997/p7d'
+  │ 'ORDER', 'F-Case/P7d', 'F-Setup/S1;F-Setup/S2;F-Case/P
+  │ 1a;F-Case/P1b;F-Case/P1c;F-Case/P1d;F-Case/P2a;F-Case/
+  │ P2b;F-Case/P3a;F-Case/P3b;F-Case/P4a;F-Case/P4b;F-Case
+  │ /P4c;F-Case/P5;F-Case/P6a;F-Case/P6b;F-Case/P7a;F-Case
+  │ /P7c;F-Case/P7b;F-Case/P7d;'
+  └
+  POST http://127.0.0.1:3997/p7d [200 OK, 733B, 2ms]
+  ┌
+  │ 'P7d received name', '" HW06-C C-126 Áo sơ mi trắng 17
+  │ 65238400000  "'
+  └
+  ✓  P7d received name keeps 1 leading and 2 trailing spaces
+
+↳ P8 last request of F-Case: order so far
+  ┌
+  │ '->', 'GET', 'http://127.0.0.1:3997/p8-case-end'
+  │ 'ORDER', 'F-Case/END', 'F-Setup/S1;F-Setup/S2;F-Case/P
+  │ 1a;F-Case/P1b;F-Case/P1c;F-Case/P1d;F-Case/P2a;F-Case/
+  │ P2b;F-Case/P3a;F-Case/P3b;F-Case/P4a;F-Case/P4b;F-Case
+  │ /P4c;F-Case/P5;F-Case/P6a;F-Case/P6b;F-Case/P7a;F-Case
+  │ /P7c;F-Case/P7b;F-Case/P7d;F-Case/END;'
+  └
+  GET http://127.0.0.1:3997/p8-case-end [200 OK, 475B, 1ms]
+  ┌
+  │ 'P8 order at end of F-Case', 'F-Setup/S1;F-Setup/S2;F-
+  │ Case/P1a;F-Case/P1b;F-Case/P1c;F-Case/P1d;F-Case/P2a;F
+  │ -Case/P2b;F-Case/P3a;F-Case/P3b;F-Case/P4a;F-Case/P4b;
+  │ F-Case/P4c;F-Case/P5;F-Case/P6a;F-Case/P6b;F-Case/P7a;
+  │ F-Case/P7c;F-Case/P7b;F-Case/P7d;F-Case/END;'
+  └
+  ✓  P8 order at end of F-Case: F-Setup/S1;F-Setup/S2;F-Case/P1a;F-Case/P1b;F-Case/P1c;F-Case/P1d;F-Case/P2a;F-Case/P2b;F-Case/P3a;F-Case/P3b;F-Case/P4a;F-Case/P4b;F-Case/P4c;F-Case/P5;F-Case/P6a;F-Case/P6b;F-Case/P7a;F-Case/P7c;F-Case/P7b;F-Case/P7d;F-Case/END;
+
+┌─────────────────────────┬─────────────────┬─────────────────┐
+│                         │        executed │          failed │
+├─────────────────────────┼─────────────────┼─────────────────┤
+│              iterations │               1 │               0 │
+├─────────────────────────┼─────────────────┼─────────────────┤
+│                requests │              21 │               0 │
+├─────────────────────────┼─────────────────┼─────────────────┤
+│            test-scripts │              21 │               0 │
+├─────────────────────────┼─────────────────┼─────────────────┤
+│      prerequest-scripts │              42 │               0 │
+├─────────────────────────┼─────────────────┼─────────────────┤
+│              assertions │              56 │               0 │
+├─────────────────────────┴─────────────────┴─────────────────┤
+│ total run duration: 659ms                                   │
+├─────────────────────────────────────────────────────────────┤
+│ total data received: 13.74kB (approx)                       │
+├─────────────────────────────────────────────────────────────┤
+│ average response time: 4ms [min: 1ms, max: 35ms, s.d.: 6ms] │
+└─────────────────────────────────────────────────────────────┘
