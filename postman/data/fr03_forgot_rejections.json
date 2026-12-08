@@ -1,0 +1,79 @@
+[
+  {
+    "caseId": "A-002",
+    "title": "no body",
+    "body": "",
+    "expectedStatus": 400,
+    "statusAssumption": true
+  },
+  {
+    "caseId": "A-003",
+    "title": "malformed JSON (closing brace missing)",
+    "body": "{\"email\": \"<USER1_EMAIL>\"",
+    "expectedStatus": 400,
+    "statusAssumption": true
+  },
+  {
+    "caseId": "A-004",
+    "title": "JSON array instead of an object",
+    "body": "[\"<USER1_EMAIL>\"]",
+    "expectedStatus": 400,
+    "statusAssumption": true
+  },
+  {
+    "caseId": "A-005",
+    "title": "email missing (empty object)",
+    "body": "{}",
+    "expectedStatus": 400,
+    "statusAssumption": true
+  },
+  {
+    "caseId": "A-006",
+    "title": "email null",
+    "body": "{\"email\": null}",
+    "expectedStatus": 400,
+    "statusAssumption": true
+  },
+  {
+    "caseId": "A-007",
+    "title": "email wrong type (number)",
+    "body": "{\"email\": 12345}",
+    "expectedStatus": 400,
+    "statusAssumption": true
+  },
+  {
+    "caseId": "A-008",
+    "title": "email empty string",
+    "body": "{\"email\": \"\"}",
+    "expectedStatus": 400,
+    "statusAssumption": true
+  },
+  {
+    "caseId": "A-009",
+    "title": "email not in format user@domain.com (no @)",
+    "body": "{\"email\": \"<USER1_EMAIL_NO_AT>\"}",
+    "expectedStatus": 400,
+    "statusAssumption": true
+  },
+  {
+    "caseId": "A-010",
+    "title": "unregistered well-formed email",
+    "body": "{\"email\": \"<UNREGISTERED_EMAIL>\"}",
+    "expectedStatus": 404,
+    "statusAssumption": true
+  },
+  {
+    "caseId": "A-051",
+    "title": "SQL metacharacters in email",
+    "body": "{\"email\": \"' OR '1'='1' --\"}",
+    "expectedStatus": 400,
+    "statusAssumption": true
+  },
+  {
+    "caseId": "A-052",
+    "title": "HTML / script in email",
+    "body": "{\"email\": \"<script>alert(1)</script>\"}",
+    "expectedStatus": 400,
+    "statusAssumption": true
+  }
+]
