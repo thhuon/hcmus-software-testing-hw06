@@ -269,6 +269,10 @@ Pool C also confirmed two of pool A's bugs, which I added as comments rather tha
 
 ## 10. AI test generator and Agent Skills
 
+- **Design:** [generator/DESIGN.md](generator/DESIGN.md) (input, output, design decisions, components and data flow, limitations) and [generator/pseudocode.md](generator/pseudocode.md). The generator is the process used for the three APIs: the Agent Skill `api-test-design` and its six Generate sub-steps (input and output model → equivalence classes and boundaries → domain cases in batches → state transitions → security → schema and coverage), run by an orchestrator with one sub-agent per sub-step or batch, a script self-check (`check_cases.py`) after every batch, and my review at fixed pause points.
+- **Diagram:** [generator/diagram.png](generator/diagram.png), drawn by me (brief §11).
+- **Agent Skills** ([skills/](skills/)): `api-test-design` (generate, audit, extend, workbook), `api-test-automation` (collection, requests, runs and triage, CI), `automation-bug-reporting`, `git-commit-conventions`, `ai-session-logging`. Every sub-agent run is recorded: the brief in `apis/pool-<x>/agent-runs/<NN>_<step>_brief.md`, the run record in `<NN>_<step>_output.md`.
+
 ## 11. Test summary
 
 Numbers from [test-cases/HW06_Test_Cases.xlsx](test-cases/HW06_Test_Cases.xlsx) (Summary sheet, built by script) and the Newman runs.
