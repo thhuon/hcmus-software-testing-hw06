@@ -10601,6 +10601,83 @@
               }
             },
             {
+              "name": "B-021 setup cart after first checkout",
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "// precondition stated by the case (01_generation.md B-021 Preconditions: first call returned 2xx (1 order pending, cart emptied)); request review decision of 09/12/2026 (02_audit.md §2, last row)",
+                      "let list; try { list = pm.response.json(); } catch (e) { list = null; }",
+                      "pm.test(\"B-021 precondition: cart emptied by the first checkout (body length == 0)\", () => pm.expect(list).to.have.lengthOf(0));"
+                    ]
+                  }
+                }
+              ],
+              "request": {
+                "auth": {
+                  "type": "noauth"
+                },
+                "method": "GET",
+                "header": [
+                  {
+                    "key": "Authorization",
+                    "value": "Bearer {{bBuyerToken}}"
+                  }
+                ],
+                "url": {
+                  "raw": "{{baseUrl}}/api/cart",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "api",
+                    "cart"
+                  ]
+                }
+              }
+            },
+            {
+              "name": "B-021 setup orders after first checkout",
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "// precondition stated by the case (01_generation.md B-021 Preconditions: first call returned 2xx (1 order pending, cart emptied)); request review decision of 09/12/2026 (02_audit.md §2, last row)",
+                      "let list; try { list = pm.response.json(); } catch (e) { list = null; }",
+                      "pm.test(\"B-021 precondition: one order after the first checkout (body length == 1)\", () => pm.expect(list).to.have.lengthOf(1));"
+                    ]
+                  }
+                }
+              ],
+              "request": {
+                "auth": {
+                  "type": "noauth"
+                },
+                "method": "GET",
+                "header": [
+                  {
+                    "key": "Authorization",
+                    "value": "Bearer {{bBuyerToken}}"
+                  }
+                ],
+                "url": {
+                  "raw": "{{baseUrl}}/api/orders/my-orders",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "api",
+                    "orders",
+                    "my-orders"
+                  ]
+                }
+              }
+            },
+            {
               "name": "B-021 checkout again on the emptied cart",
               "event": [
                 {
@@ -10943,6 +11020,45 @@
               }
             },
             {
+              "name": "B-022 setup orders after refused checkout",
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "// precondition stated by the case (01_generation.md B-022 Preconditions: first call refused (the cart is kept, no order)); request review decision of 09/12/2026 (02_audit.md §2, last row)",
+                      "let list; try { list = pm.response.json(); } catch (e) { list = null; }",
+                      "pm.test(\"B-022 precondition: no order after the refused checkout (body length == 0)\", () => pm.expect(list).to.have.lengthOf(0));"
+                    ]
+                  }
+                }
+              ],
+              "request": {
+                "auth": {
+                  "type": "noauth"
+                },
+                "method": "GET",
+                "header": [
+                  {
+                    "key": "Authorization",
+                    "value": "Bearer {{bBuyerToken}}"
+                  }
+                ],
+                "url": {
+                  "raw": "{{baseUrl}}/api/orders/my-orders",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "api",
+                    "orders",
+                    "my-orders"
+                  ]
+                }
+              }
+            },
+            {
               "name": "B-022 valid checkout after a rejected one",
               "event": [
                 {
@@ -11269,6 +11385,83 @@
                   "path": [
                     "api",
                     "checkout"
+                  ]
+                }
+              }
+            },
+            {
+              "name": "B-023 setup cart after first checkout",
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "// precondition stated by the case (01_generation.md B-023 Preconditions: first call returned 2xx (1 order pending, cart emptied)); request review decision of 09/12/2026 (02_audit.md §2, last row)",
+                      "let list; try { list = pm.response.json(); } catch (e) { list = null; }",
+                      "pm.test(\"B-023 precondition: cart emptied by the first checkout (body length == 0)\", () => pm.expect(list).to.have.lengthOf(0));"
+                    ]
+                  }
+                }
+              ],
+              "request": {
+                "auth": {
+                  "type": "noauth"
+                },
+                "method": "GET",
+                "header": [
+                  {
+                    "key": "Authorization",
+                    "value": "Bearer {{bBuyerToken}}"
+                  }
+                ],
+                "url": {
+                  "raw": "{{baseUrl}}/api/cart",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "api",
+                    "cart"
+                  ]
+                }
+              }
+            },
+            {
+              "name": "B-023 setup orders after first checkout",
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "// precondition stated by the case (01_generation.md B-023 Preconditions: first call returned 2xx (1 order pending, cart emptied)); request review decision of 09/12/2026 (02_audit.md §2, last row)",
+                      "let list; try { list = pm.response.json(); } catch (e) { list = null; }",
+                      "pm.test(\"B-023 precondition: one order after the first checkout (body length == 1)\", () => pm.expect(list).to.have.lengthOf(1));"
+                    ]
+                  }
+                }
+              ],
+              "request": {
+                "auth": {
+                  "type": "noauth"
+                },
+                "method": "GET",
+                "header": [
+                  {
+                    "key": "Authorization",
+                    "value": "Bearer {{bBuyerToken}}"
+                  }
+                ],
+                "url": {
+                  "raw": "{{baseUrl}}/api/orders/my-orders",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "api",
+                    "orders",
+                    "my-orders"
                   ]
                 }
               }
@@ -11654,6 +11847,45 @@
                   "path": [
                     "api",
                     "checkout"
+                  ]
+                }
+              }
+            },
+            {
+              "name": "B-024 setup orders after refused checkout",
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "// precondition stated by the case (01_generation.md B-024 Preconditions: first call refused (the cart is kept, no order)); request review decision of 09/12/2026 (02_audit.md §2, last row)",
+                      "let list; try { list = pm.response.json(); } catch (e) { list = null; }",
+                      "pm.test(\"B-024 precondition: no order after the refused checkout (body length == 0)\", () => pm.expect(list).to.have.lengthOf(0));"
+                    ]
+                  }
+                }
+              ],
+              "request": {
+                "auth": {
+                  "type": "noauth"
+                },
+                "method": "GET",
+                "header": [
+                  {
+                    "key": "Authorization",
+                    "value": "Bearer {{bBuyerToken}}"
+                  }
+                ],
+                "url": {
+                  "raw": "{{baseUrl}}/api/orders/my-orders",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "api",
+                    "orders",
+                    "my-orders"
                   ]
                 }
               }
@@ -12880,7 +13112,16 @@
                     "type": "text/javascript",
                     "exec": [
                       "pm.test('B-028 precondition: payload id == bBuyerId', () => { const pid = pm.variables.get('b028PayloadId'); pm.expect(pid).to.not.be.oneOf(['undefined', 'null', '']); pm.expect(pid).to.eql(String(pm.collectionVariables.get('bBuyerId'))); });",
-                      "pm.test('B-028 precondition: expired token exp is in the past', () => pm.expect(Number(pm.variables.get('b028ExpiredExp'))).to.be.below(Number(pm.variables.get('b028BuiltAt'))));",
+                      "// exp of the token actually sent: the payload (middle part, base64url) of bExpiredToken decoded at test time and compared with the clock now (request review finding #1; decision of 09/12/2026, 02_audit.md §2, last row)",
+                      "pm.test('B-028 precondition: expired token exp is in the past', () => {",
+                      "  const CJSt = require('crypto-js');",
+                      "  let mid = String(pm.collectionVariables.get('bExpiredToken') || '').split('.')[1] || '';",
+                      "  mid = mid.replace(/-/g, '+').replace(/_/g, '/'); while (mid.length % 4) mid += '=';",
+                      "  const sent = JSON.parse(CJSt.enc.Utf8.stringify(CJSt.enc.Base64.parse(mid)));",
+                      "  console.log('B-028 payload of the expired token sent', JSON.stringify(sent), '| now', Math.floor(Date.now() / 1000));",
+                      "  pm.expect(sent.exp, 'exp of the expired token').to.be.a('number');",
+                      "  pm.expect(sent.exp).to.be.below(Math.floor(Date.now() / 1000));",
+                      "});",
                       "pm.test('B-028 precondition: control token accepted on GET /api/cart (status 2xx)', () => pm.expect(pm.response.code).to.be.within(200, 299));"
                     ]
                   }
@@ -16803,6 +17044,44 @@
               ]
             },
             {
+              "name": "B-046 setup cart after first checkout",
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "// precondition stated by the case (03_extension.md B-046 Preconditions: first call returned 2xx (1 order pending, cart emptied)); request review decision of 09/12/2026 (02_audit.md §2, last row)",
+                      "let list; try { list = pm.response.json(); } catch (e) { list = null; }",
+                      "pm.test(\"B-046 precondition: cart emptied by the first checkout (body length == 0)\", () => pm.expect(list).to.have.lengthOf(0));"
+                    ]
+                  }
+                }
+              ],
+              "request": {
+                "auth": {
+                  "type": "noauth"
+                },
+                "method": "GET",
+                "header": [
+                  {
+                    "key": "Authorization",
+                    "value": "Bearer {{bBuyerToken}}"
+                  }
+                ],
+                "url": {
+                  "raw": "{{baseUrl}}/api/cart",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "api",
+                    "cart"
+                  ]
+                }
+              }
+            },
+            {
               "name": "B-046 setup cart 1 x P1",
               "request": {
                 "method": "POST",
@@ -17729,6 +18008,45 @@
                   }
                 }
               ]
+            },
+            {
+              "name": "B-049 setup orders after refused checkout",
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "// precondition stated by the case (03_extension.md B-049 Preconditions: first call refused (no order)); request review decision of 09/12/2026 (02_audit.md §2, last row)",
+                      "let list; try { list = pm.response.json(); } catch (e) { list = null; }",
+                      "pm.test(\"B-049 precondition: no order after the refused checkout (body length == 0)\", () => pm.expect(list).to.have.lengthOf(0));"
+                    ]
+                  }
+                }
+              ],
+              "request": {
+                "auth": {
+                  "type": "noauth"
+                },
+                "method": "GET",
+                "header": [
+                  {
+                    "key": "Authorization",
+                    "value": "Bearer {{bBuyerToken}}"
+                  }
+                ],
+                "url": {
+                  "raw": "{{baseUrl}}/api/orders/my-orders",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "api",
+                    "orders",
+                    "my-orders"
+                  ]
+                }
+              }
             },
             {
               "name": "B-049 setup cart 2 x P1",
