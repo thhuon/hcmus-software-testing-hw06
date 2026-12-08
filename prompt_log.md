@@ -5470,3 +5470,1749 @@ Câu chữ đã chỉnh so với bản gốc:
 - **Used in:** `apis/pool-b/02_audit.md` §2, `apis/pool-b/03_extension.md`; `apis/pool-c/03_extension.md` C-125..C-132; AI-02 Artifact #39, #40
 
 ---
+
+## Prompt052 – Claude Code (claude-opus-5-5)
+
+- **Prompt sent:** 01:58 09/12/2026
+- **Output received:** 02:02 09/12/2026
+- **Feature / step:** Pool B and C – Extend: decisions on the added cases; Postman Desktop question
+- **Purpose:** Record the decisions on the student's added cases and ask whether the brief requires running Postman by hand
+- **Prompt (verbatim):**
+
+```text
+việc cần chốt với các TC được thêm thựuc hiện theo đề xuất của bạn đi
+yêu cầu đề bài có bắt buộc mình tự chạy postman ko, cung cấp lệnh để tôi download postman desktop, máy mình chưa có
+/logging-ai-prompts
+```
+
+- **AI output (verbatim):**
+
+````text
+Skill
+Bash Record pool C added-case decisions and clear the decided markers
+Đã ghi quyết định (d64d7a6). Giao sub-agent định dạng case 8 thành C-133:
+Bash Write the brief for the student's pool C case 8
+Agent Pool C format student's case 8
+Trong lúc sub-agent chạy, mình ghi prompt log bằng script của skill dự án, chỉ định đúng transcript của phiên này theo session id:
+Bash Read the project prompt-extract script usage and locate this session's transcript
+Bash Preview the prompt-log entries of this session
+Bash Write the new prompt-log entries and list their TODO fields
+Điền các field TODO, theo đúng kiểu của các mục trước:
+Bash Show the field style of an earlier prompt-log entry
+Bash Fill the TODO fields and list AI-02 logged-later references
+Bash List every logged-later reference and the new prompt times
+Bash Replace logged-later references in AI-02 with prompt numbers
+Bash Commit the prompt log and AI-02 prompt numbers
+Bash Check OS, architecture and available package managers
+Đang chờ sub-agent định dạng case 8 (C-133). Trong lúc đó, đây là câu trả lời về Postman.
+
+## Đề bài có bắt buộc tự chạy Postman không?
+
+**Không bắt buộc dùng ứng dụng Postman Desktop để chạy test**, nhưng có phần bắt buộc chính bạn phải chạy:
+
+| Yêu cầu | Đề nói gì | Cách đáp ứng |
+| --- | --- | --- |
+| Chạy test case | §6.4: "Run the test cases with Postman + Newman", tạo report Newman / HTML | Newman (dòng lệnh) là đủ. Pool A đã làm như vậy |
+| Output Newman là thật | §11: không được do AI tạo hay bịa ra, hostname `localhost` | **Bạn tự chạy** lần chạy chính thức bằng lệnh mình đưa (đã chốt ngày 08/12) |
+| Ảnh console có `X-Student-Id` | §11: "a console screenshot from your pre-request script" | Đã có ảnh terminal Newman (chốt 08/12) |
+| **Tính năng Postman** | §6: "as many as you reasonably can": workspace, collection, biến, environment, chạy theo data file, **monitor, mock server**; liệt kê trong báo cáo | **Đây là phần cần Postman**: workspace, monitor và mock server chỉ có trên tài khoản Postman của bạn. Đề không bắt buộc đủ hết, nhưng càng nhiều càng tốt cho điểm |
+
+Vậy, cài Postman Desktop là để **lấy bằng chứng tính năng Postman** (import collection, workspace, Collection Runner với data file, mock server, và chụp ảnh màn hình), không phải để thay Newman. Lưu ý: monitor chạy trên cloud của Postman nên không gọi được `localhost`; với monitor chỉ chụp được phần cấu hình, hoặc phải dùng mock server.
+
+## Lệnh cài Postman Desktop (Ubuntu 26.04, x86_64)
+
+**Cách 1: Snap, gọn nhất (khuyên dùng):**
+```bash
+sudo snap install postman
+postman &
+```
+
+**Cách 2: Tải bản chính thức dạng tar.gz** (không cần snap):
+```bash
+cd ~/Downloads
+wget -O postman-linux-x64.tar.gz https://dl.pstmn.io/download/latest/linux_64
+tar -xzf postman-linux-x64.tar.gz -C ~/
+~/Postman/Postman &
+```
+
+Sau khi mở Postman, bạn đăng nhập tài khoản và tạo workspace `HW06`. Sau đó import `postman/HW06_EShop_API.postman_collection.json` và `postman/environments/local.postman_environment.json`. Phần làm tiếp với các tính năng mình sẽ hướng dẫn khi đến bước đó.
+
+## Đã làm trong lượt này
+- **Chốt các case thêm của pool C theo đề xuất** (d64d7a6):
+  - C-126, C-131, C-132 chọn a (chấp nhận, `2xx`).
+  - Case 7 bỏ, vì C-082 và C-084 đã phủ.
+  - Case 8 giữ thành case riêng trên `GET /api/products/:id` (`404`, giả định): sub-agent đang định dạng thành **C-133**. Mình sẽ review rồi commit.
+- **Prompt log:** thêm Prompt044–Prompt051. Lượt "tiếp tục" lúc 00:58 bị bạn ngắt giữa chừng nên script bỏ qua. Lượt hiện tại sẽ được ghi ở lần chạy sau, khi đã xong.
+
+Vẫn đang chờ bạn chốt **8 điểm về nhãn audit B/C** (tin trước, đề xuất "xác nhận / chấp nhận"). Sau đó mình chuyển sang **thiết kế tự động hóa cho B và C**.
+C-133 đã viết xong, nhưng làm phát sinh 3 lỗi kiểm. Lý do: C-133 đưa endpoint `GET /api/products/:id` vào danh sách được kiểm, mà bảng độ phủ §5.1 (đã khóa) chưa có dòng nào cho endpoint này. Pool B không gặp lỗi này vì §5.1 của B đã có sẵn các dòng cho `GET /api/orders/:id`. Mình xem script đọc các dòng độ phủ từ những file nào, để thêm các dòng N/A đúng chỗ:
+Bash Read how the checker collects coverage checklist rows
+Bash Commit C-133, rebuild workbook, update AI-02 #40
+C-133 đã vào file extension (67659d2). Pool C hiện có **9 case của bạn (C-125..C-133)**, tổng 133 case; workbook đã dựng lại (5576ccf).
+
+## Một điểm cần bạn duyệt: lỗi thật của script kiểm
+
+C-133 chạy trên `GET /api/products/:id`, một endpoint chưa có case nào khác. Script kiểm yêu cầu mỗi endpoint phải có dòng trong bảng độ phủ cho mọi nhóm (happy path, lỗi dữ liệu, xác thực…). Nhưng script **chỉ đọc bảng độ phủ trong file sinh**, mà file này đã khóa. Vì vậy 3 lỗi "thiếu dòng N/A cho `GET /api/products/:id`" không có cách sửa. Sub-agent đã làm đúng quy trình: sau 2 vòng sửa thì gắn `[BLOCKED] check:` vào C-133. Tuy vậy script vẫn tính chúng là lỗi chứ không phải lỗi đã chặn, nên lần kiểm cuối của pool C hiện báo exit 1.
+
+**Đề xuất sửa skill** (áp dụng khi bạn duyệt):
+
+| Lỗi đã xảy ra | Quy tắc đã để lọt | Sửa nhỏ nhất |
+| --- | --- | --- |
+| C-133 (case bạn thêm trên endpoint mới) để lại 3 lỗi độ phủ không ai sửa được | `check_cases.py` (`checklist_rows`, l. 111–124) chỉ đọc bảng độ phủ của file sinh; mục Extend của skill không nói gì về endpoint mới | 1) `check_cases.py` đọc thêm bảng độ phủ (có cột "Checklist item") trong file extension. 2) Skill › Extend thêm 1 câu: "case thêm trên endpoint mà file sinh không phủ thì ghi các dòng checklist của endpoint đó vào file extension". Sau đó thêm vào `apis/pool-c/03_extension.md` 3 dòng N/A cho `GET /api/products/:id` (endpoint hỗ trợ, chỉ C-133 nhắm tới) và bỏ 3 marker `[BLOCKED]` |
+
+Nếu bạn đồng ý, lần kiểm cuối của pool C sẽ về 0 lỗi.
+
+## Tình trạng các quyết định
+- **Đã chốt:** toàn bộ case thêm của B và C (d64d7a6, 4e839b4).
+- **Còn chờ:**
+  1. Đề xuất sửa script ở trên.
+  2. **8 điểm về nhãn audit B/C** (tin trước): xác nhận nhãn B 29/0/12, C 104/0/20; dạng read-back bằng token buyer cho B-025..B-029 và B-034; read-back admin của B-031; C-077..C-079 để VALID; `[ASSUMPTION]` về không lộ `password` / `token`; bảng mã lỗi của §0; `no internal detail`. Đề xuất cho tất cả là chấp nhận.
+
+Khi bạn chốt xong, bước tiếp theo là **thiết kế tự động hóa (collection Postman) cho B và C**. Bước này dừng một lần để bạn duyệt dữ liệu test và cách reset dữ liệu.
+````
+
+- **Used in:** apis/pool-b/03_extension.md, apis/pool-c/03_extension.md (decision rows); install commands for Postman Desktop given in the answer
+
+---
+
+## Prompt053 – Claude Code (claude-opus-5-5)
+
+- **Prompt sent:** 02:04 09/12/2026
+- **Output received:** 02:18 09/12/2026
+- **Feature / step:** Skill fix for extension coverage rows; audit labels of pools B and C; Postman collection design
+- **Purpose:** Approve the check_cases.py / skill change, the C-133 coverage rows and the eight audit-label points, then design the pool B and C collection with test data and reset
+- **Prompt (verbatim):**
+
+```text
+1. ddồng ý với đề xuất sửa skill và check_cases.py: cập nhật script để đọc thêm bảng độ phủ trong file extension, bổ sung quy tắc vào mục Extend của skill, thêm 3 dòng N/A cho api GET /api/products/:id vào file extension của pool C, đồng thời cũng gỡ các marker blocked trên C-133 và chạy lại kiểm tra Pool C về 0 lỗi
+2. Chấp nhận toàn bộ 8 điểm đề xuất về nhãn audit của Pool B và Pool C (nhãn B 29/0/12 và C 104/0/20; dạng read-back bằng token buyer cho B-025..B-029 và B-034; read-back admin của B-031; giữ VALID cho C-077..C-079; `[ASSUMPTION]` về không lộ `password` / `token`; bảng mã lỗi ở §0; và assertion `no internal detail`).
+Sau khi cập nhật xong các phần này, hãy chuyển sang bước thiết kế collection postman cho Pool B và Pool C, chuẩn bị sẵn phần dữ liệu test và cách reset dữ liệu rồi dừng lại chờ mình duyệt
+```
+
+- **AI output (verbatim):**
+
+```text
+Mình làm theo thứ tự: (1) sửa script, skill và file extension của C; (2) ghi xác nhận nhãn audit; (3) thiết kế collection cho B và C rồi dừng.
+
+Trước tiên xem hàm `one_file` mà script dùng để đọc file:
+Bash Read one_file and the Extend section of the skill
+Bash Check extension files for checklist-item table headers
+Bash Update check_cases.py and the skill, re-run the checks
+Bash Find the Extend bullet in the VI copy
+Bash Show the VI Extend bullets
+Bash Update the VI copy and commit the skill and script change
+Bash Show pool B coverage rows for its support GET endpoint
+Bash Add the coverage rows, clear the BLOCKED markers, re-run the final check of pool C
+Pool C về **133 case, 0 lỗi**. Commit kèm log kiểm, dựng lại workbook:
+Bash Commit the pool C coverage fix and rebuild the workbook
+Giờ ghi xác nhận nhãn audit theo cách pool A đã làm: bỏ "(proposed)", thêm dòng xác nhận dưới bảng đếm, và ghi các điểm đã chốt vào §2:
+Bash Confirm the audit labels of pools B and C and record the extra decisions
+Bash Show the remaining "(proposed)" mention
+Chữ "(proposed)" còn lại chỉ nằm trong ghi chú của template. Commit từng pool, dựng lại workbook:
+Bash Commit confirmed labels of B and C and rebuild the workbook
+Cập nhật AI-02: thêm #S9 cho lần sửa skill, ghi xác nhận nhãn vào #37/#38, và ghi phần sửa độ phủ vào #40:
+Bash Update AI-02 rows and add #S9, commit
+Phần 1 và 2 đã xong. Giờ sang **thiết kế collection Postman cho B và C**. Mình đọc brief thiết kế collection của pool A và cấu trúc `postman/COLLECTION_DESIGN.md`:
+Bash Read pool A's collection design brief and the design file outline
+Bash Read key parts of the existing collection design
+Write /home/hg/source/software-testing/week06/apis/pool-b/agent-runs/13_collection-design_brief.md
+Bash Write the pool C collection design brief from pool B's
+Agent Pool B collection design
+Agent Pool C collection design
+Phần 1 và 2 đã xong. Hai sub-agent đang thiết kế collection song song cho B và C. Khi có kết quả, mình review, ghép vào `postman/COLLECTION_DESIGN.md` rồi dừng để bạn duyệt dữ liệu test và cách reset.
+Bản thiết kế B đã xong. Có 3 sự kiện từ code mà sub-agent cần nhưng `code-facts.md` chưa có:
+- giá trị khóa ký JWT;
+- số sản phẩm được seed;
+- dạng response của `GET /api/orders/:id`.
+
+Đây là việc mình làm được ở vai trò điều phối. Mình tra code:
+Bash Count seeded products and read the JWT key line
+Bash Record the JWT key, seed products and read shapes in code facts
+Đã ghi (7b00996). Giờ xem các chỗ trong bản nháp B cần cập nhật theo các sự kiện mới:
+Bash Find lines in the pool B draft touched by the new code facts
+Mình sửa các dòng `[BLOCKED]` về khóa ký JWT trong bản nháp, rồi thêm phần review của điều phối ở cuối §9:
+Bash Show how P1/P2 prices are read and the B-028 risk row
+Bash Resolve the key BLOCKED lines and add the orchestrator review to the B draft
+Bash Show remaining BLOCKED mentions and the B-043/B-048 Target text
+Bash Fix the last BLOCKED mention and the stale Target wording of B-043, B-048
+Bản nháp B đã cập nhật xong. Ghép vào `postman/COLLECTION_DESIGN.md` thành §9, sửa dòng giữ chỗ "Pools B and C" để trỏ tới §9/§10, rồi commit kèm run record:
+Bash Merge the pool B design into COLLECTION_DESIGN.md and commit
+Bash Read the categories handler and table, check the C draft for BLOCKED items
+Bash Record categories shape, review and merge the pool C design, commit
+Cả hai bản thiết kế đã ghép vào `postman/COLLECTION_DESIGN.md` (§9 B: cb35ae1, §10 C: f558c5b). Thêm dòng AI-02:
+Bash Add AI-02 rows #41, #42 and commit
+Cả ba phần đã xong. Cả hai pool đang **dừng để bạn duyệt thiết kế collection, dữ liệu test và cách reset dữ liệu**.
+
+## 1. Sửa skill, script và file extension của pool C
+- `check_cases.py` giờ đọc thêm bảng độ phủ trong file extension khi kiểm case cuối cùng. Mục Extend của skill có thêm quy tắc tương ứng (74e1b5a).
+- `apis/pool-c/03_extension.md` thêm 21 dòng độ phủ cho `GET /api/products/:id`: C-133 phủ mục "Resource not found", các mục còn lại là N/A. Đã gỡ 3 marker `[BLOCKED]` trên C-133 (0e4c591).
+- Kiểm cuối: **pool C 133 case, 0 lỗi**. Pool A (75) và B (50) vẫn 0 lỗi như trước.
+
+## 2. Nhãn audit đã chốt
+Đã bỏ "(proposed)" và ghi dòng xác nhận cùng các điểm đã chốt vào §2 (0967104, 5f5a0b1). Workbook dựng lại (93b1144): **A 63/0/6, B 29/0/12, C 104/0/20**, tổng 258 case.
+
+## 3. Thiết kế collection (`postman/COLLECTION_DESIGN.md` §9, §10)
+
+| | [B] FR-08 | [C] FR-15 |
+| --- | --- | --- |
+| Folder | `Pool B – FR-08 Checkout`: Setup + 6 folder case đơn + 2 folder chạy theo data file | `Pool C – FR-15 Product management`: Setup + `FR-15 Main` (8 folder con, case injection chạy cuối) + 3 folder data file |
+| Tự động hóa | 50/50 case | 128/133 case (C-066..C-070 chờ Q6) |
+| Data file | `fr08_accepted_bodies.json` (12 dòng), `fr08_rejected_bodies.json` (9 dòng) | `fr15_post_rejections.json` (29), `fr15_put_rejections.json` (27), `fr15_delete_rejections.json` (9) |
+| Dữ liệu test | Mỗi case tự đăng ký một buyer mới; P1, P2 là 2 sản phẩm seed đầu tiên | Mỗi case tự tạo sản phẩm, tên gắn run id; tài khoản admin / user seed chỉ đăng nhập đúng mật khẩu |
+| Reset | 3 lượt Newman, **mỗi lượt một lần `with_backend.sh`** (backend khởi động là seed lại DB và xóa giỏ hàng trong bộ nhớ) | 4 lượt Newman, cũng mỗi lượt một lần `with_backend.sh` |
+
+**Mình đã review và bổ sung bằng sự kiện đọc từ code** (ghi vào `code-facts.md`; chỉ dùng cho setup, không làm kết quả mong đợi):
+- khóa ký JWT (gỡ được chỗ `[BLOCKED]` của token hết hạn);
+- database seed 5 sản phẩm và 3 danh mục;
+- `GET /api/products/:id` trả `price` dạng **chuỗi** với id chẵn, nên phép tính `<cart total>` của pool B phải chuyển sang số trước;
+- dạng response của danh mục và đơn hàng.
+
+Mình cũng ghi nhận một lỗi brief của mình (C-119/C-124); sub-agent đã làm đúng theo case.
+
+## Cần bạn duyệt
+
+**Chung cho B + C:**
+
+| # | Quyết định | Đề xuất |
+| ---: | --- | --- |
+| 1 | Reset: mỗi lượt Newman một lần `with_backend.sh`; B và C không bao giờ chạy chung lượt hay chung một lần khởi động backend | Chấp nhận |
+| 2 | Folder data file như bảng trên; ma trận xác thực của C gộp vào folder theo method | Chấp nhận |
+| 3 | Khóa JWT lưu trong biến collection `bJwtKey` / `cJwtKey`, ghi rõ nguồn (`server.js:9`, giá trị nằm cứng trong code công khai của hệ thống, không phải credential của bạn) | Chấp nhận |
+| 4 | Chạy thử các case khó trước khi viết request: header `Bearer ` rỗng, `text/plain`, `1e20`, `\n`, tiếng Việt trong `?search=`, token tự ký / token giả | Chấp nhận (giống pool A) |
+| 5 | Mỗi pool dùng token riêng (`bAdminToken`, `cAdminToken`…), không dùng `adminToken` / `userToken` của environment | Chấp nhận |
+| 6 | Các giá trị agent tự chọn (run id = `Date.now()`, tên request đọc lại, sửa ký tự **đầu** của chữ ký khi tạo token giả…), liệt kê ở §9.7 mục 7 và §10.8 mục 10 | Chấp nhận |
+
+**[B] riêng:**
+- **7.** P1/P2 đọc một lần mỗi lượt trong Setup, không cần nhánh tạo sản phẩm (vì có 5 sản phẩm seed). Đề xuất: chấp nhận.
+- **8.** B-028 thêm một request kiểm chứng: cùng payload nhưng `exp` ở tương lai thì phải được chấp nhận, để chứng minh lỗi `401` đến từ việc hết hạn chứ không phải sai khóa. Đề xuất: chấp nhận.
+
+**[C] riêng:**
+- **9.** Case injection chạy cuối, vì nếu hệ thống có lỗ hổng thì các case này có thể sửa hoặc xóa mọi sản phẩm. Đề xuất: chấp nhận.
+- **10.** C-066..C-070 (PUT thiếu trường) chưa tự động hóa cho tới khi bạn chốt §1.1 Q6 (PUT sửa toàn phần hay một phần). Lựa chọn: a) để ngoài; b) chốt "sửa một phần" ngay để tự động hóa luôn. Đề xuất: a.
+- **11.** C-125 thêm request kiểm trước rằng tên đó chưa tồn tại, tránh pass giả do dữ liệu cũ. Đề xuất: chấp nhận.
+- **12.** Folder Setup dùng chung, tên test là `FR-15 setup precondition: …`. Đề xuất: chấp nhận.
+
+Chi tiết từng mục (vấn đề, lý do bạn quyết, các lựa chọn) nằm ở §9.7 và §10.8 của `postman/COLLECTION_DESIGN.md`. Sau khi bạn duyệt, bước tiếp theo là chạy thử các case khó, rồi viết request theo từng folder.
+```
+
+- **Used in:** skills/api-test-design/SKILL.md and scripts/check_cases.py; apis/pool-c/03_extension.md; apis/pool-b/02_audit.md, apis/pool-c/02_audit.md; postman/COLLECTION_DESIGN.md §9, §10 (AI-02 #41, #42); sub-agent briefs and run records: [apis/pool-b/agent-runs/](apis/pool-b/agent-runs/) 13_*, [apis/pool-c/agent-runs/](apis/pool-c/agent-runs/) 24_*
+
+---
+
+## Prompt054 – Claude Code (claude-opus-5-5)
+
+- **Prompt sent:** 02:18 09/12/2026
+- **Output received:** 02:19 09/12/2026
+- **Feature / step:** Planning – manual work
+- **Purpose:** Ask which steps must be run by hand and what is left of the homework
+- **Prompt (verbatim):**
+
+```text
+có phần nào cần tôi chạy tay ko, còn các việc nào nữa để hoàn thành bài tập này
+```
+
+- **AI output (verbatim):**
+
+```text
+Hiện có 2 việc cần bạn trước. Còn chạy tay thì **chưa có gì phải làm ngay**; các phần chạy tay chỉ đến ở bước chạy test và cuối bài. Dưới đây là toàn bộ phần còn lại, xếp theo thứ tự.
+
+## Các phần bắt buộc bạn tự chạy hoặc tự làm
+
+| # | Việc | Khi nào | Tình trạng |
+| ---: | --- | --- | --- |
+| 1 | **Lần chạy Newman chính thức** của pool B và C (bằng chứng [ĐỀ] §11). Mình đưa đúng lệnh `scripts/with_backend.sh … --run-by human`; bạn chạy trong terminal và để nguyên output | Sau khi mình viết request và chạy thử xong | Pool A đã chạy; B, C chưa |
+| 2 | **Postman Desktop**: cài app, đăng nhập, tạo workspace, import collection và environment, chạy Collection Runner với data file, tạo mock server (monitor nếu được), chụp ảnh từng tính năng | Sau khi collection B, C hoàn chỉnh | Chưa cài |
+| 3 | **Ảnh chụp CI**: trang GitHub Actions của 2 lần chạy mẫu (1 lần pass hết, 1 lần fail đúng 1 case). Mình tạo commit và push, bạn chụp ảnh | Sau khi B, C chạy xong | Chưa |
+| 4 | **Lint Spectral** cho file OpenAPI: lệnh của agent bị chặn quyền, bạn chạy lệnh đã ghi trong `spec/openapi_audit.md` | Lúc nào cũng được | Chưa |
+| 5 | **Sơ đồ bộ sinh test** ([ĐỀ] §7): bạn tự thiết kế và tự vẽ, mình chỉ viết phần chữ và pseudocode | Cuối bài | Chưa |
+| 6 | **Ảnh trang Issues** trên GitHub (để nộp) | Sau khi đăng bug B, C | Chưa |
+| 7 | Video demo agent skill (tùy chọn, [ĐỀ] §7) | Cuối bài | Tùy bạn |
+
+Ảnh console `X-Student-Id` đã có từ lần chạy chính thức của pool A, đủ cho [ĐỀ] §11.
+
+## Các việc còn lại để hoàn thành bài
+
+| Bước | Việc | Ai làm |
+| --- | --- | --- |
+| **Bây giờ** | Duyệt **12 quyết định** về thiết kế collection (tin trước; đề xuất cho tất cả là chấp nhận, mục 10 chọn a) | **Bạn** |
+| Tự động hóa | Chạy thử các case khó (header, ký tự đặc biệt, token tự ký), sau đó viết request Postman theo từng folder của B, C, review request | Agent |
+| Chạy | Agent chạy thử để sửa lỗi script, rồi **bạn chạy lần chính thức** (việc tay #1) | Agent + **bạn** |
+| Phân loại | Bảng kết quả và đề xuất từng case fail là bug thật hay chỗ trống của đặc tả. Code đã cho thấy nhiều chỗ khả năng fail: ghi sản phẩm không kiểm token, checkout lưu tổng tiền client gửi, giỏ không bị xóa… | Agent đề xuất; **bạn xác nhận** |
+| Bug | Viết bug report B, C kèm ảnh chụp, đăng issue lên GitHub | Agent soạn; **bạn duyệt từng issue** |
+| CI | Thêm B, C vào workflow GitHub Actions, 2 commit mẫu, `ci/CI_REPORT.md` | Agent; **bạn chụp ảnh** (việc tay #3) |
+| Postman | Điền `postman/POSTMAN_FEATURES.md` từ ảnh của bạn | Agent ghi; **bạn chụp** (việc tay #2) |
+| Bộ sinh test | `generator/DESIGN.md` + pseudocode | Agent viết chữ; **bạn vẽ sơ đồ** (việc tay #5) |
+| Tài liệu | `HW06_Report.md` phần B, C; bảng tổng hợp test và bảng tự đánh giá trong README; AI Critique 200–300 chữ; AI-03, AI-05; prompt log | Agent soạn nháp; **bạn viết lại** critique và điểm tự đánh giá |
+| Phần của bạn trong form | Cột 5 của AI-02 (khoảng 30 ô "[SV điền]") | **Bạn** |
+| Nộp | Xuất PDF, `git_log.txt`, chuyển repo sang public, zip (bỏ bản tiếng Việt, tài liệu môn học, `orchestration-rules.md`), nộp Moodle | Agent chuẩn bị; **bạn nộp** |
+
+Thứ tự làm đề xuất: duyệt 12 quyết định → tự động hóa và chạy B, C (lần chạy chính thức) → phân loại và bug → CI → Postman Desktop → bộ sinh test → tài liệu → nộp.
+
+Bạn chỉ cần trả lời "đồng ý 12 điểm" (hoặc nêu điểm muốn đổi) là mình bắt đầu bước tự động hóa.
+```
+
+- **Used in:** not used (answer in chat)
+
+---
+
+## Prompt055 – Claude Code (claude-opus-5-5)
+
+- **Prompt sent:** 02:19 09/12/2026
+- **Output received:** 03:01 09/12/2026
+- **Feature / step:** Pools B and C – Automation: pre-runs, requests in batches, dev runs, request review
+- **Purpose:** Approve the collection designs and continue: pre-runs of the at-risk cases, request batches R1–R5 (B) and R1–R7 (C), request review
+- **Prompt (verbatim):**
+
+```text
+đồng ý với các đề xuất của bạn, làm tiếp đi
+```
+
+- **AI output (verbatim):**
+
+```text
+Mình ghi quyết định của bạn vào thiết kế trước, rồi sang bước chạy thử các case khó. Xem pool A đã ghi quyết định về thiết kế theo cách nào:
+Bash See how pool A recorded its design decisions
+Bash Locate the pool B and C decision sections
+Bash Mark pool B decisions as decided and inspect pool C's heading
+Bash Mark pool C decisions as decided and commit
+Dòng Status vẫn còn câu cũ "Every item … is still open", không còn đúng. Sửa lại:
+Bash Fix the stale status sentence and commit
+Bash Inspect the echo listener and pool A's pre-run command
+Bash Read run_with_evidence.sh usage and pool A's pre-run README
+Soạn brief chạy thử cho B; brief của C dựng từ đó, thay danh sách case và cổng:
+Write /home/hg/source/software-testing/week06/apis/pool-b/agent-runs/14_prerun_brief.md
+Bash Derive the pool C pre-run brief from pool B's
+Bash Fix the leftover port in the C brief and print it
+Còn một lỗi do phép thay chuỗi: brief C ghi "không mở `apis/pool-c/`", đúng ra phải là `apis/pool-b/`. Sửa rồi chạy cả hai:
+Bash Fix the excluded folder in the C pre-run brief
+Agent Pool B pre-run of at-risk cases
+Agent Pool C pre-run of at-risk cases
+Hai sub-agent đang chạy thử song song (B: cổng 3998, C: cổng 3997). Trong lúc chờ, mình đọc brief viết request của pool A để chuẩn bị bước sau:
+Bash Read pool A's first request brief and the collection's top-level layout
+Write /home/hg/source/software-testing/week06/scripts/collection_pool.py
+Chạy thử script trên một folder giả rồi khôi phục lại nguyên trạng, để chắc rằng `put` và `stage` chỉ đụng phần của một pool:
+Bash Test put/stage on dummy fragments, then restore
+Bash Commit the collection script and the CLAUDE.md pointer
+Script đã commit (631ac1a). Đang chờ kết quả chạy thử của hai pool.
+Pool C chạy thử xong: cả 11 điểm đều đạt. Một kết quả làm thay đổi thiết kế: **thứ tự folder trong collection quyết định folder nào chạy trước**, còn thứ tự các cờ `--folder` không có tác dụng. Vì vậy `FR-15 Setup` phải đứng đầu trong folder của pool. Mình kiểm lại bằng chứng rồi commit phần của C:
+Bash Verify the pool C pre-run evidence
+Bash Write C pre-run record, merge §10.10, commit C probes and evidence
+Đã commit phần chạy thử của C (00207a0). Đang chờ pool B.
+Bash Check pool B pre-run exit codes, status and ports
+Bash Re-open cited evidence lines
+Bash Read the scratch raw listener script
+Bash Copy listener into probes; check extract script and design headings
+Bash Merge pool B pre-run results into the design file
+Bản chạy thử của pool B đã qua đủ 11 điểm. Tôi đang ghi run record và commit, sau đó chuyển sang bước viết request cho cả hai pool.
+Bash Show extract script usage
+Bash Extract run record, commit and push pool B pre-run
+Bash Fix brief link in run record and commit
+Bash Inspect last AI-02 rows
+Bash Read the pool A pre-run row and #41 row in full
+Bash Add AI-02 rows #43 and #44 and commit
+Pool B đã commit xong (8c35631) và đã thêm dòng AI-02 #43, #44. Bây giờ tôi soạn brief viết request theo lô cho B và C, dựa trên brief của pool A.
+Bash Read pool A request batch brief
+Bash Read pool B design intro and folder plan
+Bash Read pool C design intro and folder plan
+Bash Read backend wrapper and pool collection script
+Bash Check variable keys for prefix collisions
+Bash List recorded decisions in the design
+Cập nhật dòng Status cũ của §9 và §10 (vẫn ghi "chưa review") để sub-agent không hiểu nhầm, rồi soạn brief.
+Bash Update stale status lines of §9 and §10
+Bash Generate request-batch briefs R1 for pools B and C
+Agent Pool B requests batch R1
+Agent Pool C requests batch R1
+Cả hai pool đã qua bước chạy thử, và tôi đã chuyển sang bước viết request.
+
+**[B] Chạy thử:** đạt cả 11 điểm, đã commit (8c35631). Dữ liệu gửi đi đúng như thiết kế:
+- `Bearer ` vẫn giữ dấu cách cuối khi rời Newman.
+- `text/plain` chỉ có một header.
+- Giá trị `1e20` gửi đi nguyên văn.
+- `\n` được gửi thành hai ký tự `\` và `n`, không thành ký tự xuống dòng.
+- Địa chỉ tiếng Việt gửi đúng UTF-8.
+
+Token cũng đúng như mong đợi: token hết hạn bị từ chối vì hết hạn (`TokenExpiredError`), token đối chứng hợp lệ, token giả bị từ chối vì sai chữ ký.
+
+Có hai điểm cần biết:
+- **Listener thứ hai:** listener cũ dùng module `http` của Node, module này tự cắt dấu cách cuối của header nên không thấy được dấu cách đó. Sub-agent viết thêm một listener đọc thẳng byte nhận được. Tôi đã đọc script này (nó chỉ nghe trên `127.0.0.1`) rồi chép vào `postman/probes/raw_listener.js`, để lần chạy đó làm lại được từ repo.
+- **Cho bước phân loại lỗi sau này:** backend cũng là server Node, nên B-029 sẽ nhận header là `Bearer` không có dấu cách. Đây chỉ là thông tin để phân loại lỗi, không phải kết quả mong đợi.
+
+**[C] Chạy thử:** đạt cả 11 điểm, đã commit trước đó (00207a0).
+
+**Các việc khác đã xong:**
+- Kết quả chạy thử của B nằm ở `postman/COLLECTION_DESIGN.md` §9.10.
+- Dòng Status của §9 và §10 trước đây vẫn ghi "chưa review"; tôi đã sửa thành "đã quyết định, đã chạy thử".
+- Đã thêm dòng AI-02 #43 (B) và #44 (C).
+- Run record của B ban đầu bị sai link tới brief; đã sửa ở 186cbee.
+
+**Đang chạy: lô R1 viết request, mỗi pool một sub-agent.**
+- [B] lô R1 gồm `FR-08 Setup` và 6 case B-015..B-020. Cả lô có 5 lô, cho 50 case.
+- [C] lô R1 gồm `FR-15 Setup` và 16 case POST. Cả lô có 7 lô, cho 128 case được tự động hóa; C-066..C-070 vẫn chưa tự động hóa.
+
+Mỗi sub-agent chỉ được sửa folder và biến của pool mình trong collection chung, qua `scripts/collection_pool.py put`. Lần chạy dev nào cũng đi qua `scripts/with_backend.sh`, nên hai pool không bao giờ dùng backend cùng lúc. Khi có kết quả, tôi sẽ review, commit từng pool riêng rồi chạy lô tiếp theo.
+Bash Re-check pool C R1 evidence and state
+Bash Check evidence and compare internal-detail patterns across pools
+Bash Print pool A's internal-detail check block
+Bash Look at pool A request commit messages and AI-02 row
+Bash Extract run records and scan for forbidden reads
+Lô R1 của cả hai pool đã chạy xong. Tôi đang review và commit; bên dưới là kết quả.
+Bash Stage and commit each pool's batch R1 separately, then push
+Bash Inspect leftover collection diff
+Bash Confirm the leftover diff is only variable order
+Bash Make variable order deterministic in collection_pool.py
+Bash Add AI-02 rows #45 and #46
+Bash Record batch R1 reviews and naming/pattern rules in the design
+Bash Re-open cited failure lines
+Bash Generate R2 briefs with the R1 review changes
+Bash Let pool C brief read §9.11 rules only
+Agent Pool B requests batch R2
+Agent Pool C requests batch R2
+Lô R1 của cả hai pool đã viết xong request, chạy thử trên backend và được tôi review. Đã commit và push. Lô R2 của hai pool đang chạy.
+
+**[B] Lô R1** (85f6deb): 6 case B-015..B-020, cả 6 đều fail. Request và assertion khớp với case đã chốt, nên đây là ứng viên lỗi sản phẩm. Bạn sẽ quyết định ở bước phân loại:
+- B-015: checkout với giỏ rỗng vẫn trả `200`, và hệ thống tạo một đơn có tổng tiền 0.
+- B-016..B-019: giỏ hàng không được xóa sau khi checkout thành công. Tổng tiền đơn đúng theo giá catalogue, trạng thái `pending` đúng.
+- B-020: không gửi `shipping_address` vẫn tạo được đơn, địa chỉ lưu là `null`.
+- Một ghi nhận ngoài case: ở B-017, thêm P1 hai lần tạo ra hai dòng trong giỏ thay vì cộng số lượng. Hành vi này thuộc FR-07 và không case nào kiểm tra.
+
+**[C] Lô R1** (b556725): 16 case POST, 15 pass. C-029 gửi `"description": 12345` (kiểu số) vẫn được `200` và sản phẩm được lưu. Đây là ứng viên lỗi sản phẩm hoặc phát hiện về đặc tả, chờ bạn phân loại.
+
+**Hai chỗ tôi sửa sau khi review, áp dụng từ lô R2:**
+- Mỗi pool tự viết danh sách mẫu kiểm tra "không lộ chi tiết nội bộ", và cả hai đều ngắn hơn danh sách của pool A: thiếu mẫu câu SQL và mẫu stack trace dạng trang HTML. Lô R2 thay bằng đúng danh sách của pool A, rồi chạy lại các case của lô R1 để kiểm tra.
+- Request setup đặt tên bắt đầu bằng `FR-08` hoặc `FR-15` bị script tổng hợp kết quả đếm thành một case. Pool B đã tự đổi sang `Pool B setup …`; pool C sẽ đổi tương tự ở lô R2.
+
+Ngoài ra, tôi sửa `scripts/collection_pool.py` để xếp biến theo thứ tự pool. Trước đó, khi hai pool lần lượt ghi vào collection, file trên đĩa bị lệch thứ tự so với bản đã commit (c986b29).
+
+Kết quả review từng lô ghi ở `postman/COLLECTION_DESIGN.md` §9.11 và §10.11. Đã thêm dòng AI-02 #45 cho pool B và #46 cho pool C.
+Bash Re-check pool C R2 evidence
+Bash Commit pool C batch R2
+Bash Record C R2 review and update AI-02 row
+Now the C R3 brief (the generator gets the standing rules and the "only these script calls" line).
+Bash Add standing rules to generator and write C R3 brief
+Agent Pool C requests batch R3
+[C] Lô R2 đã commit (94bb4e8). 22/29 case pass (đã chạy lại cả các case của R1):
+- Lỗi mới: 6 case PUT chỉ fail ở `body.price`, vì `GET /api/products/:id` trả giá dạng chuỗi khi id sản phẩm là số chẵn. Đây là ứng viên lỗi sản phẩm.
+- Cần lưu ý: case nào lộ ra lỗi này tùy vào id của sản phẩm setup chẵn hay lẻ. Nếu chọn folder khác khi chạy, một case có thể chuyển từ pass sang fail hoặc ngược lại. Với cùng lựa chọn folder trên backend vừa khởi động thì kết quả luôn như nhau.
+- C-029 vẫn fail như ở R1; các case khác của R1 vẫn pass sau khi thay danh sách mẫu kiểm tra "không lộ chi tiết nội bộ".
+- Sub-agent gọi nhầm `with_backend.sh --help`. Lệnh này khởi động rồi dừng một backend mà không gửi request nào, nên không ảnh hưởng gì. Các brief sau đã ghi rõ chỉ được gọi script này bằng các lệnh chạy dev cho sẵn.
+
+Lô R3 của C đang chạy, lô R2 của B cũng đang chạy.
+Bash Re-check pool B R2 evidence lines
+Bash Commit pool B R2, record review and AI-02
+Bash Write pool B R3 brief
+Agent Pool B requests batch R3
+[B] Lô R2 (11 case) đã chạy xong và đã commit (4bed5ae). Lần chạy cuối có 17 case vì gồm cả 6 case của R1 chạy lại: 3 pass (B-025, B-029, B-030), 14 fail. Sub-agent tự sửa một lỗi ở phía test: token của B-028 ra rỗng vì khai báo lại tên `CryptoJS` bị trùng với biến có sẵn trong Newman. Sau khi sửa, token hết hạn và token đối chứng đều đúng.
+
+14 case fail đều do hệ thống trả khác với case đã chốt; request và assertion khớp case. Tôi chia theo đề xuất như sau, bạn chốt ở bước phân loại:
+- **Ứng viên lỗi sản phẩm:**
+  - Giỏ hàng không được xóa sau checkout: B-023, B-024, B-031 (cùng lỗi với B-016..B-019 ở R1).
+  - B-021: checkout lần thứ hai được `200` và tạo thêm một đơn mới.
+- **B-022 chưa kiểm được điều case muốn kiểm.** Bước chuẩn bị của nó cần checkout thiếu `shipping_address` bị từ chối, nhưng hệ thống lại trả `200` (giống B-020). Vì bước này fail nên phần chính của B-022 không được kiểm.
+- **Phát hiện về đặc tả:** B-026, B-027, B-028 nhận `403`, trong khi case giả định `401`.
+- **Case của R1 chạy lại:** B-015..B-020 vẫn fail như cũ. B-015 và B-020 vẫn qua kiểm tra không lộ chi tiết nội bộ với danh sách mẫu mới.
+- **Chưa kiểm được:** nhánh lặp của B-031 không chạy, vì tài khoản admin trên backend vừa khởi động chưa có đơn nào.
+
+Đang chạy: lô R3 của B (12 case bảo mật, schema và các case bạn thêm) và lô R3 của C.
+Bash Check C-071/C-074 cases and setup body definitions
+Bash Verify and commit pool C R3
+Bash Record C R3 review and AI-02 update
+Bash Write pool C R4 brief
+Agent Pool C requests batch R4
+[C] Lô R3 đã chạy xong và đã commit (4297cbd): 4 trên 13 case pass. Kết quả chính:
+- **C-083:** PUT với `price` 0 vẫn được `200`, và giá mới được lưu. Đây là ứng viên lỗi sản phẩm.
+- **8 case nhận `200`** trong khi case giả định `400` hoặc `404`. Các bước đọc lại cho thấy không có gì bị lưu hay khôi phục, nên đây là phát hiện về đặc tả.
+
+Có một điểm cần bạn quyết định. Bước đọc lại thứ hai của C-071..C-074 luôn fail, dù hệ thống trả gì. Dòng này kiểm tra rằng không sản phẩm nào có description vừa gửi. Nhưng sản phẩm setup của chính case đó được tạo bằng body mặc định có đúng description ấy (`## 0`, dòng 31–32). Lỗi nằm ở phần sửa audit mà tôi đã review nhưng bỏ sót. Có hai cách sửa:
+- (a) Sửa audit để sản phẩm setup của các case này dùng một description khác.
+- (b) Đổi dòng kiểm tra sang tên vừa gửi: `none body[*].name == "HW06-C <ID> <run id>"`. Tôi đề xuất cách này, vì tên gửi đi đã khác tên setup và không phải đổi `## 0`.
+
+Request vẫn giữ đúng như case hiện tại cho đến khi bạn chốt. Tôi sẽ hỏi lại điểm này cùng các điểm khác khi cả hai pool tới điểm dừng. Lô R4 của C và lô R3 của B đang chạy; các case trong hai lô này không phụ thuộc vào quyết định trên.
+Bash Verify and commit pool B R3
+Bash Re-open B-041 and B-032 evidence lines
+Bash Read B-032 and B-041 responses from report.json
+Bash Record B R3 review, AI-02, write B R4 brief
+Agent Pool B requests batch R4
+[B] Lô R3 đã commit (68d53d4): 12 case, chỉ B-047 pass. Có hai ứng viên lỗi mới; tôi đã tự đọc lại response trong `report.json` để xác nhận cả hai:
+- **B-032:** buyer đọc được đơn hàng của user khác qua `GET /api/orders/:id`. Đây là lỗi truy cập theo đối tượng (BOLA).
+- **B-041:** gửi body dạng `text/plain` thì nhận `500`, kèm một trang HTML có stack trace và đường dẫn tuyệt đối trên máy.
+
+Các case fail còn lại lặp lại lỗi đã thấy ở R1–R2:
+- B-046: checkout thiếu `shipping_address` vẫn được chấp nhận.
+- B-049: bước chuẩn bị (checkout giỏ rỗng phải bị từ chối) đã fail vì hệ thống trả `200`, nên phần chính của case chưa được kiểm.
+- 7 case khác fail vì giỏ hàng không được xóa sau checkout.
+
+Lô R4 của B (12 dòng dữ liệu của body hợp lệ) và lô R4 của C đang chạy.
+Bash Verify and commit pool B R4
+Bash Check the 1e20 and UTF-8 bodies in report
+Bash Record B R4 review, AI-02, write B R5 brief
+Launch B R5 first, then review C R4.
+Agent Pool B requests batch R5
+Bash Verify pool C R4 evidence responses
+Bash Commit C R4, record review, AI-02, write C R5 brief
+Agent Pool C requests batch R5
+Đã review và commit lô R4 của cả hai pool. Tôi đã tự đọc lại response của các case fail trong `report.json`.
+
+**[B] Lô R4** (77e6a9c): 12 dòng body hợp lệ chạy từ file dữ liệu, cả 12 đều fail. Request và assertion khớp với case đã chốt, nên đây là ứng viên lỗi sản phẩm:
+- Ở cả 12 dòng, giỏ hàng không được xóa sau khi checkout.
+- Ở 8 dòng, hệ thống lưu nguyên `total_amount` client gửi lên thay vì tự tính tổng giỏ. Các giá trị đã lưu là `1`, `null`, `"abc"`, `0`, `-200000`, `1e20` và `1` (từ giá trị `true`).
+- Lần chạy này cũng xác nhận được điểm còn treo từ lần chạy thử: khi gửi qua file dữ liệu, `1e20` và địa chỉ tiếng Việt vẫn đi ra nguyên vẹn.
+
+**[C] Lô R4** (c229ea9): 14 case, 9 pass. Các case fail:
+- **C-118:** POST body rỗng vẫn tạo được sản phẩm (`200`). Ứng viên lỗi sản phẩm.
+- **C-119, C-124:** gửi body dạng `text/plain` thì nhận `500`, kèm trang HTML có stack trace, giống B-041 của pool B. Ứng viên lỗi sản phẩm.
+- **C-129:** `description` gửi kiểu boolean được lưu thành `"1"`, cùng loại với C-029.
+- **C-133:** đọc sản phẩm đã xóa trả `200 {}`. Đây là phát hiện về đặc tả, vì mã `404` chỉ là giả định.
+
+Đang chạy: lô R5 của B (lô cuối của B, 9 dòng body bị từ chối) và lô R5 của C (các case injection và 9 dòng DELETE bị từ chối).
+Bash Verify and commit pool B R5
+Bash Record B R5 review; read pool A request-review brief
+Bash Write pool B request-review brief
+Agent Pool B request review
+[B] Lô R5 đã commit (105e131), nên cả 50 case của pool B đều đã có request. 9 dòng body bị từ chối đều fail, và đều là ứng viên lỗi sản phẩm:
+- **B-008, B-039:** đúng là trả `400`, nhưng nội dung là trang HTML có stack trace và đường dẫn tuyệt đối, nên fail ở kiểm tra "không lộ chi tiết nội bộ".
+- **7 dòng còn lại:** body thiếu hoặc sai `shipping_address`, body dạng mảng hoặc body rỗng vẫn tạo được đơn (`200`).
+
+Tính trên toàn pool B, lần chạy dev chỉ có 4 case pass. Mọi case fail đã được phân loại sơ bộ; riêng B-022 và B-049 chưa kiểm được phần chính, vì bước chuẩn bị của chúng fail do lỗi sản phẩm.
+
+Đang chạy: một sub-agent review toàn bộ request của B (bước pool A cũng đã làm), và lô R5 của C. Review xong là pool B tới điểm dừng: bạn chạy Newman chính thức.
+Bash Verify C R5 DELETE auth rows in report
+Bash Commit C R5, record review and AI-02
+Bash Write pool C R6 brief
+Agent Pool C requests batch R6
+[C] Lô R5 đã chạy xong và đã commit (a2958e7). Lô này cho phát hiện nghiêm trọng nhất của pool C đến giờ.
+
+`DELETE /api/products/:id` xóa được sản phẩm ở cả 5 trường hợp sau, mỗi lần đều trả `200 Product deleted` và đọc lại thì sản phẩm đã mất:
+- không gửi token;
+- token sai dạng;
+- token giả;
+- token hết hạn;
+- token của user thường.
+
+Tôi đã tự xem lại `report.json` và xác nhận request gửi đúng loại token mà từng case yêu cầu. Đây là ứng viên lỗi sản phẩm về kiểm soát truy cập (SEC-02, SEC-03), và kết luận này không phụ thuộc vào mã lỗi giả định.
+
+Các case còn lại của lô:
+- **4 case DELETE với id sai** (C-077..C-080) và **2 case injection qua path** (C-113, C-114): đều nhận `200` thay vì `400` / `404` theo giả định, nhưng không dữ liệu nào bị đổi. Đây là phát hiện về đặc tả.
+- **Injection không làm đổi dữ liệu:** các ký tự SQL được lưu nguyên dạng chữ.
+
+Lô R6 của C đang chạy (29 dòng POST bị từ chối). Sau đó còn lô R7 (27 dòng PUT bị từ chối). Bên B, sub-agent review request vẫn đang chạy.
+```
+
+- **Used in:** postman/COLLECTION_DESIGN.md §9.7, §9.10–§9.11, §10.7, §10.10–§10.11; postman/HW06_EShop_API.postman_collection.json; postman/data/fr08_*.json, fr15_*.json; postman/probes/; postman/REQUEST_REVIEW.md; evidence/runs/*_prerun-pool-b-*, *_prerun-pool-c-*, *_dev-pool-b-*, *_dev-pool-c-* (AI-02 #43–#46); sub-agent briefs and run records: [apis/pool-b/agent-runs/](apis/pool-b/agent-runs/) 14–16_*, [apis/pool-c/agent-runs/](apis/pool-c/agent-runs/) 25–27_*
+
+---
+
+## Prompt056 – Claude Code (claude-opus-5-5)
+
+- **Prompt sent:** 03:05 09/12/2026
+- **Output received:** 03:18 09/12/2026
+- **Feature / step:** Orchestration – automatic resume
+- **Purpose:** Ask the agent to resume by itself at 6 am if the token budget runs out
+- **Prompt (verbatim):**
+
+```text
+nếu có hết token giữa chừng, hãy tự hoàn thành tiếp tục vào 6h sáng
+```
+
+- **AI output (verbatim):**
+
+```text
+ToolSearch select:CronCreate,CronList
+CronCreate
+Bash Verify and commit pool C R6
+Bash Record C R6 review, AI-02, write R7 brief
+Agent Pool C requests batch R7
+Tôi đã đặt một lịch tự tiếp tục chạy một lần lúc 6:03 sáng nay (09/12):
+- Đến giờ đó, tôi sẽ xem lại git log, git status, các brief chưa có run record và các evidence mới nhất. Việc nào đã xong thì bỏ qua; việc còn dở thì làm tiếp tới điểm dừng kế tiếp, là lúc bạn chạy Newman chính thức.
+- Nếu đến 6h mọi việc đã xong hoặc vẫn còn sub-agent đang chạy, tôi chỉ báo trạng thái chứ không làm lại.
+- Lịch này chỉ sống trong phiên hiện tại. Nếu phiên Claude Code bị đóng trước 6h thì lịch mất. Nó cũng chỉ chạy khi phiên đang rảnh, không chen vào giữa một lượt đang làm.
+
+**[C] Lô R6** đã chạy và commit (a45a814). Cả 29 dòng POST lẽ ra bị từ chối đều fail, và tôi đề xuất xếp tất cả vào ứng viên lỗi sản phẩm:
+- **21 dòng:** body không hợp lệ vẫn tạo được sản phẩm, và giá trị sai được lưu nguyên.
+- **C-088..C-092:** POST vẫn tạo được sản phẩm khi không có token, token sai dạng, token giả, token hết hạn hay token của user thường. Lỗi này giống lỗi của DELETE ở lô R5.
+- **C-115, C-117:** response là trang HTML có stack trace.
+- **C-116:** body dạng mảng tạo ra một sản phẩm mà mọi trường đều `null`.
+
+Đang chạy hai việc:
+- [C] Lô R7, 27 dòng PUT lẽ ra bị từ chối. Đây là lô cuối của pool C.
+- [B] Review toàn bộ request.
+Bash Compare internal-detail lists across pools; inspect review files
+Bash Re-open citations of the review
+Bash Merge pool B review into REQUEST_REVIEW.md and commit
+Bash Update AI-02 #45 with the B review
+[B] Pool B đã tới điểm dừng. Bước review request đã xong và đã commit (35962ad): đủ 8 mục kiểm tra, không có lỗi nào ở request. Phần sub-agent chưa tự kiểm được, tôi đã kiểm thay: danh sách mẫu "không lộ chi tiết nội bộ" giống hệt nhau ở cả 3 pool.
+
+Bên C đang chạy lô R7, sau đó sẽ review request của C. Tôi đợi C tới điểm dừng để báo các quyết định của cả hai pool một lần. Các điểm của B cần bạn quyết định:
+- **#2:** B-021, B-023 và B-046 mới chỉ kiểm lần checkout đầu trả `2xx`, chưa kiểm giỏ đã được xóa. Vì hệ thống không xóa giỏ, các case này chạy trên trạng thái sai, và kết quả fail trông như lỗi của chính lớp đang kiểm. Hai hướng:
+  - (a) Thêm bước đọc giỏ và danh sách đơn ngay sau lần checkout đầu, làm precondition. Như vậy case sẽ báo "precondition không đạt", giống B-022 / B-049 hiện nay. Tôi đề xuất (a).
+  - (b) Giữ nguyên, ghi chú ở bước phân loại lỗi.
+- **#3:** đi kèm #2. Nếu chọn (a), thêm kiểm tra "chưa có đơn" sau các lần checkout bị từ chối của B-022, B-024, B-049.
+- **#1:** test `exp is in the past` của B-028 luôn đúng theo cách viết. Đây chỉ là ghi chú; nếu chọn (a) thì sửa luôn bằng cách giải mã token thật được gửi đi.
+Bash Verify pool C R7 evidence
+Bash Commit C R7, record review, AI-02
+Now the pool C request review (brief derived from pool B's).
+Bash Derive pool C request-review brief from pool B's
+Agent Pool C request review
+[C] Lô R7 đã chạy xong và đã commit (897e7d1). Như vậy cả 128 case tự động hóa của pool C đều đã có request; C-066..C-070 vẫn chưa tự động hóa.
+
+Ở lô R7, cả 27 dòng PUT lẽ ra phải bị từ chối đều fail. Tôi đề xuất xếp tất cả vào ứng viên lỗi sản phẩm:
+- **18 dòng:** body không hợp lệ vẫn được cập nhật vào sản phẩm.
+- **C-093..C-097:** PUT không cần token hợp lệ vẫn sửa được sản phẩm. Như vậy POST, PUT và DELETE sản phẩm đều thiếu kiểm soát truy cập.
+- **C-120, C-122:** response là trang HTML có stack trace.
+- **C-121, C-123:** gửi body dạng mảng hoặc body rỗng thì mọi trường của sản phẩm bị ghi thành `null`.
+
+Hiện sub-agent đang review toàn bộ request của C. Review xong là hai pool cùng tới điểm dừng, và tôi sẽ gửi bạn danh sách quyết định của cả B và C một lần.
+Bash Merge pool C review, commit, update AI-02
+ToolSearch select:CronDelete
+CronDelete
+Cả hai pool đã viết xong request, đã chạy thử trên backend, đã review và đã commit, push. Bây giờ cần bạn quyết định một số điểm trước khi chạy Newman chính thức. Tôi đã hủy lịch tự tiếp tục lúc 6h vì việc đã xong trước giờ đó.
+
+**Tình trạng**
+
+| | Đã có request | Pass ở lần chạy dev | Review request |
+| --- | --- | --- | --- |
+| [B] FR-08 | 50/50 case | 4 (B-025, B-029, B-030, B-047) | 8/8 mục đạt, 0 lỗi request (35962ad) |
+| [C] FR-15 | 128 case; C-066..C-070 chưa tự động hóa | khoảng 39 | 8/8 mục đạt, 0 lỗi request (007f414) |
+
+Tôi đề xuất xếp mọi case fail vào ứng viên lỗi sản phẩm hoặc phát hiện về đặc tả. Request và assertion đều khớp với case đã chốt, và tôi đã đọc lại response trong `report.json`. Các phát hiện nặng nhất:
+- **[C]** POST, PUT và DELETE sản phẩm đều chạy được khi không có token, hoặc với token sai dạng, token giả, token hết hạn hay token của user thường.
+- **[B]** B-032: buyer đọc được đơn hàng của người khác (BOLA).
+- **[B]** Giỏ hàng không được xóa sau khi checkout. Hệ thống lưu nguyên `total_amount` client gửi lên (`1`, `"abc"`, `1e20`…), và vẫn tạo đơn khi thiếu `shipping_address`.
+- **[B] [C]** Gửi body `text/plain` hoặc JSON hỏng thì nhận trang HTML có stack trace và đường dẫn tuyệt đối.
+- **[C]** Giá trả về là chuỗi khi id sản phẩm là số chẵn. C-121 và C-123 (PUT với body mảng hoặc body rỗng) làm mọi trường của sản phẩm thành `null`.
+
+Bạn sẽ chốt phân loại cuối cùng ở bước phân loại lỗi, sau lần chạy chính thức.
+
+**Các điểm cần bạn quyết định**
+
+- **[B] 1. Precondition sau lần checkout đầu (B-021, B-023, B-046)**
+  - Vấn đề: bước chuẩn bị mới chỉ kiểm lần checkout đầu trả `2xx`. Vì hệ thống không xóa giỏ, ba case này thực ra chạy trên một trạng thái khác với điều case giả định. Khi fail, kết quả trông như lỗi của chính lớp đang kiểm, dù gốc là lỗi giỏ.
+  - Vì sao cần bạn quyết: đây là thay đổi ở thiết kế precondition của case.
+  - Lựa chọn:
+    - (a) Thêm bước đọc giỏ và danh sách đơn làm precondition. Khi đó case báo "precondition không đạt", giống B-022 và B-049 hiện nay.
+    - (b) Giữ nguyên, ghi chú ở bước phân loại.
+  - **Đề xuất: (a).** Nếu chọn (a), tôi sửa luôn test `exp is in the past` của B-028 (hiện luôn đúng) bằng cách giải mã token thật được gửi đi.
+
+- **[B] 2. Kiểm tra "chưa có đơn" sau các lần checkout bị từ chối (B-022, B-024, B-049)**
+  - Vấn đề: hiện chỉ kiểm mã `4xx`.
+  - Lựa chọn: làm theo điểm 1. Chọn (a) thì thêm kiểm tra "chưa có đơn"; chọn (b) thì giữ nguyên.
+  - **Đề xuất: theo điểm 1.**
+
+- **[C] 3. Dòng đọc lại thứ hai của C-071..C-074 luôn fail**
+  - Vấn đề: sản phẩm setup trong `## 0` có cùng description với body gửi đi, nên dòng kiểm tra "không sản phẩm nào có description này" không bao giờ đạt. Lỗi nằm ở phần sửa audit mà tôi đã review nhưng bỏ sót.
+  - Vì sao cần bạn quyết: phải sửa lại audit của case.
+  - Lựa chọn:
+    - (a) Sản phẩm setup dùng một description khác.
+    - (b) Đổi dòng kiểm tra sang tên vừa gửi: `none body[*].name == "HW06-C <ID> <run id>"`.
+  - **Đề xuất: (b)**, vì không phải đổi `## 0`.
+
+- **[C] 4. Hai test trùng tên ở C-105**
+  - Vấn đề: hai dòng assertion của case giống hệt nhau, nên khi fail, bảng kết quả không nói được sản phẩm nào sai.
+  - Lựa chọn:
+    - (a) Giữ nguyên; khi phân loại thì xem tên request trong `console.log`.
+    - (b) Sửa audit cho hai dòng khác nhau.
+  - **Đề xuất: (a).**
+
+Các ghi chú để dùng ở bước phân loại nằm trong `postman/REQUEST_REVIEW.md`. Ví dụ: một số case pass hay fail tùy id sản phẩm chẵn hay lẻ; một vài lớp chưa kiểm được vì lỗi giỏ không được xóa.
+
+**Tiếp theo:** khi bạn chốt 4 điểm trên, tôi sẽ:
+1. Cho sub-agent sửa request.
+2. Ghi quyết định của bạn vào file audit.
+3. Đưa bạn lệnh chạy Newman chính thức cho từng pool. Lệnh này dùng `--run-by human` và chạy qua `scripts/with_backend.sh`. Theo brief §11, lần chạy chính thức này phải do chính bạn chạy.
+```
+
+- **Used in:** not used (a one-shot schedule, cancelled when both pools reached their pause point)
+
+---
+
+## Prompt057 – Claude Code (claude-opus-5-5)
+
+- **Prompt sent:** 03:22 09/12/2026
+- **Output received:** 03:30 09/12/2026
+- **Feature / step:** Pools B and C – request review decisions and full dev runs
+- **Purpose:** Apply the recommended request-review decisions and run each pool once as the official run will
+- **Prompt (verbatim):**
+
+```text
+tiếp tục theo các đề xuất của bạn
+```
+
+- **AI output (verbatim):**
+
+````text
+Bash See how pool A applied request review decisions
+Bash Show pool A's audit decision commit
+Bash Inspect C audit header and rows, B/C decision tables
+Bash Read full C-071..C-074 audit rows and C-074 expected
+Bash Record request review decisions in both audit files
+Tôi đã ghi các quyết định của bạn vào file audit của B và C. Giờ tôi chạy lại bước kiểm tra case, rồi commit cùng workbook.
+Bash Show check_cases usage
+Bash Re-run case checks for pools B and C
+Bash Commit audit decisions and rebuild workbook
+Bash Write request-fix and full dev run briefs for both pools
+Bash List brief scratch folder
+Write /tmp/claude-1000/s/535116457231/scratchpad/briefs/make_fix_brief.py
+Bash Generate and spot-check the fix briefs
+Agent Pool B request fixes and full run
+Agent Pool C request fixes and full run
+Tôi đã ghi 4 quyết định của bạn vào file audit:
+- **[B]** Thêm một dòng quyết định vào §2 của audit (7f0d549). Không dòng case nào thay đổi, vì precondition "giỏ đã xóa" và "chưa có đơn" vốn đã ghi sẵn trong case; request sẽ kiểm thêm các điều đó.
+- **[C]** Dòng kiểm tra trong danh sách đầy đủ của C-071..C-074 nay kiểm **tên** vừa gửi thay vì description. Nhãn của C-074 đổi từ VALID sang INCOMPLETE, nên số đếm thành VALID 103 / INCOMPLETE 21 (2baae8e).
+- Đã chạy lại kiểm tra case của cả hai pool, không có lỗi. Đã build lại workbook.
+
+Hai sub-agent đang chạy song song, mỗi pool một sub-agent:
+- **[B]** Thêm các kiểm tra precondition cho B-021..B-024, B-046, B-049, và sửa test `exp` của B-028 để giải mã token thật được gửi đi.
+- **[C]** Đổi test đọc lại theo tên cho C-071..C-074.
+
+Sửa xong, mỗi sub-agent chạy dev **toàn bộ pool** đúng như lần chạy chính thức: B gồm 3 lượt Newman, C gồm 4 lượt, có xuất báo cáo HTML. Sau đó nó so kết quả với các lần chạy theo lô trước đây.
+
+Khi có kết quả, tôi sẽ review, commit, rồi đưa bạn lệnh chạy Newman chính thức.
+Bash Verify pool B full dev runs
+Bash Commit pool B fixes and full dev run
+Bash Verify and commit pool C fixes and full dev run
+Bash Find how pool A official runs were invoked
+Bash Look for an official-run script and pool A run README
+Đã commit phần sửa và lần chạy dev toàn bộ của cả hai pool. Giờ tôi ghi lại kết quả review và chuẩn bị lệnh chạy chính thức cho bạn.
+Bash Record decisions and full dev runs in design and AI-02
+Cả hai pool đã sẵn sàng cho lần chạy Newman chính thức. Đây là điểm dừng: lần chạy này bạn phải tự chạy (brief §11).
+
+**Kết quả lần chạy dev toàn bộ pool** (agent chạy, giống hệt cách chạy chính thức, đã commit):
+- **[B] FR-08:** 3 lượt Newman, 4/50 case pass (f0b84cd). Không case nào đổi kết quả so với khi chạy theo lô. Riêng B-021, B-023, B-046 giờ báo "precondition không đạt" (giỏ không được xóa), đúng ý của quyết định (a).
+- **[C] FR-15:** 4 lượt Newman, 39/128 case pass (a180713). Cũng không case nào đổi kết quả. C-071..C-074 giờ chỉ còn fail ở mã trạng thái giả định.
+
+Quyết định của bạn đã nằm trong file audit (7f0d549, 2baae8e) và trong request (2d61753, 08cb515).
+
+**Lệnh chạy chính thức.** Chạy từ thư mục `week06`, khi không có backend nào khác đang chạy ở cổng 3000. Mỗi lượt Newman tự khởi động một backend mới rồi tắt đi:
+
+```bash
+cd ~/source/software-testing/week06
+TS=$(date +%Y%m%d-%H%M)
+run() {  # $1 = tên lượt, các tham số còn lại = --folder / -d
+  local tag=$1; shift
+  local R=evidence/runs/${TS}_official-$tag
+  scripts/with_backend.sh -- skills/scripts/run_with_evidence.sh $R --run-by human \
+    --info "base URL=http://localhost:3000" --info "system commit=85af3ba" --version-cmd "npx newman --version" -- \
+    npx newman run postman/HW06_EShop_API.postman_collection.json -e postman/environments/local.postman_environment.json \
+      "$@" -r cli,json,htmlextra --reporter-json-export $R/report.json --reporter-htmlextra-export $R/report.html
+}
+# Pool B
+run pool-b-main --folder "FR-08 Setup" --folder "FR-08 Domain – cart, owner, default address" --folder "FR-08 State transitions" --folder "FR-08 Security – auth matrix" --folder "FR-08 Security – object level, exposure, injection" --folder "FR-08 Schema and errors" --folder "FR-08 Added cases"
+run pool-b-accepted --folder "FR-08 Setup" --folder "FR-08 Accepted bodies (data-driven)" -d postman/data/fr08_accepted_bodies.json
+run pool-b-rejected --folder "FR-08 Setup" --folder "FR-08 Rejected bodies (data-driven)" -d postman/data/fr08_rejected_bodies.json
+# Pool C
+run pool-c-main   --folder "FR-15 Setup" --folder "FR-15 Main"
+run pool-c-post   --folder "FR-15 Setup" --folder "FR-15 POST rejections (data-driven)"   -d postman/data/fr15_post_rejections.json
+run pool-c-put    --folder "FR-15 Setup" --folder "FR-15 PUT rejections (data-driven)"    -d postman/data/fr15_put_rejections.json
+run pool-c-delete --folder "FR-15 Setup" --folder "FR-15 DELETE rejections (data-driven)" -d postman/data/fr15_delete_rejections.json
+```
+
+- Mỗi lượt chạy mất khoảng 10–40 giây. Lượt nào cũng kết thúc với exit code 1, vì có case fail; đó là kết quả bình thường.
+- Nếu bạn cần ảnh chụp console có `X-Student-Id` cho pool B / C, hãy chụp terminal trong lúc lượt `pool-b-main` hoặc `pool-c-main` đang chạy, rồi lưu vào `evidence/x-student-id/`.
+
+**Chạy xong, bạn báo tôi.** Tôi sẽ:
+1. Tạo `results.md` và mục kết quả trong README cho từng thư mục evidence.
+2. So kết quả chính thức với lần chạy dev toàn bộ pool.
+3. Soạn `apis/pool-b/04_execution.md` và `apis/pool-c/04_execution.md`, kèm bảng phân loại lỗi đề xuất để bạn chốt.
+
+Sau đó mới tới bước bug report.
+````
+
+- **Used in:** apis/pool-b/02_audit.md, apis/pool-c/02_audit.md (§2 last rows, C-071..C-074 corrections); collection (B-021..B-024, B-028, B-046, B-049, C-071..C-074); evidence/runs/*_dev-pool-b-full-*, *_dev-pool-c-full-* (AI-02 #45, #46); sub-agent briefs and run records: [apis/pool-b/agent-runs/](apis/pool-b/agent-runs/) 17_*, [apis/pool-c/agent-runs/](apis/pool-c/agent-runs/) 28_*
+
+---
+
+## Prompt058 – Claude Code (claude-opus-5-5)
+
+- **Prompt sent:** 03:33 09/12/2026
+- **Output received:** 03:34 09/12/2026
+- **Feature / step:** Pool B – Execute: official run and terminal screenshots
+- **Purpose:** Ask whether Postman Desktop is also needed and check the two terminal screenshots of the pool B official run
+- **Prompt (verbatim):**
+
+```text
+chạy newman bằng lệnh này xong tôi còn cần phải chạy trên postman desktop đúng ko?
+check hai ảnh chụp màn hình gần nhất cho terminal của lần chạy newman chính thức cho các endpoint trong pool B, check xem đã đủ thông tin chưa, nếu chưa thì tôi sẽ chụp thêm nếu cần thiết
+```
+
+- **AI output (verbatim):**
+
+````text
+Bash Locate recent screenshots and official run folders
+Read /home/hg/Pictures/Screenshots/Screenshot From 2026-12-09 03-32-02.png
+Read /home/hg/Pictures/Screenshots/Screenshot From 2026-12-09 03-32-20.png
+Bash Check official B runs and brief screenshot rules
+Bash Read brief rules on Postman and evidence
+Bash Build results.md for B official runs and compare with dev
+Bash Write README results for B official runs and copy screenshots
+Bash Fix counts line, commit B official runs and screenshots
+**1. Có phải chạy thêm trên Postman Desktop không?** Không. Phần chạy test và bằng chứng của pool B đã đủ:
+- Brief §6 bước 4 chỉ yêu cầu chạy bằng "Postman + Newman" và tạo báo cáo Newman / HTML. Lệnh bạn vừa chạy đã làm đủ, mỗi lượt có kèm `report.html`.
+- Brief §11 yêu cầu ảnh chụp console của pre-request script. Ngày 08/12 bạn đã chốt dùng ảnh chụp terminal của lần chạy Newman chính thức thay cho Postman Desktop.
+- Postman Desktop chỉ hữu ích cho phần **tùy chọn** ở brief §6: "dùng càng nhiều tính năng Postman càng tốt", như workspace, Collection Runner, monitor, mock server. Phần này cộng điểm chất lượng, không bắt buộc. Nếu muốn làm, ta làm sau khi xong cả hai pool, ở bước `POSTMAN_FEATURES.md`.
+
+**2. Hai ảnh chụp terminal của pool B:** đủ, không cần chụp thêm.
+
+| Yêu cầu | Ảnh 03:32:02 (đầu lượt `pool-b-main`) | Ảnh 03:32:20 (cuối lượt `pool-b-rejected`) |
+| --- | --- | --- |
+| Có `X-Student-Id: 23120046` do pre-request script in ra (§11) | ✓ `'X-Student-Id:', '23120046', '->', 'GET', 'http://localhost:3000/api/products'` | ✓ có ở request `read-back cart` |
+| Hostname khớp `localhost` (§11) | ✓ URL là `localhost:3000`; prompt và tiêu đề cửa sổ là `hg@hg` | ✓ |
+| Lần chạy là của bạn, thời điểm thật | ✓ đồng hồ Dec 9 03:31, có lệnh `--run-by human`, có dòng `with_backend: lock taken … fresh seed` | ✓ có bảng tổng kết: 9 iterations, 81 requests, 16 assertion fail |
+
+Tôi không cần ảnh bảng tổng kết của lượt `main` và `accepted`, vì toàn bộ output đã nằm trong `console.log` và `report.html` của từng thư mục evidence.
+
+**Đã xử lý lần chạy chính thức của B:**
+- Đã tạo `results.md` cho 3 thư mục evidence và viết mục kết quả trong README (b5b3522).
+- Kết quả: main 4/29 case pass, accepted 0/12, rejected 0/9. Mọi case có cùng kết quả và cùng lỗi đầu tiên như lần chạy dev toàn bộ. Không có lần nào mất kết nối backend (`ECONNREFUSED`).
+- Hai ảnh được chép vào `evidence/x-student-id/` với tên `pool-b-newman-console-x-student-id.png` và `pool-b-newman-summary-rejected.png` (1d0899e).
+
+**Việc tiếp theo của bạn: chạy 4 lượt của pool C.** Nếu vẫn dùng terminal cũ thì hàm `run` vẫn còn. Chỉ cần đặt lại `TS` để tên thư mục mang đúng giờ chạy:
+
+```bash
+TS=$(date +%Y%m%d-%H%M)
+run pool-c-main   --folder "FR-15 Setup" --folder "FR-15 Main"
+run pool-c-post   --folder "FR-15 Setup" --folder "FR-15 POST rejections (data-driven)"   -d postman/data/fr15_post_rejections.json
+run pool-c-put    --folder "FR-15 Setup" --folder "FR-15 PUT rejections (data-driven)"    -d postman/data/fr15_put_rejections.json
+run pool-c-delete --folder "FR-15 Setup" --folder "FR-15 DELETE rejections (data-driven)" -d postman/data/fr15_delete_rejections.json
+```
+
+Bạn chụp hai ảnh giống như pool B: một ảnh đầu lượt `pool-c-main` (thấy lệnh và dòng `X-Student-Id`), một ảnh bảng tổng kết. Chạy xong báo tôi. Sau đó tôi soạn `04_execution.md` cho cả hai pool, kèm bảng phân loại lỗi đề xuất để bạn chốt.
+````
+
+- **Used in:** evidence/runs/20261209-0331_official-pool-b-* (results.md, README); evidence/x-student-id/pool-b-*.png
+
+---
+
+## Prompt059 – Claude Code (claude-opus-5-5)
+
+- **Prompt sent:** 03:38 09/12/2026
+- **Output received:** 03:48 09/12/2026
+- **Feature / step:** Pool C – Execute: official run; execution files and proposed triage of pools B and C
+- **Purpose:** Report the end of the pool C official run and ask again about Postman Desktop
+- **Prompt (verbatim):**
+
+```text
+đã chạy xong
+nhưng tôi chưa chạy trên postman desktop mà? hay đơi file json rồi bạn chạy giúp mình?
+```
+
+- **AI output (verbatim):**
+
+```text
+Bash Locate pool C official runs and screenshots
+Read /home/hg/Pictures/Screenshots/Screenshot From 2026-12-09 03-37-41.png
+Read /home/hg/Pictures/Screenshots/Screenshot From 2026-12-09 03-37-55.png
+Bash Build results.md for C official runs and compare with dev
+Bash Write C README results, copy screenshots, commit
+Bash Inspect pool A execution file and skill templates
+Bash Read B execution skeleton and pool A header/triage format
+Đã commit lần chạy chính thức của pool C. Tôi đang giao cho sub-agent soạn file `04_execution.md` (kết quả và bảng phân loại lỗi đề xuất) cho cả hai pool.
+Bash Write execution-file briefs for pools B and C
+Agent Pool B execution file and triage
+Agent Pool C execution file and triage
+**Về Postman Desktop:** bạn không cần chạy lại trên Postman Desktop. Tôi cũng không được chạy thay bạn.
+- File `postman/HW06_EShop_API.postman_collection.json` chính là collection Postman. Newman là công cụ dòng lệnh của Postman để chạy đúng file đó. Vì vậy, lần chạy Newman bạn vừa làm đã đáp ứng brief §6 bước 4 ("Postman + Newman … Produce the Newman / HTML report"). Mỗi lượt đều đã có `report.html`.
+- Lần chạy chính thức phải do chính bạn chạy (brief §11: TA kiểm tra output Newman và ảnh chụp console). Nếu tôi chạy thay, bằng chứng đó không còn là của bạn.
+- Postman Desktop chỉ dùng cho phần **tùy chọn** "dùng càng nhiều tính năng Postman càng tốt" (workspace, Collection Runner, monitor, mock server). Phần này cần tài khoản Postman của bạn và bạn tự làm trên app. Nếu muốn lấy điểm này, ta làm sau, ở bước `POSTMAN_FEATURES.md`: bạn import file collection JSON vào app, chạy Collection Runner với file dữ liệu và chụp màn hình. Đây là cách làm thêm, không phải bắt buộc.
+
+**Hai ảnh chụp của pool C:** đủ.
+- **Ảnh 03:37:41:** thấy lệnh, `hg@hg`, các dòng `with_backend` khởi động backend mới, và nhiều dòng `X-Student-Id: 23120046 -> … http://localhost:3000/...`.
+- **Ảnh 03:37:55:** bảng tổng kết của lượt PUT (27 iterations, 189 requests, 52 assertion fail).
+
+Đã chép hai ảnh vào `evidence/x-student-id/`, đặt tên `pool-c-newman-console-x-student-id.png` và `pool-c-newman-summary-put.png` (ba96d03).
+
+**Lần chạy chính thức của C** đã được ghi lại và commit (91fa231):
+- main: 39/63 case pass.
+- POST, PUT, DELETE theo file dữ liệu: 0 dòng pass.
+- Mọi case có cùng kết quả và cùng lỗi đầu tiên như lần chạy dev toàn bộ. Không có lần nào mất kết nối backend (`ECONNREFUSED`).
+
+**Đang chạy:** hai sub-agent soạn `apis/pool-b/04_execution.md` và `apis/pool-c/04_execution.md`. Mỗi file gồm bảng kết quả, bảng phân loại lỗi đề xuất cho từng case fail, và danh sách ứng viên lỗi sản phẩm được đánh số kèm nguyên nhân trong `server.js`. Xong bước này là điểm dừng để bạn chốt phân loại lỗi, trước khi viết bug report.
+Bash Re-open server.js citations and check B execution file
+Bash Commit pool B execution file
+[B] File `04_execution.md` của pool B đã commit (a4f8614). Tôi đã mở lại `server.js` để kiểm tra nguyên nhân mà sub-agent dẫn ra, và thấy đúng:
+- checkout ở dòng 297–309 lưu nguyên `total_amount` và `shipping_address` lấy từ body, không đọc giỏ và không xóa giỏ;
+- `GET /api/orders/:id` ở dòng 344–345 không kiểm token và không lọc theo người sở hữu đơn.
+
+Còn chờ file của pool C. Xong file đó, tôi sẽ build lại workbook, thêm dòng AI-02, rồi gửi bạn các điểm cần chốt về phân loại lỗi của cả hai pool.
+Bash Verify, commit C execution file, rebuild workbook
+Bash Add AI-02 rows #47 and #48
+Bash Extract open points for the student from both files
+Cả hai pool đã có file kết quả và bảng phân loại lỗi đề xuất, đã commit và push. Đây là điểm dừng: bạn chốt phân loại lỗi trước khi tôi viết bug report và tạo issue trên GitHub.
+
+**Kết quả chạy chính thức** (do bạn chạy; trùng khớp hoàn toàn với lần chạy dev toàn bộ):
+
+| Pool | Chạy / pass / fail | File | Commit |
+| --- | --- | --- | --- |
+| [B] FR-08 | 50 / 4 / 46 | `apis/pool-b/04_execution.md` | a4f8614 |
+| [C] FR-15 | 128 / 39 / 89 (5 case không tự động hóa) | `apis/pool-c/04_execution.md` | 5e5a0e8 |
+
+Workbook đã build lại với cột kết quả (db446ee). Đã thêm dòng AI-02 #47 và #48. Phần nguyên nhân trong `server.js` mà sub-agent nêu, tôi đã tự mở lại code để kiểm, và đều khớp.
+
+**Ứng viên lỗi sản phẩm (đề xuất):**
+
+[B] Pool B:
+- (1) Giỏ hàng không được xóa sau checkout. 17 case fail vì lỗi này, thêm 3 case không đạt precondition.
+- (2) Server lưu nguyên `total_amount` client gửi lên: 8 case.
+- (3) Không kiểm `shipping_address`: 8 case, thêm 1 case không đạt precondition.
+- (4) Checkout giỏ rỗng vẫn tạo đơn: B-015, thêm B-049 không đạt precondition.
+- (5) Lỗi trả về trang HTML có stack trace: B-008, B-039, B-041.
+- (6) BOLA: đọc được đơn hàng của người khác qua `GET /api/orders/:id` (B-032).
+- Phát hiện về đặc tả: B-026..B-028 nhận `403` trong khi case giả định `401`.
+
+[C] Pool C:
+- (1) POST, PUT, DELETE sản phẩm không kiểm token hay vai trò: 15 case.
+- (2) Không kiểm giá trị trong body: 33 case.
+- (3) Không kiểm kiểu JSON: 13 case.
+- (4) Lỗi trả về có stack trace: 6 case.
+- (5) Giá trả về dạng chuỗi khi id chẵn: 7 case.
+- Phát hiện về đặc tả: 15 case nhận `200` trong khi case giả định `400` / `404`.
+
+**Các điểm cần bạn quyết định:**
+
+| # | Pool | Điểm | Lựa chọn | Đề xuất |
+| --- | --- | --- | --- | --- |
+| 1 | [B] | Xác nhận 6 ứng viên lỗi (1)–(6) | (a) xác nhận, mỗi lỗi một bug report và một issue; (b) đổi phân loại | (a) |
+| 2 | [B] | Lỗi (3) và (4) dựa trên quyết định audit của bạn (§1.1 Q3, Q7, Q16), không dựa trên câu chữ trong [API] / [SRS] | (a) xếp là lỗi sản phẩm: request không bị từ chối mà còn tạo đơn, nên dù quy định mã lỗi nào case cũng fail; (b) xếp là phát hiện về đặc tả | (a), trong report có dẫn quyết định |
+| 3 | [B] | Lỗi (5) cùng gốc với BUG-04 của pool A (không có middleware xử lý lỗi) | (a) thêm bằng chứng B-008, B-039, B-041 làm comment vào issue BUG-04; (b) mở bug mới | (a) |
+| 4 | [B] | `500` của B-041 | (a) gộp vào (5); (b) tách thành bug riêng | (a) |
+| 5 | [B] | 3 case `403` thay cho `401` | (a) giữ kết quả mong đợi, ghi là phát hiện về đặc tả; (b) đổi mã giả định | (a) |
+| 6 | [C] | Xác nhận 5 ứng viên lỗi (1)–(5) | (a) xác nhận cả 5; (b) xác nhận một phần, phần còn lại đưa về audit | (a) |
+| 7 | [C] | Lỗi (2) và (3) có cùng nguyên nhân trong code | (a) hai report riêng, vì (3) dựa trên quyết định của bạn về kiểu dữ liệu; (b) gộp một report | (a) |
+| 8 | [C] | Lỗi (5): [API] không mô tả response của `GET /:id` | (a) lỗi sản phẩm: [SRS] FR-15 l. 196 quy định giá là số, và cùng một dòng dữ liệu là số trong danh sách và khi id lẻ; (b) phát hiện về đặc tả | (a) |
+| 9 | [C] | `500` của C-119, C-124 | (a) gộp vào report (4), giống quyết định 2-a của pool A; (b) chỉ ghi là phát hiện về đặc tả | (a) |
+| 10 | [C] | C-116, C-118 chỉ fail ở test mã trạng thái; dòng dữ liệu toàn `null` chỉ thấy trong `report.json` | (a) xếp vào lỗi (2), dùng `report.json` làm bằng chứng; (b) phát hiện về đặc tả | (a) |
+| 11 | [C] | 15 phát hiện về đặc tả | (a) giữ kết quả mong đợi, giống quyết định 3-a của pool A; (b) sửa audit | (a) |
+| 12 | [B] [C] | Ghi nhận ngoài case | Có báo cáo hay không, từng mục: login trả về mật khẩu dạng chữ thường (pool A đã có BUG-06, có thể thêm comment); thêm cùng một sản phẩm hai lần tạo hai dòng giỏ (FR-07, nằm ngoài FR-08) | Bạn chọn |
+
+Sau khi bạn chốt, bước tiếp theo là bug report. Mỗi lỗi được xác nhận sẽ có một mục trong `bugs/BUG_REPORT.md` và một issue trên `thhuon/hcmus-software-testing-hw06`, kèm ảnh chụp màn hình. Lỗi trùng với BUG-04 / BUG-06 của pool A thì thêm comment vào issue có sẵn.
+```
+
+- **Used in:** evidence/runs/20261209-0337_official-pool-c-*; evidence/x-student-id/pool-c-*.png; apis/pool-b/04_execution.md, apis/pool-c/04_execution.md (AI-02 #47, #48); sub-agent briefs and run records: [apis/pool-b/agent-runs/](apis/pool-b/agent-runs/) 18_*, [apis/pool-c/agent-runs/](apis/pool-c/agent-runs/) 29_*
+
+---
+
+## Prompt060 – Claude Code (claude-opus-5-5)
+
+- **Prompt sent:** 03:58 09/12/2026
+- **Output received:** 04:12 09/12/2026
+- **Feature / step:** Pools B and C – Triage decisions; bug report drafts
+- **Purpose:** Confirm points 1–11 of the triage (option a) and decide the two observations outside the cases
+- **Prompt (verbatim):**
+
+```text
+từ mục 1 - 11 mình chọn a hết
+riêng mục cuối cho việc ghi nhận ngoài case, quyết định như sau
+Login trả về mật khẩu plaintext (quan sát trong setup): thêm comment bổ sung bằng chứng vào issue BUG-06 của Pool A (không mở issue mới)
+Thêm cùng sản phẩm hai lần tạo hai dòng giỏ (FR-07): chỉ ghi nhận ngắn gọn dưới dạng observation ngoài phạm vi trong tài liệu thực thi, không mở bug report hay issue mới vì nằm ngoài phạm vi FR-08 và FR-15
+```
+
+- **AI output (verbatim):**
+
+```text
+Bash See how pool A bugs were reported
+Bash Read bug-reporting skill rules and report overview
+Bash Find how pool A bug screenshots were captured
+Bash Read triage headers, points and observations
+Bash Record triage decisions in both execution files
+Bash Commit triage decisions per pool
+Tôi đã ghi các quyết định phân loại lỗi vào file kết quả của từng pool (c622b39, 5e8b424). Giờ tôi soạn brief để sub-agent viết nháp bug report.
+Bash Read BUG-04 detail format and end of bug report
+Bash Write bug-draft briefs for pools B and C
+Agent Pool B bug report drafts
+Agent Pool C bug report drafts
+Tôi đã ghi các quyết định của bạn vào file kết quả của từng pool (c622b39, 5e8b424):
+- Mục 1–11 đều theo phương án a.
+- Login trả mật khẩu dạng chữ thường: thêm bằng chứng vào issue BUG-06 dưới dạng comment, không mở issue mới.
+- Thêm cùng sản phẩm hai lần tạo hai dòng giỏ (FR-07): chỉ ghi chú ngắn là ngoài phạm vi, không viết bug report và không mở issue.
+
+**Đang chạy:** hai sub-agent viết nháp bug report, mỗi pool một sub-agent. Các sub-agent chỉ viết nháp và chụp ảnh, **không đăng gì lên GitHub**.
+
+| Pool | Bug mới | Comment vào issue có sẵn |
+| --- | --- | --- |
+| [B] | BUG-07 giỏ không xóa; BUG-08 lưu `total_amount` của client; BUG-09 không kiểm `shipping_address`; BUG-10 checkout giỏ rỗng; BUG-11 BOLA đơn hàng | #4 (BUG-04, stack trace); #6 (BUG-06, mật khẩu chữ thường) |
+| [C] | BUG-12 không kiểm soát truy cập ghi sản phẩm; BUG-13 không kiểm giá trị; BUG-14 không kiểm kiểu JSON; BUG-15 giá dạng chuỗi khi id chẵn | #4; #6 |
+
+Mỗi bug sẽ có một ảnh chụp thẻ request bị lỗi trong `report.html`, với token đã được che. Mức severity / priority chỉ là đề xuất, chờ bạn chốt.
+
+Cần bạn xác nhận một điểm ở pool C. Lỗi (4), stack trace trong response lỗi của `/api/products`, có cùng nguyên nhân và cùng hành vi sai với BUG-04. Đây cũng là trường hợp bạn đã chọn comment cho pool B (mục 3-a). Vì vậy tôi cho viết nháp nó dưới dạng **comment vào #4**, thay vì mở issue mới như mục 6-a ("mỗi lỗi một issue"). Bạn xác nhận cùng lúc với severity nhé.
+
+Khi có bản nháp, tôi sẽ review, gộp vào `bugs/BUG_REPORT.md`, rồi gửi bạn nội dung issue và comment để duyệt trước khi đăng.
+Read /home/hg/source/software-testing/week06/bugs/screenshots/B-032.png
+Bash Extract B bugs run record and scan drafts for tokens
+[B] Bản nháp bug của pool B đã xong và tôi đã review:
+- 5 bug mới (BUG-07..BUG-11).
+- 2 comment, vào issue #4 và #6.
+- 7 ảnh chụp.
+
+Tôi đã mở ảnh `B-032.png` để kiểm tra: ảnh có `X-Student-Id: 23120046`, token đã được che, và response trả về đơn hàng `user_id` 21 cho buyer khác. Trong các bản nháp không còn JWT thật nào. Đang chờ bản nháp của pool C, rồi tôi sẽ gộp cả hai vào `bugs/BUG_REPORT.md`.
+Bash Inspect draft structure of both pools
+Bash Read overview rows and existing-entry lines of drafts
+Bash Locate merge anchors in BUG_REPORT.md
+Bash Merge B and C bug drafts into BUG_REPORT.md
+Bash Read header rows to update
+Bash Update bug report header rows
+Bash Commit screenshots and merged bug report; check case maps
+Bash Check how pool A uploaded issue images
+Bash Read pool A bug AI-02 row and image hosting in issue #1
+Bash Add AI-02 rows #49/#50 and fix code-facts line
+Bash Fix design line ref; list bug severities and issue titles
+Đã viết xong bản nháp bug report cho cả hai pool và đã commit; **chưa có gì được đăng lên GitHub**. Đây là điểm dừng: cần bạn duyệt trước khi tôi tạo issue.
+
+**Những gì đã có trong repo:**
+- `bugs/BUG_REPORT.md` có thêm BUG-07..BUG-15. Bằng chứng của pool B và C cũng đã được thêm vào hai mục BUG-04 và BUG-06 (5900fcc).
+- 13 ảnh chụp thẻ request trong `report.html`, đã che token (dadb661, 56c70f9). Tôi đã mở lại ảnh `B-032.png` để kiểm tra; trong các bản nháp không còn JWT thật nào.
+- Đã quyết định phân loại vào hai file `04_execution.md`, thêm dòng AI-02 #49 và #50.
+- Sub-agent phát hiện `code-facts.md` ghi sai số dòng của `server.js` (163, đúng là 162). Tôi đã sửa (86a4f0e).
+
+**1. Severity / priority đề xuất.** Thang đo dùng chung với pool A; "nhóm" là tracker nhóm HW02.
+
+| Bug | Nội dung | Đề xuất | Lý do | Trùng tracker nhóm |
+| --- | --- | --- | --- | --- |
+| BUG-07 | [B] Giỏ không được xóa sau checkout | Medium / P2 | Sai quy tắc nhưng vẫn có cách tránh (tự xóa giỏ); đơn hàng tạo ra vẫn đúng | #14 (medium) |
+| BUG-08 | [B] Lưu `total_amount` do client gửi | High / P1 | Tổng tiền sai và người dùng không tránh được. Issue #12 của chính bạn ở nhóm dùng Critical, bạn có thể nâng lên | #12, #13 |
+| BUG-09 | [B] Không kiểm `shipping_address` | Medium / P2 | Vi phạm quy tắc validate | mới |
+| BUG-10 | [B] Checkout giỏ rỗng tạo đơn tổng 0 | Medium / P3 | Đơn không có sản phẩm, không có tiền | #116 (medium) |
+| BUG-11 | [B] BOLA: đọc được đơn của người khác | Critical / P1 | Lộ dữ liệu, vượt qua phân quyền | #130 (high) |
+| BUG-12 | [C] Ghi sản phẩm không cần token hay quyền admin | Critical / P1 | Vượt qua phân quyền | #18–#20 (critical) |
+| BUG-13 | [C] Không kiểm giá trị sản phẩm | High / P2 | Hệ thống nhận dữ liệu sai | #21–#29… (high) |
+| BUG-14 | [C] Không kiểm kiểu JSON | Medium / P3 | Cùng mức với BUG-03 | mới |
+| BUG-15 | [C] Giá trả về dạng chuỗi khi id chẵn | Medium / P2 | Sai kiểu dữ liệu, vẫn có cách tránh | mới |
+
+Comment vào issue có sẵn: #4 (BUG-04, stack trace) nhận bằng chứng của B và C; #6 (BUG-06, mật khẩu dạng chữ thường) nhận bằng chứng của B và C.
+
+**2. Lỗi (4) của pool C nên là comment vào #4 hay issue mới?** Tôi đã cho viết nó thành comment, giống quyết định của bạn cho pool B ở mục 3-a: cùng nguyên nhân, cùng hành vi sai, chỉ khác endpoint. Mục 6-a của bạn lại ghi "mỗi lỗi một issue". Lựa chọn:
+- (a) Comment vào #4. Tôi đề xuất cách này.
+- (b) Mở issue mới BUG-16.
+
+**3. Đồng ý cho tôi đăng lên `thhuon/hcmus-software-testing-hw06` không?** Nếu đồng ý, tôi sẽ:
+- tạo 9 issue mới bằng `gh issue create`, gắn label `bug`, `severity: …`, `pool: B|C`;
+- đăng 4 comment vào #4 và #6;
+- nhúng ảnh bằng link `github.com/…/blob/<sha>/…?raw=true`, giống cách đã làm với pool A.
+
+Sau đó tôi ghi link issue vào bug report, vào hai file `04_execution.md` và vào workbook. Bạn có thể đọc trước nội dung từng issue và comment ở các file sau:
+- `/tmp/claude-1000/s/535116457231/scratchpad/pool-b-bugs/` (`issue-BUG-07.md` … `issue-BUG-11.md`, `comment-BUG-04-pool-b.md`, `comment-BUG-06-pool-b.md`)
+- `/tmp/claude-1000/s/535116457231/scratchpad/pool-c-bugs/` (`issue-BUG-12.md` … `issue-BUG-15.md`, `comment-BUG-04-pool-c.md`, `comment-BUG-06-pool-c.md`)
+
+Một điểm tùy chọn: tiêu đề của #4 hiện chỉ nhắc forgot / reset-password. Bạn có muốn đổi thành tiêu đề rộng hơn, ví dụ "… on several endpoints", không?
+```
+
+- **Used in:** apis/pool-b/04_execution.md, apis/pool-c/04_execution.md §3, §5; bugs/BUG_REPORT.md BUG-07..BUG-15; bugs/screenshots/B-*.png, C-*.png (AI-02 #49, #50); sub-agent briefs and run records: [apis/pool-b/agent-runs/](apis/pool-b/agent-runs/) 19_*, [apis/pool-c/agent-runs/](apis/pool-c/agent-runs/) 30_*
+
+---
+
+## Prompt061 – Claude Code (claude-opus-5-5)
+
+- **Prompt sent:** 04:21 09/12/2026
+- **Output received:** 04:23 09/12/2026
+- **Feature / step:** Pools B and C – Bugs: severity and filing
+- **Purpose:** Confirm the severities, the pool C stack-trace comment on #4, and approve filing issues #7–#15 and four comments
+- **Prompt (verbatim):**
+
+```text
+1. Severity / priority (BUG-07..BUG-15): chấp nhận toàn bộ mức đề xuất trong bảng (BUG-07 Medium/P2, BUG-08 High/P1, BUG-09 Medium/P2, BUG-10 Medium/P3, BUG-11 Critical/P1, BUG-12 Critical/P1, BUG-13 High/P2, BUG-14 Medium/P3, BUG-15 Medium/P2).
+2. Lỗi (4) của Pool C (stack trace): chọn (a) — đăng thành comment vào issue #4 (comment-BUG-04-pool-c.md), thống nhất với cách xử lý của Pool B và Pool A.
+3. Đăng lên thhuon/hcmus-software-testing-hw06: đồng ý — tạo 9 issue mới (BUG-07..BUG-15) bằng gh issue create với đủ label (bug, severity: ..., pool: B|C), đăng 4 comment vào #4 và #6, nhúng ảnh qua link ...?raw=true, sau đó cập nhật link issue vào bugs/BUG_REPORT.md, hai file 04_execution.md và workbook.
+4. Tùy chọn đổi tiêu đề #4: giữ nguyên tiêu đề hiện tại của #4 (chỉ thêm comment bằng chứng).
+```
+
+- **AI output (verbatim):**
+
+```text
+Bash Inspect issue/comment drafts, labels and existing issues
+Bash Record confirmed severities and push
+Bash Build final issue and comment bodies with image links
+Bash Verify every screenshot is in the pushed commit
+Mọi ảnh đều đã có trong commit đã push. Giờ tôi tạo 9 issue.
+Bash Create the nine GitHub issues
+Bash Post the four comments on issues 4 and 6
+Bash Verify filed issues and find placeholders to update
+Bash Write issue links into BUG_REPORT.md
+Bash Verify overview links and commit
+Bash See how bug IDs are linked in execution files and workbook
+Đã tạo 9 issue (#7–#15) và đăng 4 comment; link đã được ghi vào bug report. Giờ tôi gắn mã bug vào từng case trong hai file `04_execution.md`.
+Bash Inspect case-bug map values and table headers
+Bash Link failed cases to bug IDs in both execution files
+Bash Commit bug links, rebuild workbook, update AI-02
+Đã đăng lên GitHub đúng như bạn duyệt. Phần bug report của pool B và C đã xong.
+
+**Trên `thhuon/hcmus-software-testing-hw06`:**
+- 9 issue mới, [#7–#15](https://github.com/thhuon/hcmus-software-testing-hw06/issues). Mỗi issue có label `bug`, `severity: …`, `pool: B|C` và đã gán cho `thhuon`. Tôi đã liệt kê lại danh sách issue để kiểm: label và người được gán đều đúng.
+  - Pool B: #7 giỏ không xóa, #8 lưu `total_amount` của client, #9 không kiểm `shipping_address`, #10 checkout giỏ rỗng, #11 BOLA đơn hàng.
+  - Pool C: #12 ghi sản phẩm không cần quyền, #13 không kiểm giá trị, #14 không kiểm kiểu JSON, #15 giá dạng chuỗi khi id chẵn.
+- 4 comment bằng chứng: 2 comment vào #4 (stack trace, cho pool B và pool C) và 2 comment vào #6 (mật khẩu dạng chữ thường, cho pool B và pool C). Tiêu đề #4 giữ nguyên.
+- Ảnh được nhúng bằng link `blob/f70da56…/bugs/screenshots/…?raw=true`, trỏ tới commit đã push.
+
+**Trong repo (đã commit và push):**
+- Mức severity bạn chốt đã được ghi lại (f70da56). Link issue và link comment đã nằm trong `bugs/BUG_REPORT.md` (a4b7b45).
+- Đã gắn mã bug vào từng case fail: 43 case ở B (90b38d3) và 74 case ở C (0deaeb0). Các case "phát hiện về đặc tả" không gắn bug.
+- Workbook đã build lại: tổng cộng 141 case gắn bug (7ddcd00). Đã cập nhật dòng AI-02 #49 và #50.
+
+**Bạn tự làm (cần tài khoản GitHub của bạn):**
+1. Mở thử một issue, ví dụ [#11](https://github.com/thhuon/hcmus-software-testing-hw06/issues/11), và xem ảnh có hiện không. Repo đang để private, và lúc làm pool A tôi chưa kiểm được trên trình duyệt rằng ảnh hiện ra.
+2. Chụp lại trang Issues (lọc `[23120046]`) để có cả #1–#15, ghi đè `bugs/screenshots/issues-hw06.png`. Chụp thêm từng issue mới nếu bạn muốn có bằng chứng như pool A.
+
+**Còn lại để hoàn thành bài** (theo `CLAUDE.md`, các việc dưới đây làm sau khi cả hai pool xong):
+- CI: thêm các case lỗi đã biết của B và C vào nhóm known-defects; tạo 2 commit mẫu (tất cả pass / đúng 1 case fail); viết `ci/CI_REPORT.md`.
+- Báo cáo: các mục pool B và C trong `HW06_Report.md`, test summary tổng trong `README.md`.
+- AI Critique và bảng tự đánh giá điểm: tôi viết nháp, bạn sửa lại.
+- `postman/POSTMAN_FEATURES.md`: tùy chọn, cần Postman Desktop nếu muốn dùng thêm tính năng.
+- Thiết kế bộ sinh test (brief §7): sơ đồ phải do bạn tự vẽ.
+- Ghi prompt log cho phiên này, rồi xuất file và nộp bài.
+
+Bạn muốn tôi làm tiếp phần nào trước? Tôi đề xuất làm **báo cáo pool B và C, rồi tới CI**.
+```
+
+- **Used in:** GitHub issues #7–#15 and comments on #4, #6; bugs/BUG_REPORT.md; apis/pool-b/04_execution.md, apis/pool-c/04_execution.md (bug links); test-cases/HW06_Test_Cases.xlsx (AI-02 #49, #50)
+
+---
+
+## Prompt062 – Claude Code (claude-opus-5-5)
+
+- **Prompt sent:** 04:42 09/12/2026
+- **Output received:** 04:55 09/12/2026
+- **Feature / step:** Report sections of pools B and C; CI workflow
+- **Purpose:** Continue with the report sections, then CI
+- **Prompt (verbatim):**
+
+```text
+ok làm tiếp đi
+```
+
+- **AI output (verbatim):**
+
+```text
+Bash Inspect report and README structure
+Bash Read pool A report sections and README summary
+Bash Locate the writing-test-reports skill
+Bash Write report-section briefs for pools B and C
+Agent Pool B report sections
+Agent Pool C report sections
+Hai sub-agent đang viết nháp phần báo cáo của pool B và C. Trong lúc chờ, tôi xem lại trạng thái CI để chuẩn bị bước kế tiếp.
+Bash Inspect CI workflow, CI environment and CI report
+Bash Read collection-level CI script and rest of workflow and report
+Tôi đã đọc lại cấu hình CI. Khi thêm pool B và C vào CI có một rủi ro cần lường trước. Ở CI, các case lỗi đã biết bị bỏ qua trong nhóm gate, nên số sản phẩm được tạo ra trước mỗi case sẽ khác với lần chạy chính thức. Vì vậy id của sản phẩm setup có thể đổi từ lẻ sang chẵn. Khi đó, khoảng 9 case của pool C đang pass "nhờ id lẻ" (lỗi BUG-15) có thể fail ở nhóm gate. Tôi sẽ cho chạy CI thật rồi đưa bạn phương án xử lý.
+
+Đang chờ hai sub-agent viết nháp phần báo cáo B và C.
+No response requested.
+Write /tmp/claude-1000/s/535116457231/scratchpad/pool-c-report/report-draft.md
+Bash Inspect pool B report draft structure
+Bash Merge B and C sections and summary rows into the report and README
+Bash Extract run records and spot-check §5.4
+Bash Commit report sections and AI-02 row
+Báo cáo B và C đã gộp xong (ad7d13f). Giờ tôi chuyển sang bước CI.
+Bash Read CI report §4 and recent workflow runs
+Bash Write the CI brief for pools B and C
+Agent CI workflow for pools B and C
+Phần báo cáo pool B và C đã xong và đã commit, push (ad7d13f):
+- Đã gộp mục §5 (API B), §6 (API C), các dòng bug ở §9 và dòng test summary ở §11 vào `HW06_Report.md`, cùng các dòng B, C và dòng tổng trong `README.md` §2.
+- Tổng 3 API: AI sinh 234 case; nhãn audit 195 VALID / 0 INVALID / 39 INCOMPLETE; bạn thêm 24 case, thành 258 case cuối. Đã chạy 252 case: 82 pass, 170 fail, ứng với 15 bug.
+- Mọi số khớp với workbook. Đã thêm dòng AI-02 #51.
+
+Văn bản viết theo ngôi thứ nhất như mục của pool A. Bạn nên đọc lại và sửa giọng văn ở §5 và §6.
+
+**Đang chạy:** một sub-agent thêm pool B và C vào CI:
+- thêm 135 case fail của B và C vào danh sách lỗi đã biết;
+- thêm các bước Newman của B và C vào workflow;
+- chạy thử cục bộ đúng như job CI, trên một backend dùng chung;
+- cập nhật `ci/CI_REPORT.md` §1.
+
+Nếu nhóm gate có case fail vì vấn đề id chẵn / lẻ đã nói ở trên, sub-agent sẽ chỉ báo lại kèm các phương án, không tự sửa. Khi đó tôi sẽ hỏi bạn.
+Bash Verify gate C failures and pending changes
+Bash Commit local CI check evidence and run records
+Đã thêm pool B và C vào CI. Sub-agent chạy thử cục bộ đúng như job trên GitHub và phát hiện một vấn đề cần bạn quyết định. Tôi **chưa commit và chưa push** workflow, vì push lúc này sẽ cho ra một lần chạy CI màu đỏ.
+
+**Đã làm (chưa commit):**
+- Danh sách lỗi đã biết `knownDefectCases` tăng từ 35 lên 170 ID: pool A 35, pool B 46, pool C 89, đúng bằng các case fail trong lần chạy chính thức.
+- Workflow có thêm 14 bước: 7 bước gate và 7 bước known-defects cho B và C, với đúng các folder và file dữ liệu của lần chạy chính thức.
+- Đã cập nhật `ci/CI_REPORT.md` §1.
+
+**Kết quả chạy thử cục bộ** (20 lượt Newman trên một backend, đã commit ở 2caca7d):
+- Nhóm gate: pool A 39/39 pass, pool B 4/4 pass, **pool C 34/39 pass**.
+- Nhóm known-defects: 170 case chạy, 167 fail và 3 pass. Ba case pass là C-045, C-046, C-061, vì lần này id sản phẩm của chúng là số lẻ.
+- Không case nào nằm ở cả hai nhóm, và không case nào bị sót.
+
+**Cần bạn quyết định: 5 case gate của pool C fail ở CI** (C-036, C-041, C-049, C-062, C-082).
+- **Vấn đề:** các case này đọc lại sản phẩm bằng `GET /api/products/:id`, và API trả `price` dạng chuỗi khi id chẵn (BUG-15). Ở nhóm gate, các case lỗi đã biết bị bỏ qua nên không tạo sản phẩm, làm id của sản phẩm setup bị lệch. Ví dụ, C-036 được id 22 thay vì 23 như lần chạy chính thức.
+- **Vì sao bạn quyết:** việc case nào thuộc nhóm nào, và có đổi cách thiết kế case hay không, là quyết định của bạn (`CLAUDE.md` › CI/CD). Cách xử lý ảnh hưởng trực tiếp đến commit mẫu "tất cả pass".
+- **Lựa chọn:**
+  - **(a) Đề xuất:** chuyển 8 case gate của pool C có đọc `body.price` theo id vào known-defects, ghi lý do là BUG-15: C-036, C-041, C-044, C-049, C-059, C-062, C-065, C-082. Ba case C-044, C-059, C-065 tuy chưa fail, nhưng sẽ lệch theo khi 5 case kia bị bỏ qua. Gate của pool C còn 31 case và không còn phụ thuộc id chẵn / lẻ. Tôi sẽ ghi chú trong CI_REPORT rằng danh sách lỗi đã biết khác bảng phân loại ở 8 case này.
+  - (b) Chỉ chuyển đúng 5 case đang fail. Cách này không ổn định: id của các case sau lại lệch tiếp, và mỗi lần chỉnh phải chạy thử lại.
+  - (c) Sửa phần setup để luôn tạo sản phẩm có id lẻ. Cách này đổi case và collection, và che mất BUG-15 trong các case đó.
+  - (d) Giữ nguyên và chấp nhận job đỏ. Khi đó không có được commit mẫu "tất cả pass" mà brief yêu cầu.
+
+Một thay đổi nhỏ khác: sub-agent đổi tên các bước của pool A thành "Gate – pool A …" để thống nhất. Các thư mục báo cáo của pool A không đổi.
+
+Khi bạn chọn, tôi sẽ áp dụng, chạy thử cục bộ lại, rồi commit, push và theo dõi lần chạy thật trên GitHub Actions. Sau đó là hai commit mẫu: một lần tất cả pass, một lần có đúng 1 case fail.
+```
+
+- **Used in:** HW06_Report.md §5, §6, §9, §11; README.md §2; .github/workflows/api-tests.yml, postman/environments/ci.postman_environment.json, ci/CI_REPORT.md §1 (AI-02 #51, #52); sub-agent briefs and run records: [apis/pool-b/agent-runs/](apis/pool-b/agent-runs/) 20–21_*, [apis/pool-c/agent-runs/](apis/pool-c/agent-runs/) 31–32_*
+
+---
+
+## Prompt063 – Claude Code (claude-opus-5-5)
+
+- **Prompt sent:** 05:09 09/12/2026
+- **Output received:** 05:24 09/12/2026
+- **Feature / step:** CI – id-parity gate cases
+- **Purpose:** Choose option (a): list the eight id-parity cases of pool C under known defects, note it in the CI report, accept the pool A step rename
+- **Prompt (verbatim):**
+
+```text
+Chốt chọn phương án (a) cho vấn đề 5 case gate của Pool C fail ở CI:
+1. Chuyển cả 8 case gate của Pool C có đọc `body.price` theo id (C-036, C-041, C-044, C-049, C-059, C-062, C-065, C-082) sang nhóm `knownDefectCases` (ghi lý do là BUG-15), giữ nhóm gate của Pool C gồm 31 case ổn định, không phụ thuộc id chẵn/lẻ.
+2. Ghi chú rõ trong `ci/CI_REPORT.md` việc danh sách lỗi đã biết trên CI khác với bảng phân loại gốc ở 8 case này.
+3. Chấp nhận việc đổi tên các bước của Pool A sang "Gate – pool A …" để thống nhất mà vẫn giữ nguyên các thư mục báo cáo của Pool A.
+sau đó hãy thực hiện các bước tiếp theo
+```
+
+- **AI output (verbatim):**
+
+```text
+Bash Write the CI parity-decision brief
+Agent Apply CI parity decision and recheck
+Đã giao việc áp dụng phương án (a) cho một sub-agent, gồm ba phần:
+- Thêm 8 case vào danh sách lỗi đã biết, nâng tổng lên 178 ID.
+- Ghi chú trong `ci/CI_REPORT.md` về 8 case khác với bảng phân loại gốc, và về việc đổi tên các bước của pool A.
+- Chạy lại bản sao cục bộ của job CI. Mục tiêu là nhóm gate không còn case fail: pool A 39, pool B 4, pool C 31.
+
+Khi lần chạy cục bộ sạch, tôi sẽ commit, push và theo dõi lần chạy thật trên GitHub Actions. Sau đó tôi làm hai commit mẫu cho CI report: một lần tất cả pass, và một lần có đúng 1 case fail.
+Bash Verify the list, commit the second local check
+Bash Commit and push the CI change, list the triggered run
+Bash Watch the GitHub Actions run until it finishes
+Lần chạy thật trên GitHub có màu xanh. Tôi tải artifact về để lấy số liệu.
+Bash Download CI artifact and count cases per call
+Bash Commit the one-failing sample and push
+Bash Watch the one-failing run and check its counts
+Bash Check all gate counts, revert the sample and push
+Bash Watch the restore run and get run times
+Bash Read CI report §2–§3
+Bash Fill CI report §2–§3 and commit
+Bash Add AI-02 row #52 for CI
+Phần CI cho pool B và C đã xong. Cả hai lần chạy mẫu trên GitHub Actions đều ra đúng như mong đợi.
+
+| Lần chạy | Commit | Kết quả |
+| --- | --- | --- |
+| Tất cả pass | `546507b` · [run 48174194085](https://github.com/thhuon/hcmus-software-testing-hw06/actions/runs/48174194085) | ✅ Xanh. Gate 74/74 pass (A 39, B 4, C 31). Nhóm known-defects chạy 178 case, 170 fail; 8 case lệch chẵn / lẻ pass vì lần này có id lẻ. |
+| Đúng 1 case fail | `7e9d14a` (bỏ B-032 khỏi danh sách lỗi đã biết) · [run 48174786774](https://github.com/thhuon/hcmus-software-testing-hw06/actions/runs/48174786774) | ❌ Đỏ. Chỉ bước "Gate – pool B main folders" fail, và chỉ case B-032 fail (BOLA, BUG-11). |
+| Khôi phục | `12f1feb` (đưa B-032 trở lại danh sách) · [run 48175369218](https://github.com/thhuon/hcmus-software-testing-hw06/actions/runs/48175369218) | ✅ Xanh |
+
+Tôi chọn B-032 cho lần chạy mẫu fail vì lỗi này luôn xuất hiện, không phụ thuộc thứ tự chạy hay id. Bạn muốn dùng case khác thì báo tôi.
+
+**Đã ghi vào repo:**
+- `ci/CI_REPORT.md` §1 có ghi chú về 8 case khác với bảng phân loại gốc (quyết định (a) của bạn) và về việc đổi tên các bước của pool A.
+- §2–§3 ghi commit, link lần chạy và số case lấy từ artifact của từng lần chạy (92f56dc).
+- Đã thêm dòng AI-02 #52.
+
+**Cần bạn chụp màn hình** (trang GitHub Actions cần đăng nhập, nên tôi không chụp được):
+1. Lần chạy xanh [48174194085](https://github.com/thhuon/hcmus-software-testing-hw06/actions/runs/48174194085), lưu thành `ci/screenshots/run-all-passing.png`.
+2. Lần chạy đỏ [48174786774](https://github.com/thhuon/hcmus-software-testing-hw06/actions/runs/48174786774), mở bước "Gate – pool B main folders" để thấy B-032 fail, lưu thành `ci/screenshots/run-one-failing.png`.
+3. Trang Issues có đủ #1–#15, ghi đè `bugs/screenshots/issues-hw06.png`. Lúc đó mở thử một issue, ví dụ #11, xem ảnh có hiện không.
+
+Bạn chụp xong thì báo, tôi sẽ commit.
+
+**Việc còn lại:**
+- Viết nháp AI Critique (brief §10) và bảng tự đánh giá điểm; bạn sửa lại sau.
+- `postman/POSTMAN_FEATURES.md`: phần tùy chọn, dùng Postman Desktop.
+- Thiết kế bộ sinh test (brief §7): sơ đồ phải do bạn tự vẽ.
+- Ghi prompt log cho phiên này.
+- Xuất PDF, tạo `git_log.txt` và đóng file zip để nộp.
+
+Bạn muốn tôi làm tiếp phần nào? Tôi đề xuất ghi **prompt log** trước, vì phiên này đã dài, rồi viết nháp **AI Critique và bảng tự đánh giá**.
+```
+
+- **Used in:** postman/environments/ci.postman_environment.json; ci/CI_REPORT.md §1–§3; GitHub Actions runs 48174194085, 48174786774, 48175369218 (AI-02 #52); sub-agent briefs and run records: [apis/pool-b/agent-runs/](apis/pool-b/agent-runs/) 22_*, [apis/pool-c/agent-runs/](apis/pool-c/agent-runs/) 33_*
+
+---
+
+## Prompt064 – Claude Code (claude-opus-5-5)
+
+- **Prompt sent:** 05:36 09/12/2026
+- **Output received:** 05:36 09/12/2026
+- **Feature / step:** Bugs – which tracker
+- **Purpose:** Ask whether the bugs were filed on the group repository or the personal one
+- **Prompt (verbatim):**
+
+```text
+bạn báo bug lên repo nhóm hay repo cá nhân
+```
+
+- **AI output (verbatim):**
+
+```text
+Tôi báo bug lên **repo cá nhân của bạn**, [`thhuon/hcmus-software-testing-hw06`](https://github.com/thhuon/hcmus-software-testing-hw06/issues), không phải repo nhóm. Có ba điểm:
+- **Issue mới chỉ nằm trên repo cá nhân.** BUG-01..BUG-06 của pool A là #1–#6. BUG-07..BUG-15 của pool B và C là #7–#15. Bốn comment bổ sung bằng chứng (pool B và C) cũng nằm trên #4 và #6 của repo này.
+- **Lý do không dùng repo nhóm:** ngày 08/12/2026 bạn đã chốt cho HW06 dùng trang Issues của repo này, theo brief §6.5 ("your GitHub Issues page"). Điều này đã ghi trong `CLAUDE.md` › Bug reports. HW04 và HW05 dùng repo nhóm HW02, còn HW06 thì không.
+- **Repo nhóm `angquoc/software-testing-2026-HW02-group` chỉ được đọc để đối chiếu.** Tôi tìm xem bug đã có ai báo chưa, rồi ghi "same defect as group #n" vào cột Outcome của `bugs/BUG_REPORT.md`. Ví dụ: BUG-07 trùng #14, BUG-11 trùng #130, BUG-12 trùng #18–#20. Tôi **không** tạo issue hay comment nào trên repo nhóm.
+
+Nếu bạn muốn báo thêm lên repo nhóm (ví dụ comment bằng chứng vào các issue trùng), đó là việc đăng ra ngoài. Tôi sẽ soạn nội dung để bạn duyệt trước rồi mới gửi.
+```
+
+- **Used in:** not used (answer in chat)
+
+---
+
+## Prompt065 – Claude Code (claude-opus-5-5)
+
+- **Prompt sent:** 05:36 09/12/2026
+- **Output received:** 05:37 09/12/2026
+- **Feature / step:** Bugs – which tracker
+- **Purpose:** Ask the agent to check the brief and the earlier homework on where to file issues
+- **Prompt (verbatim):**
+
+```text
+check lại yêu cầu đề bài báo issue lên repo nhóm hay cá nhân, các bài trước dùng repo nhóm
+```
+
+- **AI output (verbatim):**
+
+```text
+Bash Search the brief for issue tracker and group rules
+Bash Compare issue rules in earlier homework briefs
+Bash Find HW04/HW05 briefs and form field
+Bash See why HW04/HW05 used the group repo
+Bash Check group repo README for HW06 rules (read-only)
+README của repo nhóm có nhắc HW06, tôi đọc mục 8 để xem quy định cụ thể.
+Bash Read group README section 8 (HW06) and its last change
+Bash Read the rest of group §8.4 and existing HW06 issues
+Tôi đã đọc lại, và có một điểm lệch cần bạn quyết định. Đề bài nói chung chung, còn quy định của nhóm thì yêu cầu báo bug HW06 lên **repo nhóm**, nhưng tôi đã báo hết lên repo cá nhân.
+
+**Các nguồn nói gì:**
+
+| Nguồn | Nội dung |
+| --- | --- |
+| Đề HW06 §6.5 (bài cá nhân, "Individual Assignment") | "Report any genuine bugs … on **your** GitHub Issues page" — không ghi rõ repo nhóm hay repo cá nhân |
+| Đề HW02 §4 (để so sánh) | "on **your group's** GitHub Issues page" — ghi rõ repo nhóm |
+| README repo nhóm `angquoc/software-testing-2026-HW02-group` **§8.4 HW06** | "Bug của HW06 **báo ở repo này**, template Bug report, nền tảng API (backend)". Bug đã có issue: **không tạo issue mới**, comment vào issue cũ, ghi rõ "HW06", tên request và ảnh. Label: `severity`, `pool`, `platform: api`, `technique: …`, `hw: HW06`, và `ai: missed` nếu chỉ case bạn tự thêm mới tìm ra |
+| Thực tế nhóm | An và Ngọc đã báo bug HW06 lên repo nhóm (#124–#133, label `hw: HW06`) |
+| HW04, HW05 của bạn | Đều báo lên repo nhóm (README nhóm §6, §7.4) |
+| `CLAUDE.md` HW06 | Ghi bạn chốt ngày 08/12 dùng repo cá nhân, dựa theo chữ "your" trong đề. Tôi đã làm theo dòng này, nên 15 issue (#1–#15) hiện **chỉ có trên repo cá nhân** |
+
+**Cần bạn quyết định:**
+- **Vấn đề:** cách làm hiện tại khớp với chữ trong đề, nhưng trái quy định nhóm §8.4.
+- **Vì sao bạn quyết:** đây là quy ước của nhóm, và việc đăng lên repo nhóm là đăng ra ngoài.
+- **Lựa chọn:**
+  - **(a) Đề xuất: giữ #1–#15 ở repo cá nhân, và báo thêm lên repo nhóm theo §8.4.** Bug nào nhóm đã có issue thì comment ghi "HW06" kèm bằng chứng, như tracker nhóm đã ghi trong cột Outcome của bug report:
+
+    | Bug | Issue nhóm sẽ comment |
+    | --- | --- |
+    | BUG-01 | #3 |
+    | BUG-02 | #2, #8 |
+    | BUG-05 | #91 |
+    | BUG-06 | #121 |
+    | BUG-07 | #14 |
+    | BUG-08 | #12, #13 |
+    | BUG-10 | #116 |
+    | BUG-11 | #130 |
+    | BUG-12 | #18–#20 |
+    | BUG-13 | #21–#29, #32, #38, #39 |
+
+    Tạo issue mới trên repo nhóm cho các bug nhóm chưa có: BUG-03, BUG-04 (cho các endpoint forgot/reset, checkout, products), BUG-09, BUG-14, BUG-15. Cách này đáp ứng cả đề lẫn quy định nhóm, và không phải sửa lại những gì đã nộp.
+  - (b) Chỉ dùng repo nhóm: báo lại lên repo nhóm, rồi đóng #1–#15 ở repo cá nhân kèm link sang repo nhóm. Cách này nhiều thay đổi hơn và mất phần bằng chứng đang nằm cùng repo nộp bài.
+  - (c) Giữ nguyên, chỉ dùng repo cá nhân. Cách này trái §8.4 của nhóm.
+
+Nếu chọn (a), tôi sẽ soạn nội dung các comment và issue cho repo nhóm theo đúng mẫu §8.4 (tiếng Việt như các issue của nhóm, đủ label), gửi bạn duyệt trước rồi mới đăng. Sau đó tôi cập nhật `CLAUDE.md` và bug report.
+
+**Hai điểm nhỏ khác ở README nhóm:**
+- Dòng của bạn trong bảng phân công §8.1 vẫn trống. Bạn chọn FR-03 / FR-08 / FR-15; bạn tự điền, hoặc tôi soạn để bạn duyệt.
+- Quy ước commit nhóm §8.3 dùng `[A-FR01][gen]`, `[CI][pipeline]`…, còn repo của bạn đang dùng `[A-FR03][generate]`, `[ci]` theo `CLAUDE.md`. Các commit đã có thì không sửa lại được. Bạn có muốn đổi sang quy ước nhóm cho các commit từ giờ không?
+```
+
+- **Used in:** not used (answer in chat: brief §6.5, group README §8.4)
+
+---
+
+## Prompt066 – Claude Code (claude-opus-5-5)
+
+- **Prompt sent:** 05:38 09/12/2026
+- **Output received:** 05:39 09/12/2026
+- **Feature / step:** Bugs – which tracker
+- **Purpose:** Check that grading relies on the issue screenshots, not on the repository
+- **Prompt (verbatim):**
+
+```text
+theo tôi hiểu, thầy check việc tạo issue bằng ảnh chụp màn hình được đính kèm đúng ko, chứ làm ở repo nào thì ko quan trọng?
+```
+
+- **AI output (verbatim):**
+
+```text
+Đúng phần lớn. Theo câu chữ của đề, cái được chấm là **bằng chứng bug đã được báo kèm ảnh**, còn đề không quy định phải báo ở repo nào.
+
+**Đề HW06 yêu cầu:**
+- §6.5: báo bug "both in the Markdown report and on your GitHub Issues page, with a screenshot attached to each issue". Tức là mỗi issue phải có ảnh.
+- §14, phần nộp bài: "Bug report, with screenshots of the bugs on the GitHub Issues page". Tức là cần ảnh chụp trang Issues.
+- Đề **không** ghi phải dùng repo nhóm. HW02 thì ghi rõ "your group's", còn HW06 chỉ ghi "your", và HW06 là bài cá nhân.
+
+Vì vậy, báo ở repo cá nhân vẫn đáp ứng đề, miễn là đủ hai thứ dưới đây.
+
+**Hai điều cần lưu ý để bằng chứng trên repo cá nhân đủ:**
+1. **Ảnh trong issue phải hiện được.** Ảnh được nhúng bằng link tới file trong repo. Repo đang private nên chỉ bạn xem được; khi chuyển sang public lúc nộp (§14 yêu cầu link repo public) thì ai cũng xem được. Bạn nên mở thử một issue, ví dụ #11, để chắc ảnh hiện. Repo public còn có lợi là thầy / TA bấm link sẽ thấy issue thật, không chỉ thấy ảnh chụp.
+2. **Ảnh chụp trang Issues có đủ #1–#15.** Repo cá nhân chỉ chứa issue của HW06, nên không cần lọc label như ở repo nhóm.
+
+**Phần không liên quan tới điểm, nhưng liên quan tới nhóm:** README nhóm §8.4 là quy ước nội bộ của nhóm, không phải yêu cầu của đề. Nếu không theo, bạn không mất điểm theo đề, nhưng lệch với An và Ngọc, vì hai bạn đều báo lên repo nhóm.
+
+**Đề xuất của tôi:** giữ nguyên repo cá nhân làm nơi báo bug chính, đúng như bạn chốt ngày 08/12, vì nó đã đủ theo đề. Việc comment thêm lên repo nhóm chỉ là để giữ quy ước nhóm. Có thể làm sau, hoặc bỏ qua nếu nhóm không bắt buộc. Bạn muốn:
+- (a) giữ nguyên, chỉ dùng repo cá nhân; hay
+- (b) giữ repo cá nhân và comment thêm lên các issue trùng ở repo nhóm (tôi soạn để bạn duyệt trước khi gửi)?
+```
+
+- **Used in:** not used (answer in chat)
+
+---
+
+## Prompt067 – Claude Code (claude-opus-5-5)
+
+- **Prompt sent:** 05:39 09/12/2026
+- **Output received:** 05:39 09/12/2026
+- **Feature / step:** Submission – repository link
+- **Purpose:** Ask whether the brief requires the repository link
+- **Prompt (verbatim):**
+
+```text
+yêu cầu bài này có yêu cầu là đính kèm link repo như bài tập trước ko
+```
+
+- **AI output (verbatim):**
+
+```text
+Bash Read the brief's submission section and link requirements
+Bash Check repo link in README and repo visibility
+Có. Đề §14 liệt kê link repo trong danh sách nội dung bắt buộc của file zip:
+
+> "The public GitHub repository link (collections, scripts, and reports)."
+
+Link này phải là repo **public**, chứa collection, script và các report.
+
+**Hiện trạng:**
+- Link đã có ở `README.md` dòng 9: `https://github.com/thhuon/hcmus-software-testing-hw06`. README nằm trong zip, nên phần "đính kèm link" đã đủ.
+- Repo **vẫn đang PRIVATE** (tôi vừa kiểm). Theo quyết định trước đó, bạn để private khi làm và chuyển sang public lúc nộp. README nhóm §8.2 cũng ghi như vậy.
+
+**Vì sao việc chuyển public quan trọng với các câu bạn vừa hỏi:**
+- Issue #1–#15 nằm trong chính repo này. Khi repo public, thầy / TA bấm link sẽ xem được issue thật cùng ảnh nhúng trong đó. Như vậy báo bug ở repo cá nhân càng hợp lý.
+- CI report (§14: "with screenshots and links") có link tới các lần chạy GitHub Actions. Link này chỉ mở được khi repo public.
+- Nếu quên chuyển, mọi link (issue, lần chạy CI, file evidence) đều báo 404 với người chấm, và chỉ còn ảnh chụp làm bằng chứng.
+
+**Bạn tự làm lúc nộp**, vì đổi chế độ hiển thị repo là việc của tài khoản bạn: Settings → General → Danger Zone → *Change repository visibility* → Public. Trước khi chuyển, chạy bước dọn dẹp đã ghi trong `CLAUDE.md`: xóa các bản `*.vi.md` và tài liệu môn học khỏi repo. Tôi sẽ nhắc lại bước này trong danh sách kiểm tra khi đóng gói bài nộp.
+```
+
+- **Used in:** not used (answer in chat: brief §14)
+
+---
+
+## Prompt068 – Claude Code (claude-opus-5-5)
+
+- **Prompt sent:** 05:41 09/12/2026
+- **Output received:** 05:41 09/12/2026
+- **Feature / step:** Submission – repository link
+- **Purpose:** Ask whether the earlier homework's split of repositories was a problem
+- **Prompt (verbatim):**
+
+```text
+vậy ở bài tập trước, mình nộp link repo cá nhân nhưng issue được tạo ở repo nhóm thì có sao ko
+```
+
+- **AI output (verbatim):**
+
+```text
+Bash Check group repo visibility and earlier reports' issue links
+Không sao. Cách bạn làm ở HW04 và HW05 vẫn ổn, vì người chấm vẫn lần ra và xem được issue:
+
+- **Repo nhóm đang PUBLIC** (tôi vừa kiểm), nên thầy / TA mở link là xem được issue thật cùng ảnh đính kèm.
+- **Bài nộp có link trỏ thẳng tới issue ở repo nhóm**, nên không cần tự đi tìm:
+  - `week04/README.md` dòng 35: "GitHub Issues: HW02 group repo, label `hw: HW04`", kèm link lọc sẵn theo label.
+  - `week05/README.md` dòng 40 có link tới #119. `HW05_Report.md` ghi rõ tracker là repo nhóm (README nhóm §7.4).
+- **Ảnh chụp trang Issues** (lọc theo `hw: HW04` / `hw: HW05`) nằm trong zip, đúng phần "screenshots of the bugs on the GitHub Issues page".
+- **Link repo cá nhân** vẫn là repo chứa bài làm (script, report). Đề chỉ yêu cầu link repo đó.
+
+Còn một điều tôi không kiểm được: file đề của HW04 và HW05 không có trong thư mục `week04/` và `week05/`, nên tôi không đọc được câu chữ gốc về nơi báo issue của hai bài đó. Kết luận trên dựa vào việc repo nhóm public và bài nộp có link rõ ràng tới issue. Cả hai điều này đều đúng với HW04 và HW05.
+
+Với HW06 thì đơn giản hơn: issue nằm ngay trong repo cá nhân mà bạn nộp link. Chỉ cần nhớ chuyển repo sang public lúc nộp.
+```
+
+- **Used in:** not used (answer in chat)
+
+---
+
+## Prompt069 – Claude Code (claude-opus-5-5)
+
+- **Prompt sent:** 05:44 09/12/2026
+- **Output received:** 05:44 09/12/2026
+- **Feature / step:** Submission – repository link
+- **Purpose:** Ask whether the earlier homework submitted both repository links
+- **Prompt (verbatim):**
+
+```text
+tức là bài tập trước nộp cả link repo cá nhân và repo nhóm? chúng có ở chung 1 chỗ ko
+```
+
+- **AI output (verbatim):**
+
+```text
+Bash Check where HW04/HW05 READMEs list both repo links
+Đúng, ở bài trước bạn đưa cả hai link, và cả hai đều nằm trong cùng một file `README.md` của bài nộp. Đây là hai repo khác nhau:
+
+| Bài | Link repo cá nhân (nơi chứa bài làm) | Link repo nhóm (nơi chứa issue) |
+| --- | --- | --- |
+| HW04 | `README.md` dòng 9: **Public repository:** `thhuon/hcmus-software-testing-hw04` | `README.md` dòng 35: "GitHub Issues: HW02 group repo, label `hw: HW04`", có link lọc sẵn trên `angquoc/software-testing-2026-HW02-group` |
+| HW05 | `README.md` dòng 9: **Public repository:** `thhuon/hcmus-software-testing-hw05` | `README.md` dòng 40: link tới issue [#119](https://github.com/angquoc/software-testing-2026-HW02-group/issues/119) của repo nhóm |
+
+- Bài làm (script, report, CI) nằm ở repo cá nhân của từng bài. Đây là link mà đề yêu cầu.
+- Issue nằm ở repo nhóm dùng chung (`angquoc/…-HW02-group`). README bài nộp chỉ trỏ link sang đó; issue không nằm trong repo cá nhân.
+- Người chấm mở `README.md` sẽ thấy cả hai link. Ảnh chụp trang Issues thì nằm trong zip.
+
+**HW06 thì gọn hơn:** bài làm và issue #1–#15 ở **cùng một repo** `thhuon/hcmus-software-testing-hw06`. `README.md` chỉ cần một link (đã có ở dòng 9). Phần bug của README trỏ tới `bugs/BUG_REPORT.md` và trang Issues của chính repo này.
+```
+
+- **Used in:** not used (answer in chat)
+
+---
+
+## Prompt070 – Claude Code (claude-opus-5-5)
+
+- **Prompt sent:** 05:48 09/12/2026
+- **Output received:** 05:49 09/12/2026
+- **Feature / step:** CI and bugs – the student's screenshots
+- **Purpose:** Check the three screenshots (CI runs, Issues page) and save the ones that meet the brief
+- **Prompt (verbatim):**
+
+```text
+mình đã chụp xong các ảnh màn hình, là 3 ảnh chụp màn hình gần đây nhất, hãy check xem đã đúng yêu cầu đề bài chưa
+- nếu đúng rồi thì đổi tên và lưu vào folder bài tập rồi commit
+- nếu chưa thì nói mình chụp lại cho đúng
+mình nhớ yêu cầu đề bài có mục tự chạy postman, nhưng mình ko hiểu tại sao lại chưa thấy yêu cầu cho việc đó?
+```
+
+- **AI output (verbatim):**
+
+```text
+Bash List the newest screenshots
+Read /home/hg/Pictures/Screenshots/Screenshot From 2026-12-09 05-45-49.png
+Read /home/hg/Pictures/Screenshots/Screenshot From 2026-12-09 05-46-09.png
+Read /home/hg/Pictures/Screenshots/Screenshot From 2026-12-09 05-46-33.png
+Bash Read brief §6 Postman lines and current features file
+Bash Save and commit the two accepted screenshots
+Tôi đã xem 3 ảnh: 2 ảnh đạt và đã lưu, 1 ảnh cần chụp lại.
+
+**Kết quả kiểm tra:**
+
+| Ảnh | Đánh giá | Đã làm |
+| --- | --- | --- |
+| 05:45:49 – lần chạy CI xanh | ✅ Đạt. Thấy URL run `48174194085`, commit `546507b`, Status **Success**, tiêu đề commit. Mục "10 errors" trong Annotations là exit code của các bước known-defects (`continue-on-error`), không phải lỗi; tôi đã ghi chú điều này trong CI report. | Lưu thành `ci/screenshots/run-all-passing.png`, link vào CI report (3933f96) |
+| 05:46:33 – trang Issues | ✅ Đạt. Thấy đủ 15 issue (#1–#15), tiêu đề `[23120046]…`, label severity / pool, tên repo trên URL | Ghi đè `bugs/screenshots/issues-hw06.png` (0753d7b) |
+| 05:46:09 – lần chạy CI đỏ | ❌ **Chụp lại.** Ảnh chỉ thấy "Failure", chưa thấy **case nào** fail. Đề yêu cầu "one test case failing", nên ảnh phải chỉ ra được đúng 1 case. | Chưa lưu |
+
+**Cách chụp lại ảnh lần chạy đỏ:**
+1. Mở [run 48174786774](https://github.com/thhuon/hcmus-software-testing-hw06/actions/runs/48174786774), bấm vào job **api-tests** ở cột trái.
+2. Bấm mở bước **"Gate – pool B main folders"** (bước duy nhất có dấu ❌), rồi cuộn xuống cuối log, tới bảng tổng kết của Newman và danh sách lỗi. Phần này có dòng `B-032 status 403 (assumption)`, `B-032 body.total_amount absent`…
+3. Chụp sao cho thấy cùng lúc: dấu ❌ của bước đó, bảng tổng kết và các dòng lỗi của B-032. Thanh địa chỉ có URL run thì càng tốt.
+
+**Thêm một việc nhỏ:** bạn mở thử issue [#11](https://github.com/thhuon/hcmus-software-testing-hw06/issues/11), xem ảnh nhúng trong issue có hiện không, rồi báo tôi.
+
+---
+
+**Về việc "tự chạy Postman":** yêu cầu này có trong đề, nhưng là yêu cầu chất lượng, không phải một bước chạy bắt buộc riêng. Đề có hai chỗ nhắc tới Postman:
+
+1. **§6 bước 4 "Execute":** "Run the test cases with Postman + Newman". Bạn đã làm xong phần này bằng Newman (công cụ chạy collection Postman từ dòng lệnh), có báo cáo HTML. Không cần chạy lại cùng các case đó trên Postman Desktop.
+2. **§6 "technical requirements":** "**Exercise as many Postman features as you reasonably can** — workspaces, collections, variables, environments, data-driven runs (**the Collection Runner with a data file**), monitors, and mock servers. List the Postman features you used in your report."
+
+Mục 2 là chỗ bạn nhớ tới. Lý do tôi chưa nhắc: nó thuộc nhóm việc làm sau khi xong cả hai pool, và file `postman/POSTMAN_FEATURES.md` vẫn còn trống. Mục này cũng ảnh hưởng tới điểm chất lượng (§2 "Quality over completion").
+
+| Tính năng | Tình trạng |
+| --- | --- |
+| Collection, folder, biến, environment, pre-request script, test script, chạy bằng file dữ liệu qua Newman, báo cáo HTML | **Đã có**, chỉ cần điền bằng chứng vào bảng |
+| Workspace, Collection Runner trên app, monitor, mock server | **Chỉ làm được trên Postman Desktop / Postman cloud** bằng tài khoản của bạn. Tôi không làm thay được. README nhóm §8.5 lưu ý: monitor và mock server chạy trên cloud nên không gọi được `localhost`; monitor có thể chạy vào mock server |
+
+Nếu bạn muốn làm phần này, tôi đề xuất:
+1. Cài Postman Desktop.
+2. Import `postman/HW06_EShop_API.postman_collection.json` và `postman/environments/local.postman_environment.json` vào một workspace.
+3. Chạy **Collection Runner** cho một folder data-driven (ví dụ `FR-08 Accepted bodies (data-driven)` cùng `postman/data/fr08_accepted_bodies.json`), rồi chụp màn hình.
+4. Tùy chọn: tạo một mock server và một monitor chạy vào mock đó, rồi chụp màn hình.
+
+Tôi sẽ soạn hướng dẫn từng bước và điền `POSTMAN_FEATURES.md` từ ảnh bạn chụp.
+```
+
+- **Used in:** ci/screenshots/run-all-passing.png; bugs/screenshots/issues-hw06.png; ci/CI_REPORT.md §2
+
+---
+
+## Prompt071 – Claude Code (claude-opus-5-5)
+
+- **Prompt sent:** 05:53 09/12/2026
+- **Output received:** 05:54 09/12/2026
+- **Feature / step:** CI – the failing-run screenshot; Postman + Newman question
+- **Purpose:** Pick the better screenshot of the failing run and ask what the brief means by Postman + Newman and what to capture in Postman Desktop
+- **Prompt (verbatim):**
+
+```text
+mình đã chụp lại ảnh CI failed, là 2 ảnh chụp màn hình gần nhất, cái nào có nhiều thông tin hơn thì bạn lấy vào folder bài tập và đổi tên file
+yêu cầu đề bài theo tôi hiểu là chạy trên cả postman và newman vì có dấu + giữa chúng có đúng ko?
+mình đã cài postman desktop và đang chờ import collection - mình cần chụp màn hình cái gì để  làm bằng chứng
+```
+
+- **AI output (verbatim):**
+
+````text
+Bash List the two newest screenshots
+Read /home/hg/Pictures/Screenshots/Screenshot From 2026-12-09 05-49-59.png
+Read /home/hg/Pictures/Screenshots/Screenshot From 2026-12-09 05-50-11.png
+Bash Save and commit the failing-run screenshot
+**1. Ảnh CI failed:** tôi chọn ảnh lúc **05:50:11** và lưu thành `ci/screenshots/run-one-failing.png`, đã link vào CI report và commit (218289b). Ảnh này có nhiều thông tin hơn ảnh 05:49:
+- bảng tổng kết Newman (63 assertion, 3 fail);
+- cả 3 dòng lỗi của **B-032** (`status 403 (assumption)` nhận `200`, rồi `total_amount`, `shipping_address`), tức đúng 1 case fail;
+- dòng `X-Student-Id: 23120046`;
+- dấu ❌ ở bước "Gate – pool B main folders" và URL run.
+
+Ảnh 05:49 chỉ thêm danh sách các bước còn lại đều xanh. Cả ba ảnh CI và Issues giờ đã đủ.
+
+**2. "Postman + Newman" có phải là chạy trên cả hai không?** Không hẳn. Theo tôi, "Postman + Newman" là **một bộ công cụ**, không phải hai lần chạy:
+- Câu đề là "Run the test cases with Postman + Newman (**or** Karate / RestAssured)". Phương án thay thế là Karate **hoặc** RestAssured, mỗi cái một công cụ. Vì vậy vế "Postman + Newman" cũng là một lựa chọn: soạn test bằng **Postman** (collection, script) rồi chạy bằng **Newman**, công cụ dòng lệnh của Postman. Sau đó "Produce the Newman / HTML report".
+- Không có câu nào bắt chạy từng case hai lần.
+- Tuy vậy, việc chạy trên Postman Desktop vẫn có ích, vì đề có mục riêng: "Exercise as many Postman features as you reasonably can … data-driven runs (**the Collection Runner with a data file**), monitors, mock servers". Bạn chạy Collection Runner trên app là đáp ứng mục này và có thêm bằng chứng cho phần "Postman".
+
+**3. Cần chụp gì trên Postman Desktop**
+
+*Chuẩn bị:*
+1. Bấm **Import**, chọn `postman/HW06_EShop_API.postman_collection.json` và `postman/environments/local.postman_environment.json`. Chọn environment **local** ở góc trên bên phải. Nên tạo một workspace riêng (Private), đặt tên kiểu `HW06 EShop API – 23120046`.
+2. Bật backend trong một terminal và **để nguyên terminal đó** trong lúc làm. Backend vẫn chạy qua script khóa như các lần trước:
+   ```bash
+   cd ~/source/software-testing/week06
+   scripts/with_backend.sh -- bash -c 'read -p "Backend đang chạy – Enter để tắt "'
+   ```
+3. Mở **Postman Console** (View → Show Postman Console, hoặc `Ctrl+Alt+C`).
+
+*Ảnh cần chụp (lưu với tên `postman-01.png`, `postman-02.png`… rồi báo tôi):*
+
+| # | Chụp gì | Chứng minh tính năng |
+| --- | --- | --- |
+| 1 | Sidebar workspace có collection, mở các folder Pool A / B / C | Workspace, collection, folder |
+| 2 | Tab Environments, mở `local`: `baseUrl`, `studentId = 23120046` | Environment, biến |
+| 3 | Bấm vào collection, chọn tab **Scripts → Pre-request**: đoạn `X-Student-Id`. Thêm tab **Variables** (các biến `a…`, `b…`, `c…`) | Pre-request script, biến collection |
+| 4 | Gửi 1 request, ví dụ `B-047 …` (chạy trước `FR-08 Setup`) hoặc `Pool C setup login admin`. Chụp response cùng tab **Test Results**, và **Postman Console** có dòng `X-Student-Id: 23120046 -> … localhost:3000…` | Gửi request, test script, console |
+| 5 | **Collection Runner có file dữ liệu**: chuột phải folder `Pool C – FR-15 Product management` → Run. Chỉ tick `FR-15 Setup` và `FR-15 DELETE rejections (data-driven)`. Data chọn `postman/data/fr15_delete_rejections.json`; Iterations tự thành 9. Chụp **màn hình cấu hình** trước khi chạy | Collection Runner + data file |
+| 6 | **Màn hình kết quả** của lần Runner đó: 9 iteration, các dòng pass / fail | Data-driven run |
+| 7 | *(tùy chọn)* Mock server tạo từ collection: URL mock và một request gửi tới mock trả về đúng | Mock server |
+| 8 | *(tùy chọn)* Monitor chạy vào URL mock server (monitor chạy trên cloud nên không gọi được `localhost`) | Monitor |
+
+Các case trong lần Runner ở ảnh 6 sẽ fail, vì đó là lỗi sản phẩm đã báo (BUG-12 v.v.). Đây là kết quả đúng, không cần chạy lại. Ảnh 4 cũng là một bằng chứng `X-Student-Id` bổ sung, chụp từ chính Postman.
+
+Chụp xong bạn nhấn Enter ở terminal backend để tắt nó. Sau đó tôi sẽ đặt tên lại, lưu vào `evidence/postman/` và điền `postman/POSTMAN_FEATURES.md` cùng mục §7.2 của report.
+````
+
+- **Used in:** ci/screenshots/run-one-failing.png; ci/CI_REPORT.md §3
+
+---
+
+## Prompt072 – Claude Code (claude-opus-5-5)
+
+- **Prompt sent:** 06:04 09/12/2026
+- **Output received:** 06:05 09/12/2026
+- **Feature / step:** Postman Desktop – help
+- **Purpose:** Ask where the collection script is and how to open the Postman Console
+- **Prompt (verbatim):**
+
+```text
+- bước 3 mở ko thấy có gì ở đó
+- làm sao mở postman console
+```
+
+- **AI output (verbatim):**
+
+```text
+**Bước 3 không thấy gì:** gần như chắc là bạn đang mở một **folder**, không phải **collection gốc**. Script `X-Student-Id` gắn ở cấp collection; các folder như `Pool A – …`, `Pool B – …` không có script riêng nên tab Scripts của chúng trống. Cách mở đúng:
+
+1. Ở sidebar bên trái (mục **Collections**), bấm vào **tên collection ở trên cùng**, `HW06 EShop API`, tức dòng nằm trên ba folder Pool A / B / C. Đừng bấm vào folder.
+2. Phần bên phải mở ra một tab có tên collection, với các tab con: **Overview · Authorization · Scripts · Variables · Runs**.
+3. Chọn **Scripts**, rồi chọn **Pre-request** trong cột nhỏ bên trái. Bạn sẽ thấy đoạn code bắt đầu bằng `// pre-request (collection level): the header every request must carry…`, có `pm.request.headers.upsert({ key: 'X-Student-Id' …`. Chụp ảnh này.
+4. Chọn tab **Variables** sẽ thấy danh sách biến `aUser1Name…`, `bBuyerPassword…`, `cJwtKey…`. Chụp thêm ảnh này.
+
+Nếu đã bấm đúng collection gốc mà tab Scripts vẫn trống, bạn chụp màn hình gửi tôi để kiểm tra xem lúc import có chọn nhầm file không. File đúng là `postman/HW06_EShop_API.postman_collection.json`, không phải các file trong `postman/probes/`.
+
+**Mở Postman Console:** dùng một trong ba cách sau.
+- Bấm nút **Console** ở **thanh dưới cùng, góc trái** cửa sổ Postman (biểu tượng ô vuông có dấu `>_`).
+- Phím tắt **`Ctrl + Alt + C`**.
+- Menu ☰ (góc trên bên trái) → **View** → **Show Postman Console**.
+
+Console mở thành một khung ở dưới cùng (hoặc cửa sổ riêng). Sau đó gửi một request, ví dụ `Pool C setup login admin` trong folder `FR-15 Setup`. Console sẽ hiện dòng `X-Student-Id: 23120046 -> POST http://localhost:3000/api/login`. Nhớ là backend phải đang chạy ở terminal đã bật trước đó.
+```
+
+- **Used in:** not used (answer in chat)
+
+---
+
+## Prompt073 – Claude Code (claude-opus-5-5)
+
+- **Prompt sent:** 06:12 09/12/2026
+- **Output received:** 06:14 09/12/2026
+- **Feature / step:** Postman features – the student's screenshots
+- **Purpose:** Check the Postman Desktop screenshots, save them and list the remaining work
+- **Prompt (verbatim):**
+
+```text
+mình đã chụp xong ảnh postman, check giúp mình, thứ tự có hơi lộn xộn vì có ảnh mình chụp lại vì ảnh trước đó ko chứa đủ thông tin
+nếu ảnh đạt yêu cầu hãy đồi tên ảnh và bỏ vào folder bài tập
+các việc còn lại cần được hoàn thành?
+```
+
+- **AI output (verbatim):**
+
+```text
+Bash List screenshots taken after the CI ones
+Read /home/hg/Pictures/Screenshots/Screenshot From 2026-12-09 05-56-50.png
+Read /home/hg/Pictures/Screenshots/Screenshot From 2026-12-09 05-57-09.png
+Read /home/hg/Pictures/Screenshots/Screenshot From 2026-12-09 06-02-19.png
+Read /home/hg/Pictures/Screenshots/Screenshot From 2026-12-09 06-06-56.png
+Read /home/hg/Pictures/Screenshots/Screenshot From 2026-12-09 06-07-06.png
+Read /home/hg/Pictures/Screenshots/Screenshot From 2026-12-09 06-07-26.png
+Read /home/hg/Pictures/Screenshots/Screenshot From 2026-12-09 06-07-39.png
+Read /home/hg/Pictures/Screenshots/Screenshot From 2026-12-09 06-07-44.png
+Read /home/hg/Pictures/Screenshots/Screenshot From 2026-12-09 06-08-32.png
+Read /home/hg/Pictures/Screenshots/Screenshot From 2026-12-09 06-09-16.png
+Read /home/hg/Pictures/Screenshots/Screenshot From 2026-12-09 06-10-40.png
+Read /home/hg/Pictures/Screenshots/Screenshot From 2026-12-09 06-11-06.png
+Bash Copy and rename the accepted Postman screenshots
+Cả 10 ảnh Postman đều đạt và đã được lưu vào `evidence/postman/`. Giờ tôi điền `POSTMAN_FEATURES.md` và mục §7 của report.
+Write /home/hg/source/software-testing/week06/postman/POSTMAN_FEATURES.md
+Bash Fix timestamp and fill report §7
+Bash Commit Postman evidence, features list, report §7, AI-02
+Bash Check which report and submission parts remain
+Đã kiểm tra 12 ảnh Postman. Tôi giữ **10 ảnh đạt yêu cầu**, đổi tên và lưu vào `evidence/postman/` (2e25c30). Hai ảnh trùng nội dung thì bỏ: ảnh 06:07:06 trùng 06:07:26 nhưng có thêm thông báo "Run completed", và ảnh 06:07:39 là tab Passed.
+
+| File | Ảnh gốc | Nội dung |
+| --- | --- | --- |
+| `postman-01-workspace-collection.png` | 05:56:50 | Workspace `hw06`, collection với 3 folder pool, 636 request |
+| `postman-02-environment.png` | 05:57:09 | Environment `EShop local (HW06)`: `baseUrl`, `studentId = 23120046` |
+| `postman-03-collection-prerequest-script.png` | 06:08:32 | Script `X-Student-Id` cấp collection |
+| `postman-04-collection-variables.png` | 06:09:16 | Biến collection `a…`, `b…` |
+| `postman-05-request-response.png` | 06:02:19 | `Pool C setup login user` → 200, Test Results 3/3 |
+| `postman-06-request-test-results.png` | 06:10:40 | Tab Test Results: 3 test PASSED |
+| `postman-07-console-x-student-id.png` | 06:11:06 | Postman Console có các dòng `X-Student-Id: 23120046 -> … localhost:3000` |
+| `postman-08-runner-config-data-file.png` | 06:06:56 | Collection Runner: 9 iteration, file `fr15_delete_rejections.json` |
+| `postman-09-runner-results-all.png` | 06:07:26 | Kết quả Runner: 108 test, 94 pass, 14 fail |
+| `postman-10-runner-results-failed.png` | 06:07:44 | Tab Failed: các case DELETE fail, đúng các lỗi đã biết |
+
+Tôi cũng đã điền `postman/POSTMAN_FEATURES.md` (14 tính năng, mỗi dòng kèm bằng chứng; monitor và mock server ghi "không dùng" kèm lý do) và các mục §7.1–§7.3 của report. Đã thêm dòng AI-02 #53. Tất cả đã commit và push.
+
+Hai điểm nhỏ, không cần chụp lại:
+- Ảnh `postman-05` có token JWT của backend cục bộ và mật khẩu `Test1234!`. Mật khẩu này là tài khoản seed công khai trong SRS §1, nên không lộ gì riêng của bạn.
+- Hai dòng đầu trong Console có một request `register` báo lỗi màu đỏ và một request `my-orders` trả `401`. Đây là lúc bạn thử gửi riêng request của B-047 khi chưa chạy setup. Đó là log thật, cứ để nguyên.
+
+---
+
+**Việc còn lại:**
+
+| # | Việc | Ai làm | Ghi chú |
+| --- | --- | --- | --- |
+| 1 | **Prompt log** của phiên này | Tôi | Phiên dài, nhiều prompt chưa ghi. AI-02 đang có các dòng "logged later" cần thay bằng số prompt |
+| 2 | **Report §8 CI/CD**: tóm tắt và link tới `ci/CI_REPORT.md` | Tôi | Ngắn |
+| 3 | **Thiết kế bộ sinh test** (brief §7, 10 điểm): `generator/DESIGN.md` và pseudocode; report §10; README §3 | Tôi viết nháp, bạn sửa | `generator/DESIGN.md` đã có. Cần kiểm tra lại nội dung |
+| 4 | **Sơ đồ bộ sinh test** `generator/diagram.png` | **Bạn tự vẽ** (brief §11: không được do AI tạo) | Tôi chỉ mô tả các thành phần bằng chữ |
+| 5 | **AI Critique** (200–300 từ, brief §10) trong report §12 và `AI_Critique.md` | Tôi viết nháp, bạn viết lại | Dựa trên AI-02 và các lỗi AI đã mắc |
+| 6 | **Bảng tự đánh giá** trong README §4 và mức điểm trong tên file zip | Tôi đề xuất, bạn chốt | |
+| 7 | **Các form AI-03, AI-05**, cột "Bản SV sửa" của AI-02 | Bạn | Form của môn học |
+| 8 | **Đóng gói nộp bài**: xóa `*.vi.md` và tài liệu môn học khỏi repo; xuất PDF (report, AI Critique, AI-02); tạo `git_log.txt`; đóng zip `23120046_HW06_AI_API_<điểm>.zip` (không gồm `orchestration-rules.md`); **chuyển repo sang Public** | Tôi chuẩn bị, bạn chuyển Public và nộp Moodle | Làm cuối cùng |
+| 9 | *(Tùy chọn)* Video demo Agent Skill (brief §7) | Bạn quay | Cộng điểm ở tiêu chí 4 |
+
+Tôi đề xuất làm theo thứ tự **1 → 2 → 3 → 5 → 6**, rồi tới bước đóng gói. Bạn đồng ý thì tôi bắt đầu với prompt log.
+```
+
+- **Used in:** evidence/postman/postman-01..10.png; postman/POSTMAN_FEATURES.md; HW06_Report.md §7 (AI-02 #53)
+
+---
