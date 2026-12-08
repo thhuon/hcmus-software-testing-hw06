@@ -1,0 +1,1038 @@
+newman
+
+HW06 EShop API
+
+Iteration 1/9
+
+❏ Pool B – FR-08 Checkout / FR-08 Setup
+↳ Pool B setup read products
+  ┌
+  │ 'X-Student-Id:', '23120046', '->', 'GET', 'http://loca
+  │ lhost:3000/api/products'
+  └
+  GET http://localhost:3000/api/products [200 OK, 1.24kB, 30ms]
+  ✓  Pool B setup precondition: read products status 2xx
+  ✓  Pool B setup precondition: at least 2 products
+  ┌
+  │ 'Pool B setup P1', 1, 'iPhone 15 Pro Max', '| P2', 2, 
+  │ 'Samsung Galaxy S24 Ultra'
+  └
+
+↳ Pool B setup read P1 price
+  ┌
+  │ 'X-Student-Id:', '23120046', '->', 'GET', 'http://loca
+  │ lhost:3000/api/products/1'
+  └
+  GET http://localhost:3000/api/products/1 [200 OK, 451B, 6ms]
+  ✓  Pool B setup precondition: read P1 status 2xx
+  ✓  Pool B setup precondition: P1 catalogue price is a number
+  ┌
+  │ 'Pool B setup P1 catalogue price', 30000000
+  └
+
+↳ Pool B setup read P2 price
+  ┌
+  │ 'X-Student-Id:', '23120046', '->', 'GET', 'http://loca
+  │ lhost:3000/api/products/2'
+  └
+  GET http://localhost:3000/api/products/2 [200 OK, 480B, 3ms]
+  ✓  Pool B setup precondition: read P2 status 2xx
+  ✓  Pool B setup precondition: P2 catalogue price is a number
+  ┌
+  │ 'Pool B setup P2 catalogue price', 28000000
+  └
+
+❏ Pool B – FR-08 Checkout / FR-08 Rejected bodies (data-driven)
+↳ FR-08 rejected bodies setup register buyer
+  ┌
+  │ 'X-Student-Id:', '23120046', '->', 'POST', 'http://loc
+  │ alhost:3000/api/register'
+  │ 'B-008', '–', 'body not valid JSON (closing brace miss
+  │ ing)', '| buyer e-mail', 'fr08.buyer.b008.179676167248
+  │ 2@example.com'
+  └
+  POST http://localhost:3000/api/register [200 OK, 316B, 16ms]
+  ✓  B-008 precondition: data row has a case ID
+  ✓  B-008 precondition: P1 and P2 read by FR-08 Setup
+  ✓  B-008 precondition: register buyer status 200
+  ✓  B-008 precondition: register buyer body.id exists
+
+↳ FR-08 rejected bodies setup login buyer
+  ┌
+  │ 'X-Student-Id:', '23120046', '->', 'POST', 'http://loc
+  │ alhost:3000/api/login'
+  └
+  POST http://localhost:3000/api/login [200 OK, 669B, 8ms]
+  ✓  B-008 precondition: login buyer status 200
+  ✓  B-008 precondition: login buyer body.token exists
+
+↳ FR-08 rejected bodies setup cart add P1
+  ┌
+  │ 'X-Student-Id:', '23120046', '->', 'POST', 'http://loc
+  │ alhost:3000/api/cart'
+  │ 'B-008', 'cart body', '{"id":1,"name":"iPhone 15 Pro M
+  │ ax","price":30000000,"quantity":2}'
+  └
+  POST http://localhost:3000/api/cart [200 OK, 294B, 5ms]
+  ✓  B-008 precondition: cart 2 x P1 status 2xx
+  ┌
+  │ 'B-008', 'bCartTotal =', 60000000
+  └
+
+↳ FR-08 rejected bodies case request
+  ┌
+  │ 'X-Student-Id:', '23120046', '->', 'POST', 'http://loc
+  │ alhost:3000/api/checkout'
+  │ 'B-008', 'checkout body', '"{\\"total_amount\\": 60000
+  │ 000, \\"shipping_address\\": \\"123 Le Loi, TP.HCM\\""
+  │ '
+  └
+  POST http://localhost:3000/api/checkout [400 Bad Request, 1.56kB, 6ms]
+  ✓  B-008 status 400 (assumption)
+  1. B-008 no internal detail
+
+↳ FR-08 rejected bodies read-back orders
+  ┌
+  │ 'X-Student-Id:', '23120046', '->', 'GET', 'http://loca
+  │ lhost:3000/api/orders/my-orders'
+  └
+  GET http://localhost:3000/api/orders/my-orders [200 OK, 267B, 4ms]
+  ✓  B-008 read-back: GET /api/orders/my-orders → body length == 0
+
+↳ FR-08 rejected bodies read-back cart
+  ┌
+  │ 'X-Student-Id:', '23120046', '->', 'GET', 'http://loca
+  │ lhost:3000/api/cart'
+  └
+  GET http://localhost:3000/api/cart [200 OK, 334B, 5ms]
+  ✓  B-008 read-back: GET /api/cart → body length == 1
+
+Iteration 2/9
+
+❏ Pool B – FR-08 Checkout / FR-08 Setup
+↳ Pool B setup read products
+  ┌
+  │ 'X-Student-Id:', '23120046', '->', 'GET', 'http://loca
+  │ lhost:3000/api/products'
+  └
+  GET http://localhost:3000/api/products [200 OK, 1.24kB, 3ms]
+  ✓  Pool B setup precondition: read products status 2xx
+  ✓  Pool B setup precondition: at least 2 products
+  ┌
+  │ 'Pool B setup P1', 1, 'iPhone 15 Pro Max', '| P2', 2, 
+  │ 'Samsung Galaxy S24 Ultra'
+  └
+
+↳ Pool B setup read P1 price
+  ┌
+  │ 'X-Student-Id:', '23120046', '->', 'GET', 'http://loca
+  │ lhost:3000/api/products/1'
+  └
+  GET http://localhost:3000/api/products/1 [200 OK, 451B, 2ms]
+  ✓  Pool B setup precondition: read P1 status 2xx
+  ✓  Pool B setup precondition: P1 catalogue price is a number
+  ┌
+  │ 'Pool B setup P1 catalogue price', 30000000
+  └
+
+↳ Pool B setup read P2 price
+  ┌
+  │ 'X-Student-Id:', '23120046', '->', 'GET', 'http://loca
+  │ lhost:3000/api/products/2'
+  └
+  GET http://localhost:3000/api/products/2 [200 OK, 480B, 3ms]
+  ✓  Pool B setup precondition: read P2 status 2xx
+  ✓  Pool B setup precondition: P2 catalogue price is a number
+  ┌
+  │ 'Pool B setup P2 catalogue price', 28000000
+  └
+
+❏ Pool B – FR-08 Checkout / FR-08 Rejected bodies (data-driven)
+↳ FR-08 rejected bodies setup register buyer
+  ┌
+  │ 'X-Student-Id:', '23120046', '->', 'POST', 'http://loc
+  │ alhost:3000/api/register'
+  │ 'B-009', '–', 'shipping_address missing, profile addre
+  │ ss not set', '| buyer e-mail', 'fr08.buyer.b009.179676
+  │ 1672762@example.com'
+  └
+  POST http://localhost:3000/api/register [200 OK, 316B, 6ms]
+  ✓  B-009 precondition: data row has a case ID
+  ✓  B-009 precondition: P1 and P2 read by FR-08 Setup
+  ✓  B-009 precondition: register buyer status 200
+  ✓  B-009 precondition: register buyer body.id exists
+
+↳ FR-08 rejected bodies setup login buyer
+  ┌
+  │ 'X-Student-Id:', '23120046', '->', 'POST', 'http://loc
+  │ alhost:3000/api/login'
+  └
+  POST http://localhost:3000/api/login [200 OK, 669B, 3ms]
+  ✓  B-009 precondition: login buyer status 200
+  ✓  B-009 precondition: login buyer body.token exists
+
+↳ FR-08 rejected bodies setup cart add P1
+  ┌
+  │ 'X-Student-Id:', '23120046', '->', 'POST', 'http://loc
+  │ alhost:3000/api/cart'
+  │ 'B-009', 'cart body', '{"id":1,"name":"iPhone 15 Pro M
+  │ ax","price":30000000,"quantity":2}'
+  └
+  POST http://localhost:3000/api/cart [200 OK, 294B, 3ms]
+  ✓  B-009 precondition: cart 2 x P1 status 2xx
+  ┌
+  │ 'B-009', 'bCartTotal =', 60000000
+  └
+
+↳ FR-08 rejected bodies case request
+  ┌
+  │ 'X-Student-Id:', '23120046', '->', 'POST', 'http://loc
+  │ alhost:3000/api/checkout'
+  │ 'B-009', 'checkout body', '"{\\"total_amount\\": 60000
+  │ 000}"'
+  └
+  POST http://localhost:3000/api/checkout [200 OK, 312B, 6ms]
+  2. B-009 status 400 (assumption)
+  ✓  B-009 no internal detail
+
+↳ FR-08 rejected bodies read-back orders
+  ┌
+  │ 'X-Student-Id:', '23120046', '->', 'GET', 'http://loca
+  │ lhost:3000/api/orders/my-orders'
+  └
+  GET http://localhost:3000/api/orders/my-orders [200 OK, 392B, 2ms]
+  3. B-009 read-back: GET /api/orders/my-orders → body length == 0
+
+↳ FR-08 rejected bodies read-back cart
+  ┌
+  │ 'X-Student-Id:', '23120046', '->', 'GET', 'http://loca
+  │ lhost:3000/api/cart'
+  └
+  GET http://localhost:3000/api/cart [200 OK, 334B, 2ms]
+  ✓  B-009 read-back: GET /api/cart → body length == 1
+
+Iteration 3/9
+
+❏ Pool B – FR-08 Checkout / FR-08 Setup
+↳ Pool B setup read products
+  ┌
+  │ 'X-Student-Id:', '23120046', '->', 'GET', 'http://loca
+  │ lhost:3000/api/products'
+  └
+  GET http://localhost:3000/api/products [200 OK, 1.24kB, 2ms]
+  ✓  Pool B setup precondition: read products status 2xx
+  ✓  Pool B setup precondition: at least 2 products
+  ┌
+  │ 'Pool B setup P1', 1, 'iPhone 15 Pro Max', '| P2', 2, 
+  │ 'Samsung Galaxy S24 Ultra'
+  └
+
+↳ Pool B setup read P1 price
+  ┌
+  │ 'X-Student-Id:', '23120046', '->', 'GET', 'http://loca
+  │ lhost:3000/api/products/1'
+  └
+  GET http://localhost:3000/api/products/1 [200 OK, 451B, 2ms]
+  ✓  Pool B setup precondition: read P1 status 2xx
+  ✓  Pool B setup precondition: P1 catalogue price is a number
+  ┌
+  │ 'Pool B setup P1 catalogue price', 30000000
+  └
+
+↳ Pool B setup read P2 price
+  ┌
+  │ 'X-Student-Id:', '23120046', '->', 'GET', 'http://loca
+  │ lhost:3000/api/products/2'
+  └
+  GET http://localhost:3000/api/products/2 [200 OK, 480B, 3ms]
+  ✓  Pool B setup precondition: read P2 status 2xx
+  ✓  Pool B setup precondition: P2 catalogue price is a number
+  ┌
+  │ 'Pool B setup P2 catalogue price', 28000000
+  └
+
+❏ Pool B – FR-08 Checkout / FR-08 Rejected bodies (data-driven)
+↳ FR-08 rejected bodies setup register buyer
+  ┌
+  │ 'X-Student-Id:', '23120046', '->', 'POST', 'http://loc
+  │ alhost:3000/api/register'
+  │ 'B-010', '–', 'shipping_address null', '| buyer e-mail
+  │ ', 'fr08.buyer.b010.1796761672996@example.com'
+  └
+  POST http://localhost:3000/api/register [200 OK, 316B, 5ms]
+  ✓  B-010 precondition: data row has a case ID
+  ✓  B-010 precondition: P1 and P2 read by FR-08 Setup
+  ✓  B-010 precondition: register buyer status 200
+  ✓  B-010 precondition: register buyer body.id exists
+
+↳ FR-08 rejected bodies setup login buyer
+  ┌
+  │ 'X-Student-Id:', '23120046', '->', 'POST', 'http://loc
+  │ alhost:3000/api/login'
+  └
+  POST http://localhost:3000/api/login [200 OK, 669B, 3ms]
+  ✓  B-010 precondition: login buyer status 200
+  ✓  B-010 precondition: login buyer body.token exists
+
+↳ FR-08 rejected bodies setup cart add P1
+  ┌
+  │ 'X-Student-Id:', '23120046', '->', 'POST', 'http://loc
+  │ alhost:3000/api/cart'
+  │ 'B-010', 'cart body', '{"id":1,"name":"iPhone 15 Pro M
+  │ ax","price":30000000,"quantity":2}'
+  └
+  POST http://localhost:3000/api/cart [200 OK, 294B, 3ms]
+  ✓  B-010 precondition: cart 2 x P1 status 2xx
+  ┌
+  │ 'B-010', 'bCartTotal =', 60000000
+  └
+
+↳ FR-08 rejected bodies case request
+  ┌
+  │ 'X-Student-Id:', '23120046', '->', 'POST', 'http://loc
+  │ alhost:3000/api/checkout'
+  │ 'B-010', 'checkout body', '"{\\"total_amount\\": 60000
+  │ 000, \\"shipping_address\\": null}"'
+  └
+  POST http://localhost:3000/api/checkout [200 OK, 312B, 5ms]
+  4. B-010 status 400 (assumption)
+  ✓  B-010 no internal detail
+
+↳ FR-08 rejected bodies read-back orders
+  ┌
+  │ 'X-Student-Id:', '23120046', '->', 'GET', 'http://loca
+  │ lhost:3000/api/orders/my-orders'
+  └
+  GET http://localhost:3000/api/orders/my-orders [200 OK, 392B, 3ms]
+  5. B-010 read-back: GET /api/orders/my-orders → body length == 0
+
+↳ FR-08 rejected bodies read-back cart
+  ┌
+  │ 'X-Student-Id:', '23120046', '->', 'GET', 'http://loca
+  │ lhost:3000/api/cart'
+  └
+  GET http://localhost:3000/api/cart [200 OK, 334B, 2ms]
+  ✓  B-010 read-back: GET /api/cart → body length == 1
+
+Iteration 4/9
+
+❏ Pool B – FR-08 Checkout / FR-08 Setup
+↳ Pool B setup read products
+  ┌
+  │ 'X-Student-Id:', '23120046', '->', 'GET', 'http://loca
+  │ lhost:3000/api/products'
+  └
+  GET http://localhost:3000/api/products [200 OK, 1.24kB, 2ms]
+  ✓  Pool B setup precondition: read products status 2xx
+  ✓  Pool B setup precondition: at least 2 products
+  ┌
+  │ 'Pool B setup P1', 1, 'iPhone 15 Pro Max', '| P2', 2, 
+  │ 'Samsung Galaxy S24 Ultra'
+  └
+
+↳ Pool B setup read P1 price
+  ┌
+  │ 'X-Student-Id:', '23120046', '->', 'GET', 'http://loca
+  │ lhost:3000/api/products/1'
+  └
+  GET http://localhost:3000/api/products/1 [200 OK, 451B, 2ms]
+  ✓  Pool B setup precondition: read P1 status 2xx
+  ✓  Pool B setup precondition: P1 catalogue price is a number
+  ┌
+  │ 'Pool B setup P1 catalogue price', 30000000
+  └
+
+↳ Pool B setup read P2 price
+  ┌
+  │ 'X-Student-Id:', '23120046', '->', 'GET', 'http://loca
+  │ lhost:3000/api/products/2'
+  └
+  GET http://localhost:3000/api/products/2 [200 OK, 480B, 2ms]
+  ✓  Pool B setup precondition: read P2 status 2xx
+  ✓  Pool B setup precondition: P2 catalogue price is a number
+  ┌
+  │ 'Pool B setup P2 catalogue price', 28000000
+  └
+
+❏ Pool B – FR-08 Checkout / FR-08 Rejected bodies (data-driven)
+↳ FR-08 rejected bodies setup register buyer
+  ┌
+  │ 'X-Student-Id:', '23120046', '->', 'POST', 'http://loc
+  │ alhost:3000/api/register'
+  │ 'B-011', '–', 'shipping_address wrong type (number 123
+  │ )', '| buyer e-mail', 'fr08.buyer.b011.1796761673226@e
+  │ xample.com'
+  └
+  POST http://localhost:3000/api/register [200 OK, 316B, 6ms]
+  ✓  B-011 precondition: data row has a case ID
+  ✓  B-011 precondition: P1 and P2 read by FR-08 Setup
+  ✓  B-011 precondition: register buyer status 200
+  ✓  B-011 precondition: register buyer body.id exists
+
+↳ FR-08 rejected bodies setup login buyer
+  ┌
+  │ 'X-Student-Id:', '23120046', '->', 'POST', 'http://loc
+  │ alhost:3000/api/login'
+  └
+  POST http://localhost:3000/api/login [200 OK, 669B, 4ms]
+  ✓  B-011 precondition: login buyer status 200
+  ✓  B-011 precondition: login buyer body.token exists
+
+↳ FR-08 rejected bodies setup cart add P1
+  ┌
+  │ 'X-Student-Id:', '23120046', '->', 'POST', 'http://loc
+  │ alhost:3000/api/cart'
+  │ 'B-011', 'cart body', '{"id":1,"name":"iPhone 15 Pro M
+  │ ax","price":30000000,"quantity":2}'
+  └
+  POST http://localhost:3000/api/cart [200 OK, 294B, 3ms]
+  ✓  B-011 precondition: cart 2 x P1 status 2xx
+  ┌
+  │ 'B-011', 'bCartTotal =', 60000000
+  └
+
+↳ FR-08 rejected bodies case request
+  ┌
+  │ 'X-Student-Id:', '23120046', '->', 'POST', 'http://loc
+  │ alhost:3000/api/checkout'
+  │ 'B-011', 'checkout body', '"{\\"total_amount\\": 60000
+  │ 000, \\"shipping_address\\": 123}"'
+  └
+  POST http://localhost:3000/api/checkout [200 OK, 312B, 5ms]
+  6. B-011 status 400 (assumption)
+  ✓  B-011 no internal detail
+
+↳ FR-08 rejected bodies read-back orders
+  ┌
+  │ 'X-Student-Id:', '23120046', '->', 'GET', 'http://loca
+  │ lhost:3000/api/orders/my-orders'
+  └
+  GET http://localhost:3000/api/orders/my-orders [200 OK, 393B, 3ms]
+  7. B-011 read-back: GET /api/orders/my-orders → body length == 0
+
+↳ FR-08 rejected bodies read-back cart
+  ┌
+  │ 'X-Student-Id:', '23120046', '->', 'GET', 'http://loca
+  │ lhost:3000/api/cart'
+  └
+  GET http://localhost:3000/api/cart [200 OK, 334B, 2ms]
+  ✓  B-011 read-back: GET /api/cart → body length == 1
+
+Iteration 5/9
+
+❏ Pool B – FR-08 Checkout / FR-08 Setup
+↳ Pool B setup read products
+  ┌
+  │ 'X-Student-Id:', '23120046', '->', 'GET', 'http://loca
+  │ lhost:3000/api/products'
+  └
+  GET http://localhost:3000/api/products [200 OK, 1.24kB, 2ms]
+  ✓  Pool B setup precondition: read products status 2xx
+  ✓  Pool B setup precondition: at least 2 products
+  ┌
+  │ 'Pool B setup P1', 1, 'iPhone 15 Pro Max', '| P2', 2, 
+  │ 'Samsung Galaxy S24 Ultra'
+  └
+
+↳ Pool B setup read P1 price
+  ┌
+  │ 'X-Student-Id:', '23120046', '->', 'GET', 'http://loca
+  │ lhost:3000/api/products/1'
+  └
+  GET http://localhost:3000/api/products/1 [200 OK, 451B, 2ms]
+  ✓  Pool B setup precondition: read P1 status 2xx
+  ✓  Pool B setup precondition: P1 catalogue price is a number
+  ┌
+  │ 'Pool B setup P1 catalogue price', 30000000
+  └
+
+↳ Pool B setup read P2 price
+  ┌
+  │ 'X-Student-Id:', '23120046', '->', 'GET', 'http://loca
+  │ lhost:3000/api/products/2'
+  └
+  GET http://localhost:3000/api/products/2 [200 OK, 480B, 2ms]
+  ✓  Pool B setup precondition: read P2 status 2xx
+  ✓  Pool B setup precondition: P2 catalogue price is a number
+  ┌
+  │ 'Pool B setup P2 catalogue price', 28000000
+  └
+
+❏ Pool B – FR-08 Checkout / FR-08 Rejected bodies (data-driven)
+↳ FR-08 rejected bodies setup register buyer
+  ┌
+  │ 'X-Student-Id:', '23120046', '->', 'POST', 'http://loc
+  │ alhost:3000/api/register'
+  │ 'B-012', '–', 'shipping_address empty string', '| buye
+  │ r e-mail', 'fr08.buyer.b012.1796761673448@example.com'
+  └
+  POST http://localhost:3000/api/register [200 OK, 316B, 4ms]
+  ✓  B-012 precondition: data row has a case ID
+  ✓  B-012 precondition: P1 and P2 read by FR-08 Setup
+  ✓  B-012 precondition: register buyer status 200
+  ✓  B-012 precondition: register buyer body.id exists
+
+↳ FR-08 rejected bodies setup login buyer
+  ┌
+  │ 'X-Student-Id:', '23120046', '->', 'POST', 'http://loc
+  │ alhost:3000/api/login'
+  └
+  POST http://localhost:3000/api/login [200 OK, 669B, 3ms]
+  ✓  B-012 precondition: login buyer status 200
+  ✓  B-012 precondition: login buyer body.token exists
+
+↳ FR-08 rejected bodies setup cart add P1
+  ┌
+  │ 'X-Student-Id:', '23120046', '->', 'POST', 'http://loc
+  │ alhost:3000/api/cart'
+  │ 'B-012', 'cart body', '{"id":1,"name":"iPhone 15 Pro M
+  │ ax","price":30000000,"quantity":2}'
+  └
+  POST http://localhost:3000/api/cart [200 OK, 294B, 2ms]
+  ✓  B-012 precondition: cart 2 x P1 status 2xx
+  ┌
+  │ 'B-012', 'bCartTotal =', 60000000
+  └
+
+↳ FR-08 rejected bodies case request
+  ┌
+  │ 'X-Student-Id:', '23120046', '->', 'POST', 'http://loc
+  │ alhost:3000/api/checkout'
+  │ 'B-012', 'checkout body', '"{\\"total_amount\\": 60000
+  │ 000, \\"shipping_address\\": \\"\\"}"'
+  └
+  POST http://localhost:3000/api/checkout [200 OK, 312B, 5ms]
+  8. B-012 status 400 (assumption)
+  ✓  B-012 no internal detail
+
+↳ FR-08 rejected bodies read-back orders
+  ┌
+  │ 'X-Student-Id:', '23120046', '->', 'GET', 'http://loca
+  │ lhost:3000/api/orders/my-orders'
+  └
+  GET http://localhost:3000/api/orders/my-orders [200 OK, 390B, 2ms]
+  9. B-012 read-back: GET /api/orders/my-orders → body length == 0
+
+↳ FR-08 rejected bodies read-back cart
+  ┌
+  │ 'X-Student-Id:', '23120046', '->', 'GET', 'http://loca
+  │ lhost:3000/api/cart'
+  └
+  GET http://localhost:3000/api/cart [200 OK, 334B, 2ms]
+  ✓  B-012 read-back: GET /api/cart → body length == 1
+
+Iteration 6/9
+
+❏ Pool B – FR-08 Checkout / FR-08 Setup
+↳ Pool B setup read products
+  ┌
+  │ 'X-Student-Id:', '23120046', '->', 'GET', 'http://loca
+  │ lhost:3000/api/products'
+  └
+  GET http://localhost:3000/api/products [200 OK, 1.24kB, 2ms]
+  ✓  Pool B setup precondition: read products status 2xx
+  ✓  Pool B setup precondition: at least 2 products
+  ┌
+  │ 'Pool B setup P1', 1, 'iPhone 15 Pro Max', '| P2', 2, 
+  │ 'Samsung Galaxy S24 Ultra'
+  └
+
+↳ Pool B setup read P1 price
+  ┌
+  │ 'X-Student-Id:', '23120046', '->', 'GET', 'http://loca
+  │ lhost:3000/api/products/1'
+  └
+  GET http://localhost:3000/api/products/1 [200 OK, 451B, 2ms]
+  ✓  Pool B setup precondition: read P1 status 2xx
+  ✓  Pool B setup precondition: P1 catalogue price is a number
+  ┌
+  │ 'Pool B setup P1 catalogue price', 30000000
+  └
+
+↳ Pool B setup read P2 price
+  ┌
+  │ 'X-Student-Id:', '23120046', '->', 'GET', 'http://loca
+  │ lhost:3000/api/products/2'
+  └
+  GET http://localhost:3000/api/products/2 [200 OK, 480B, 2ms]
+  ✓  Pool B setup precondition: read P2 status 2xx
+  ✓  Pool B setup precondition: P2 catalogue price is a number
+  ┌
+  │ 'Pool B setup P2 catalogue price', 28000000
+  └
+
+❏ Pool B – FR-08 Checkout / FR-08 Rejected bodies (data-driven)
+↳ FR-08 rejected bodies setup register buyer
+  ┌
+  │ 'X-Student-Id:', '23120046', '->', 'POST', 'http://loc
+  │ alhost:3000/api/register'
+  │ 'B-013', '–', 'shipping_address whitespace only (three
+  │  spaces)', '| buyer e-mail', 'fr08.buyer.b013.17967616
+  │ 73667@example.com'
+  └
+  POST http://localhost:3000/api/register [200 OK, 316B, 4ms]
+  ✓  B-013 precondition: data row has a case ID
+  ✓  B-013 precondition: P1 and P2 read by FR-08 Setup
+  ✓  B-013 precondition: register buyer status 200
+  ✓  B-013 precondition: register buyer body.id exists
+
+↳ FR-08 rejected bodies setup login buyer
+  ┌
+  │ 'X-Student-Id:', '23120046', '->', 'POST', 'http://loc
+  │ alhost:3000/api/login'
+  └
+  POST http://localhost:3000/api/login [200 OK, 669B, 3ms]
+  ✓  B-013 precondition: login buyer status 200
+  ✓  B-013 precondition: login buyer body.token exists
+
+↳ FR-08 rejected bodies setup cart add P1
+  ┌
+  │ 'X-Student-Id:', '23120046', '->', 'POST', 'http://loc
+  │ alhost:3000/api/cart'
+  │ 'B-013', 'cart body', '{"id":1,"name":"iPhone 15 Pro M
+  │ ax","price":30000000,"quantity":2}'
+  └
+  POST http://localhost:3000/api/cart [200 OK, 294B, 3ms]
+  ✓  B-013 precondition: cart 2 x P1 status 2xx
+  ┌
+  │ 'B-013', 'bCartTotal =', 60000000
+  └
+
+↳ FR-08 rejected bodies case request
+  ┌
+  │ 'X-Student-Id:', '23120046', '->', 'POST', 'http://loc
+  │ alhost:3000/api/checkout'
+  │ 'B-013', 'checkout body', '"{\\"total_amount\\": 60000
+  │ 000, \\"shipping_address\\": \\"   \\"}"'
+  └
+  POST http://localhost:3000/api/checkout [200 OK, 312B, 5ms]
+ 10. B-013 status 400 (assumption)
+  ✓  B-013 no internal detail
+
+↳ FR-08 rejected bodies read-back orders
+  ┌
+  │ 'X-Student-Id:', '23120046', '->', 'GET', 'http://loca
+  │ lhost:3000/api/orders/my-orders'
+  └
+  GET http://localhost:3000/api/orders/my-orders [200 OK, 393B, 3ms]
+ 11. B-013 read-back: GET /api/orders/my-orders → body length == 0
+
+↳ FR-08 rejected bodies read-back cart
+  ┌
+  │ 'X-Student-Id:', '23120046', '->', 'GET', 'http://loca
+  │ lhost:3000/api/cart'
+  └
+  GET http://localhost:3000/api/cart [200 OK, 334B, 2ms]
+  ✓  B-013 read-back: GET /api/cart → body length == 1
+
+Iteration 7/9
+
+❏ Pool B – FR-08 Checkout / FR-08 Setup
+↳ Pool B setup read products
+  ┌
+  │ 'X-Student-Id:', '23120046', '->', 'GET', 'http://loca
+  │ lhost:3000/api/products'
+  └
+  GET http://localhost:3000/api/products [200 OK, 1.24kB, 4ms]
+  ✓  Pool B setup precondition: read products status 2xx
+  ✓  Pool B setup precondition: at least 2 products
+  ┌
+  │ 'Pool B setup P1', 1, 'iPhone 15 Pro Max', '| P2', 2, 
+  │ 'Samsung Galaxy S24 Ultra'
+  └
+
+↳ Pool B setup read P1 price
+  ┌
+  │ 'X-Student-Id:', '23120046', '->', 'GET', 'http://loca
+  │ lhost:3000/api/products/1'
+  └
+  GET http://localhost:3000/api/products/1 [200 OK, 451B, 3ms]
+  ✓  Pool B setup precondition: read P1 status 2xx
+  ✓  Pool B setup precondition: P1 catalogue price is a number
+  ┌
+  │ 'Pool B setup P1 catalogue price', 30000000
+  └
+
+↳ Pool B setup read P2 price
+  ┌
+  │ 'X-Student-Id:', '23120046', '->', 'GET', 'http://loca
+  │ lhost:3000/api/products/2'
+  └
+  GET http://localhost:3000/api/products/2 [200 OK, 480B, 2ms]
+  ✓  Pool B setup precondition: read P2 status 2xx
+  ✓  Pool B setup precondition: P2 catalogue price is a number
+  ┌
+  │ 'Pool B setup P2 catalogue price', 28000000
+  └
+
+❏ Pool B – FR-08 Checkout / FR-08 Rejected bodies (data-driven)
+↳ FR-08 rejected bodies setup register buyer
+  ┌
+  │ 'X-Student-Id:', '23120046', '->', 'POST', 'http://loc
+  │ alhost:3000/api/register'
+  │ 'B-038', '–', 'body a JSON array holding the valid obj
+  │ ect', '| buyer e-mail', 'fr08.buyer.b038.1796761673889
+  │ @example.com'
+  └
+  POST http://localhost:3000/api/register [200 OK, 316B, 4ms]
+  ✓  B-038 precondition: data row has a case ID
+  ✓  B-038 precondition: P1 and P2 read by FR-08 Setup
+  ✓  B-038 precondition: register buyer status 200
+  ✓  B-038 precondition: register buyer body.id exists
+
+↳ FR-08 rejected bodies setup login buyer
+  ┌
+  │ 'X-Student-Id:', '23120046', '->', 'POST', 'http://loc
+  │ alhost:3000/api/login'
+  └
+  POST http://localhost:3000/api/login [200 OK, 669B, 2ms]
+  ✓  B-038 precondition: login buyer status 200
+  ✓  B-038 precondition: login buyer body.token exists
+
+↳ FR-08 rejected bodies setup cart add P1
+  ┌
+  │ 'X-Student-Id:', '23120046', '->', 'POST', 'http://loc
+  │ alhost:3000/api/cart'
+  │ 'B-038', 'cart body', '{"id":1,"name":"iPhone 15 Pro M
+  │ ax","price":30000000,"quantity":2}'
+  └
+  POST http://localhost:3000/api/cart [200 OK, 294B, 3ms]
+  ✓  B-038 precondition: cart 2 x P1 status 2xx
+  ┌
+  │ 'B-038', 'bCartTotal =', 60000000
+  └
+
+↳ FR-08 rejected bodies case request
+  ┌
+  │ 'X-Student-Id:', '23120046', '->', 'POST', 'http://loc
+  │ alhost:3000/api/checkout'
+  │ 'B-038', 'checkout body', '"[{\\"total_amount\\": 6000
+  │ 0000, \\"shipping_address\\": \\"123 Le Loi, TP.HCM\\"
+  │ }]"'
+  └
+  POST http://localhost:3000/api/checkout [200 OK, 312B, 5ms]
+ 12. B-038 status 400 (assumption)
+  ✓  B-038 no internal detail
+
+↳ FR-08 rejected bodies read-back orders
+  ┌
+  │ 'X-Student-Id:', '23120046', '->', 'GET', 'http://loca
+  │ lhost:3000/api/orders/my-orders'
+  └
+  GET http://localhost:3000/api/orders/my-orders [200 OK, 388B, 2ms]
+ 13. B-038 read-back: GET /api/orders/my-orders → body length == 0
+
+↳ FR-08 rejected bodies read-back cart
+  ┌
+  │ 'X-Student-Id:', '23120046', '->', 'GET', 'http://loca
+  │ lhost:3000/api/cart'
+  └
+  GET http://localhost:3000/api/cart [200 OK, 334B, 3ms]
+  ✓  B-038 read-back: GET /api/cart → body length == 1
+
+Iteration 8/9
+
+❏ Pool B – FR-08 Checkout / FR-08 Setup
+↳ Pool B setup read products
+  ┌
+  │ 'X-Student-Id:', '23120046', '->', 'GET', 'http://loca
+  │ lhost:3000/api/products'
+  └
+  GET http://localhost:3000/api/products [200 OK, 1.24kB, 3ms]
+  ✓  Pool B setup precondition: read products status 2xx
+  ✓  Pool B setup precondition: at least 2 products
+  ┌
+  │ 'Pool B setup P1', 1, 'iPhone 15 Pro Max', '| P2', 2, 
+  │ 'Samsung Galaxy S24 Ultra'
+  └
+
+↳ Pool B setup read P1 price
+  ┌
+  │ 'X-Student-Id:', '23120046', '->', 'GET', 'http://loca
+  │ lhost:3000/api/products/1'
+  └
+  GET http://localhost:3000/api/products/1 [200 OK, 451B, 2ms]
+  ✓  Pool B setup precondition: read P1 status 2xx
+  ✓  Pool B setup precondition: P1 catalogue price is a number
+  ┌
+  │ 'Pool B setup P1 catalogue price', 30000000
+  └
+
+↳ Pool B setup read P2 price
+  ┌
+  │ 'X-Student-Id:', '23120046', '->', 'GET', 'http://loca
+  │ lhost:3000/api/products/2'
+  └
+  GET http://localhost:3000/api/products/2 [200 OK, 480B, 3ms]
+  ✓  Pool B setup precondition: read P2 status 2xx
+  ✓  Pool B setup precondition: P2 catalogue price is a number
+  ┌
+  │ 'Pool B setup P2 catalogue price', 28000000
+  └
+
+❏ Pool B – FR-08 Checkout / FR-08 Rejected bodies (data-driven)
+↳ FR-08 rejected bodies setup register buyer
+  ┌
+  │ 'X-Student-Id:', '23120046', '->', 'POST', 'http://loc
+  │ alhost:3000/api/register'
+  │ 'B-039', '–', 'body a JSON string instead of an object
+  │ ', '| buyer e-mail', 'fr08.buyer.b039.1796761674099@ex
+  │ ample.com'
+  └
+  POST http://localhost:3000/api/register [200 OK, 317B, 4ms]
+  ✓  B-039 precondition: data row has a case ID
+  ✓  B-039 precondition: P1 and P2 read by FR-08 Setup
+  ✓  B-039 precondition: register buyer status 200
+  ✓  B-039 precondition: register buyer body.id exists
+
+↳ FR-08 rejected bodies setup login buyer
+  ┌
+  │ 'X-Student-Id:', '23120046', '->', 'POST', 'http://loc
+  │ alhost:3000/api/login'
+  └
+  POST http://localhost:3000/api/login [200 OK, 672B, 3ms]
+  ✓  B-039 precondition: login buyer status 200
+  ✓  B-039 precondition: login buyer body.token exists
+
+↳ FR-08 rejected bodies setup cart add P1
+  ┌
+  │ 'X-Student-Id:', '23120046', '->', 'POST', 'http://loc
+  │ alhost:3000/api/cart'
+  │ 'B-039', 'cart body', '{"id":1,"name":"iPhone 15 Pro M
+  │ ax","price":30000000,"quantity":2}'
+  └
+  POST http://localhost:3000/api/cart [200 OK, 294B, 2ms]
+  ✓  B-039 precondition: cart 2 x P1 status 2xx
+  ┌
+  │ 'B-039', 'bCartTotal =', 60000000
+  └
+
+↳ FR-08 rejected bodies case request
+  ┌
+  │ 'X-Student-Id:', '23120046', '->', 'POST', 'http://loc
+  │ alhost:3000/api/checkout'
+  │ 'B-039', 'checkout body', '"\\"123 Le Loi, TP.HCM\\""'
+  └
+  POST http://localhost:3000/api/checkout [400 Bad Request, 1.61kB, 3ms]
+  ✓  B-039 status 400 (assumption)
+ 14. B-039 no internal detail
+
+↳ FR-08 rejected bodies read-back orders
+  ┌
+  │ 'X-Student-Id:', '23120046', '->', 'GET', 'http://loca
+  │ lhost:3000/api/orders/my-orders'
+  └
+  GET http://localhost:3000/api/orders/my-orders [200 OK, 267B, 3ms]
+  ✓  B-039 read-back: GET /api/orders/my-orders → body length == 0
+
+↳ FR-08 rejected bodies read-back cart
+  ┌
+  │ 'X-Student-Id:', '23120046', '->', 'GET', 'http://loca
+  │ lhost:3000/api/cart'
+  └
+  GET http://localhost:3000/api/cart [200 OK, 334B, 2ms]
+  ✓  B-039 read-back: GET /api/cart → body length == 1
+
+Iteration 9/9
+
+❏ Pool B – FR-08 Checkout / FR-08 Setup
+↳ Pool B setup read products
+  ┌
+  │ 'X-Student-Id:', '23120046', '->', 'GET', 'http://loca
+  │ lhost:3000/api/products'
+  └
+  GET http://localhost:3000/api/products [200 OK, 1.24kB, 2ms]
+  ✓  Pool B setup precondition: read products status 2xx
+  ✓  Pool B setup precondition: at least 2 products
+  ┌
+  │ 'Pool B setup P1', 1, 'iPhone 15 Pro Max', '| P2', 2, 
+  │ 'Samsung Galaxy S24 Ultra'
+  └
+
+↳ Pool B setup read P1 price
+  ┌
+  │ 'X-Student-Id:', '23120046', '->', 'GET', 'http://loca
+  │ lhost:3000/api/products/1'
+  └
+  GET http://localhost:3000/api/products/1 [200 OK, 451B, 2ms]
+  ✓  Pool B setup precondition: read P1 status 2xx
+  ✓  Pool B setup precondition: P1 catalogue price is a number
+  ┌
+  │ 'Pool B setup P1 catalogue price', 30000000
+  └
+
+↳ Pool B setup read P2 price
+  ┌
+  │ 'X-Student-Id:', '23120046', '->', 'GET', 'http://loca
+  │ lhost:3000/api/products/2'
+  └
+  GET http://localhost:3000/api/products/2 [200 OK, 480B, 2ms]
+  ✓  Pool B setup precondition: read P2 status 2xx
+  ✓  Pool B setup precondition: P2 catalogue price is a number
+  ┌
+  │ 'Pool B setup P2 catalogue price', 28000000
+  └
+
+❏ Pool B – FR-08 Checkout / FR-08 Rejected bodies (data-driven)
+↳ FR-08 rejected bodies setup register buyer
+  ┌
+  │ 'X-Student-Id:', '23120046', '->', 'POST', 'http://loc
+  │ alhost:3000/api/register'
+  │ 'B-040', '–', 'no body at all (zero bytes)', '| buyer 
+  │ e-mail', 'fr08.buyer.b040.1796761674306@example.com'
+  └
+  POST http://localhost:3000/api/register [200 OK, 317B, 5ms]
+  ✓  B-040 precondition: data row has a case ID
+  ✓  B-040 precondition: P1 and P2 read by FR-08 Setup
+  ✓  B-040 precondition: register buyer status 200
+  ✓  B-040 precondition: register buyer body.id exists
+
+↳ FR-08 rejected bodies setup login buyer
+  ┌
+  │ 'X-Student-Id:', '23120046', '->', 'POST', 'http://loc
+  │ alhost:3000/api/login'
+  └
+  POST http://localhost:3000/api/login [200 OK, 672B, 4ms]
+  ✓  B-040 precondition: login buyer status 200
+  ✓  B-040 precondition: login buyer body.token exists
+
+↳ FR-08 rejected bodies setup cart add P1
+  ┌
+  │ 'X-Student-Id:', '23120046', '->', 'POST', 'http://loc
+  │ alhost:3000/api/cart'
+  │ 'B-040', 'cart body', '{"id":1,"name":"iPhone 15 Pro M
+  │ ax","price":30000000,"quantity":2}'
+  └
+  POST http://localhost:3000/api/cart [200 OK, 294B, 3ms]
+  ✓  B-040 precondition: cart 2 x P1 status 2xx
+  ┌
+  │ 'B-040', 'bCartTotal =', 60000000
+  └
+
+↳ FR-08 rejected bodies case request
+  ┌
+  │ 'X-Student-Id:', '23120046', '->', 'POST', 'http://loc
+  │ alhost:3000/api/checkout'
+  │ 'B-040', 'checkout body', '""'
+  └
+  POST http://localhost:3000/api/checkout [200 OK, 312B, 4ms]
+ 15. B-040 status 400 (assumption)
+  ✓  B-040 no internal detail
+
+↳ FR-08 rejected bodies read-back orders
+  ┌
+  │ 'X-Student-Id:', '23120046', '->', 'GET', 'http://loca
+  │ lhost:3000/api/orders/my-orders'
+  └
+  GET http://localhost:3000/api/orders/my-orders [200 OK, 389B, 2ms]
+ 16. B-040 read-back: GET /api/orders/my-orders → body length == 0
+
+↳ FR-08 rejected bodies read-back cart
+  ┌
+  │ 'X-Student-Id:', '23120046', '->', 'GET', 'http://loca
+  │ lhost:3000/api/cart'
+  └
+  GET http://localhost:3000/api/cart [200 OK, 334B, 2ms]
+  ✓  B-040 read-back: GET /api/cart → body length == 1
+
+┌─────────────────────────┬─────────────────┬─────────────────┐
+│                         │        executed │          failed │
+├─────────────────────────┼─────────────────┼─────────────────┤
+│              iterations │               9 │               0 │
+├─────────────────────────┼─────────────────┼─────────────────┤
+│                requests │              81 │               0 │
+├─────────────────────────┼─────────────────┼─────────────────┤
+│            test-scripts │              81 │               0 │
+├─────────────────────────┼─────────────────┼─────────────────┤
+│      prerequest-scripts │             117 │               0 │
+├─────────────────────────┼─────────────────┼─────────────────┤
+│              assertions │             153 │              16 │
+├─────────────────────────┴─────────────────┴─────────────────┤
+│ total run duration: 2.1s                                    │
+├─────────────────────────────────────────────────────────────┤
+│ total data received: 20.9kB (approx)                        │
+├─────────────────────────────────────────────────────────────┤
+│ average response time: 3ms [min: 2ms, max: 30ms, s.d.: 3ms] │
+└─────────────────────────────────────────────────────────────┘
+
+   #  failure         detail                                                                                                          
+                                                                                                                                      
+ 01.  AssertionError  B-008 no internal detail                                                                                        
+      iteration: 1    internal detail patterns found: expected [ 'stack-frame line', …(3) ] to deeply equal []                        
+                      at assertion:1 in test-script                                                                                   
+                      inside "Pool B – FR-08 Checkout / FR-08 Rejected bodies (data-driven) / FR-08 rejected bodies case request"     
+                                                                                                                                      
+ 02.  AssertionError  B-009 status 400 (assumption)                                                                                   
+      iteration: 2    status 200, expected 400: expected false to be true                                                             
+                      at assertion:0 in test-script                                                                                   
+                      inside "Pool B – FR-08 Checkout / FR-08 Rejected bodies (data-driven) / FR-08 rejected bodies case request"     
+                                                                                                                                      
+ 03.  AssertionError  B-009 read-back: GET /api/orders/my-orders → body length == 0                                                   
+      iteration: 2    expected [ { id: 1, user_id: 4, …(4) } ] to have a length of +0 but got 1                                       
+                      at assertion:0 in test-script                                                                                   
+                      inside "Pool B – FR-08 Checkout / FR-08 Rejected bodies (data-driven) / FR-08 rejected bodies read-back orders" 
+                                                                                                                                      
+ 04.  AssertionError  B-010 status 400 (assumption)                                                                                   
+      iteration: 3    status 200, expected 400: expected false to be true                                                             
+                      at assertion:0 in test-script                                                                                   
+                      inside "Pool B – FR-08 Checkout / FR-08 Rejected bodies (data-driven) / FR-08 rejected bodies case request"     
+                                                                                                                                      
+ 05.  AssertionError  B-010 read-back: GET /api/orders/my-orders → body length == 0                                                   
+      iteration: 3    expected [ { id: 2, user_id: 5, …(4) } ] to have a length of +0 but got 1                                       
+                      at assertion:0 in test-script                                                                                   
+                      inside "Pool B – FR-08 Checkout / FR-08 Rejected bodies (data-driven) / FR-08 rejected bodies read-back orders" 
+                                                                                                                                      
+ 06.  AssertionError  B-011 status 400 (assumption)                                                                                   
+      iteration: 4    status 200, expected 400: expected false to be true                                                             
+                      at assertion:0 in test-script                                                                                   
+                      inside "Pool B – FR-08 Checkout / FR-08 Rejected bodies (data-driven) / FR-08 rejected bodies case request"     
+                                                                                                                                      
+ 07.  AssertionError  B-011 read-back: GET /api/orders/my-orders → body length == 0                                                   
+      iteration: 4    expected [ { id: 3, user_id: 6, …(4) } ] to have a length of +0 but got 1                                       
+                      at assertion:0 in test-script                                                                                   
+                      inside "Pool B – FR-08 Checkout / FR-08 Rejected bodies (data-driven) / FR-08 rejected bodies read-back orders" 
+                                                                                                                                      
+ 08.  AssertionError  B-012 status 400 (assumption)                                                                                   
+      iteration: 5    status 200, expected 400: expected false to be true                                                             
+                      at assertion:0 in test-script                                                                                   
+                      inside "Pool B – FR-08 Checkout / FR-08 Rejected bodies (data-driven) / FR-08 rejected bodies case request"     
+                                                                                                                                      
+ 09.  AssertionError  B-012 read-back: GET /api/orders/my-orders → body length == 0                                                   
+      iteration: 5    expected [ { id: 4, user_id: 7, …(4) } ] to have a length of +0 but got 1                                       
+                      at assertion:0 in test-script                                                                                   
+                      inside "Pool B – FR-08 Checkout / FR-08 Rejected bodies (data-driven) / FR-08 rejected bodies read-back orders" 
+                                                                                                                                      
+ 10.  AssertionError  B-013 status 400 (assumption)                                                                                   
+      iteration: 6    status 200, expected 400: expected false to be true                                                             
+                      at assertion:0 in test-script                                                                                   
+                      inside "Pool B – FR-08 Checkout / FR-08 Rejected bodies (data-driven) / FR-08 rejected bodies case request"     
+                                                                                                                                      
+ 11.  AssertionError  B-013 read-back: GET /api/orders/my-orders → body length == 0                                                   
+      iteration: 6    expected [ { id: 5, user_id: 8, …(4) } ] to have a length of +0 but got 1                                       
+                      at assertion:0 in test-script                                                                                   
+                      inside "Pool B – FR-08 Checkout / FR-08 Rejected bodies (data-driven) / FR-08 rejected bodies read-back orders" 
+                                                                                                                                      
+ 12.  AssertionError  B-038 status 400 (assumption)                                                                                   
+      iteration: 7    status 200, expected 400: expected false to be true                                                             
+                      at assertion:0 in test-script                                                                                   
+                      inside "Pool B – FR-08 Checkout / FR-08 Rejected bodies (data-driven) / FR-08 rejected bodies case request"     
+                                                                                                                                      
+ 13.  AssertionError  B-038 read-back: GET /api/orders/my-orders → body length == 0                                                   
+      iteration: 7    expected [ { id: 6, user_id: 9, …(4) } ] to have a length of +0 but got 1                                       
+                      at assertion:0 in test-script                                                                                   
+                      inside "Pool B – FR-08 Checkout / FR-08 Rejected bodies (data-driven) / FR-08 rejected bodies read-back orders" 
+                                                                                                                                      
+ 14.  AssertionError  B-039 no internal detail                                                                                        
+      iteration: 8    internal detail patterns found: expected [ 'stack-frame line', …(3) ] to deeply equal []                        
+                      at assertion:1 in test-script                                                                                   
+                      inside "Pool B – FR-08 Checkout / FR-08 Rejected bodies (data-driven) / FR-08 rejected bodies case request"     
+                                                                                                                                      
+ 15.  AssertionError  B-040 status 400 (assumption)                                                                                   
+      iteration: 9    status 200, expected 400: expected false to be true                                                             
+                      at assertion:0 in test-script                                                                                   
+                      inside "Pool B – FR-08 Checkout / FR-08 Rejected bodies (data-driven) / FR-08 rejected bodies case request"     
+                                                                                                                                      
+ 16.  AssertionError  B-040 read-back: GET /api/orders/my-orders → body length == 0                                                   
+      iteration: 9    expected [ { id: 7, user_id: 11, …(4) } ] to have a length of +0 but got 1                                      
+                      at assertion:0 in test-script                                                                                   
+                      inside "Pool B – FR-08 Checkout / FR-08 Rejected bodies (data-driven) / FR-08 rejected bodies read-back orders" 
