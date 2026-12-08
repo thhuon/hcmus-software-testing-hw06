@@ -10400,7 +10400,7 @@
           "description": "Order 1 (COLLECTION_DESIGN.md §10.1): cRunId, admin and user logins (right passwords only), forged and expired tokens, categories.",
           "item": [
             {
-              "name": "FR-15 setup login admin",
+              "name": "Pool C setup login admin",
               "event": [
                 {
                   "listen": "prerequest",
@@ -10421,14 +10421,14 @@
                     "exec": [
                       "let body; try { body = pm.response.json(); } catch (e) { body = null; }",
                       "const token = body && typeof body.token === 'string' ? body.token : '';",
-                      "pm.test('FR-15 setup precondition: admin login → body.token exists', () => pm.expect(token).to.be.a('string').that.is.not.empty);",
+                      "pm.test('Pool C setup precondition: admin login → body.token exists', () => pm.expect(token).to.be.a('string').that.is.not.empty);",
                       "pm.collectionVariables.set('cAdminToken', token);",
                       "const b64urlEnc = s => CryptoJS.enc.Base64.stringify(CryptoJS.enc.Utf8.parse(s)).replace(/\\+/g, '-').replace(/\\//g, '_').replace(/=+$/, '');",
                       "const b64urlDec = s => { let t = s.replace(/-/g, '+').replace(/_/g, '/'); while (t.length % 4) t += '='; return CryptoJS.enc.Base64.parse(t).toString(CryptoJS.enc.Utf8); };",
                       "const sign = (headerB64, payloadB64, key) => CryptoJS.HmacSHA256(headerB64 + '.' + payloadB64, key).toString(CryptoJS.enc.Base64).replace(/\\+/g, '-').replace(/\\//g, '_').replace(/=+$/, '');",
                       "// expired token (COLLECTION_DESIGN.md §10.5; code-facts.md JWT rows): payload { id, role, exp: now - 1 h }, HS256, signed with cJwtKey",
                       "let payload = null; try { payload = JSON.parse(b64urlDec(token.split('.')[1])); } catch (e) { payload = null; }",
-                      "pm.test('FR-15 setup precondition: admin token payload holds id and role', () => { pm.expect(payload).to.be.an('object'); pm.expect(payload).to.have.property('id'); pm.expect(payload).to.have.property('role'); });",
+                      "pm.test('Pool C setup precondition: admin token payload holds id and role', () => { pm.expect(payload).to.be.an('object'); pm.expect(payload).to.have.property('id'); pm.expect(payload).to.have.property('role'); });",
                       "if (payload !== null && typeof payload === 'object') {",
                       "  const h = b64urlEnc(JSON.stringify({ alg: 'HS256', typ: 'JWT' }));",
                       "  const p = b64urlEnc(JSON.stringify({ id: payload.id, role: payload.role, exp: Math.floor(Date.now() / 1000) - 3600 }));",
@@ -10460,7 +10460,7 @@
               }
             },
             {
-              "name": "FR-15 setup login user",
+              "name": "Pool C setup login user",
               "event": [
                 {
                   "listen": "test",
@@ -10469,16 +10469,16 @@
                     "exec": [
                       "let body; try { body = pm.response.json(); } catch (e) { body = null; }",
                       "const user = body && typeof body.token === 'string' ? body.token : '';",
-                      "pm.test('FR-15 setup precondition: user login → body.token exists', () => pm.expect(user).to.be.a('string').that.is.not.empty);",
+                      "pm.test('Pool C setup precondition: user login → body.token exists', () => pm.expect(user).to.be.a('string').that.is.not.empty);",
                       "pm.collectionVariables.set('cUserToken', user);",
                       "const b64urlEnc = s => CryptoJS.enc.Base64.stringify(CryptoJS.enc.Utf8.parse(s)).replace(/\\+/g, '-').replace(/\\//g, '_').replace(/=+$/, '');",
                       "const b64urlDec = s => { let t = s.replace(/-/g, '+').replace(/_/g, '/'); while (t.length % 4) t += '='; return CryptoJS.enc.Base64.parse(t).toString(CryptoJS.enc.Utf8); };",
                       "const parts = user.split('.');",
                       "let up = null; try { up = JSON.parse(b64urlDec(parts[1])); } catch (e) { up = null; }",
-                      "pm.test('FR-15 setup precondition: decoded user payload role is not admin', () => { pm.expect(up).to.be.an('object'); pm.expect(up.role).to.not.eql('admin'); });",
+                      "pm.test('Pool C setup precondition: decoded user payload role is not admin', () => { pm.expect(up).to.be.an('object'); pm.expect(up.role).to.not.eql('admin'); });",
                       "const forged = (up !== null && typeof up === 'object') ? [parts[0], b64urlEnc(JSON.stringify(Object.assign({}, up, { role: 'admin' }))), parts[2]].join('.') : '';",
                       "pm.collectionVariables.set('cForgedToken', forged);",
-                      "pm.test('FR-15 setup precondition: forged header and signature == user token', () => { const f = forged.split('.'); pm.expect(f).to.have.lengthOf(3); pm.expect(f[0]).to.eql(parts[0]); pm.expect(f[2]).to.eql(parts[2]); pm.expect(f[1]).to.not.eql(parts[1]); });"
+                      "pm.test('Pool C setup precondition: forged header and signature == user token', () => { const f = forged.split('.'); pm.expect(f).to.have.lengthOf(3); pm.expect(f[0]).to.eql(parts[0]); pm.expect(f[2]).to.eql(parts[2]); pm.expect(f[1]).to.not.eql(parts[1]); });"
                     ]
                   }
                 }
@@ -10505,7 +10505,7 @@
               }
             },
             {
-              "name": "FR-15 setup categories",
+              "name": "Pool C setup categories",
               "event": [
                 {
                   "listen": "test",
@@ -10513,7 +10513,7 @@
                     "type": "text/javascript",
                     "exec": [
                       "let body; try { body = pm.response.json(); } catch (e) { body = null; }",
-                      "pm.test('FR-15 setup precondition: GET /api/categories → non-empty array of objects with a numeric id', () => {",
+                      "pm.test('Pool C setup precondition: GET /api/categories → non-empty array of objects with a numeric id', () => {",
                       "  pm.expect(body).to.be.an('array').that.is.not.empty;",
                       "  body.forEach(c => { pm.expect(c).to.be.an('object'); pm.expect(c.id).to.be.a('number'); });",
                       "});",
@@ -10651,20 +10651,17 @@
                         "type": "text/javascript",
                         "exec": [
                           "pm.test(\"C-007 status 2xx\", () => pm.expect(pm.response.code).to.be.within(200, 299));",
-                          "const internalPatterns = [",
-                          "  /\\bat [^\\s()]+ \\([^()]*:\\d+:\\d+\\)/,          // stack-frame line: at <name> (<path>:<line>:<col>)",
-                          "  /\\n\\s*at [^\\n]*:\\d+:\\d+/,                     // stack-frame line without a function name",
-                          "  /node_modules/,",
-                          "  /(^|[\\s\"'(=])\\/(home|usr|var|opt|tmp|root|srv|mnt|Users|app)\\/[^\\s\"']*/, // absolute POSIX path",
-                          "  /(^|[\\s\"'(=])(\\/[\\w.-]+)+\\.(js|mjs|cjs|ts|sqlite|db)\\b/,                  // absolute path to a source or database file",
-                          "  /\\b[A-Za-z]:(\\\\\\\\|\\\\)[\\w.-]+(\\\\\\\\|\\\\)/,       // absolute Windows path (raw or JSON-escaped backslashes)",
-                          "  /SQLITE/,",
-                          "  /Error:[^\\n]*(\\n|\\\\n)\\s*at /             // Error: followed by a stack (raw or JSON-escaped line break)",
-                          "];",
-                          "pm.test(\"C-007 no internal detail\", () => {",
-                          "  const text = pm.response.text();",
-                          "  const hits = internalPatterns.filter(p => p.test(text)).map(String);",
-                          "  pm.expect(hits, 'internal-detail patterns found in the response').to.eql([]);",
+                          "const patterns = {",
+                          "  'stack-frame line': /\\bat\\s+(?:\\S+\\s+\\()?\\/?[^\\s()]+:\\d+:\\d+/,",
+                          "  'node_modules': /node_modules/,",
+                          "  'absolute file path': /(?:^|[\\s\"'(=])(?:\\/(?:home|usr|var|opt|root|tmp|srv|app|Users)\\/[^\\s\"'<>]+|\\/(?:[\\w.-]+\\/)+[\\w.-]+\\.(?:js|mjs|cjs|ts|json|sqlite|db)\\b|[A-Za-z]:\\\\[^\\s\"'<>]+)/,",
+                          "  'SQLite name': /sqlite/i,",
+                          "  'SQL statement': /\\b(SELECT|INSERT|UPDATE|DELETE)\\b[\\s\\S]{0,200}\\b(FROM|INTO|SET|WHERE)\\b/i,",
+                          "  'Error: followed by a stack': /Error:[^\\n]*(?:\\n|<br\\s*\\/?>)\\s*(?:&nbsp;|\\s)*at\\s/",
+                          "};",
+                          "const found = Object.keys(patterns).filter((name) => patterns[name].test(pm.response.text()));",
+                          "pm.test('C-007 no internal detail', () => {",
+                          "  pm.expect(found, 'internal detail patterns found').to.eql([]);",
                           "});"
                         ]
                       }
@@ -11417,20 +11414,17 @@
                         "type": "text/javascript",
                         "exec": [
                           "pm.test(\"C-029 status 400 (assumption)\", () => pm.response.to.have.status(400));",
-                          "const internalPatterns = [",
-                          "  /\\bat [^\\s()]+ \\([^()]*:\\d+:\\d+\\)/,          // stack-frame line: at <name> (<path>:<line>:<col>)",
-                          "  /\\n\\s*at [^\\n]*:\\d+:\\d+/,                     // stack-frame line without a function name",
-                          "  /node_modules/,",
-                          "  /(^|[\\s\"'(=])\\/(home|usr|var|opt|tmp|root|srv|mnt|Users|app)\\/[^\\s\"']*/, // absolute POSIX path",
-                          "  /(^|[\\s\"'(=])(\\/[\\w.-]+)+\\.(js|mjs|cjs|ts|sqlite|db)\\b/,                  // absolute path to a source or database file",
-                          "  /\\b[A-Za-z]:(\\\\\\\\|\\\\)[\\w.-]+(\\\\\\\\|\\\\)/,       // absolute Windows path (raw or JSON-escaped backslashes)",
-                          "  /SQLITE/,",
-                          "  /Error:[^\\n]*(\\n|\\\\n)\\s*at /             // Error: followed by a stack (raw or JSON-escaped line break)",
-                          "];",
-                          "pm.test(\"C-029 no internal detail\", () => {",
-                          "  const text = pm.response.text();",
-                          "  const hits = internalPatterns.filter(p => p.test(text)).map(String);",
-                          "  pm.expect(hits, 'internal-detail patterns found in the response').to.eql([]);",
+                          "const patterns = {",
+                          "  'stack-frame line': /\\bat\\s+(?:\\S+\\s+\\()?\\/?[^\\s()]+:\\d+:\\d+/,",
+                          "  'node_modules': /node_modules/,",
+                          "  'absolute file path': /(?:^|[\\s\"'(=])(?:\\/(?:home|usr|var|opt|root|tmp|srv|app|Users)\\/[^\\s\"'<>]+|\\/(?:[\\w.-]+\\/)+[\\w.-]+\\.(?:js|mjs|cjs|ts|json|sqlite|db)\\b|[A-Za-z]:\\\\[^\\s\"'<>]+)/,",
+                          "  'SQLite name': /sqlite/i,",
+                          "  'SQL statement': /\\b(SELECT|INSERT|UPDATE|DELETE)\\b[\\s\\S]{0,200}\\b(FROM|INTO|SET|WHERE)\\b/i,",
+                          "  'Error: followed by a stack': /Error:[^\\n]*(?:\\n|<br\\s*\\/?>)\\s*(?:&nbsp;|\\s)*at\\s/",
+                          "};",
+                          "const found = Object.keys(patterns).filter((name) => patterns[name].test(pm.response.text()));",
+                          "pm.test('C-029 no internal detail', () => {",
+                          "  pm.expect(found, 'internal detail patterns found').to.eql([]);",
                           "});"
                         ]
                       }
@@ -11911,6 +11905,2171 @@
                   }
                 }
               ]
+            },
+            {
+              "name": "FR-15 Domain – PUT",
+              "description": "Order 3 (COLLECTION_DESIGN.md §10.1): valid PUT cases (§1.3.d–f). C-066..C-070 are not automated (§10.6: [NEEDS_CONFIRMATION] §1.1 Q6).",
+              "item": [
+                {
+                  "name": "C-036 setup create",
+                  "event": [
+                    {
+                      "listen": "prerequest",
+                      "script": {
+                        "type": "text/javascript",
+                        "exec": [
+                          "['cSetupId', 'cSetup2Id', 'cNewId', 'cLongName'].forEach(k => pm.collectionVariables.unset(k)); // no stale values from the previous case (COLLECTION_DESIGN.md §10.2)"
+                        ]
+                      }
+                    },
+                    {
+                      "listen": "test",
+                      "script": {
+                        "type": "text/javascript",
+                        "exec": [
+                          "pm.test('C-036 precondition: setup create status 2xx', () => pm.expect(pm.response.code).to.be.within(200, 299));"
+                        ]
+                      }
+                    }
+                  ],
+                  "request": {
+                    "method": "POST",
+                    "header": [
+                      {
+                        "key": "Content-Type",
+                        "value": "application/json"
+                      },
+                      {
+                        "key": "Authorization",
+                        "value": "Bearer {{cAdminToken}}"
+                      }
+                    ],
+                    "url": "{{baseUrl}}/api/products",
+                    "body": {
+                      "mode": "raw",
+                      "raw": "{\"name\": \"HW06-C C-036 setup {{cRunId}}\", \"price\": 100000, \"description\": \"HW06-C C-036 desc {{cRunId}}\", \"imageUrl\": \"http://example.com/hw06-c.png\", \"category_id\": {{cCategoryId}}}",
+                      "options": {
+                        "raw": {
+                          "language": "json"
+                        }
+                      }
+                    },
+                    "description": "Setup product of C-036: admin token, default valid body, name HW06-C C-036 setup <run id> (## 0 Setup product; COLLECTION_DESIGN.md §10.1 'two products')."
+                  }
+                },
+                {
+                  "name": "C-036 setup find id",
+                  "event": [
+                    {
+                      "listen": "test",
+                      "script": {
+                        "type": "text/javascript",
+                        "exec": [
+                          "let body; try { body = pm.response.json(); } catch (e) { body = null; }",
+                          "pm.test('C-036 precondition: setup find id → body length == 1', () => {",
+                          "  pm.expect(body).to.be.an('array');",
+                          "  pm.expect(body).to.have.lengthOf(1);",
+                          "});",
+                          "// store the id of the product found (decision §1.1 Q3; code-facts.md, read-back shapes of pool C: column id)",
+                          "pm.collectionVariables.set('cSetupId', Array.isArray(body) && body.length === 1 && body[0] !== null && typeof body[0] === 'object' ? body[0].id : '');"
+                        ]
+                      }
+                    }
+                  ],
+                  "request": {
+                    "method": "GET",
+                    "header": [],
+                    "url": "{{baseUrl}}/api/products?search=HW06-C C-036 setup {{cRunId}}",
+                    "description": "Finds the id of C-036's setup product: GET /api/products?search=<setup name>, no token (decision §1.1 Q3, Q18). Stores cSetupId."
+                  }
+                },
+                {
+                  "name": "C-036 setup create 2",
+                  "event": [
+                    {
+                      "listen": "test",
+                      "script": {
+                        "type": "text/javascript",
+                        "exec": [
+                          "pm.test('C-036 precondition: setup create 2 status 2xx', () => pm.expect(pm.response.code).to.be.within(200, 299));"
+                        ]
+                      }
+                    }
+                  ],
+                  "request": {
+                    "method": "POST",
+                    "header": [
+                      {
+                        "key": "Content-Type",
+                        "value": "application/json"
+                      },
+                      {
+                        "key": "Authorization",
+                        "value": "Bearer {{cAdminToken}}"
+                      }
+                    ],
+                    "url": "{{baseUrl}}/api/products",
+                    "body": {
+                      "mode": "raw",
+                      "raw": "{\"name\": \"HW06-C C-036 setup2 {{cRunId}}\", \"price\": 100000, \"description\": \"HW06-C C-036 desc {{cRunId}}\", \"imageUrl\": \"http://example.com/hw06-c.png\", \"category_id\": {{cCategoryId}}}",
+                      "options": {
+                        "raw": {
+                          "language": "json"
+                        }
+                      }
+                    },
+                    "description": "Second setup product of C-036: admin token, default valid body, name HW06-C C-036 setup2 <run id> (## 0 Setup product; COLLECTION_DESIGN.md §10.1 'two products')."
+                  }
+                },
+                {
+                  "name": "C-036 setup find id 2",
+                  "event": [
+                    {
+                      "listen": "test",
+                      "script": {
+                        "type": "text/javascript",
+                        "exec": [
+                          "let body; try { body = pm.response.json(); } catch (e) { body = null; }",
+                          "pm.test('C-036 precondition: setup find id 2 → body length == 1', () => {",
+                          "  pm.expect(body).to.be.an('array');",
+                          "  pm.expect(body).to.have.lengthOf(1);",
+                          "});",
+                          "// store the id of the product found (decision §1.1 Q3; code-facts.md, read-back shapes of pool C: column id)",
+                          "pm.collectionVariables.set('cSetup2Id', Array.isArray(body) && body.length === 1 && body[0] !== null && typeof body[0] === 'object' ? body[0].id : '');"
+                        ]
+                      }
+                    }
+                  ],
+                  "request": {
+                    "method": "GET",
+                    "header": [],
+                    "url": "{{baseUrl}}/api/products?search=HW06-C C-036 setup2 {{cRunId}}",
+                    "description": "Finds the id of C-036's second setup product: GET /api/products?search=<setup2 name>, no token (decision §1.1 Q3, Q18). Stores cSetup2Id."
+                  }
+                },
+                {
+                  "name": "C-036 PUT valid name (2–254 characters), other product unchanged",
+                  "event": [
+                    {
+                      "listen": "test",
+                      "script": {
+                        "type": "text/javascript",
+                        "exec": [
+                          "pm.test(\"C-036 status 2xx\", () => pm.expect(pm.response.code).to.be.within(200, 299));"
+                        ]
+                      }
+                    }
+                  ],
+                  "request": {
+                    "method": "PUT",
+                    "header": [
+                      {
+                        "key": "Content-Type",
+                        "value": "application/json"
+                      },
+                      {
+                        "key": "Authorization",
+                        "value": "Bearer {{cAdminToken}}"
+                      }
+                    ],
+                    "url": "{{baseUrl}}/api/products/{{cSetupId}}",
+                    "body": {
+                      "mode": "raw",
+                      "raw": "{\"name\": \"HW06-C C-036 {{cRunId}}\", \"price\": 100000, \"description\": \"HW06-C C-036 desc {{cRunId}}\", \"imageUrl\": \"http://example.com/hw06-c.png\", \"category_id\": {{cCategoryId}}}",
+                      "options": {
+                        "raw": {
+                          "language": "json"
+                        }
+                      }
+                    },
+                    "description": "Case C-036: apis/pool-c/01_generation.md §1.3.d. Request per COLLECTION_DESIGN.md §10.1 (folder 3), §10.5."
+                  }
+                },
+                {
+                  "name": "C-036 read-back 1",
+                  "event": [
+                    {
+                      "listen": "test",
+                      "script": {
+                        "type": "text/javascript",
+                        "exec": [
+                          "let body; try { body = pm.response.json(); } catch (e) { body = null; }",
+                          "const runId = pm.collectionVariables.get('cRunId');",
+                          "const categoryId = Number(pm.collectionVariables.get('cCategoryId'));",
+                          "pm.test(\"C-036 read-back: GET /api/products/:id → body.name == \\\"HW06-C C-036 <run id>\\\" (assumption)\", () => {",
+                          "  pm.expect(body, 'body is an object').to.be.an('object');",
+                          "  pm.expect(body[\"name\"]).to.eql('HW06-C C-036 ' + runId);",
+                          "});",
+                          "pm.test(\"C-036 read-back: GET /api/products/:id → body.price == 100000 (assumption)\", () => {",
+                          "  pm.expect(body, 'body is an object').to.be.an('object');",
+                          "  pm.expect(body[\"price\"]).to.eql(100000);",
+                          "});",
+                          "pm.test(\"C-036 read-back: GET /api/products/:id → body.description == \\\"HW06-C C-036 desc <run id>\\\" (assumption)\", () => {",
+                          "  pm.expect(body, 'body is an object').to.be.an('object');",
+                          "  pm.expect(body[\"description\"]).to.eql('HW06-C C-036 desc ' + runId);",
+                          "});",
+                          "pm.test(\"C-036 read-back: GET /api/products/:id → body.imageUrl == \\\"http://example.com/hw06-c.png\\\" (assumption)\", () => {",
+                          "  pm.expect(body, 'body is an object').to.be.an('object');",
+                          "  pm.expect(body[\"imageUrl\"]).to.eql('http://example.com/hw06-c.png');",
+                          "});",
+                          "pm.test(\"C-036 read-back: GET /api/products/:id → body.category_id == <category id> (assumption)\", () => {",
+                          "  pm.expect(body, 'body is an object').to.be.an('object');",
+                          "  pm.expect(body[\"category_id\"]).to.eql(categoryId);",
+                          "});"
+                        ]
+                      }
+                    }
+                  ],
+                  "request": {
+                    "method": "GET",
+                    "header": [],
+                    "url": "{{baseUrl}}/api/products/{{cSetupId}}",
+                    "description": "Read-back of C-036: GET /api/products/:id with :id = <setup id>, no token (decision §1.1 Q2, Q18; [API] §3.2 l. 85)."
+                  }
+                },
+                {
+                  "name": "C-036 read-back 2",
+                  "event": [
+                    {
+                      "listen": "test",
+                      "script": {
+                        "type": "text/javascript",
+                        "exec": [
+                          "let body; try { body = pm.response.json(); } catch (e) { body = null; }",
+                          "const runId = pm.collectionVariables.get('cRunId');",
+                          "const categoryId = Number(pm.collectionVariables.get('cCategoryId'));",
+                          "pm.test(\"C-036 read-back: GET /api/products/:id → body.name == \\\"HW06-C C-036 setup2 <run id>\\\" (assumption)\", () => {",
+                          "  pm.expect(body, 'body is an object').to.be.an('object');",
+                          "  pm.expect(body[\"name\"]).to.eql('HW06-C C-036 setup2 ' + runId);",
+                          "});"
+                        ]
+                      }
+                    }
+                  ],
+                  "request": {
+                    "method": "GET",
+                    "header": [],
+                    "url": "{{baseUrl}}/api/products/{{cSetup2Id}}",
+                    "description": "Read-back of C-036: GET /api/products/:id with :id = <setup2 id>, no token (decision §1.1 Q2, Q18; [API] §3.2 l. 85). Checks that the second setup product is unchanged ([SRS] FR-15 l. 198)."
+                  }
+                },
+                {
+                  "name": "C-041 setup create",
+                  "event": [
+                    {
+                      "listen": "prerequest",
+                      "script": {
+                        "type": "text/javascript",
+                        "exec": [
+                          "['cSetupId', 'cSetup2Id', 'cNewId', 'cLongName'].forEach(k => pm.collectionVariables.unset(k)); // no stale values from the previous case (COLLECTION_DESIGN.md §10.2)"
+                        ]
+                      }
+                    },
+                    {
+                      "listen": "test",
+                      "script": {
+                        "type": "text/javascript",
+                        "exec": [
+                          "pm.test('C-041 precondition: setup create status 2xx', () => pm.expect(pm.response.code).to.be.within(200, 299));"
+                        ]
+                      }
+                    }
+                  ],
+                  "request": {
+                    "method": "POST",
+                    "header": [
+                      {
+                        "key": "Content-Type",
+                        "value": "application/json"
+                      },
+                      {
+                        "key": "Authorization",
+                        "value": "Bearer {{cAdminToken}}"
+                      }
+                    ],
+                    "url": "{{baseUrl}}/api/products",
+                    "body": {
+                      "mode": "raw",
+                      "raw": "{\"name\": \"HW06-C C-041 setup {{cRunId}}\", \"price\": 100000, \"description\": \"HW06-C C-041 desc {{cRunId}}\", \"imageUrl\": \"http://example.com/hw06-c.png\", \"category_id\": {{cCategoryId}}}",
+                      "options": {
+                        "raw": {
+                          "language": "json"
+                        }
+                      }
+                    },
+                    "description": "Setup product of C-041: admin token, default valid body, name HW06-C C-041 setup <run id> (## 0 Setup product; COLLECTION_DESIGN.md §10.1 'one product')."
+                  }
+                },
+                {
+                  "name": "C-041 setup find id",
+                  "event": [
+                    {
+                      "listen": "test",
+                      "script": {
+                        "type": "text/javascript",
+                        "exec": [
+                          "let body; try { body = pm.response.json(); } catch (e) { body = null; }",
+                          "pm.test('C-041 precondition: setup find id → body length == 1', () => {",
+                          "  pm.expect(body).to.be.an('array');",
+                          "  pm.expect(body).to.have.lengthOf(1);",
+                          "});",
+                          "// store the id of the product found (decision §1.1 Q3; code-facts.md, read-back shapes of pool C: column id)",
+                          "pm.collectionVariables.set('cSetupId', Array.isArray(body) && body.length === 1 && body[0] !== null && typeof body[0] === 'object' ? body[0].id : '');"
+                        ]
+                      }
+                    }
+                  ],
+                  "request": {
+                    "method": "GET",
+                    "header": [],
+                    "url": "{{baseUrl}}/api/products?search=HW06-C C-041 setup {{cRunId}}",
+                    "description": "Finds the id of C-041's setup product: GET /api/products?search=<setup name>, no token (decision §1.1 Q3, Q18). Stores cSetupId."
+                  }
+                },
+                {
+                  "name": "C-041 PUT name length 1 (min)",
+                  "event": [
+                    {
+                      "listen": "test",
+                      "script": {
+                        "type": "text/javascript",
+                        "exec": [
+                          "pm.test(\"C-041 status 2xx\", () => pm.expect(pm.response.code).to.be.within(200, 299));"
+                        ]
+                      }
+                    }
+                  ],
+                  "request": {
+                    "method": "PUT",
+                    "header": [
+                      {
+                        "key": "Content-Type",
+                        "value": "application/json"
+                      },
+                      {
+                        "key": "Authorization",
+                        "value": "Bearer {{cAdminToken}}"
+                      }
+                    ],
+                    "url": "{{baseUrl}}/api/products/{{cSetupId}}",
+                    "body": {
+                      "mode": "raw",
+                      "raw": "{\"name\": \"X\", \"price\": 100000, \"description\": \"HW06-C C-041 desc {{cRunId}}\", \"imageUrl\": \"http://example.com/hw06-c.png\", \"category_id\": {{cCategoryId}}}",
+                      "options": {
+                        "raw": {
+                          "language": "json"
+                        }
+                      }
+                    },
+                    "description": "Case C-041: apis/pool-c/01_generation.md §1.3.d. Request per COLLECTION_DESIGN.md §10.1 (folder 3), §10.5."
+                  }
+                },
+                {
+                  "name": "C-041 read-back",
+                  "event": [
+                    {
+                      "listen": "test",
+                      "script": {
+                        "type": "text/javascript",
+                        "exec": [
+                          "let body; try { body = pm.response.json(); } catch (e) { body = null; }",
+                          "const runId = pm.collectionVariables.get('cRunId');",
+                          "const categoryId = Number(pm.collectionVariables.get('cCategoryId'));",
+                          "pm.test(\"C-041 read-back: GET /api/products/:id → body.name == \\\"X\\\" (assumption)\", () => {",
+                          "  pm.expect(body, 'body is an object').to.be.an('object');",
+                          "  pm.expect(body[\"name\"]).to.eql('X');",
+                          "});",
+                          "pm.test(\"C-041 read-back: GET /api/products/:id → body.price == 100000 (assumption)\", () => {",
+                          "  pm.expect(body, 'body is an object').to.be.an('object');",
+                          "  pm.expect(body[\"price\"]).to.eql(100000);",
+                          "});",
+                          "pm.test(\"C-041 read-back: GET /api/products/:id → body.description == \\\"HW06-C C-041 desc <run id>\\\" (assumption)\", () => {",
+                          "  pm.expect(body, 'body is an object').to.be.an('object');",
+                          "  pm.expect(body[\"description\"]).to.eql('HW06-C C-041 desc ' + runId);",
+                          "});",
+                          "pm.test(\"C-041 read-back: GET /api/products/:id → body.imageUrl == \\\"http://example.com/hw06-c.png\\\" (assumption)\", () => {",
+                          "  pm.expect(body, 'body is an object').to.be.an('object');",
+                          "  pm.expect(body[\"imageUrl\"]).to.eql('http://example.com/hw06-c.png');",
+                          "});",
+                          "pm.test(\"C-041 read-back: GET /api/products/:id → body.category_id == <category id> (assumption)\", () => {",
+                          "  pm.expect(body, 'body is an object').to.be.an('object');",
+                          "  pm.expect(body[\"category_id\"]).to.eql(categoryId);",
+                          "});"
+                        ]
+                      }
+                    }
+                  ],
+                  "request": {
+                    "method": "GET",
+                    "header": [],
+                    "url": "{{baseUrl}}/api/products/{{cSetupId}}",
+                    "description": "Read-back of C-041: GET /api/products/:id with :id = <setup id>, no token (decision §1.1 Q2, Q18; [API] §3.2 l. 85)."
+                  }
+                },
+                {
+                  "name": "C-042 setup create",
+                  "event": [
+                    {
+                      "listen": "prerequest",
+                      "script": {
+                        "type": "text/javascript",
+                        "exec": [
+                          "['cSetupId', 'cSetup2Id', 'cNewId', 'cLongName'].forEach(k => pm.collectionVariables.unset(k)); // no stale values from the previous case (COLLECTION_DESIGN.md §10.2)"
+                        ]
+                      }
+                    },
+                    {
+                      "listen": "test",
+                      "script": {
+                        "type": "text/javascript",
+                        "exec": [
+                          "pm.test('C-042 precondition: setup create status 2xx', () => pm.expect(pm.response.code).to.be.within(200, 299));"
+                        ]
+                      }
+                    }
+                  ],
+                  "request": {
+                    "method": "POST",
+                    "header": [
+                      {
+                        "key": "Content-Type",
+                        "value": "application/json"
+                      },
+                      {
+                        "key": "Authorization",
+                        "value": "Bearer {{cAdminToken}}"
+                      }
+                    ],
+                    "url": "{{baseUrl}}/api/products",
+                    "body": {
+                      "mode": "raw",
+                      "raw": "{\"name\": \"HW06-C C-042 setup {{cRunId}}\", \"price\": 100000, \"description\": \"HW06-C C-042 desc {{cRunId}}\", \"imageUrl\": \"http://example.com/hw06-c.png\", \"category_id\": {{cCategoryId}}}",
+                      "options": {
+                        "raw": {
+                          "language": "json"
+                        }
+                      }
+                    },
+                    "description": "Setup product of C-042: admin token, default valid body, name HW06-C C-042 setup <run id> (## 0 Setup product; COLLECTION_DESIGN.md §10.1 'one product')."
+                  }
+                },
+                {
+                  "name": "C-042 setup find id",
+                  "event": [
+                    {
+                      "listen": "test",
+                      "script": {
+                        "type": "text/javascript",
+                        "exec": [
+                          "let body; try { body = pm.response.json(); } catch (e) { body = null; }",
+                          "pm.test('C-042 precondition: setup find id → body length == 1', () => {",
+                          "  pm.expect(body).to.be.an('array');",
+                          "  pm.expect(body).to.have.lengthOf(1);",
+                          "});",
+                          "// store the id of the product found (decision §1.1 Q3; code-facts.md, read-back shapes of pool C: column id)",
+                          "pm.collectionVariables.set('cSetupId', Array.isArray(body) && body.length === 1 && body[0] !== null && typeof body[0] === 'object' ? body[0].id : '');"
+                        ]
+                      }
+                    }
+                  ],
+                  "request": {
+                    "method": "GET",
+                    "header": [],
+                    "url": "{{baseUrl}}/api/products?search=HW06-C C-042 setup {{cRunId}}",
+                    "description": "Finds the id of C-042's setup product: GET /api/products?search=<setup name>, no token (decision §1.1 Q3, Q18). Stores cSetupId."
+                  }
+                },
+                {
+                  "name": "C-042 PUT name length 255 (max)",
+                  "event": [
+                    {
+                      "listen": "prerequest",
+                      "script": {
+                        "type": "text/javascript",
+                        "exec": [
+                          "// 255-character name by rule (COLLECTION_DESIGN.md §10.5): p = 'HW06-C C-042 ' + cRunId + ' ', padded with \"x\"",
+                          "const p = 'HW06-C C-042 ' + pm.collectionVariables.get('cRunId') + ' ';",
+                          "const name = p + \"x\".repeat(255 - p.length);",
+                          "pm.test(\"C-042 precondition: name has exactly 255 characters\", () => pm.expect([...name].length).to.eql(255));",
+                          "pm.collectionVariables.set('cLongName', name);"
+                        ]
+                      }
+                    },
+                    {
+                      "listen": "test",
+                      "script": {
+                        "type": "text/javascript",
+                        "exec": [
+                          "pm.test(\"C-042 status 2xx\", () => pm.expect(pm.response.code).to.be.within(200, 299));"
+                        ]
+                      }
+                    }
+                  ],
+                  "request": {
+                    "method": "PUT",
+                    "header": [
+                      {
+                        "key": "Content-Type",
+                        "value": "application/json"
+                      },
+                      {
+                        "key": "Authorization",
+                        "value": "Bearer {{cAdminToken}}"
+                      }
+                    ],
+                    "url": "{{baseUrl}}/api/products/{{cSetupId}}",
+                    "body": {
+                      "mode": "raw",
+                      "raw": "{\"name\": \"{{cLongName}}\", \"price\": 100000, \"description\": \"HW06-C C-042 desc {{cRunId}}\", \"imageUrl\": \"http://example.com/hw06-c.png\", \"category_id\": {{cCategoryId}}}",
+                      "options": {
+                        "raw": {
+                          "language": "json"
+                        }
+                      }
+                    },
+                    "description": "Case C-042: apis/pool-c/01_generation.md §1.3.d. Request per COLLECTION_DESIGN.md §10.1 (folder 3), §10.5."
+                  }
+                },
+                {
+                  "name": "C-042 read-back",
+                  "event": [
+                    {
+                      "listen": "test",
+                      "script": {
+                        "type": "text/javascript",
+                        "exec": [
+                          "let body; try { body = pm.response.json(); } catch (e) { body = null; }",
+                          "const runId = pm.collectionVariables.get('cRunId');",
+                          "const categoryId = Number(pm.collectionVariables.get('cCategoryId'));",
+                          "pm.test(\"C-042 read-back: GET /api/products/:id → body.name == \\\"<name>\\\" (assumption)\", () => {",
+                          "  pm.expect(body, 'body is an object').to.be.an('object');",
+                          "  pm.expect(body[\"name\"]).to.eql(pm.collectionVariables.get('cLongName'));",
+                          "});",
+                          "pm.test(\"C-042 read-back: GET /api/products/:id → body.price == 100000 (assumption)\", () => {",
+                          "  pm.expect(body, 'body is an object').to.be.an('object');",
+                          "  pm.expect(body[\"price\"]).to.eql(100000);",
+                          "});",
+                          "pm.test(\"C-042 read-back: GET /api/products/:id → body.description == \\\"HW06-C C-042 desc <run id>\\\" (assumption)\", () => {",
+                          "  pm.expect(body, 'body is an object').to.be.an('object');",
+                          "  pm.expect(body[\"description\"]).to.eql('HW06-C C-042 desc ' + runId);",
+                          "});",
+                          "pm.test(\"C-042 read-back: GET /api/products/:id → body.imageUrl == \\\"http://example.com/hw06-c.png\\\" (assumption)\", () => {",
+                          "  pm.expect(body, 'body is an object').to.be.an('object');",
+                          "  pm.expect(body[\"imageUrl\"]).to.eql('http://example.com/hw06-c.png');",
+                          "});",
+                          "pm.test(\"C-042 read-back: GET /api/products/:id → body.category_id == <category id> (assumption)\", () => {",
+                          "  pm.expect(body, 'body is an object').to.be.an('object');",
+                          "  pm.expect(body[\"category_id\"]).to.eql(categoryId);",
+                          "});"
+                        ]
+                      }
+                    }
+                  ],
+                  "request": {
+                    "method": "GET",
+                    "header": [],
+                    "url": "{{baseUrl}}/api/products/{{cSetupId}}",
+                    "description": "Read-back of C-042: GET /api/products/:id with :id = <setup id>, no token (decision §1.1 Q2, Q18; [API] §3.2 l. 85)."
+                  }
+                },
+                {
+                  "name": "C-044 setup create",
+                  "event": [
+                    {
+                      "listen": "prerequest",
+                      "script": {
+                        "type": "text/javascript",
+                        "exec": [
+                          "['cSetupId', 'cSetup2Id', 'cNewId', 'cLongName'].forEach(k => pm.collectionVariables.unset(k)); // no stale values from the previous case (COLLECTION_DESIGN.md §10.2)"
+                        ]
+                      }
+                    },
+                    {
+                      "listen": "test",
+                      "script": {
+                        "type": "text/javascript",
+                        "exec": [
+                          "pm.test('C-044 precondition: setup create status 2xx', () => pm.expect(pm.response.code).to.be.within(200, 299));"
+                        ]
+                      }
+                    }
+                  ],
+                  "request": {
+                    "method": "POST",
+                    "header": [
+                      {
+                        "key": "Content-Type",
+                        "value": "application/json"
+                      },
+                      {
+                        "key": "Authorization",
+                        "value": "Bearer {{cAdminToken}}"
+                      }
+                    ],
+                    "url": "{{baseUrl}}/api/products",
+                    "body": {
+                      "mode": "raw",
+                      "raw": "{\"name\": \"HW06-C C-044 setup {{cRunId}}\", \"price\": 100000, \"description\": \"HW06-C C-044 desc {{cRunId}}\", \"imageUrl\": \"http://example.com/hw06-c.png\", \"category_id\": {{cCategoryId}}}",
+                      "options": {
+                        "raw": {
+                          "language": "json"
+                        }
+                      }
+                    },
+                    "description": "Setup product of C-044: admin token, default valid body, name HW06-C C-044 setup <run id> (## 0 Setup product; COLLECTION_DESIGN.md §10.1 'one product')."
+                  }
+                },
+                {
+                  "name": "C-044 setup find id",
+                  "event": [
+                    {
+                      "listen": "test",
+                      "script": {
+                        "type": "text/javascript",
+                        "exec": [
+                          "let body; try { body = pm.response.json(); } catch (e) { body = null; }",
+                          "pm.test('C-044 precondition: setup find id → body length == 1', () => {",
+                          "  pm.expect(body).to.be.an('array');",
+                          "  pm.expect(body).to.have.lengthOf(1);",
+                          "});",
+                          "// store the id of the product found (decision §1.1 Q3; code-facts.md, read-back shapes of pool C: column id)",
+                          "pm.collectionVariables.set('cSetupId', Array.isArray(body) && body.length === 1 && body[0] !== null && typeof body[0] === 'object' ? body[0].id : '');"
+                        ]
+                      }
+                    }
+                  ],
+                  "request": {
+                    "method": "GET",
+                    "header": [],
+                    "url": "{{baseUrl}}/api/products?search=HW06-C C-044 setup {{cRunId}}",
+                    "description": "Finds the id of C-044's setup product: GET /api/products?search=<setup name>, no token (decision §1.1 Q3, Q18). Stores cSetupId."
+                  }
+                },
+                {
+                  "name": "C-044 PUT name 255 multi-byte characters (max)",
+                  "event": [
+                    {
+                      "listen": "prerequest",
+                      "script": {
+                        "type": "text/javascript",
+                        "exec": [
+                          "// 255-character name by rule (COLLECTION_DESIGN.md §10.5): p = 'HW06-C C-044 ' + cRunId + ' ', padded with \"ệ\"",
+                          "const p = 'HW06-C C-044 ' + pm.collectionVariables.get('cRunId') + ' ';",
+                          "const name = p + \"ệ\".repeat(255 - p.length);",
+                          "pm.test(\"C-044 precondition: name has exactly 255 characters\", () => pm.expect([...name].length).to.eql(255));",
+                          "pm.collectionVariables.set('cLongName', name);"
+                        ]
+                      }
+                    },
+                    {
+                      "listen": "test",
+                      "script": {
+                        "type": "text/javascript",
+                        "exec": [
+                          "pm.test(\"C-044 status 2xx\", () => pm.expect(pm.response.code).to.be.within(200, 299));"
+                        ]
+                      }
+                    }
+                  ],
+                  "request": {
+                    "method": "PUT",
+                    "header": [
+                      {
+                        "key": "Content-Type",
+                        "value": "application/json"
+                      },
+                      {
+                        "key": "Authorization",
+                        "value": "Bearer {{cAdminToken}}"
+                      }
+                    ],
+                    "url": "{{baseUrl}}/api/products/{{cSetupId}}",
+                    "body": {
+                      "mode": "raw",
+                      "raw": "{\"name\": \"{{cLongName}}\", \"price\": 100000, \"description\": \"HW06-C C-044 desc {{cRunId}}\", \"imageUrl\": \"http://example.com/hw06-c.png\", \"category_id\": {{cCategoryId}}}",
+                      "options": {
+                        "raw": {
+                          "language": "json"
+                        }
+                      }
+                    },
+                    "description": "Case C-044: apis/pool-c/01_generation.md §1.3.d. Request per COLLECTION_DESIGN.md §10.1 (folder 3), §10.5."
+                  }
+                },
+                {
+                  "name": "C-044 read-back",
+                  "event": [
+                    {
+                      "listen": "test",
+                      "script": {
+                        "type": "text/javascript",
+                        "exec": [
+                          "let body; try { body = pm.response.json(); } catch (e) { body = null; }",
+                          "const runId = pm.collectionVariables.get('cRunId');",
+                          "const categoryId = Number(pm.collectionVariables.get('cCategoryId'));",
+                          "pm.test(\"C-044 read-back: GET /api/products/:id → body.name == \\\"<name>\\\" (assumption)\", () => {",
+                          "  pm.expect(body, 'body is an object').to.be.an('object');",
+                          "  pm.expect(body[\"name\"]).to.eql(pm.collectionVariables.get('cLongName'));",
+                          "});",
+                          "pm.test(\"C-044 read-back: GET /api/products/:id → body.price == 100000 (assumption)\", () => {",
+                          "  pm.expect(body, 'body is an object').to.be.an('object');",
+                          "  pm.expect(body[\"price\"]).to.eql(100000);",
+                          "});",
+                          "pm.test(\"C-044 read-back: GET /api/products/:id → body.description == \\\"HW06-C C-044 desc <run id>\\\" (assumption)\", () => {",
+                          "  pm.expect(body, 'body is an object').to.be.an('object');",
+                          "  pm.expect(body[\"description\"]).to.eql('HW06-C C-044 desc ' + runId);",
+                          "});",
+                          "pm.test(\"C-044 read-back: GET /api/products/:id → body.imageUrl == \\\"http://example.com/hw06-c.png\\\" (assumption)\", () => {",
+                          "  pm.expect(body, 'body is an object').to.be.an('object');",
+                          "  pm.expect(body[\"imageUrl\"]).to.eql('http://example.com/hw06-c.png');",
+                          "});",
+                          "pm.test(\"C-044 read-back: GET /api/products/:id → body.category_id == <category id> (assumption)\", () => {",
+                          "  pm.expect(body, 'body is an object').to.be.an('object');",
+                          "  pm.expect(body[\"category_id\"]).to.eql(categoryId);",
+                          "});"
+                        ]
+                      }
+                    }
+                  ],
+                  "request": {
+                    "method": "GET",
+                    "header": [],
+                    "url": "{{baseUrl}}/api/products/{{cSetupId}}",
+                    "description": "Read-back of C-044: GET /api/products/:id with :id = <setup id>, no token (decision §1.1 Q2, Q18; [API] §3.2 l. 85)."
+                  }
+                },
+                {
+                  "name": "C-045 setup create",
+                  "event": [
+                    {
+                      "listen": "prerequest",
+                      "script": {
+                        "type": "text/javascript",
+                        "exec": [
+                          "['cSetupId', 'cSetup2Id', 'cNewId', 'cLongName'].forEach(k => pm.collectionVariables.unset(k)); // no stale values from the previous case (COLLECTION_DESIGN.md §10.2)"
+                        ]
+                      }
+                    },
+                    {
+                      "listen": "test",
+                      "script": {
+                        "type": "text/javascript",
+                        "exec": [
+                          "pm.test('C-045 precondition: setup create status 2xx', () => pm.expect(pm.response.code).to.be.within(200, 299));"
+                        ]
+                      }
+                    }
+                  ],
+                  "request": {
+                    "method": "POST",
+                    "header": [
+                      {
+                        "key": "Content-Type",
+                        "value": "application/json"
+                      },
+                      {
+                        "key": "Authorization",
+                        "value": "Bearer {{cAdminToken}}"
+                      }
+                    ],
+                    "url": "{{baseUrl}}/api/products",
+                    "body": {
+                      "mode": "raw",
+                      "raw": "{\"name\": \"HW06-C C-045 setup {{cRunId}}\", \"price\": 100000, \"description\": \"HW06-C C-045 desc {{cRunId}}\", \"imageUrl\": \"http://example.com/hw06-c.png\", \"category_id\": {{cCategoryId}}}",
+                      "options": {
+                        "raw": {
+                          "language": "json"
+                        }
+                      }
+                    },
+                    "description": "Setup product of C-045: admin token, default valid body, name HW06-C C-045 setup <run id> (## 0 Setup product; COLLECTION_DESIGN.md §10.1 'two products')."
+                  }
+                },
+                {
+                  "name": "C-045 setup find id",
+                  "event": [
+                    {
+                      "listen": "test",
+                      "script": {
+                        "type": "text/javascript",
+                        "exec": [
+                          "let body; try { body = pm.response.json(); } catch (e) { body = null; }",
+                          "pm.test('C-045 precondition: setup find id → body length == 1', () => {",
+                          "  pm.expect(body).to.be.an('array');",
+                          "  pm.expect(body).to.have.lengthOf(1);",
+                          "});",
+                          "// store the id of the product found (decision §1.1 Q3; code-facts.md, read-back shapes of pool C: column id)",
+                          "pm.collectionVariables.set('cSetupId', Array.isArray(body) && body.length === 1 && body[0] !== null && typeof body[0] === 'object' ? body[0].id : '');"
+                        ]
+                      }
+                    }
+                  ],
+                  "request": {
+                    "method": "GET",
+                    "header": [],
+                    "url": "{{baseUrl}}/api/products?search=HW06-C C-045 setup {{cRunId}}",
+                    "description": "Finds the id of C-045's setup product: GET /api/products?search=<setup name>, no token (decision §1.1 Q3, Q18). Stores cSetupId."
+                  }
+                },
+                {
+                  "name": "C-045 setup create 2",
+                  "event": [
+                    {
+                      "listen": "test",
+                      "script": {
+                        "type": "text/javascript",
+                        "exec": [
+                          "pm.test('C-045 precondition: setup create 2 status 2xx', () => pm.expect(pm.response.code).to.be.within(200, 299));"
+                        ]
+                      }
+                    }
+                  ],
+                  "request": {
+                    "method": "POST",
+                    "header": [
+                      {
+                        "key": "Content-Type",
+                        "value": "application/json"
+                      },
+                      {
+                        "key": "Authorization",
+                        "value": "Bearer {{cAdminToken}}"
+                      }
+                    ],
+                    "url": "{{baseUrl}}/api/products",
+                    "body": {
+                      "mode": "raw",
+                      "raw": "{\"name\": \"HW06-C C-045 setup2 {{cRunId}}\", \"price\": 100000, \"description\": \"HW06-C C-045 desc {{cRunId}}\", \"imageUrl\": \"http://example.com/hw06-c.png\", \"category_id\": {{cCategoryId}}}",
+                      "options": {
+                        "raw": {
+                          "language": "json"
+                        }
+                      }
+                    },
+                    "description": "Second setup product of C-045: admin token, default valid body, name HW06-C C-045 setup2 <run id> (## 0 Setup product; COLLECTION_DESIGN.md §10.1 'two products')."
+                  }
+                },
+                {
+                  "name": "C-045 PUT name same as an existing product",
+                  "event": [
+                    {
+                      "listen": "test",
+                      "script": {
+                        "type": "text/javascript",
+                        "exec": [
+                          "pm.test(\"C-045 status 2xx\", () => pm.expect(pm.response.code).to.be.within(200, 299));"
+                        ]
+                      }
+                    }
+                  ],
+                  "request": {
+                    "method": "PUT",
+                    "header": [
+                      {
+                        "key": "Content-Type",
+                        "value": "application/json"
+                      },
+                      {
+                        "key": "Authorization",
+                        "value": "Bearer {{cAdminToken}}"
+                      }
+                    ],
+                    "url": "{{baseUrl}}/api/products/{{cSetupId}}",
+                    "body": {
+                      "mode": "raw",
+                      "raw": "{\"name\": \"HW06-C C-045 setup2 {{cRunId}}\", \"price\": 100000, \"description\": \"HW06-C C-045 desc {{cRunId}}\", \"imageUrl\": \"http://example.com/hw06-c.png\", \"category_id\": {{cCategoryId}}}",
+                      "options": {
+                        "raw": {
+                          "language": "json"
+                        }
+                      }
+                    },
+                    "description": "Case C-045: apis/pool-c/01_generation.md §1.3.d. Request per COLLECTION_DESIGN.md §10.1 (folder 3), §10.5."
+                  }
+                },
+                {
+                  "name": "C-045 read-back",
+                  "event": [
+                    {
+                      "listen": "test",
+                      "script": {
+                        "type": "text/javascript",
+                        "exec": [
+                          "let body; try { body = pm.response.json(); } catch (e) { body = null; }",
+                          "const runId = pm.collectionVariables.get('cRunId');",
+                          "const categoryId = Number(pm.collectionVariables.get('cCategoryId'));",
+                          "pm.test(\"C-045 read-back: GET /api/products/:id → body.name == \\\"HW06-C C-045 setup2 <run id>\\\" (assumption)\", () => {",
+                          "  pm.expect(body, 'body is an object').to.be.an('object');",
+                          "  pm.expect(body[\"name\"]).to.eql('HW06-C C-045 setup2 ' + runId);",
+                          "});",
+                          "pm.test(\"C-045 read-back: GET /api/products/:id → body.price == 100000 (assumption)\", () => {",
+                          "  pm.expect(body, 'body is an object').to.be.an('object');",
+                          "  pm.expect(body[\"price\"]).to.eql(100000);",
+                          "});",
+                          "pm.test(\"C-045 read-back: GET /api/products/:id → body.description == \\\"HW06-C C-045 desc <run id>\\\" (assumption)\", () => {",
+                          "  pm.expect(body, 'body is an object').to.be.an('object');",
+                          "  pm.expect(body[\"description\"]).to.eql('HW06-C C-045 desc ' + runId);",
+                          "});",
+                          "pm.test(\"C-045 read-back: GET /api/products/:id → body.imageUrl == \\\"http://example.com/hw06-c.png\\\" (assumption)\", () => {",
+                          "  pm.expect(body, 'body is an object').to.be.an('object');",
+                          "  pm.expect(body[\"imageUrl\"]).to.eql('http://example.com/hw06-c.png');",
+                          "});",
+                          "pm.test(\"C-045 read-back: GET /api/products/:id → body.category_id == <category id> (assumption)\", () => {",
+                          "  pm.expect(body, 'body is an object').to.be.an('object');",
+                          "  pm.expect(body[\"category_id\"]).to.eql(categoryId);",
+                          "});"
+                        ]
+                      }
+                    }
+                  ],
+                  "request": {
+                    "method": "GET",
+                    "header": [],
+                    "url": "{{baseUrl}}/api/products/{{cSetupId}}",
+                    "description": "Read-back of C-045: GET /api/products/:id with :id = <setup id>, no token (decision §1.1 Q2, Q18; [API] §3.2 l. 85)."
+                  }
+                },
+                {
+                  "name": "C-046 setup create",
+                  "event": [
+                    {
+                      "listen": "prerequest",
+                      "script": {
+                        "type": "text/javascript",
+                        "exec": [
+                          "['cSetupId', 'cSetup2Id', 'cNewId', 'cLongName'].forEach(k => pm.collectionVariables.unset(k)); // no stale values from the previous case (COLLECTION_DESIGN.md §10.2)"
+                        ]
+                      }
+                    },
+                    {
+                      "listen": "test",
+                      "script": {
+                        "type": "text/javascript",
+                        "exec": [
+                          "pm.test('C-046 precondition: setup create status 2xx', () => pm.expect(pm.response.code).to.be.within(200, 299));"
+                        ]
+                      }
+                    }
+                  ],
+                  "request": {
+                    "method": "POST",
+                    "header": [
+                      {
+                        "key": "Content-Type",
+                        "value": "application/json"
+                      },
+                      {
+                        "key": "Authorization",
+                        "value": "Bearer {{cAdminToken}}"
+                      }
+                    ],
+                    "url": "{{baseUrl}}/api/products",
+                    "body": {
+                      "mode": "raw",
+                      "raw": "{\"name\": \"HW06-C C-046 setup {{cRunId}}\", \"price\": 100000, \"description\": \"HW06-C C-046 desc {{cRunId}}\", \"imageUrl\": \"http://example.com/hw06-c.png\", \"category_id\": {{cCategoryId}}}",
+                      "options": {
+                        "raw": {
+                          "language": "json"
+                        }
+                      }
+                    },
+                    "description": "Setup product of C-046: admin token, default valid body, name HW06-C C-046 setup <run id> (## 0 Setup product; COLLECTION_DESIGN.md §10.1 'one product')."
+                  }
+                },
+                {
+                  "name": "C-046 setup find id",
+                  "event": [
+                    {
+                      "listen": "test",
+                      "script": {
+                        "type": "text/javascript",
+                        "exec": [
+                          "let body; try { body = pm.response.json(); } catch (e) { body = null; }",
+                          "pm.test('C-046 precondition: setup find id → body length == 1', () => {",
+                          "  pm.expect(body).to.be.an('array');",
+                          "  pm.expect(body).to.have.lengthOf(1);",
+                          "});",
+                          "// store the id of the product found (decision §1.1 Q3; code-facts.md, read-back shapes of pool C: column id)",
+                          "pm.collectionVariables.set('cSetupId', Array.isArray(body) && body.length === 1 && body[0] !== null && typeof body[0] === 'object' ? body[0].id : '');"
+                        ]
+                      }
+                    }
+                  ],
+                  "request": {
+                    "method": "GET",
+                    "header": [],
+                    "url": "{{baseUrl}}/api/products?search=HW06-C C-046 setup {{cRunId}}",
+                    "description": "Finds the id of C-046's setup product: GET /api/products?search=<setup name>, no token (decision §1.1 Q3, Q18). Stores cSetupId."
+                  }
+                },
+                {
+                  "name": "C-046 PUT price 1 (smallest valid)",
+                  "event": [
+                    {
+                      "listen": "test",
+                      "script": {
+                        "type": "text/javascript",
+                        "exec": [
+                          "pm.test(\"C-046 status 2xx\", () => pm.expect(pm.response.code).to.be.within(200, 299));"
+                        ]
+                      }
+                    }
+                  ],
+                  "request": {
+                    "method": "PUT",
+                    "header": [
+                      {
+                        "key": "Content-Type",
+                        "value": "application/json"
+                      },
+                      {
+                        "key": "Authorization",
+                        "value": "Bearer {{cAdminToken}}"
+                      }
+                    ],
+                    "url": "{{baseUrl}}/api/products/{{cSetupId}}",
+                    "body": {
+                      "mode": "raw",
+                      "raw": "{\"name\": \"HW06-C C-046 {{cRunId}}\", \"price\": 1, \"description\": \"HW06-C C-046 desc {{cRunId}}\", \"imageUrl\": \"http://example.com/hw06-c.png\", \"category_id\": {{cCategoryId}}}",
+                      "options": {
+                        "raw": {
+                          "language": "json"
+                        }
+                      }
+                    },
+                    "description": "Case C-046: apis/pool-c/01_generation.md §1.3.e. Request per COLLECTION_DESIGN.md §10.1 (folder 3), §10.5."
+                  }
+                },
+                {
+                  "name": "C-046 read-back",
+                  "event": [
+                    {
+                      "listen": "test",
+                      "script": {
+                        "type": "text/javascript",
+                        "exec": [
+                          "let body; try { body = pm.response.json(); } catch (e) { body = null; }",
+                          "const runId = pm.collectionVariables.get('cRunId');",
+                          "const categoryId = Number(pm.collectionVariables.get('cCategoryId'));",
+                          "pm.test(\"C-046 read-back: GET /api/products/:id → body.name == \\\"HW06-C C-046 <run id>\\\" (assumption)\", () => {",
+                          "  pm.expect(body, 'body is an object').to.be.an('object');",
+                          "  pm.expect(body[\"name\"]).to.eql('HW06-C C-046 ' + runId);",
+                          "});",
+                          "pm.test(\"C-046 read-back: GET /api/products/:id → body.price == 1 (assumption)\", () => {",
+                          "  pm.expect(body, 'body is an object').to.be.an('object');",
+                          "  pm.expect(body[\"price\"]).to.eql(1);",
+                          "});",
+                          "pm.test(\"C-046 read-back: GET /api/products/:id → body.description == \\\"HW06-C C-046 desc <run id>\\\" (assumption)\", () => {",
+                          "  pm.expect(body, 'body is an object').to.be.an('object');",
+                          "  pm.expect(body[\"description\"]).to.eql('HW06-C C-046 desc ' + runId);",
+                          "});",
+                          "pm.test(\"C-046 read-back: GET /api/products/:id → body.imageUrl == \\\"http://example.com/hw06-c.png\\\" (assumption)\", () => {",
+                          "  pm.expect(body, 'body is an object').to.be.an('object');",
+                          "  pm.expect(body[\"imageUrl\"]).to.eql('http://example.com/hw06-c.png');",
+                          "});",
+                          "pm.test(\"C-046 read-back: GET /api/products/:id → body.category_id == <category id> (assumption)\", () => {",
+                          "  pm.expect(body, 'body is an object').to.be.an('object');",
+                          "  pm.expect(body[\"category_id\"]).to.eql(categoryId);",
+                          "});"
+                        ]
+                      }
+                    }
+                  ],
+                  "request": {
+                    "method": "GET",
+                    "header": [],
+                    "url": "{{baseUrl}}/api/products/{{cSetupId}}",
+                    "description": "Read-back of C-046: GET /api/products/:id with :id = <setup id>, no token (decision §1.1 Q2, Q18; [API] §3.2 l. 85)."
+                  }
+                },
+                {
+                  "name": "C-049 setup create",
+                  "event": [
+                    {
+                      "listen": "prerequest",
+                      "script": {
+                        "type": "text/javascript",
+                        "exec": [
+                          "['cSetupId', 'cSetup2Id', 'cNewId', 'cLongName'].forEach(k => pm.collectionVariables.unset(k)); // no stale values from the previous case (COLLECTION_DESIGN.md §10.2)"
+                        ]
+                      }
+                    },
+                    {
+                      "listen": "test",
+                      "script": {
+                        "type": "text/javascript",
+                        "exec": [
+                          "pm.test('C-049 precondition: setup create status 2xx', () => pm.expect(pm.response.code).to.be.within(200, 299));"
+                        ]
+                      }
+                    }
+                  ],
+                  "request": {
+                    "method": "POST",
+                    "header": [
+                      {
+                        "key": "Content-Type",
+                        "value": "application/json"
+                      },
+                      {
+                        "key": "Authorization",
+                        "value": "Bearer {{cAdminToken}}"
+                      }
+                    ],
+                    "url": "{{baseUrl}}/api/products",
+                    "body": {
+                      "mode": "raw",
+                      "raw": "{\"name\": \"HW06-C C-049 setup {{cRunId}}\", \"price\": 100000, \"description\": \"HW06-C C-049 desc {{cRunId}}\", \"imageUrl\": \"http://example.com/hw06-c.png\", \"category_id\": {{cCategoryId}}}",
+                      "options": {
+                        "raw": {
+                          "language": "json"
+                        }
+                      }
+                    },
+                    "description": "Setup product of C-049: admin token, default valid body, name HW06-C C-049 setup <run id> (## 0 Setup product; COLLECTION_DESIGN.md §10.1 'one product')."
+                  }
+                },
+                {
+                  "name": "C-049 setup find id",
+                  "event": [
+                    {
+                      "listen": "test",
+                      "script": {
+                        "type": "text/javascript",
+                        "exec": [
+                          "let body; try { body = pm.response.json(); } catch (e) { body = null; }",
+                          "pm.test('C-049 precondition: setup find id → body length == 1', () => {",
+                          "  pm.expect(body).to.be.an('array');",
+                          "  pm.expect(body).to.have.lengthOf(1);",
+                          "});",
+                          "// store the id of the product found (decision §1.1 Q3; code-facts.md, read-back shapes of pool C: column id)",
+                          "pm.collectionVariables.set('cSetupId', Array.isArray(body) && body.length === 1 && body[0] !== null && typeof body[0] === 'object' ? body[0].id : '');"
+                        ]
+                      }
+                    }
+                  ],
+                  "request": {
+                    "method": "GET",
+                    "header": [],
+                    "url": "{{baseUrl}}/api/products?search=HW06-C C-049 setup {{cRunId}}",
+                    "description": "Finds the id of C-049's setup product: GET /api/products?search=<setup name>, no token (decision §1.1 Q3, Q18). Stores cSetupId."
+                  }
+                },
+                {
+                  "name": "C-049 PUT price 0.5 (fractional)",
+                  "event": [
+                    {
+                      "listen": "test",
+                      "script": {
+                        "type": "text/javascript",
+                        "exec": [
+                          "pm.test(\"C-049 status 2xx\", () => pm.expect(pm.response.code).to.be.within(200, 299));"
+                        ]
+                      }
+                    }
+                  ],
+                  "request": {
+                    "method": "PUT",
+                    "header": [
+                      {
+                        "key": "Content-Type",
+                        "value": "application/json"
+                      },
+                      {
+                        "key": "Authorization",
+                        "value": "Bearer {{cAdminToken}}"
+                      }
+                    ],
+                    "url": "{{baseUrl}}/api/products/{{cSetupId}}",
+                    "body": {
+                      "mode": "raw",
+                      "raw": "{\"name\": \"HW06-C C-049 {{cRunId}}\", \"price\": 0.5, \"description\": \"HW06-C C-049 desc {{cRunId}}\", \"imageUrl\": \"http://example.com/hw06-c.png\", \"category_id\": {{cCategoryId}}}",
+                      "options": {
+                        "raw": {
+                          "language": "json"
+                        }
+                      }
+                    },
+                    "description": "Case C-049: apis/pool-c/01_generation.md §1.3.e. Request per COLLECTION_DESIGN.md §10.1 (folder 3), §10.5."
+                  }
+                },
+                {
+                  "name": "C-049 read-back",
+                  "event": [
+                    {
+                      "listen": "test",
+                      "script": {
+                        "type": "text/javascript",
+                        "exec": [
+                          "let body; try { body = pm.response.json(); } catch (e) { body = null; }",
+                          "const runId = pm.collectionVariables.get('cRunId');",
+                          "const categoryId = Number(pm.collectionVariables.get('cCategoryId'));",
+                          "pm.test(\"C-049 read-back: GET /api/products/:id → body.name == \\\"HW06-C C-049 <run id>\\\" (assumption)\", () => {",
+                          "  pm.expect(body, 'body is an object').to.be.an('object');",
+                          "  pm.expect(body[\"name\"]).to.eql('HW06-C C-049 ' + runId);",
+                          "});",
+                          "pm.test(\"C-049 read-back: GET /api/products/:id → body.price == 0.5 (assumption)\", () => {",
+                          "  pm.expect(body, 'body is an object').to.be.an('object');",
+                          "  pm.expect(body[\"price\"]).to.eql(0.5);",
+                          "});",
+                          "pm.test(\"C-049 read-back: GET /api/products/:id → body.description == \\\"HW06-C C-049 desc <run id>\\\" (assumption)\", () => {",
+                          "  pm.expect(body, 'body is an object').to.be.an('object');",
+                          "  pm.expect(body[\"description\"]).to.eql('HW06-C C-049 desc ' + runId);",
+                          "});",
+                          "pm.test(\"C-049 read-back: GET /api/products/:id → body.imageUrl == \\\"http://example.com/hw06-c.png\\\" (assumption)\", () => {",
+                          "  pm.expect(body, 'body is an object').to.be.an('object');",
+                          "  pm.expect(body[\"imageUrl\"]).to.eql('http://example.com/hw06-c.png');",
+                          "});",
+                          "pm.test(\"C-049 read-back: GET /api/products/:id → body.category_id == <category id> (assumption)\", () => {",
+                          "  pm.expect(body, 'body is an object').to.be.an('object');",
+                          "  pm.expect(body[\"category_id\"]).to.eql(categoryId);",
+                          "});"
+                        ]
+                      }
+                    }
+                  ],
+                  "request": {
+                    "method": "GET",
+                    "header": [],
+                    "url": "{{baseUrl}}/api/products/{{cSetupId}}",
+                    "description": "Read-back of C-049: GET /api/products/:id with :id = <setup id>, no token (decision §1.1 Q2, Q18; [API] §3.2 l. 85)."
+                  }
+                },
+                {
+                  "name": "C-058 setup create",
+                  "event": [
+                    {
+                      "listen": "prerequest",
+                      "script": {
+                        "type": "text/javascript",
+                        "exec": [
+                          "['cSetupId', 'cSetup2Id', 'cNewId', 'cLongName'].forEach(k => pm.collectionVariables.unset(k)); // no stale values from the previous case (COLLECTION_DESIGN.md §10.2)"
+                        ]
+                      }
+                    },
+                    {
+                      "listen": "test",
+                      "script": {
+                        "type": "text/javascript",
+                        "exec": [
+                          "pm.test('C-058 precondition: setup create status 2xx', () => pm.expect(pm.response.code).to.be.within(200, 299));"
+                        ]
+                      }
+                    }
+                  ],
+                  "request": {
+                    "method": "POST",
+                    "header": [
+                      {
+                        "key": "Content-Type",
+                        "value": "application/json"
+                      },
+                      {
+                        "key": "Authorization",
+                        "value": "Bearer {{cAdminToken}}"
+                      }
+                    ],
+                    "url": "{{baseUrl}}/api/products",
+                    "body": {
+                      "mode": "raw",
+                      "raw": "{\"name\": \"HW06-C C-058 setup {{cRunId}}\", \"price\": 100000, \"description\": \"HW06-C C-058 desc {{cRunId}}\", \"imageUrl\": \"http://example.com/hw06-c.png\", \"category_id\": {{cCategoryId}}}",
+                      "options": {
+                        "raw": {
+                          "language": "json"
+                        }
+                      }
+                    },
+                    "description": "Setup product of C-058: admin token, default valid body, name HW06-C C-058 setup <run id> (## 0 Setup product; COLLECTION_DESIGN.md §10.1 'one product')."
+                  }
+                },
+                {
+                  "name": "C-058 setup find id",
+                  "event": [
+                    {
+                      "listen": "test",
+                      "script": {
+                        "type": "text/javascript",
+                        "exec": [
+                          "let body; try { body = pm.response.json(); } catch (e) { body = null; }",
+                          "pm.test('C-058 precondition: setup find id → body length == 1', () => {",
+                          "  pm.expect(body).to.be.an('array');",
+                          "  pm.expect(body).to.have.lengthOf(1);",
+                          "});",
+                          "// store the id of the product found (decision §1.1 Q3; code-facts.md, read-back shapes of pool C: column id)",
+                          "pm.collectionVariables.set('cSetupId', Array.isArray(body) && body.length === 1 && body[0] !== null && typeof body[0] === 'object' ? body[0].id : '');"
+                        ]
+                      }
+                    }
+                  ],
+                  "request": {
+                    "method": "GET",
+                    "header": [],
+                    "url": "{{baseUrl}}/api/products?search=HW06-C C-058 setup {{cRunId}}",
+                    "description": "Finds the id of C-058's setup product: GET /api/products?search=<setup name>, no token (decision §1.1 Q3, Q18). Stores cSetupId."
+                  }
+                },
+                {
+                  "name": "C-058 PUT description empty string",
+                  "event": [
+                    {
+                      "listen": "test",
+                      "script": {
+                        "type": "text/javascript",
+                        "exec": [
+                          "pm.test(\"C-058 status 2xx\", () => pm.expect(pm.response.code).to.be.within(200, 299));"
+                        ]
+                      }
+                    }
+                  ],
+                  "request": {
+                    "method": "PUT",
+                    "header": [
+                      {
+                        "key": "Content-Type",
+                        "value": "application/json"
+                      },
+                      {
+                        "key": "Authorization",
+                        "value": "Bearer {{cAdminToken}}"
+                      }
+                    ],
+                    "url": "{{baseUrl}}/api/products/{{cSetupId}}",
+                    "body": {
+                      "mode": "raw",
+                      "raw": "{\"name\": \"HW06-C C-058 {{cRunId}}\", \"price\": 100000, \"description\": \"\", \"imageUrl\": \"http://example.com/hw06-c.png\", \"category_id\": {{cCategoryId}}}",
+                      "options": {
+                        "raw": {
+                          "language": "json"
+                        }
+                      }
+                    },
+                    "description": "Case C-058: apis/pool-c/01_generation.md §1.3.f. Request per COLLECTION_DESIGN.md §10.1 (folder 3), §10.5."
+                  }
+                },
+                {
+                  "name": "C-058 read-back",
+                  "event": [
+                    {
+                      "listen": "test",
+                      "script": {
+                        "type": "text/javascript",
+                        "exec": [
+                          "let body; try { body = pm.response.json(); } catch (e) { body = null; }",
+                          "const runId = pm.collectionVariables.get('cRunId');",
+                          "const categoryId = Number(pm.collectionVariables.get('cCategoryId'));",
+                          "pm.test(\"C-058 read-back: GET /api/products/:id → body.name == \\\"HW06-C C-058 <run id>\\\" (assumption)\", () => {",
+                          "  pm.expect(body, 'body is an object').to.be.an('object');",
+                          "  pm.expect(body[\"name\"]).to.eql('HW06-C C-058 ' + runId);",
+                          "});",
+                          "pm.test(\"C-058 read-back: GET /api/products/:id → body.price == 100000 (assumption)\", () => {",
+                          "  pm.expect(body, 'body is an object').to.be.an('object');",
+                          "  pm.expect(body[\"price\"]).to.eql(100000);",
+                          "});",
+                          "pm.test(\"C-058 read-back: GET /api/products/:id → body.description == \\\"\\\" (assumption)\", () => {",
+                          "  pm.expect(body, 'body is an object').to.be.an('object');",
+                          "  pm.expect(body[\"description\"]).to.eql('');",
+                          "});",
+                          "pm.test(\"C-058 read-back: GET /api/products/:id → body.imageUrl == \\\"http://example.com/hw06-c.png\\\" (assumption)\", () => {",
+                          "  pm.expect(body, 'body is an object').to.be.an('object');",
+                          "  pm.expect(body[\"imageUrl\"]).to.eql('http://example.com/hw06-c.png');",
+                          "});",
+                          "pm.test(\"C-058 read-back: GET /api/products/:id → body.category_id == <category id> (assumption)\", () => {",
+                          "  pm.expect(body, 'body is an object').to.be.an('object');",
+                          "  pm.expect(body[\"category_id\"]).to.eql(categoryId);",
+                          "});"
+                        ]
+                      }
+                    }
+                  ],
+                  "request": {
+                    "method": "GET",
+                    "header": [],
+                    "url": "{{baseUrl}}/api/products/{{cSetupId}}",
+                    "description": "Read-back of C-058: GET /api/products/:id with :id = <setup id>, no token (decision §1.1 Q2, Q18; [API] §3.2 l. 85)."
+                  }
+                },
+                {
+                  "name": "C-059 setup create",
+                  "event": [
+                    {
+                      "listen": "prerequest",
+                      "script": {
+                        "type": "text/javascript",
+                        "exec": [
+                          "['cSetupId', 'cSetup2Id', 'cNewId', 'cLongName'].forEach(k => pm.collectionVariables.unset(k)); // no stale values from the previous case (COLLECTION_DESIGN.md §10.2)"
+                        ]
+                      }
+                    },
+                    {
+                      "listen": "test",
+                      "script": {
+                        "type": "text/javascript",
+                        "exec": [
+                          "pm.test('C-059 precondition: setup create status 2xx', () => pm.expect(pm.response.code).to.be.within(200, 299));"
+                        ]
+                      }
+                    }
+                  ],
+                  "request": {
+                    "method": "POST",
+                    "header": [
+                      {
+                        "key": "Content-Type",
+                        "value": "application/json"
+                      },
+                      {
+                        "key": "Authorization",
+                        "value": "Bearer {{cAdminToken}}"
+                      }
+                    ],
+                    "url": "{{baseUrl}}/api/products",
+                    "body": {
+                      "mode": "raw",
+                      "raw": "{\"name\": \"HW06-C C-059 setup {{cRunId}}\", \"price\": 100000, \"description\": \"HW06-C C-059 desc {{cRunId}}\", \"imageUrl\": \"http://example.com/hw06-c.png\", \"category_id\": {{cCategoryId}}}",
+                      "options": {
+                        "raw": {
+                          "language": "json"
+                        }
+                      }
+                    },
+                    "description": "Setup product of C-059: admin token, default valid body, name HW06-C C-059 setup <run id> (## 0 Setup product; COLLECTION_DESIGN.md §10.1 'one product')."
+                  }
+                },
+                {
+                  "name": "C-059 setup find id",
+                  "event": [
+                    {
+                      "listen": "test",
+                      "script": {
+                        "type": "text/javascript",
+                        "exec": [
+                          "let body; try { body = pm.response.json(); } catch (e) { body = null; }",
+                          "pm.test('C-059 precondition: setup find id → body length == 1', () => {",
+                          "  pm.expect(body).to.be.an('array');",
+                          "  pm.expect(body).to.have.lengthOf(1);",
+                          "});",
+                          "// store the id of the product found (decision §1.1 Q3; code-facts.md, read-back shapes of pool C: column id)",
+                          "pm.collectionVariables.set('cSetupId', Array.isArray(body) && body.length === 1 && body[0] !== null && typeof body[0] === 'object' ? body[0].id : '');"
+                        ]
+                      }
+                    }
+                  ],
+                  "request": {
+                    "method": "GET",
+                    "header": [],
+                    "url": "{{baseUrl}}/api/products?search=HW06-C C-059 setup {{cRunId}}",
+                    "description": "Finds the id of C-059's setup product: GET /api/products?search=<setup name>, no token (decision §1.1 Q3, Q18). Stores cSetupId."
+                  }
+                },
+                {
+                  "name": "C-059 PUT description null",
+                  "event": [
+                    {
+                      "listen": "test",
+                      "script": {
+                        "type": "text/javascript",
+                        "exec": [
+                          "pm.test(\"C-059 status 2xx\", () => pm.expect(pm.response.code).to.be.within(200, 299));"
+                        ]
+                      }
+                    }
+                  ],
+                  "request": {
+                    "method": "PUT",
+                    "header": [
+                      {
+                        "key": "Content-Type",
+                        "value": "application/json"
+                      },
+                      {
+                        "key": "Authorization",
+                        "value": "Bearer {{cAdminToken}}"
+                      }
+                    ],
+                    "url": "{{baseUrl}}/api/products/{{cSetupId}}",
+                    "body": {
+                      "mode": "raw",
+                      "raw": "{\"name\": \"HW06-C C-059 {{cRunId}}\", \"price\": 100000, \"description\": null, \"imageUrl\": \"http://example.com/hw06-c.png\", \"category_id\": {{cCategoryId}}}",
+                      "options": {
+                        "raw": {
+                          "language": "json"
+                        }
+                      }
+                    },
+                    "description": "Case C-059: apis/pool-c/01_generation.md §1.3.f. Request per COLLECTION_DESIGN.md §10.1 (folder 3), §10.5."
+                  }
+                },
+                {
+                  "name": "C-059 read-back",
+                  "event": [
+                    {
+                      "listen": "test",
+                      "script": {
+                        "type": "text/javascript",
+                        "exec": [
+                          "let body; try { body = pm.response.json(); } catch (e) { body = null; }",
+                          "const runId = pm.collectionVariables.get('cRunId');",
+                          "const categoryId = Number(pm.collectionVariables.get('cCategoryId'));",
+                          "pm.test(\"C-059 read-back: GET /api/products/:id → body.name == \\\"HW06-C C-059 <run id>\\\" (assumption)\", () => {",
+                          "  pm.expect(body, 'body is an object').to.be.an('object');",
+                          "  pm.expect(body[\"name\"]).to.eql('HW06-C C-059 ' + runId);",
+                          "});",
+                          "pm.test(\"C-059 read-back: GET /api/products/:id → body.price == 100000 (assumption)\", () => {",
+                          "  pm.expect(body, 'body is an object').to.be.an('object');",
+                          "  pm.expect(body[\"price\"]).to.eql(100000);",
+                          "});",
+                          "pm.test(\"C-059 read-back: GET /api/products/:id → body.imageUrl == \\\"http://example.com/hw06-c.png\\\" (assumption)\", () => {",
+                          "  pm.expect(body, 'body is an object').to.be.an('object');",
+                          "  pm.expect(body[\"imageUrl\"]).to.eql('http://example.com/hw06-c.png');",
+                          "});",
+                          "pm.test(\"C-059 read-back: GET /api/products/:id → body.category_id == <category id> (assumption)\", () => {",
+                          "  pm.expect(body, 'body is an object').to.be.an('object');",
+                          "  pm.expect(body[\"category_id\"]).to.eql(categoryId);",
+                          "});"
+                        ]
+                      }
+                    }
+                  ],
+                  "request": {
+                    "method": "GET",
+                    "header": [],
+                    "url": "{{baseUrl}}/api/products/{{cSetupId}}",
+                    "description": "Read-back of C-059: GET /api/products/:id with :id = <setup id>, no token (decision §1.1 Q2, Q18; [API] §3.2 l. 85)."
+                  }
+                },
+                {
+                  "name": "C-061 setup create",
+                  "event": [
+                    {
+                      "listen": "prerequest",
+                      "script": {
+                        "type": "text/javascript",
+                        "exec": [
+                          "['cSetupId', 'cSetup2Id', 'cNewId', 'cLongName'].forEach(k => pm.collectionVariables.unset(k)); // no stale values from the previous case (COLLECTION_DESIGN.md §10.2)"
+                        ]
+                      }
+                    },
+                    {
+                      "listen": "test",
+                      "script": {
+                        "type": "text/javascript",
+                        "exec": [
+                          "pm.test('C-061 precondition: setup create status 2xx', () => pm.expect(pm.response.code).to.be.within(200, 299));"
+                        ]
+                      }
+                    }
+                  ],
+                  "request": {
+                    "method": "POST",
+                    "header": [
+                      {
+                        "key": "Content-Type",
+                        "value": "application/json"
+                      },
+                      {
+                        "key": "Authorization",
+                        "value": "Bearer {{cAdminToken}}"
+                      }
+                    ],
+                    "url": "{{baseUrl}}/api/products",
+                    "body": {
+                      "mode": "raw",
+                      "raw": "{\"name\": \"HW06-C C-061 setup {{cRunId}}\", \"price\": 100000, \"description\": \"HW06-C C-061 desc {{cRunId}}\", \"imageUrl\": \"http://example.com/hw06-c.png\", \"category_id\": {{cCategoryId}}}",
+                      "options": {
+                        "raw": {
+                          "language": "json"
+                        }
+                      }
+                    },
+                    "description": "Setup product of C-061: admin token, default valid body, name HW06-C C-061 setup <run id> (## 0 Setup product; COLLECTION_DESIGN.md §10.1 'one product')."
+                  }
+                },
+                {
+                  "name": "C-061 setup find id",
+                  "event": [
+                    {
+                      "listen": "test",
+                      "script": {
+                        "type": "text/javascript",
+                        "exec": [
+                          "let body; try { body = pm.response.json(); } catch (e) { body = null; }",
+                          "pm.test('C-061 precondition: setup find id → body length == 1', () => {",
+                          "  pm.expect(body).to.be.an('array');",
+                          "  pm.expect(body).to.have.lengthOf(1);",
+                          "});",
+                          "// store the id of the product found (decision §1.1 Q3; code-facts.md, read-back shapes of pool C: column id)",
+                          "pm.collectionVariables.set('cSetupId', Array.isArray(body) && body.length === 1 && body[0] !== null && typeof body[0] === 'object' ? body[0].id : '');"
+                        ]
+                      }
+                    }
+                  ],
+                  "request": {
+                    "method": "GET",
+                    "header": [],
+                    "url": "{{baseUrl}}/api/products?search=HW06-C C-061 setup {{cRunId}}",
+                    "description": "Finds the id of C-061's setup product: GET /api/products?search=<setup name>, no token (decision §1.1 Q3, Q18). Stores cSetupId."
+                  }
+                },
+                {
+                  "name": "C-061 PUT imageUrl empty string",
+                  "event": [
+                    {
+                      "listen": "test",
+                      "script": {
+                        "type": "text/javascript",
+                        "exec": [
+                          "pm.test(\"C-061 status 2xx\", () => pm.expect(pm.response.code).to.be.within(200, 299));"
+                        ]
+                      }
+                    }
+                  ],
+                  "request": {
+                    "method": "PUT",
+                    "header": [
+                      {
+                        "key": "Content-Type",
+                        "value": "application/json"
+                      },
+                      {
+                        "key": "Authorization",
+                        "value": "Bearer {{cAdminToken}}"
+                      }
+                    ],
+                    "url": "{{baseUrl}}/api/products/{{cSetupId}}",
+                    "body": {
+                      "mode": "raw",
+                      "raw": "{\"name\": \"HW06-C C-061 {{cRunId}}\", \"price\": 100000, \"description\": \"HW06-C C-061 desc {{cRunId}}\", \"imageUrl\": \"\", \"category_id\": {{cCategoryId}}}",
+                      "options": {
+                        "raw": {
+                          "language": "json"
+                        }
+                      }
+                    },
+                    "description": "Case C-061: apis/pool-c/01_generation.md §1.3.f. Request per COLLECTION_DESIGN.md §10.1 (folder 3), §10.5."
+                  }
+                },
+                {
+                  "name": "C-061 read-back",
+                  "event": [
+                    {
+                      "listen": "test",
+                      "script": {
+                        "type": "text/javascript",
+                        "exec": [
+                          "let body; try { body = pm.response.json(); } catch (e) { body = null; }",
+                          "const runId = pm.collectionVariables.get('cRunId');",
+                          "const categoryId = Number(pm.collectionVariables.get('cCategoryId'));",
+                          "pm.test(\"C-061 read-back: GET /api/products/:id → body.name == \\\"HW06-C C-061 <run id>\\\" (assumption)\", () => {",
+                          "  pm.expect(body, 'body is an object').to.be.an('object');",
+                          "  pm.expect(body[\"name\"]).to.eql('HW06-C C-061 ' + runId);",
+                          "});",
+                          "pm.test(\"C-061 read-back: GET /api/products/:id → body.price == 100000 (assumption)\", () => {",
+                          "  pm.expect(body, 'body is an object').to.be.an('object');",
+                          "  pm.expect(body[\"price\"]).to.eql(100000);",
+                          "});",
+                          "pm.test(\"C-061 read-back: GET /api/products/:id → body.description == \\\"HW06-C C-061 desc <run id>\\\" (assumption)\", () => {",
+                          "  pm.expect(body, 'body is an object').to.be.an('object');",
+                          "  pm.expect(body[\"description\"]).to.eql('HW06-C C-061 desc ' + runId);",
+                          "});",
+                          "pm.test(\"C-061 read-back: GET /api/products/:id → body.imageUrl == \\\"\\\" (assumption)\", () => {",
+                          "  pm.expect(body, 'body is an object').to.be.an('object');",
+                          "  pm.expect(body[\"imageUrl\"]).to.eql('');",
+                          "});",
+                          "pm.test(\"C-061 read-back: GET /api/products/:id → body.category_id == <category id> (assumption)\", () => {",
+                          "  pm.expect(body, 'body is an object').to.be.an('object');",
+                          "  pm.expect(body[\"category_id\"]).to.eql(categoryId);",
+                          "});"
+                        ]
+                      }
+                    }
+                  ],
+                  "request": {
+                    "method": "GET",
+                    "header": [],
+                    "url": "{{baseUrl}}/api/products/{{cSetupId}}",
+                    "description": "Read-back of C-061: GET /api/products/:id with :id = <setup id>, no token (decision §1.1 Q2, Q18; [API] §3.2 l. 85)."
+                  }
+                },
+                {
+                  "name": "C-062 setup create",
+                  "event": [
+                    {
+                      "listen": "prerequest",
+                      "script": {
+                        "type": "text/javascript",
+                        "exec": [
+                          "['cSetupId', 'cSetup2Id', 'cNewId', 'cLongName'].forEach(k => pm.collectionVariables.unset(k)); // no stale values from the previous case (COLLECTION_DESIGN.md §10.2)"
+                        ]
+                      }
+                    },
+                    {
+                      "listen": "test",
+                      "script": {
+                        "type": "text/javascript",
+                        "exec": [
+                          "pm.test('C-062 precondition: setup create status 2xx', () => pm.expect(pm.response.code).to.be.within(200, 299));"
+                        ]
+                      }
+                    }
+                  ],
+                  "request": {
+                    "method": "POST",
+                    "header": [
+                      {
+                        "key": "Content-Type",
+                        "value": "application/json"
+                      },
+                      {
+                        "key": "Authorization",
+                        "value": "Bearer {{cAdminToken}}"
+                      }
+                    ],
+                    "url": "{{baseUrl}}/api/products",
+                    "body": {
+                      "mode": "raw",
+                      "raw": "{\"name\": \"HW06-C C-062 setup {{cRunId}}\", \"price\": 100000, \"description\": \"HW06-C C-062 desc {{cRunId}}\", \"imageUrl\": \"http://example.com/hw06-c.png\", \"category_id\": {{cCategoryId}}}",
+                      "options": {
+                        "raw": {
+                          "language": "json"
+                        }
+                      }
+                    },
+                    "description": "Setup product of C-062: admin token, default valid body, name HW06-C C-062 setup <run id> (## 0 Setup product; COLLECTION_DESIGN.md §10.1 'one product')."
+                  }
+                },
+                {
+                  "name": "C-062 setup find id",
+                  "event": [
+                    {
+                      "listen": "test",
+                      "script": {
+                        "type": "text/javascript",
+                        "exec": [
+                          "let body; try { body = pm.response.json(); } catch (e) { body = null; }",
+                          "pm.test('C-062 precondition: setup find id → body length == 1', () => {",
+                          "  pm.expect(body).to.be.an('array');",
+                          "  pm.expect(body).to.have.lengthOf(1);",
+                          "});",
+                          "// store the id of the product found (decision §1.1 Q3; code-facts.md, read-back shapes of pool C: column id)",
+                          "pm.collectionVariables.set('cSetupId', Array.isArray(body) && body.length === 1 && body[0] !== null && typeof body[0] === 'object' ? body[0].id : '');"
+                        ]
+                      }
+                    }
+                  ],
+                  "request": {
+                    "method": "GET",
+                    "header": [],
+                    "url": "{{baseUrl}}/api/products?search=HW06-C C-062 setup {{cRunId}}",
+                    "description": "Finds the id of C-062's setup product: GET /api/products?search=<setup name>, no token (decision §1.1 Q3, Q18). Stores cSetupId."
+                  }
+                },
+                {
+                  "name": "C-062 PUT imageUrl not a URL",
+                  "event": [
+                    {
+                      "listen": "test",
+                      "script": {
+                        "type": "text/javascript",
+                        "exec": [
+                          "pm.test(\"C-062 status 2xx\", () => pm.expect(pm.response.code).to.be.within(200, 299));"
+                        ]
+                      }
+                    }
+                  ],
+                  "request": {
+                    "method": "PUT",
+                    "header": [
+                      {
+                        "key": "Content-Type",
+                        "value": "application/json"
+                      },
+                      {
+                        "key": "Authorization",
+                        "value": "Bearer {{cAdminToken}}"
+                      }
+                    ],
+                    "url": "{{baseUrl}}/api/products/{{cSetupId}}",
+                    "body": {
+                      "mode": "raw",
+                      "raw": "{\"name\": \"HW06-C C-062 {{cRunId}}\", \"price\": 100000, \"description\": \"HW06-C C-062 desc {{cRunId}}\", \"imageUrl\": \"not a url\", \"category_id\": {{cCategoryId}}}",
+                      "options": {
+                        "raw": {
+                          "language": "json"
+                        }
+                      }
+                    },
+                    "description": "Case C-062: apis/pool-c/01_generation.md §1.3.f. Request per COLLECTION_DESIGN.md §10.1 (folder 3), §10.5."
+                  }
+                },
+                {
+                  "name": "C-062 read-back",
+                  "event": [
+                    {
+                      "listen": "test",
+                      "script": {
+                        "type": "text/javascript",
+                        "exec": [
+                          "let body; try { body = pm.response.json(); } catch (e) { body = null; }",
+                          "const runId = pm.collectionVariables.get('cRunId');",
+                          "const categoryId = Number(pm.collectionVariables.get('cCategoryId'));",
+                          "pm.test(\"C-062 read-back: GET /api/products/:id → body.name == \\\"HW06-C C-062 <run id>\\\" (assumption)\", () => {",
+                          "  pm.expect(body, 'body is an object').to.be.an('object');",
+                          "  pm.expect(body[\"name\"]).to.eql('HW06-C C-062 ' + runId);",
+                          "});",
+                          "pm.test(\"C-062 read-back: GET /api/products/:id → body.price == 100000 (assumption)\", () => {",
+                          "  pm.expect(body, 'body is an object').to.be.an('object');",
+                          "  pm.expect(body[\"price\"]).to.eql(100000);",
+                          "});",
+                          "pm.test(\"C-062 read-back: GET /api/products/:id → body.description == \\\"HW06-C C-062 desc <run id>\\\" (assumption)\", () => {",
+                          "  pm.expect(body, 'body is an object').to.be.an('object');",
+                          "  pm.expect(body[\"description\"]).to.eql('HW06-C C-062 desc ' + runId);",
+                          "});",
+                          "pm.test(\"C-062 read-back: GET /api/products/:id → body.imageUrl == \\\"not a url\\\" (assumption)\", () => {",
+                          "  pm.expect(body, 'body is an object').to.be.an('object');",
+                          "  pm.expect(body[\"imageUrl\"]).to.eql('not a url');",
+                          "});",
+                          "pm.test(\"C-062 read-back: GET /api/products/:id → body.category_id == <category id> (assumption)\", () => {",
+                          "  pm.expect(body, 'body is an object').to.be.an('object');",
+                          "  pm.expect(body[\"category_id\"]).to.eql(categoryId);",
+                          "});"
+                        ]
+                      }
+                    }
+                  ],
+                  "request": {
+                    "method": "GET",
+                    "header": [],
+                    "url": "{{baseUrl}}/api/products/{{cSetupId}}",
+                    "description": "Read-back of C-062: GET /api/products/:id with :id = <setup id>, no token (decision §1.1 Q2, Q18; [API] §3.2 l. 85)."
+                  }
+                },
+                {
+                  "name": "C-063 setup create",
+                  "event": [
+                    {
+                      "listen": "prerequest",
+                      "script": {
+                        "type": "text/javascript",
+                        "exec": [
+                          "['cSetupId', 'cSetup2Id', 'cNewId', 'cLongName'].forEach(k => pm.collectionVariables.unset(k)); // no stale values from the previous case (COLLECTION_DESIGN.md §10.2)"
+                        ]
+                      }
+                    },
+                    {
+                      "listen": "test",
+                      "script": {
+                        "type": "text/javascript",
+                        "exec": [
+                          "pm.test('C-063 precondition: setup create status 2xx', () => pm.expect(pm.response.code).to.be.within(200, 299));"
+                        ]
+                      }
+                    }
+                  ],
+                  "request": {
+                    "method": "POST",
+                    "header": [
+                      {
+                        "key": "Content-Type",
+                        "value": "application/json"
+                      },
+                      {
+                        "key": "Authorization",
+                        "value": "Bearer {{cAdminToken}}"
+                      }
+                    ],
+                    "url": "{{baseUrl}}/api/products",
+                    "body": {
+                      "mode": "raw",
+                      "raw": "{\"name\": \"HW06-C C-063 setup {{cRunId}}\", \"price\": 100000, \"description\": \"HW06-C C-063 desc {{cRunId}}\", \"imageUrl\": \"http://example.com/hw06-c.png\", \"category_id\": {{cCategoryId}}}",
+                      "options": {
+                        "raw": {
+                          "language": "json"
+                        }
+                      }
+                    },
+                    "description": "Setup product of C-063: admin token, default valid body, name HW06-C C-063 setup <run id> (## 0 Setup product; COLLECTION_DESIGN.md §10.1 'one product')."
+                  }
+                },
+                {
+                  "name": "C-063 setup find id",
+                  "event": [
+                    {
+                      "listen": "test",
+                      "script": {
+                        "type": "text/javascript",
+                        "exec": [
+                          "let body; try { body = pm.response.json(); } catch (e) { body = null; }",
+                          "pm.test('C-063 precondition: setup find id → body length == 1', () => {",
+                          "  pm.expect(body).to.be.an('array');",
+                          "  pm.expect(body).to.have.lengthOf(1);",
+                          "});",
+                          "// store the id of the product found (decision §1.1 Q3; code-facts.md, read-back shapes of pool C: column id)",
+                          "pm.collectionVariables.set('cSetupId', Array.isArray(body) && body.length === 1 && body[0] !== null && typeof body[0] === 'object' ? body[0].id : '');"
+                        ]
+                      }
+                    }
+                  ],
+                  "request": {
+                    "method": "GET",
+                    "header": [],
+                    "url": "{{baseUrl}}/api/products?search=HW06-C C-063 setup {{cRunId}}",
+                    "description": "Finds the id of C-063's setup product: GET /api/products?search=<setup name>, no token (decision §1.1 Q3, Q18). Stores cSetupId."
+                  }
+                },
+                {
+                  "name": "C-063 PUT imageUrl null",
+                  "event": [
+                    {
+                      "listen": "test",
+                      "script": {
+                        "type": "text/javascript",
+                        "exec": [
+                          "pm.test(\"C-063 status 2xx\", () => pm.expect(pm.response.code).to.be.within(200, 299));"
+                        ]
+                      }
+                    }
+                  ],
+                  "request": {
+                    "method": "PUT",
+                    "header": [
+                      {
+                        "key": "Content-Type",
+                        "value": "application/json"
+                      },
+                      {
+                        "key": "Authorization",
+                        "value": "Bearer {{cAdminToken}}"
+                      }
+                    ],
+                    "url": "{{baseUrl}}/api/products/{{cSetupId}}",
+                    "body": {
+                      "mode": "raw",
+                      "raw": "{\"name\": \"HW06-C C-063 {{cRunId}}\", \"price\": 100000, \"description\": \"HW06-C C-063 desc {{cRunId}}\", \"imageUrl\": null, \"category_id\": {{cCategoryId}}}",
+                      "options": {
+                        "raw": {
+                          "language": "json"
+                        }
+                      }
+                    },
+                    "description": "Case C-063: apis/pool-c/01_generation.md §1.3.f. Request per COLLECTION_DESIGN.md §10.1 (folder 3), §10.5."
+                  }
+                },
+                {
+                  "name": "C-063 read-back",
+                  "event": [
+                    {
+                      "listen": "test",
+                      "script": {
+                        "type": "text/javascript",
+                        "exec": [
+                          "let body; try { body = pm.response.json(); } catch (e) { body = null; }",
+                          "const runId = pm.collectionVariables.get('cRunId');",
+                          "const categoryId = Number(pm.collectionVariables.get('cCategoryId'));",
+                          "pm.test(\"C-063 read-back: GET /api/products/:id → body.name == \\\"HW06-C C-063 <run id>\\\" (assumption)\", () => {",
+                          "  pm.expect(body, 'body is an object').to.be.an('object');",
+                          "  pm.expect(body[\"name\"]).to.eql('HW06-C C-063 ' + runId);",
+                          "});",
+                          "pm.test(\"C-063 read-back: GET /api/products/:id → body.price == 100000 (assumption)\", () => {",
+                          "  pm.expect(body, 'body is an object').to.be.an('object');",
+                          "  pm.expect(body[\"price\"]).to.eql(100000);",
+                          "});",
+                          "pm.test(\"C-063 read-back: GET /api/products/:id → body.description == \\\"HW06-C C-063 desc <run id>\\\" (assumption)\", () => {",
+                          "  pm.expect(body, 'body is an object').to.be.an('object');",
+                          "  pm.expect(body[\"description\"]).to.eql('HW06-C C-063 desc ' + runId);",
+                          "});",
+                          "pm.test(\"C-063 read-back: GET /api/products/:id → body.category_id == <category id> (assumption)\", () => {",
+                          "  pm.expect(body, 'body is an object').to.be.an('object');",
+                          "  pm.expect(body[\"category_id\"]).to.eql(categoryId);",
+                          "});"
+                        ]
+                      }
+                    }
+                  ],
+                  "request": {
+                    "method": "GET",
+                    "header": [],
+                    "url": "{{baseUrl}}/api/products/{{cSetupId}}",
+                    "description": "Read-back of C-063: GET /api/products/:id with :id = <setup id>, no token (decision §1.1 Q2, Q18; [API] §3.2 l. 85)."
+                  }
+                },
+                {
+                  "name": "C-065 setup create",
+                  "event": [
+                    {
+                      "listen": "prerequest",
+                      "script": {
+                        "type": "text/javascript",
+                        "exec": [
+                          "['cSetupId', 'cSetup2Id', 'cNewId', 'cLongName'].forEach(k => pm.collectionVariables.unset(k)); // no stale values from the previous case (COLLECTION_DESIGN.md §10.2)"
+                        ]
+                      }
+                    },
+                    {
+                      "listen": "test",
+                      "script": {
+                        "type": "text/javascript",
+                        "exec": [
+                          "pm.test('C-065 precondition: setup create status 2xx', () => pm.expect(pm.response.code).to.be.within(200, 299));"
+                        ]
+                      }
+                    }
+                  ],
+                  "request": {
+                    "method": "POST",
+                    "header": [
+                      {
+                        "key": "Content-Type",
+                        "value": "application/json"
+                      },
+                      {
+                        "key": "Authorization",
+                        "value": "Bearer {{cAdminToken}}"
+                      }
+                    ],
+                    "url": "{{baseUrl}}/api/products",
+                    "body": {
+                      "mode": "raw",
+                      "raw": "{\"name\": \"HW06-C C-065 setup {{cRunId}}\", \"price\": 100000, \"description\": \"HW06-C C-065 desc {{cRunId}}\", \"imageUrl\": \"http://example.com/hw06-c.png\", \"category_id\": {{cCategoryId}}}",
+                      "options": {
+                        "raw": {
+                          "language": "json"
+                        }
+                      }
+                    },
+                    "description": "Setup product of C-065: admin token, default valid body, name HW06-C C-065 setup <run id> (## 0 Setup product; COLLECTION_DESIGN.md §10.1 'one product')."
+                  }
+                },
+                {
+                  "name": "C-065 setup find id",
+                  "event": [
+                    {
+                      "listen": "test",
+                      "script": {
+                        "type": "text/javascript",
+                        "exec": [
+                          "let body; try { body = pm.response.json(); } catch (e) { body = null; }",
+                          "pm.test('C-065 precondition: setup find id → body length == 1', () => {",
+                          "  pm.expect(body).to.be.an('array');",
+                          "  pm.expect(body).to.have.lengthOf(1);",
+                          "});",
+                          "// store the id of the product found (decision §1.1 Q3; code-facts.md, read-back shapes of pool C: column id)",
+                          "pm.collectionVariables.set('cSetupId', Array.isArray(body) && body.length === 1 && body[0] !== null && typeof body[0] === 'object' ? body[0].id : '');"
+                        ]
+                      }
+                    }
+                  ],
+                  "request": {
+                    "method": "GET",
+                    "header": [],
+                    "url": "{{baseUrl}}/api/products?search=HW06-C C-065 setup {{cRunId}}",
+                    "description": "Finds the id of C-065's setup product: GET /api/products?search=<setup name>, no token (decision §1.1 Q3, Q18). Stores cSetupId."
+                  }
+                },
+                {
+                  "name": "C-065 PUT extra field id ignored (mass assignment)",
+                  "event": [
+                    {
+                      "listen": "test",
+                      "script": {
+                        "type": "text/javascript",
+                        "exec": [
+                          "pm.test(\"C-065 status 2xx\", () => pm.expect(pm.response.code).to.be.within(200, 299));"
+                        ]
+                      }
+                    }
+                  ],
+                  "request": {
+                    "method": "PUT",
+                    "header": [
+                      {
+                        "key": "Content-Type",
+                        "value": "application/json"
+                      },
+                      {
+                        "key": "Authorization",
+                        "value": "Bearer {{cAdminToken}}"
+                      }
+                    ],
+                    "url": "{{baseUrl}}/api/products/{{cSetupId}}",
+                    "body": {
+                      "mode": "raw",
+                      "raw": "{\"id\": 999999, \"name\": \"HW06-C C-065 {{cRunId}}\", \"price\": 100000, \"description\": \"HW06-C C-065 desc {{cRunId}}\", \"imageUrl\": \"http://example.com/hw06-c.png\", \"category_id\": {{cCategoryId}}}",
+                      "options": {
+                        "raw": {
+                          "language": "json"
+                        }
+                      }
+                    },
+                    "description": "Case C-065: apis/pool-c/01_generation.md §1.3.f; audit correction 02_audit.md §1 C-065 (Source, Flag). Request per COLLECTION_DESIGN.md §10.1 (folder 3), §10.5."
+                  }
+                },
+                {
+                  "name": "C-065 read-back 1",
+                  "event": [
+                    {
+                      "listen": "test",
+                      "script": {
+                        "type": "text/javascript",
+                        "exec": [
+                          "let body; try { body = pm.response.json(); } catch (e) { body = null; }",
+                          "const runId = pm.collectionVariables.get('cRunId');",
+                          "const categoryId = Number(pm.collectionVariables.get('cCategoryId'));",
+                          "pm.test(\"C-065 read-back: GET /api/products/:id → body.name == \\\"HW06-C C-065 <run id>\\\" (assumption)\", () => {",
+                          "  pm.expect(body, 'body is an object').to.be.an('object');",
+                          "  pm.expect(body[\"name\"]).to.eql('HW06-C C-065 ' + runId);",
+                          "});",
+                          "pm.test(\"C-065 read-back: GET /api/products/:id → body.price == 100000 (assumption)\", () => {",
+                          "  pm.expect(body, 'body is an object').to.be.an('object');",
+                          "  pm.expect(body[\"price\"]).to.eql(100000);",
+                          "});",
+                          "pm.test(\"C-065 read-back: GET /api/products/:id → body.description == \\\"HW06-C C-065 desc <run id>\\\" (assumption)\", () => {",
+                          "  pm.expect(body, 'body is an object').to.be.an('object');",
+                          "  pm.expect(body[\"description\"]).to.eql('HW06-C C-065 desc ' + runId);",
+                          "});",
+                          "pm.test(\"C-065 read-back: GET /api/products/:id → body.imageUrl == \\\"http://example.com/hw06-c.png\\\" (assumption)\", () => {",
+                          "  pm.expect(body, 'body is an object').to.be.an('object');",
+                          "  pm.expect(body[\"imageUrl\"]).to.eql('http://example.com/hw06-c.png');",
+                          "});",
+                          "pm.test(\"C-065 read-back: GET /api/products/:id → body.category_id == <category id> (assumption)\", () => {",
+                          "  pm.expect(body, 'body is an object').to.be.an('object');",
+                          "  pm.expect(body[\"category_id\"]).to.eql(categoryId);",
+                          "});"
+                        ]
+                      }
+                    }
+                  ],
+                  "request": {
+                    "method": "GET",
+                    "header": [],
+                    "url": "{{baseUrl}}/api/products/{{cSetupId}}",
+                    "description": "Read-back of C-065: GET /api/products/:id with :id = <setup id>, no token (decision §1.1 Q2, Q18; [API] §3.2 l. 85)."
+                  }
+                },
+                {
+                  "name": "C-065 read-back 2",
+                  "event": [
+                    {
+                      "listen": "test",
+                      "script": {
+                        "type": "text/javascript",
+                        "exec": [
+                          "let body; try { body = pm.response.json(); } catch (e) { body = null; }",
+                          "pm.test(\"C-065 read-back: GET /api/products?search=<name> → none body[*].id == 999999 (assumption)\", () => {",
+                          "  pm.expect(body).to.be.an('array');",
+                          "  pm.expect(body.some(p => p !== null && typeof p === 'object' && p[\"id\"] === 999999), 'an item has id === the value that must be absent').to.eql(false);",
+                          "});"
+                        ]
+                      }
+                    }
+                  ],
+                  "request": {
+                    "method": "GET",
+                    "header": [],
+                    "url": "{{baseUrl}}/api/products?search=HW06-C C-065 {{cRunId}}",
+                    "description": "Read-back of C-065: GET /api/products?search=<name>, no token (decision §1.1 Q3, Q18). <name> = HW06-C C-065 <run id>. `(assumption)` on the id check: COLLECTION_DESIGN.md §10.7 decision 10."
+                  }
+                }
+              ]
             }
           ]
         }
@@ -12219,17 +14378,17 @@
     {
       "key": "cRunId",
       "value": "",
-      "description": "Set by FR-15 setup login admin (pre-request): String(Date.now()). COLLECTION_DESIGN.md §10.2"
+      "description": "Set by Pool C setup login admin (pre-request): String(Date.now()). COLLECTION_DESIGN.md §10.2"
     },
     {
       "key": "cAdminToken",
       "value": "",
-      "description": "Set by FR-15 setup login admin: body.token ([API] §1.2 l. 32)"
+      "description": "Set by Pool C setup login admin: body.token ([API] §1.2 l. 32)"
     },
     {
       "key": "cUserToken",
       "value": "",
-      "description": "Set by FR-15 setup login user"
+      "description": "Set by Pool C setup login user"
     },
     {
       "key": "cMalformedToken",
@@ -12239,7 +14398,7 @@
     {
       "key": "cForgedToken",
       "value": "",
-      "description": "Set by FR-15 setup login user: cUserToken with role admin, header and signature kept (COLLECTION_DESIGN.md §10.5)"
+      "description": "Set by Pool C setup login user: cUserToken with role admin, header and signature kept (COLLECTION_DESIGN.md §10.5)"
     },
     {
       "key": "cJwtKey",
@@ -12249,17 +14408,17 @@
     {
       "key": "cExpiredToken",
       "value": "",
-      "description": "Set by FR-15 setup login admin: admin payload { id, role, exp: now - 1 h }, HS256, cJwtKey (COLLECTION_DESIGN.md §10.5)"
+      "description": "Set by Pool C setup login admin: admin payload { id, role, exp: now - 1 h }, HS256, cJwtKey (COLLECTION_DESIGN.md §10.5)"
     },
     {
       "key": "cCategoryId",
       "value": "",
-      "description": "Set by FR-15 setup categories: the first id returned (## 0 Test data)"
+      "description": "Set by Pool C setup categories: the first id returned (## 0 Test data)"
     },
     {
       "key": "cCategoryNotInList",
       "value": "",
-      "description": "Set by FR-15 setup categories: the largest id returned + 1000 (## 0 Test data)"
+      "description": "Set by Pool C setup categories: the largest id returned + 1000 (## 0 Test data)"
     },
     {
       "key": "cSetupId",
