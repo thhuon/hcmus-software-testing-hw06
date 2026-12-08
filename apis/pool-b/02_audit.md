@@ -38,3 +38,9 @@
 | §1.1 Q16 – `[ASSUMPTION]` a rejected checkout creates no order and leaves the cart as it was | negative cases | Accepted | Student, 08/12/2026 | Agent judgement |
 | §1.1 Q17 – `[ASSUMPTION]` the second user is registered in setup with `POST /api/register` | object-level cases | Accepted | Student, 08/12/2026 | [SRS] §1 l. 21–24 has one user account |
 | §1.1 Q18 – `[ASSUMPTION]` malformed token `Bearer not-a-jwt`; forged token = the real token with one signature character changed | auth matrix | Accepted | Student, 08/12/2026 | No sample in the sources |
+| §1.2 Q1 – two more credential classes: `Authorization: Bearer ` with an empty token, and a valid token without the `Bearer` scheme | auth matrix | Both added to the security sub-step (option a) | Student, 09/12/2026 | [API] §4 l. 112; [SRS] FR-02 l. 43 |
+| §1.2 Q2 – a body field not in [API] §4.3 (`"status": "delivered"`) | extra-field case | Ignored: the request succeeds and the new order still starts in `pending` (option a) | Student, 09/12/2026 | Same treatment as the client `total_amount` (Q1) |
+| §1.2 Q3 – a whitespace-only `shipping_address` | whitespace case | Treated as empty: `4xx`, exact code per the project rule (option a) | Student, 09/12/2026 | Same answer as pool C Q7 |
+| §1.2 Q4 – `[ASSUMPTION]` P1, P2 from `GET /api/products`, prices from `GET /api/products/:id`; the admin adds products if fewer than two exist | all cases with a cart | Accepted | Student, 09/12/2026 | [API] §3.1–3.3 |
+| §1.2 Q5 – `[ASSUMPTION]` the SQL-metacharacter class of `shipping_address` is written in the security sub-step | security case | Accepted | Student, 09/12/2026 | [SRS] SEC-05 l. 282 |
+| §1.2 row "Default shipping address (profile) › Set" – combined on purpose with a body without `shipping_address` | no-fallback case | Kept: one case, whose Target names the purpose (the no-fallback rule, Q7); the only planned exception to single fault | Student, 09/12/2026 | §1.1 Q7 |
