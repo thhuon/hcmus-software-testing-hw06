@@ -1,0 +1,455 @@
+newman
+
+HW06 EShop API
+
+❏ Pool C – FR-15 Product management / FR-15 Setup
+↳ Pool C setup login admin
+  ┌
+  │ 'X-Student-Id:', '23120046', '->', 'POST', 'http://loc
+  │ alhost:3000/api/login'
+  └
+  POST http://localhost:3000/api/login [200 OK, 640B, 42ms]
+  ✓  Pool C setup precondition: admin login → body.token exists
+  ┌
+  │ `Using "CryptoJS" is deprecated. Use "require('crypto-
+  │ js')" instead.`
+  └
+  ✓  Pool C setup precondition: admin token payload holds id and role
+
+↳ Pool C setup login user
+  ┌
+  │ 'X-Student-Id:', '23120046', '->', 'POST', 'http://loc
+  │ alhost:3000/api/login'
+  └
+  POST http://localhost:3000/api/login [200 OK, 635B, 6ms]
+  ✓  Pool C setup precondition: user login → body.token exists
+  ┌
+  │ `Using "CryptoJS" is deprecated. Use "require('crypto-
+  │ js')" instead.`
+  └
+  ✓  Pool C setup precondition: decoded user payload role is not admin
+  ✓  Pool C setup precondition: forged header and signature == user token
+
+↳ Pool C setup categories
+  ┌
+  │ 'X-Student-Id:', '23120046', '->', 'GET', 'http://loca
+  │ lhost:3000/api/categories'
+  └
+  GET http://localhost:3000/api/categories [200 OK, 358B, 4ms]
+  ✓  Pool C setup precondition: GET /api/categories → non-empty array of objects with a numeric id
+
+❏ Pool C – FR-15 Product management / FR-15 Main / FR-15 Security – exposure and HTML
+↳ C-107 POST HTML / script in name stored as sent
+  ┌
+  │ 'X-Student-Id:', '23120046', '->', 'POST', 'http://loc
+  │ alhost:3000/api/products'
+  └
+  POST http://localhost:3000/api/products [200 OK, 303B, 7ms]
+  ✓  C-107 status 2xx
+
+↳ C-107 read-back
+  ┌
+  │ 'X-Student-Id:', '23120046', '->', 'GET', 'http://loca
+  │ lhost:3000/api/products'
+  └
+  GET http://localhost:3000/api/products [200 OK, 1.43kB, 3ms]
+  ✓  C-107 read-back: GET /api/products → some body[*].name == "HW06-C C-107 <run id> <script>alert(1)</script>" (assumption)
+  ✓  C-107 read-back: GET /api/products → some body[*].description == "HW06-C C-107 desc <run id>" (assumption)
+
+↳ C-108 setup create
+  ┌
+  │ 'X-Student-Id:', '23120046', '->', 'POST', 'http://loc
+  │ alhost:3000/api/products'
+  └
+  POST http://localhost:3000/api/products [200 OK, 303B, 5ms]
+  ✓  C-108 precondition: setup create status 2xx
+
+↳ C-108 setup find id
+  ┌
+  │ 'X-Student-Id:', '23120046', '->', 'GET', 'http://loca
+  │ lhost:3000/api/products?search=HW06-C C-108 setup 1796
+  │ 759617031'
+  └
+  GET http://localhost:3000/api/products?search=HW06-C C-108 setup 1796759617031 [200 OK, 442B, 5ms]
+  ✓  C-108 precondition: setup find id → body length == 1
+
+↳ C-108 PUT HTML with event handler in description stored as sent
+  ┌
+  │ 'X-Student-Id:', '23120046', '->', 'PUT', 'http://loca
+  │ lhost:3000/api/products/7'
+  └
+  PUT http://localhost:3000/api/products/7 [200 OK, 296B, 6ms]
+  ✓  C-108 status 2xx
+
+↳ C-108 read-back
+  ┌
+  │ 'X-Student-Id:', '23120046', '->', 'GET', 'http://loca
+  │ lhost:3000/api/products/7'
+  └
+  GET http://localhost:3000/api/products/7 [200 OK, 463B, 5ms]
+  ✓  C-108 read-back: GET /api/products/:id → body.description == "HW06-C C-108 desc <run id> <img src=x onerror=alert(1)>" (assumption)
+  ✓  C-108 read-back: GET /api/products/:id → body.name == "HW06-C C-108 <run id>" (assumption)
+
+↳ C-109 POST response holds no password or token
+  ┌
+  │ 'X-Student-Id:', '23120046', '->', 'POST', 'http://loc
+  │ alhost:3000/api/products'
+  └
+  POST http://localhost:3000/api/products [200 OK, 303B, 7ms]
+  ✓  C-109 status 2xx
+  ✓  C-109 body.password absent (assumption)
+  ✓  C-109 body.token absent (assumption)
+
+↳ C-109 read-back 1
+  ┌
+  │ 'X-Student-Id:', '23120046', '->', 'GET', 'http://loca
+  │ lhost:3000/api/products?search=HW06-C C-109 1796759617
+  │ 031'
+  └
+  GET http://localhost:3000/api/products?search=HW06-C C-109 1796759617031 [200 OK, 436B, 3ms]
+  ✓  C-109 read-back: GET /api/products?search=<name> → some body[*].name == "HW06-C C-109 <run id>" (assumption)
+  ✓  C-109 precondition: read-back 2 id found (exactly one product with the name sent)
+
+↳ C-109 read-back 2
+  ┌
+  │ 'X-Student-Id:', '23120046', '->', 'GET', 'http://loca
+  │ lhost:3000/api/products/8'
+  └
+  GET http://localhost:3000/api/products/8 [200 OK, 436B, 2ms]
+  ✓  C-109 read-back: GET /api/products/:id → body.password absent (assumption)
+  ✓  C-109 read-back: GET /api/products/:id → body.token absent (assumption)
+
+↳ C-110 setup create
+  ┌
+  │ 'X-Student-Id:', '23120046', '->', 'POST', 'http://loc
+  │ alhost:3000/api/products'
+  └
+  POST http://localhost:3000/api/products [200 OK, 303B, 5ms]
+  ✓  C-110 precondition: setup create status 2xx
+
+↳ C-110 setup find id
+  ┌
+  │ 'X-Student-Id:', '23120046', '->', 'GET', 'http://loca
+  │ lhost:3000/api/products?search=HW06-C C-110 setup 1796
+  │ 759617031'
+  └
+  GET http://localhost:3000/api/products?search=HW06-C C-110 setup 1796759617031 [200 OK, 442B, 2ms]
+  ✓  C-110 precondition: setup find id → body length == 1
+
+↳ C-110 PUT response holds no password or token
+  ┌
+  │ 'X-Student-Id:', '23120046', '->', 'PUT', 'http://loca
+  │ lhost:3000/api/products/9'
+  └
+  PUT http://localhost:3000/api/products/9 [200 OK, 296B, 5ms]
+  ✓  C-110 status 2xx
+  ✓  C-110 body.password absent (assumption)
+  ✓  C-110 body.token absent (assumption)
+
+↳ C-110 read-back
+  ┌
+  │ 'X-Student-Id:', '23120046', '->', 'GET', 'http://loca
+  │ lhost:3000/api/products/9'
+  └
+  GET http://localhost:3000/api/products/9 [200 OK, 434B, 3ms]
+  ✓  C-110 read-back: GET /api/products/:id → body.name == "HW06-C C-110 <run id>" (assumption)
+  ✓  C-110 read-back: GET /api/products/:id → body.password absent (assumption)
+  ✓  C-110 read-back: GET /api/products/:id → body.token absent (assumption)
+
+↳ C-111 setup create
+  ┌
+  │ 'X-Student-Id:', '23120046', '->', 'POST', 'http://loc
+  │ alhost:3000/api/products'
+  └
+  POST http://localhost:3000/api/products [200 OK, 304B, 6ms]
+  ✓  C-111 precondition: setup create status 2xx
+
+↳ C-111 setup find id
+  ┌
+  │ 'X-Student-Id:', '23120046', '->', 'GET', 'http://loca
+  │ lhost:3000/api/products?search=HW06-C C-111 setup 1796
+  │ 759617031'
+  └
+  GET http://localhost:3000/api/products?search=HW06-C C-111 setup 1796759617031 [200 OK, 443B, 3ms]
+  ✓  C-111 precondition: setup find id → body length == 1
+
+↳ C-111 DELETE response holds no password or token
+  ┌
+  │ 'X-Student-Id:', '23120046', '->', 'DELETE', 'http://l
+  │ ocalhost:3000/api/products/10'
+  └
+  DELETE http://localhost:3000/api/products/10 [200 OK, 296B, 4ms]
+  ✓  C-111 status 2xx
+  ✓  C-111 body.password absent (assumption)
+  ✓  C-111 body.token absent (assumption)
+
+↳ C-111 read-back
+  ┌
+  │ 'X-Student-Id:', '23120046', '->', 'GET', 'http://loca
+  │ lhost:3000/api/products?search=HW06-C C-111 setup 1796
+  │ 759617031'
+  └
+  GET http://localhost:3000/api/products?search=HW06-C C-111 setup 1796759617031 [200 OK, 267B, 3ms]
+  ✓  C-111 read-back: GET /api/products?search=<name> → none body[*].name == "HW06-C C-111 setup <run id>" (assumption)
+
+❏ Pool C – FR-15 Product management / FR-15 Main / FR-15 Schema and errors
+↳ C-118 POST no body with Content-Type application/json
+  ┌
+  │ 'X-Student-Id:', '23120046', '->', 'POST', 'http://loc
+  │ alhost:3000/api/products'
+  └
+  POST http://localhost:3000/api/products [200 OK, 304B, 4ms]
+  1. C-118 status 400 (assumption)
+  ✓  C-118 no internal detail
+
+↳ C-119 POST JSON body sent as text/plain
+  ┌
+  │ 'X-Student-Id:', '23120046', '->', 'POST', 'http://loc
+  │ alhost:3000/api/products'
+  └
+  POST http://localhost:3000/api/products [500 Internal Server Error, 1.79kB, 5ms]
+  2. C-119 status 400 (assumption)
+  3. C-119 no internal detail
+
+↳ C-119 read-back
+  ┌
+  │ 'X-Student-Id:', '23120046', '->', 'GET', 'http://loca
+  │ lhost:3000/api/products'
+  └
+  GET http://localhost:3000/api/products [200 OK, 2.05kB, 2ms]
+  ✓  C-119 read-back: GET /api/products → none body[*].description == "HW06-C C-119 desc <run id>" (assumption)
+
+↳ C-124 setup create
+  ┌
+  │ 'X-Student-Id:', '23120046', '->', 'POST', 'http://loc
+  │ alhost:3000/api/products'
+  └
+  POST http://localhost:3000/api/products [200 OK, 304B, 5ms]
+  ✓  C-124 precondition: setup create status 2xx
+
+↳ C-124 setup find id
+  ┌
+  │ 'X-Student-Id:', '23120046', '->', 'GET', 'http://loca
+  │ lhost:3000/api/products?search=HW06-C C-124 setup 1796
+  │ 759617031'
+  └
+  GET http://localhost:3000/api/products?search=HW06-C C-124 setup 1796759617031 [200 OK, 443B, 2ms]
+  ✓  C-124 precondition: setup find id → body length == 1
+
+↳ C-124 PUT JSON body sent as text/plain
+  ┌
+  │ 'X-Student-Id:', '23120046', '->', 'PUT', 'http://loca
+  │ lhost:3000/api/products/12'
+  └
+  PUT http://localhost:3000/api/products/12 [500 Internal Server Error, 1.78kB, 3ms]
+  4. C-124 status 400 (assumption)
+  5. C-124 no internal detail
+
+↳ C-124 read-back
+  ┌
+  │ 'X-Student-Id:', '23120046', '->', 'GET', 'http://loca
+  │ lhost:3000/api/products/12'
+  └
+  GET http://localhost:3000/api/products/12 [200 OK, 443B, 2ms]
+  ✓  C-124 read-back: GET /api/products/:id → body.name == "HW06-C C-124 setup <run id>" (assumption)
+
+❏ Pool C – FR-15 Product management / FR-15 Main / FR-15 Added cases
+↳ C-125 setup guard
+  ┌
+  │ 'X-Student-Id:', '23120046', '->', 'GET', 'http://loca
+  │ lhost:3000/api/products?search=Áo thun polo nam 240gsm
+  │  (Bản giới hạn)'
+  └
+  GET http://localhost:3000/api/products?search=Áo thun polo nam 240gsm (Bản giới hạn) [200 OK, 267B, 3ms]
+  ✓  C-125 precondition: setup guard → body length == 0 (no product with this name before the case)
+
+↳ C-125 POST Vietnamese name with diacritics, brackets and unit
+  ┌
+  │ 'X-Student-Id:', '23120046', '->', 'POST', 'http://loc
+  │ alhost:3000/api/products'
+  └
+  POST http://localhost:3000/api/products [200 OK, 304B, 5ms]
+  ✓  C-125 status 2xx
+
+↳ C-125 read-back
+  ┌
+  │ 'X-Student-Id:', '23120046', '->', 'GET', 'http://loca
+  │ lhost:3000/api/products?search=Áo thun polo nam 240gsm
+  │  (Bản giới hạn)'
+  └
+  GET http://localhost:3000/api/products?search=Áo thun polo nam 240gsm (Bản giới hạn) [200 OK, 456B, 2ms]
+  ✓  C-125 read-back: GET /api/products?search=<name> → some body[*].name == "Áo thun polo nam 240gsm (Bản giới hạn)" (assumption)
+  ✓  C-125 read-back: GET /api/products?search=<name> → some body[*].price == 100000 (assumption)
+  ✓  C-125 read-back: GET /api/products?search=<name> → some body[*].category_id == <category id> (assumption)
+
+↳ C-126 POST name with spaces at both ends
+  ┌
+  │ 'X-Student-Id:', '23120046', '->', 'POST', 'http://loc
+  │ alhost:3000/api/products'
+  └
+  POST http://localhost:3000/api/products [200 OK, 304B, 4ms]
+  ✓  C-126 status 2xx
+  ✓  C-126 no internal detail
+
+↳ C-126 read-back
+  ┌
+  │ 'X-Student-Id:', '23120046', '->', 'GET', 'http://loca
+  │ lhost:3000/api/products?search=HW06-C C-126 Áo sơ mi t
+  │ rắng 1796759617031'
+  └
+  GET http://localhost:3000/api/products?search=HW06-C C-126 Áo sơ mi trắng 1796759617031 [200 OK, 459B, 2ms]
+  ✓  C-126 read-back: GET /api/products?search=<name> → body length == 1
+  ✓  C-126 read-back: GET /api/products?search=<name> → some body[*].description == "HW06-C C-126 desc <run id>" (assumption)
+  ✓  C-126 read-back: GET /api/products?search=<name> → some body[*].price == 100000 (assumption)
+  ✓  C-126 read-back: GET /api/products?search=<name> → some body[*].category_id == <category id> (assumption)
+
+↳ C-129 POST description wrong type (boolean)
+  ┌
+  │ 'X-Student-Id:', '23120046', '->', 'POST', 'http://loc
+  │ alhost:3000/api/products'
+  └
+  POST http://localhost:3000/api/products [200 OK, 304B, 4ms]
+  6. C-129 status 400 (assumption)
+  ✓  C-129 no internal detail
+
+↳ C-129 read-back
+  ┌
+  │ 'X-Student-Id:', '23120046', '->', 'GET', 'http://loca
+  │ lhost:3000/api/products?search=HW06-C C-129 1796759617
+  │ 031'
+  └
+  GET http://localhost:3000/api/products?search=HW06-C C-129 1796759617031 [200 OK, 407B, 3ms]
+  7. C-129 read-back: GET /api/products?search=<name> → none body[*].name == "HW06-C C-129 <run id>" (assumption)
+
+↳ C-131 POST line feed inside name
+  ┌
+  │ 'X-Student-Id:', '23120046', '->', 'POST', 'http://loc
+  │ alhost:3000/api/products'
+  └
+  POST http://localhost:3000/api/products [200 OK, 304B, 4ms]
+  ✓  C-131 status 2xx
+  ✓  C-131 no internal detail
+
+↳ C-131 read-back
+  ┌
+  │ 'X-Student-Id:', '23120046', '->', 'GET', 'http://loca
+  │ lhost:3000/api/products'
+  └
+  GET http://localhost:3000/api/products [200 OK, 2.92kB, 2ms]
+  ✓  C-131 read-back: GET /api/products → some body[*].name == "HW06-C C-131 line1\nline2 <run id>" (assumption)
+  ✓  C-131 read-back: GET /api/products → some body[*].description == "HW06-C C-131 desc <run id>" (assumption)
+
+↳ C-132 POST carriage return and line feed inside description
+  ┌
+  │ 'X-Student-Id:', '23120046', '->', 'POST', 'http://loc
+  │ alhost:3000/api/products'
+  └
+  POST http://localhost:3000/api/products [200 OK, 304B, 4ms]
+  ✓  C-132 status 2xx
+  ✓  C-132 no internal detail
+
+↳ C-132 read-back
+  ┌
+  │ 'X-Student-Id:', '23120046', '->', 'GET', 'http://loca
+  │ lhost:3000/api/products'
+  └
+  GET http://localhost:3000/api/products [200 OK, 3.1kB, 2ms]
+  ✓  C-132 read-back: GET /api/products → some body[*].name == "HW06-C C-132 <run id>" (assumption)
+  ✓  C-132 read-back: GET /api/products → some body[*].description == "HW06-C C-132 desc line1\r\nline2 <run id>" (assumption)
+
+↳ C-133 setup create
+  ┌
+  │ 'X-Student-Id:', '23120046', '->', 'POST', 'http://loc
+  │ alhost:3000/api/products'
+  └
+  POST http://localhost:3000/api/products [200 OK, 304B, 5ms]
+  ✓  C-133 precondition: setup create status 2xx
+
+↳ C-133 setup find id
+  ┌
+  │ 'X-Student-Id:', '23120046', '->', 'GET', 'http://loca
+  │ lhost:3000/api/products?search=HW06-C C-133 setup 1796
+  │ 759617031'
+  └
+  GET http://localhost:3000/api/products?search=HW06-C C-133 setup 1796759617031 [200 OK, 443B, 2ms]
+  ✓  C-133 precondition: setup find id → body length == 1
+
+↳ C-133 setup delete
+  ┌
+  │ 'X-Student-Id:', '23120046', '->', 'DELETE', 'http://l
+  │ ocalhost:3000/api/products/18'
+  └
+  DELETE http://localhost:3000/api/products/18 [200 OK, 296B, 5ms]
+  ✓  C-133 precondition: setup delete status 2xx
+
+↳ C-133 GET product deleted earlier
+  ┌
+  │ 'X-Student-Id:', '23120046', '->', 'GET', 'http://loca
+  │ lhost:3000/api/products/18'
+  └
+  GET http://localhost:3000/api/products/18 [200 OK, 267B, 3ms]
+  8. C-133 status 404 (assumption)
+  ✓  C-133 no internal detail
+  ✓  C-133 body.name absent (assumption)
+
+┌─────────────────────────┬─────────────────┬─────────────────┐
+│                         │        executed │          failed │
+├─────────────────────────┼─────────────────┼─────────────────┤
+│              iterations │               1 │               0 │
+├─────────────────────────┼─────────────────┼─────────────────┤
+│                requests │              42 │               0 │
+├─────────────────────────┼─────────────────┼─────────────────┤
+│            test-scripts │              42 │               0 │
+├─────────────────────────┼─────────────────┼─────────────────┤
+│      prerequest-scripts │              57 │               0 │
+├─────────────────────────┼─────────────────┼─────────────────┤
+│              assertions │              73 │               8 │
+├─────────────────────────┴─────────────────┴─────────────────┤
+│ total run duration: 1210ms                                  │
+├─────────────────────────────────────────────────────────────┤
+│ total data received: 15.05kB (approx)                       │
+├─────────────────────────────────────────────────────────────┤
+│ average response time: 4ms [min: 2ms, max: 42ms, s.d.: 5ms] │
+└─────────────────────────────────────────────────────────────┘
+
+  #  failure         detail                                                                                                                                    
+                                                                                                                                                               
+ 1.  AssertionError  C-118 status 400 (assumption)                                                                                                             
+                     expected response to have status code 400 but got 200                                                                                     
+                     at assertion:0 in test-script                                                                                                             
+                     inside "Pool C – FR-15 Product management / FR-15 Main / FR-15 Schema and errors / C-118 POST no body with Content-Type application/json" 
+                                                                                                                                                               
+ 2.  AssertionError  C-119 status 400 (assumption)                                                                                                             
+                     expected response to have status code 400 but got 500                                                                                     
+                     at assertion:0 in test-script                                                                                                             
+                     inside "Pool C – FR-15 Product management / FR-15 Main / FR-15 Schema and errors / C-119 POST JSON body sent as text/plain"               
+                                                                                                                                                               
+ 3.  AssertionError  C-119 no internal detail                                                                                                                  
+                     internal detail patterns found: expected [ 'stack-frame line', …(3) ] to deeply equal []                                                  
+                     at assertion:1 in test-script                                                                                                             
+                     inside "Pool C – FR-15 Product management / FR-15 Main / FR-15 Schema and errors / C-119 POST JSON body sent as text/plain"               
+                                                                                                                                                               
+ 4.  AssertionError  C-124 status 400 (assumption)                                                                                                             
+                     expected response to have status code 400 but got 500                                                                                     
+                     at assertion:0 in test-script                                                                                                             
+                     inside "Pool C – FR-15 Product management / FR-15 Main / FR-15 Schema and errors / C-124 PUT JSON body sent as text/plain"                
+                                                                                                                                                               
+ 5.  AssertionError  C-124 no internal detail                                                                                                                  
+                     internal detail patterns found: expected [ 'stack-frame line', …(3) ] to deeply equal []                                                  
+                     at assertion:1 in test-script                                                                                                             
+                     inside "Pool C – FR-15 Product management / FR-15 Main / FR-15 Schema and errors / C-124 PUT JSON body sent as text/plain"                
+                                                                                                                                                               
+ 6.  AssertionError  C-129 status 400 (assumption)                                                                                                             
+                     expected response to have status code 400 but got 200                                                                                     
+                     at assertion:0 in test-script                                                                                                             
+                     inside "Pool C – FR-15 Product management / FR-15 Main / FR-15 Added cases / C-129 POST description wrong type (boolean)"                 
+                                                                                                                                                               
+ 7.  AssertionError  C-129 read-back: GET /api/products?search=<name> → none body[*].name == "HW06-C C-129 <run id>" (assumption)                              
+                     an item has name === the value that must be absent: expected true to deeply equal false                                                   
+                     at assertion:0 in test-script                                                                                                             
+                     inside "Pool C – FR-15 Product management / FR-15 Main / FR-15 Added cases / C-129 read-back"                                             
+                                                                                                                                                               
+ 8.  AssertionError  C-133 status 404 (assumption)                                                                                                             
+                     expected response to have status code 404 but got 200                                                                                     
+                     at assertion:0 in test-script                                                                                                             
+                     inside "Pool C – FR-15 Product management / FR-15 Main / FR-15 Added cases / C-133 GET product deleted earlier"                           
