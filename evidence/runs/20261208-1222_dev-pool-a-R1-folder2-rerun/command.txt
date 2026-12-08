@@ -1,0 +1,2 @@
+npx newman run postman/HW06_EShop_API.postman_collection.json -e postman/environments/local.postman_environment.json --folder FR-03\ Domain\ –\ forgot-password -r cli\,json --reporter-json-export evidence/runs/20261208-1222_dev-pool-a-R1-folder2-rerun/report.json 
+working directory: /home/hg/source/software-testing/week06

@@ -1,0 +1,4320 @@
+{
+  "collection": {
+    "item": [
+      {
+        "id": "6cb7d2b6-5ce3-430f-818c-992d2232e7d9",
+        "name": "Pool A – FR-03 Forgot password and reset",
+        "item": [
+          {
+            "id": "7450b67f-b432-4b3e-8035-cc03a6da8858",
+            "name": "FR-03 Domain – forgot-password",
+            "item": [
+              {
+                "id": "232d1b43-c0d2-483c-91b5-f8bfdbd5eb47",
+                "name": "A-001 setup register user1",
+                "request": {
+                  "url": {
+                    "path": [
+                      "api",
+                      "register"
+                    ],
+                    "host": [
+                      "{{baseUrl}}"
+                    ],
+                    "query": [],
+                    "variable": []
+                  },
+                  "header": [
+                    {
+                      "key": "Content-Type",
+                      "value": "application/json"
+                    }
+                  ],
+                  "method": "POST",
+                  "body": {
+                    "mode": "raw",
+                    "raw": "{\"name\": \"{{aUser1Name}}\", \"email\": \"{{aUser1Email}}\", \"password\": \"{{aUser1Password}}\"}",
+                    "options": {
+                      "raw": {
+                        "language": "json"
+                      }
+                    }
+                  }
+                },
+                "response": [],
+                "event": [
+                  {
+                    "listen": "prerequest",
+                    "script": {
+                      "id": "a4f507a3-1e14-4105-8fa2-c298251d76d9",
+                      "type": "text/javascript",
+                      "exec": [
+                        "['aUser1Email', 'aUser2Email', 'aOtp', 'aOtp2', 'aOtpUser2', 'aUser2Id', 'aGuessCount', 'aOtpRetry', 'aLockedAt'].forEach((k) => pm.collectionVariables.unset(k));",
+                        "const caseTag = 'A-001'.toLowerCase().replace(/-/g, '');",
+                        "const stamp = Date.now();",
+                        "pm.collectionVariables.set('aUser1Email', `fr03.user1.${caseTag}.${stamp}@example.com`);"
+                      ],
+                      "_lastExecutionId": "d3bfbeef-18c4-40e5-b070-f085a65d3b7f"
+                    }
+                  },
+                  {
+                    "listen": "test",
+                    "script": {
+                      "id": "6594f802-8126-4dcc-8fa5-02a5e5413c15",
+                      "type": "text/javascript",
+                      "exec": [
+                        "pm.test('A-001 precondition: register user1 status 200', () => {",
+                        "  pm.response.to.have.status(200);",
+                        "});"
+                      ],
+                      "_lastExecutionId": "8672d73d-7797-46ab-ac5d-8d3789d8ef50"
+                    }
+                  }
+                ]
+              },
+              {
+                "id": "0ff04287-53ea-40d8-9fb0-78a16c496469",
+                "name": "A-001 forgot-password user1",
+                "request": {
+                  "url": {
+                    "path": [
+                      "api",
+                      "forgot-password"
+                    ],
+                    "host": [
+                      "{{baseUrl}}"
+                    ],
+                    "query": [],
+                    "variable": []
+                  },
+                  "header": [
+                    {
+                      "key": "Content-Type",
+                      "value": "application/json"
+                    }
+                  ],
+                  "method": "POST",
+                  "body": {
+                    "mode": "raw",
+                    "raw": "{\"email\": \"{{aUser1Email}}\"}",
+                    "options": {
+                      "raw": {
+                        "language": "json"
+                      }
+                    }
+                  }
+                },
+                "response": [],
+                "event": [
+                  {
+                    "listen": "test",
+                    "script": {
+                      "id": "c882909e-66fb-4f30-ba1a-f631c27528b3",
+                      "type": "text/javascript",
+                      "exec": [
+                        "let json; try { json = pm.response.json(); } catch (e) { json = null; }",
+                        "pm.test('A-001 status 200', () => {",
+                        "  pm.response.to.have.status(200);",
+                        "});",
+                        "pm.test('A-001 body.message == \"Mã đặt lại mật khẩu đã được tạo\"', () => {",
+                        "  pm.expect(json && json.message).to.equal('Mã đặt lại mật khẩu đã được tạo');",
+                        "});",
+                        "pm.test('A-001 body.resetToken matches ^[0-9]{6}$', () => {",
+                        "  const token = json && json.resetToken;",
+                        "  pm.expect(token).to.be.a('string');",
+                        "  pm.expect(token).to.match(/^[0-9]{6}$/);",
+                        "});"
+                      ],
+                      "_lastExecutionId": "c313ebeb-60db-4f07-aa3e-db5a37efd596"
+                    }
+                  }
+                ]
+              },
+              {
+                "id": "e1f6ac71-da1d-4f00-8d64-884ccb91fe8d",
+                "name": "A-001 read-back",
+                "request": {
+                  "url": {
+                    "path": [
+                      "api",
+                      "login"
+                    ],
+                    "host": [
+                      "{{baseUrl}}"
+                    ],
+                    "query": [],
+                    "variable": []
+                  },
+                  "header": [
+                    {
+                      "key": "Content-Type",
+                      "value": "application/json"
+                    }
+                  ],
+                  "method": "POST",
+                  "body": {
+                    "mode": "raw",
+                    "raw": "{\"email\": \"{{aUser1Email}}\", \"password\": \"{{aUser1Password}}\"}",
+                    "options": {
+                      "raw": {
+                        "language": "json"
+                      }
+                    }
+                  }
+                },
+                "response": [],
+                "event": [
+                  {
+                    "listen": "test",
+                    "script": {
+                      "id": "4c627b8a-2e48-496a-b0b5-72876028b7d9",
+                      "type": "text/javascript",
+                      "exec": [
+                        "let json; try { json = pm.response.json(); } catch (e) { json = null; }",
+                        "const has = (k) => json !== null && typeof json === 'object' && Object.prototype.hasOwnProperty.call(json, k);",
+                        "pm.test('A-001 read-back: POST /api/login → body.token exists', () => {",
+                        "  pm.expect(has('token'), 'token key in the login body').to.equal(true);",
+                        "});"
+                      ],
+                      "_lastExecutionId": "ed9963b9-e9d5-4266-b274-bc36de13a3da"
+                    }
+                  }
+                ]
+              },
+              {
+                "id": "0ab86c3c-c13b-4cd8-ba88-629f52ae1ad8",
+                "name": "A-011 setup register user1",
+                "request": {
+                  "url": {
+                    "path": [
+                      "api",
+                      "register"
+                    ],
+                    "host": [
+                      "{{baseUrl}}"
+                    ],
+                    "query": [],
+                    "variable": []
+                  },
+                  "header": [
+                    {
+                      "key": "Content-Type",
+                      "value": "application/json"
+                    }
+                  ],
+                  "method": "POST",
+                  "body": {
+                    "mode": "raw",
+                    "raw": "{\"name\": \"{{aUser1Name}}\", \"email\": \"{{aUser1Email}}\", \"password\": \"{{aUser1Password}}\"}",
+                    "options": {
+                      "raw": {
+                        "language": "json"
+                      }
+                    }
+                  }
+                },
+                "response": [],
+                "event": [
+                  {
+                    "listen": "prerequest",
+                    "script": {
+                      "id": "39dbc766-2f50-4a8f-b368-8b793f17f6a5",
+                      "type": "text/javascript",
+                      "exec": [
+                        "['aUser1Email', 'aUser2Email', 'aOtp', 'aOtp2', 'aOtpUser2', 'aUser2Id', 'aGuessCount', 'aOtpRetry', 'aLockedAt'].forEach((k) => pm.collectionVariables.unset(k));",
+                        "const caseTag = 'A-011'.toLowerCase().replace(/-/g, '');",
+                        "const stamp = Date.now();",
+                        "pm.collectionVariables.set('aUser1Email', `fr03.user1.${caseTag}.${stamp}@example.com`);"
+                      ],
+                      "_lastExecutionId": "2ecb61e2-37b9-4453-b20a-acdc791a1af3"
+                    }
+                  },
+                  {
+                    "listen": "test",
+                    "script": {
+                      "id": "847fc966-add2-42dc-a7b9-017a516e2970",
+                      "type": "text/javascript",
+                      "exec": [
+                        "pm.test('A-011 precondition: register user1 status 200', () => {",
+                        "  pm.response.to.have.status(200);",
+                        "});"
+                      ],
+                      "_lastExecutionId": "671e1d0e-2a4c-4071-9d13-4695cd49b846"
+                    }
+                  }
+                ]
+              },
+              {
+                "id": "bf389838-75cb-427d-b374-cc49b661449a",
+                "name": "A-011 setup OTP user1",
+                "request": {
+                  "url": {
+                    "path": [
+                      "api",
+                      "forgot-password"
+                    ],
+                    "host": [
+                      "{{baseUrl}}"
+                    ],
+                    "query": [],
+                    "variable": []
+                  },
+                  "header": [
+                    {
+                      "key": "Content-Type",
+                      "value": "application/json"
+                    }
+                  ],
+                  "method": "POST",
+                  "body": {
+                    "mode": "raw",
+                    "raw": "{\"email\": \"{{aUser1Email}}\"}",
+                    "options": {
+                      "raw": {
+                        "language": "json"
+                      }
+                    }
+                  }
+                },
+                "response": [],
+                "event": [
+                  {
+                    "listen": "test",
+                    "script": {
+                      "id": "3714cc33-0cf1-471d-b9ef-9c38b38d928f",
+                      "type": "text/javascript",
+                      "exec": [
+                        "let json; try { json = pm.response.json(); } catch (e) { json = null; }",
+                        "pm.collectionVariables.set('aOtp', json && json.resetToken !== undefined ? String(json.resetToken) : '');",
+                        "pm.test('A-011 precondition: OTP user1 status 200', () => {",
+                        "  pm.response.to.have.status(200);",
+                        "});",
+                        "pm.test('A-011 precondition: OTP user1 resetToken exists', () => {",
+                        "  pm.expect(json).to.be.an('object');",
+                        "  pm.expect(json).to.have.property('resetToken');",
+                        "});"
+                      ],
+                      "_lastExecutionId": "ca4c267a-10e7-4d8e-8c48-2f2c39b0c07a"
+                    }
+                  }
+                ]
+              },
+              {
+                "id": "ebcf7ca3-9b2b-41c5-8ad9-e3ef47289cc8",
+                "name": "A-011 forgot-password user1 (second request)",
+                "request": {
+                  "url": {
+                    "path": [
+                      "api",
+                      "forgot-password"
+                    ],
+                    "host": [
+                      "{{baseUrl}}"
+                    ],
+                    "query": [],
+                    "variable": []
+                  },
+                  "header": [
+                    {
+                      "key": "Content-Type",
+                      "value": "application/json"
+                    }
+                  ],
+                  "method": "POST",
+                  "body": {
+                    "mode": "raw",
+                    "raw": "{\"email\": \"{{aUser1Email}}\"}",
+                    "options": {
+                      "raw": {
+                        "language": "json"
+                      }
+                    }
+                  }
+                },
+                "response": [],
+                "event": [
+                  {
+                    "listen": "test",
+                    "script": {
+                      "id": "30e4dd84-86ec-49e5-afc8-837b32bebe75",
+                      "type": "text/javascript",
+                      "exec": [
+                        "let json; try { json = pm.response.json(); } catch (e) { json = null; }",
+                        "pm.test('A-011 status 200', () => {",
+                        "  pm.response.to.have.status(200);",
+                        "});",
+                        "pm.test('A-011 body.message == \"Mã đặt lại mật khẩu đã được tạo\"', () => {",
+                        "  pm.expect(json && json.message).to.equal('Mã đặt lại mật khẩu đã được tạo');",
+                        "});",
+                        "pm.test('A-011 body.resetToken matches ^[0-9]{6}$', () => {",
+                        "  const token = json && json.resetToken;",
+                        "  pm.expect(token).to.be.a('string');",
+                        "  pm.expect(token).to.match(/^[0-9]{6}$/);",
+                        "});"
+                      ],
+                      "_lastExecutionId": "36abb05a-fd7a-4094-a41f-acd91070b4bc"
+                    }
+                  }
+                ]
+              },
+              {
+                "id": "e44ebc5c-c33b-462c-b788-cfecb3101109",
+                "name": "A-011 read-back",
+                "request": {
+                  "url": {
+                    "path": [
+                      "api",
+                      "login"
+                    ],
+                    "host": [
+                      "{{baseUrl}}"
+                    ],
+                    "query": [],
+                    "variable": []
+                  },
+                  "header": [
+                    {
+                      "key": "Content-Type",
+                      "value": "application/json"
+                    }
+                  ],
+                  "method": "POST",
+                  "body": {
+                    "mode": "raw",
+                    "raw": "{\"email\": \"{{aUser1Email}}\", \"password\": \"{{aUser1Password}}\"}",
+                    "options": {
+                      "raw": {
+                        "language": "json"
+                      }
+                    }
+                  }
+                },
+                "response": [],
+                "event": [
+                  {
+                    "listen": "test",
+                    "script": {
+                      "id": "b2dff6ce-e8c8-4a8e-8c90-2000964eeaa6",
+                      "type": "text/javascript",
+                      "exec": [
+                        "let json; try { json = pm.response.json(); } catch (e) { json = null; }",
+                        "const has = (k) => json !== null && typeof json === 'object' && Object.prototype.hasOwnProperty.call(json, k);",
+                        "pm.test('A-011 read-back: POST /api/login → body.token exists', () => {",
+                        "  pm.expect(has('token'), 'token key in the login body').to.equal(true);",
+                        "});"
+                      ],
+                      "_lastExecutionId": "26ac2de0-15e0-4d72-b86c-06049c32b3e1"
+                    }
+                  }
+                ]
+              }
+            ],
+            "event": []
+          },
+          {
+            "id": "235e1807-cd15-4c9a-a52b-1a55fe108b31",
+            "name": "FR-03 Forgot-password rejections (data-driven)",
+            "item": [
+              {
+                "id": "742ca295-74b1-41f5-9d26-5f4261ddb47a",
+                "name": "FR-03 forgot rejections setup register user1",
+                "request": {
+                  "url": {
+                    "path": [
+                      "api",
+                      "register"
+                    ],
+                    "host": [
+                      "{{baseUrl}}"
+                    ],
+                    "query": [],
+                    "variable": []
+                  },
+                  "header": [
+                    {
+                      "key": "Content-Type",
+                      "value": "application/json"
+                    }
+                  ],
+                  "method": "POST",
+                  "body": {
+                    "mode": "raw",
+                    "raw": "{\"name\": \"{{aUser1Name}}\", \"email\": \"{{aUser1Email}}\", \"password\": \"{{aUser1Password}}\"}",
+                    "options": {
+                      "raw": {
+                        "language": "json"
+                      }
+                    }
+                  }
+                },
+                "response": [],
+                "event": [
+                  {
+                    "listen": "prerequest",
+                    "script": {
+                      "id": "3d7d9754-b771-4c30-a3cd-38022a94d123",
+                      "type": "text/javascript",
+                      "exec": [
+                        "const caseId = pm.iterationData.get('caseId');",
+                        "['aUser1Email', 'aUser2Email', 'aOtp', 'aOtp2', 'aOtpUser2', 'aUser2Id', 'aGuessCount', 'aOtpRetry', 'aLockedAt'].forEach((k) => pm.collectionVariables.unset(k));",
+                        "const caseTag = caseId.toLowerCase().replace(/-/g, '');",
+                        "const stamp = Date.now();",
+                        "pm.collectionVariables.set('aUser1Email', `fr03.user1.${caseTag}.${stamp}@example.com`);"
+                      ]
+                    }
+                  },
+                  {
+                    "listen": "test",
+                    "script": {
+                      "id": "2108d018-6b66-4d60-aeb3-faeed14d300a",
+                      "type": "text/javascript",
+                      "exec": [
+                        "const caseId = pm.iterationData.get('caseId');",
+                        "pm.test(`${caseId} precondition: register user1 status 200`, () => {",
+                        "  pm.response.to.have.status(200);",
+                        "});"
+                      ]
+                    }
+                  }
+                ]
+              },
+              {
+                "id": "90b87728-5852-4163-ab22-a91f2aff363b",
+                "name": "FR-03 forgot rejections case request",
+                "request": {
+                  "url": {
+                    "path": [
+                      "api",
+                      "forgot-password"
+                    ],
+                    "host": [
+                      "{{baseUrl}}"
+                    ],
+                    "query": [],
+                    "variable": []
+                  },
+                  "header": [
+                    {
+                      "key": "Content-Type",
+                      "value": "application/json"
+                    }
+                  ],
+                  "method": "POST",
+                  "body": {
+                    "mode": "raw",
+                    "raw": "{{aBody}}",
+                    "options": {
+                      "raw": {
+                        "language": "json"
+                      }
+                    }
+                  }
+                },
+                "response": [],
+                "event": [
+                  {
+                    "listen": "prerequest",
+                    "script": {
+                      "id": "d5340894-af8e-48a4-aa66-d4487c80fef3",
+                      "type": "text/javascript",
+                      "exec": [
+                        "// Body template of the data row, markers replaced (COLLECTION_DESIGN.md §5, §4.1)",
+                        "const email = pm.collectionVariables.get('aUser1Email') || '';",
+                        "const body = String(pm.iterationData.get('body') ?? '')",
+                        "  .split('<USER1_EMAIL_NO_AT>').join(email.replace('@', '.'))",
+                        "  .split('<USER1_EMAIL>').join(email)",
+                        "  .split('<UNREGISTERED_EMAIL>').join(pm.collectionVariables.get('aUnregisteredEmail'));",
+                        "pm.variables.set('aBody', body);",
+                        "console.log(pm.iterationData.get('caseId'), pm.iterationData.get('title'), 'body:', JSON.stringify(body));"
+                      ]
+                    }
+                  },
+                  {
+                    "listen": "test",
+                    "script": {
+                      "id": "b5972f9b-47d9-4ab6-870b-aa6e0b562d74",
+                      "type": "text/javascript",
+                      "exec": [
+                        "const caseId = pm.iterationData.get('caseId');",
+                        "const expectedStatus = Number(pm.iterationData.get('expectedStatus'));",
+                        "const statusSuffix = pm.iterationData.get('statusAssumption') === true ? ' (assumption)' : '';",
+                        "let json; try { json = pm.response.json(); } catch (e) { json = null; }",
+                        "const has = (k) => json !== null && typeof json === 'object' && Object.prototype.hasOwnProperty.call(json, k);",
+                        "pm.test(`${caseId} status ${expectedStatus}${statusSuffix}`, () => {",
+                        "  pm.response.to.have.status(expectedStatus);",
+                        "});",
+                        "pm.test(`${caseId} body.resetToken absent`, () => {",
+                        "  pm.expect(has('resetToken'), 'resetToken key in the body').to.equal(false);",
+                        "});",
+                        "const text = pm.response.text();",
+                        "const patterns = {",
+                        "  'stack-frame line': /\\bat\\s+\\S+\\s+\\([^()\\s]+:\\d+:\\d+\\)/,",
+                        "  'node_modules': /node_modules/,",
+                        "  'absolute file path': /(?:^|[\\s\"'(=])(?:\\/(?:home|usr|var|opt|root|tmp|srv|app|Users)\\/[^\\s\"'<>]+|\\/(?:[\\w.-]+\\/)+[\\w.-]+\\.(?:js|mjs|cjs|ts|json|sqlite|db)\\b|[A-Za-z]:\\\\[^\\s\"'<>]+)/,",
+                        "  'SQLITE': /SQLITE/,",
+                        "  'Error: followed by a stack': /Error:[^\\n]*(?:\\n|<br\\s*\\/?>)\\s*(?:&nbsp;|\\s)*at\\s/",
+                        "};",
+                        "const found = Object.keys(patterns).filter((name) => patterns[name].test(text));",
+                        "pm.test(`${caseId} no internal detail`, () => {",
+                        "  pm.expect(found, 'internal detail patterns found').to.eql([]);",
+                        "});"
+                      ]
+                    }
+                  }
+                ]
+              }
+            ],
+            "event": []
+          }
+        ],
+        "event": []
+      }
+    ],
+    "event": [
+      {
+        "listen": "prerequest",
+        "script": {
+          "id": "ccc8ea7b-4bd0-4ff4-8233-3a597b2062f2",
+          "type": "text/javascript",
+          "exec": [
+            "// pre-request (collection level): the header every request must carry, and a console line that shows it",
+            "pm.request.headers.upsert({ key: 'X-Student-Id', value: pm.variables.get('studentId') });",
+            "console.log('X-Student-Id:', pm.request.headers.get('X-Student-Id'),",
+            "            '->', pm.request.method, pm.variables.replaceIn(pm.request.url.toString()));"
+          ],
+          "_lastExecutionId": "3a32d0a8-08f9-4039-9770-84e4ea680746"
+        }
+      }
+    ],
+    "variable": [
+      {
+        "type": "string",
+        "value": "FR03 User1",
+        "key": "aUser1Name"
+      },
+      {
+        "type": "string",
+        "value": "Init123!",
+        "key": "aUser1Password"
+      },
+      {
+        "type": "string",
+        "value": "FR03 User2",
+        "key": "aUser2Name"
+      },
+      {
+        "type": "string",
+        "value": "Init456!",
+        "key": "aUser2Password"
+      },
+      {
+        "type": "string",
+        "value": "fr03.unregistered@example.com",
+        "key": "aUnregisteredEmail"
+      },
+      {
+        "type": "string",
+        "value": "",
+        "key": "aUser1Email"
+      },
+      {
+        "type": "string",
+        "value": "",
+        "key": "aUser2Email"
+      },
+      {
+        "type": "string",
+        "value": "",
+        "key": "aOtp"
+      },
+      {
+        "type": "string",
+        "value": "",
+        "key": "aOtp2"
+      },
+      {
+        "type": "string",
+        "value": "",
+        "key": "aOtpUser2"
+      },
+      {
+        "type": "string",
+        "value": "",
+        "key": "aUser2Id"
+      },
+      {
+        "type": "string",
+        "value": "",
+        "key": "aGuessCount"
+      },
+      {
+        "type": "string",
+        "value": "",
+        "key": "aOtpRetry"
+      },
+      {
+        "type": "string",
+        "value": "",
+        "key": "aLockedAt"
+      }
+    ],
+    "info": {
+      "_postman_id": "a885db60-f1ac-4add-be16-4f3b625733ee",
+      "name": "HW06 EShop API",
+      "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json",
+      "description": {
+        "content": "HW06 API testing collection (design: postman/COLLECTION_DESIGN.md).",
+        "type": "text/plain"
+      }
+    }
+  },
+  "environment": {
+    "_": {
+      "postman_variable_scope": "environment"
+    },
+    "id": "37818e61-1e08-4df8-8fa9-b6c00d914f49",
+    "name": "EShop local (HW06)",
+    "values": [
+      {
+        "type": "any",
+        "value": "http://localhost:3000",
+        "key": "baseUrl"
+      },
+      {
+        "type": "any",
+        "value": "23120046",
+        "key": "studentId"
+      },
+      {
+        "type": "any",
+        "value": "",
+        "key": "userToken"
+      },
+      {
+        "type": "any",
+        "value": "",
+        "key": "adminToken"
+      }
+    ]
+  },
+  "globals": {
+    "id": "37851c27-685f-4c08-a662-d5e6e3ffe4e5",
+    "values": []
+  },
+  "run": {
+    "stats": {
+      "iterations": {
+        "total": 1,
+        "pending": 0,
+        "failed": 0
+      },
+      "items": {
+        "total": 7,
+        "pending": 0,
+        "failed": 0
+      },
+      "scripts": {
+        "total": 16,
+        "pending": 0,
+        "failed": 0
+      },
+      "prerequests": {
+        "total": 7,
+        "pending": 0,
+        "failed": 0
+      },
+      "requests": {
+        "total": 7,
+        "pending": 0,
+        "failed": 0
+      },
+      "tests": {
+        "total": 7,
+        "pending": 0,
+        "failed": 0
+      },
+      "assertions": {
+        "total": 12,
+        "pending": 0,
+        "failed": 2
+      },
+      "testScripts": {
+        "total": 7,
+        "pending": 0,
+        "failed": 0
+      },
+      "prerequestScripts": {
+        "total": 9,
+        "pending": 0,
+        "failed": 0
+      }
+    },
+    "timings": {
+      "responseAverage": 15.285714285714286,
+      "responseMin": 6,
+      "responseMax": 60,
+      "responseSd": 18.296871596097557,
+      "dnsAverage": 0,
+      "dnsMin": 0,
+      "dnsMax": 0,
+      "dnsSd": 0,
+      "firstByteAverage": 0,
+      "firstByteMin": 0,
+      "firstByteMax": 0,
+      "firstByteSd": 0,
+      "started": 1796707333344,
+      "completed": 1796707333708
+    },
+    "executions": [
+      {
+        "cursor": {
+          "position": 0,
+          "iteration": 0,
+          "length": 7,
+          "cycles": 1,
+          "empty": false,
+          "eof": false,
+          "bof": true,
+          "cr": false,
+          "ref": "c66c80a2-7159-483f-af17-8b39b3ce9a2c",
+          "httpRequestId": "4a641d26-78d4-4e57-bb8e-d688053bfe51"
+        },
+        "item": {
+          "id": "232d1b43-c0d2-483c-91b5-f8bfdbd5eb47",
+          "name": "A-001 setup register user1",
+          "request": {
+            "url": {
+              "path": [
+                "api",
+                "register"
+              ],
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "query": [],
+              "variable": []
+            },
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "method": "POST",
+            "body": {
+              "mode": "raw",
+              "raw": "{\"name\": \"{{aUser1Name}}\", \"email\": \"{{aUser1Email}}\", \"password\": \"{{aUser1Password}}\"}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "id": "a4f507a3-1e14-4105-8fa2-c298251d76d9",
+                "type": "text/javascript",
+                "exec": [
+                  "['aUser1Email', 'aUser2Email', 'aOtp', 'aOtp2', 'aOtpUser2', 'aUser2Id', 'aGuessCount', 'aOtpRetry', 'aLockedAt'].forEach((k) => pm.collectionVariables.unset(k));",
+                  "const caseTag = 'A-001'.toLowerCase().replace(/-/g, '');",
+                  "const stamp = Date.now();",
+                  "pm.collectionVariables.set('aUser1Email', `fr03.user1.${caseTag}.${stamp}@example.com`);"
+                ],
+                "_lastExecutionId": "d3bfbeef-18c4-40e5-b070-f085a65d3b7f"
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "id": "6594f802-8126-4dcc-8fa5-02a5e5413c15",
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('A-001 precondition: register user1 status 200', () => {",
+                  "  pm.response.to.have.status(200);",
+                  "});"
+                ],
+                "_lastExecutionId": "8672d73d-7797-46ab-ac5d-8d3789d8ef50"
+              }
+            }
+          ]
+        },
+        "request": {
+          "url": {
+            "protocol": "http",
+            "port": "3000",
+            "path": [
+              "api",
+              "register"
+            ],
+            "host": [
+              "localhost"
+            ],
+            "query": [],
+            "variable": []
+          },
+          "header": [
+            {
+              "key": "Content-Type",
+              "value": "application/json"
+            },
+            {
+              "key": "X-Student-Id",
+              "value": "23120046"
+            },
+            {
+              "key": "User-Agent",
+              "value": "PostmanRuntime/7.39.1",
+              "system": true
+            },
+            {
+              "key": "Accept",
+              "value": "*/*",
+              "system": true
+            },
+            {
+              "key": "Cache-Control",
+              "value": "no-cache",
+              "system": true
+            },
+            {
+              "key": "Postman-Token",
+              "value": "761a8132-d1ee-4f99-a1b2-b80391bf7142",
+              "system": true
+            },
+            {
+              "key": "Host",
+              "value": "localhost:3000",
+              "system": true
+            },
+            {
+              "key": "Accept-Encoding",
+              "value": "gzip, deflate, br",
+              "system": true
+            },
+            {
+              "key": "Connection",
+              "value": "keep-alive",
+              "system": true
+            },
+            {
+              "key": "Content-Length",
+              "value": "100",
+              "system": true
+            }
+          ],
+          "method": "POST",
+          "body": {
+            "mode": "raw",
+            "raw": "{\"name\": \"FR03 User1\", \"email\": \"fr03.user1.a001.1796707333396@example.com\", \"password\": \"Init123!\"}",
+            "options": {
+              "raw": {
+                "language": "json"
+              }
+            }
+          }
+        },
+        "response": {
+          "id": "2c90e66d-2b31-4b19-af05-a1464302a627",
+          "status": "OK",
+          "code": 200,
+          "header": [
+            {
+              "key": "X-Powered-By",
+              "value": "Express"
+            },
+            {
+              "key": "Access-Control-Allow-Origin",
+              "value": "*"
+            },
+            {
+              "key": "Content-Type",
+              "value": "application/json; charset=utf-8"
+            },
+            {
+              "key": "Content-Length",
+              "value": "49"
+            },
+            {
+              "key": "ETag",
+              "value": "W/\"31-6Ci6+juThLYJE7fjTOwLWWX20Zs\""
+            },
+            {
+              "key": "Date",
+              "value": "Tue, 08 Dec 2026 05:22:13 GMT"
+            },
+            {
+              "key": "Connection",
+              "value": "keep-alive"
+            },
+            {
+              "key": "Keep-Alive",
+              "value": "timeout=5"
+            }
+          ],
+          "stream": {
+            "type": "Buffer",
+            "data": [
+              123,
+              34,
+              109,
+              101,
+              115,
+              115,
+              97,
+              103,
+              101,
+              34,
+              58,
+              34,
+              85,
+              115,
+              101,
+              114,
+              32,
+              114,
+              101,
+              103,
+              105,
+              115,
+              116,
+              101,
+              114,
+              101,
+              100,
+              32,
+              115,
+              117,
+              99,
+              99,
+              101,
+              115,
+              115,
+              102,
+              117,
+              108,
+              108,
+              121,
+              34,
+              44,
+              34,
+              105,
+              100,
+              34,
+              58,
+              51,
+              125
+            ]
+          },
+          "cookie": [],
+          "responseTime": 60,
+          "responseSize": 49
+        },
+        "id": "232d1b43-c0d2-483c-91b5-f8bfdbd5eb47",
+        "assertions": [
+          {
+            "assertion": "A-001 precondition: register user1 status 200",
+            "skipped": false
+          }
+        ]
+      },
+      {
+        "cursor": {
+          "ref": "1a7b1574-e820-4962-9dc0-f812a39f747f",
+          "length": 7,
+          "cycles": 1,
+          "position": 1,
+          "iteration": 0,
+          "httpRequestId": "e8cd11f1-0797-44a8-aec4-b7d9f0eae5b8"
+        },
+        "item": {
+          "id": "0ff04287-53ea-40d8-9fb0-78a16c496469",
+          "name": "A-001 forgot-password user1",
+          "request": {
+            "url": {
+              "path": [
+                "api",
+                "forgot-password"
+              ],
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "query": [],
+              "variable": []
+            },
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "method": "POST",
+            "body": {
+              "mode": "raw",
+              "raw": "{\"email\": \"{{aUser1Email}}\"}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "id": "c882909e-66fb-4f30-ba1a-f631c27528b3",
+                "type": "text/javascript",
+                "exec": [
+                  "let json; try { json = pm.response.json(); } catch (e) { json = null; }",
+                  "pm.test('A-001 status 200', () => {",
+                  "  pm.response.to.have.status(200);",
+                  "});",
+                  "pm.test('A-001 body.message == \"Mã đặt lại mật khẩu đã được tạo\"', () => {",
+                  "  pm.expect(json && json.message).to.equal('Mã đặt lại mật khẩu đã được tạo');",
+                  "});",
+                  "pm.test('A-001 body.resetToken matches ^[0-9]{6}$', () => {",
+                  "  const token = json && json.resetToken;",
+                  "  pm.expect(token).to.be.a('string');",
+                  "  pm.expect(token).to.match(/^[0-9]{6}$/);",
+                  "});"
+                ],
+                "_lastExecutionId": "c313ebeb-60db-4f07-aa3e-db5a37efd596"
+              }
+            }
+          ]
+        },
+        "request": {
+          "url": {
+            "protocol": "http",
+            "port": "3000",
+            "path": [
+              "api",
+              "forgot-password"
+            ],
+            "host": [
+              "localhost"
+            ],
+            "query": [],
+            "variable": []
+          },
+          "header": [
+            {
+              "key": "Content-Type",
+              "value": "application/json"
+            },
+            {
+              "key": "X-Student-Id",
+              "value": "23120046"
+            },
+            {
+              "key": "User-Agent",
+              "value": "PostmanRuntime/7.39.1",
+              "system": true
+            },
+            {
+              "key": "Accept",
+              "value": "*/*",
+              "system": true
+            },
+            {
+              "key": "Cache-Control",
+              "value": "no-cache",
+              "system": true
+            },
+            {
+              "key": "Postman-Token",
+              "value": "43313aad-f565-4fd7-b113-357123176705",
+              "system": true
+            },
+            {
+              "key": "Host",
+              "value": "localhost:3000",
+              "system": true
+            },
+            {
+              "key": "Accept-Encoding",
+              "value": "gzip, deflate, br",
+              "system": true
+            },
+            {
+              "key": "Connection",
+              "value": "keep-alive",
+              "system": true
+            },
+            {
+              "key": "Content-Length",
+              "value": "54",
+              "system": true
+            }
+          ],
+          "method": "POST",
+          "body": {
+            "mode": "raw",
+            "raw": "{\"email\": \"fr03.user1.a001.1796707333396@example.com\"}",
+            "options": {
+              "raw": {
+                "language": "json"
+              }
+            }
+          }
+        },
+        "response": {
+          "id": "1ff2c8a7-e428-4489-b6d2-145817b30045",
+          "status": "OK",
+          "code": 200,
+          "header": [
+            {
+              "key": "X-Powered-By",
+              "value": "Express"
+            },
+            {
+              "key": "Access-Control-Allow-Origin",
+              "value": "*"
+            },
+            {
+              "key": "Content-Type",
+              "value": "application/json; charset=utf-8"
+            },
+            {
+              "key": "Content-Length",
+              "value": "83"
+            },
+            {
+              "key": "ETag",
+              "value": "W/\"53-M6Ebt6KWZ1SdWjNTIH//58cvxhY\""
+            },
+            {
+              "key": "Date",
+              "value": "Tue, 08 Dec 2026 05:22:13 GMT"
+            },
+            {
+              "key": "Connection",
+              "value": "keep-alive"
+            },
+            {
+              "key": "Keep-Alive",
+              "value": "timeout=5"
+            }
+          ],
+          "stream": {
+            "type": "Buffer",
+            "data": [
+              123,
+              34,
+              109,
+              101,
+              115,
+              115,
+              97,
+              103,
+              101,
+              34,
+              58,
+              34,
+              77,
+              195,
+              163,
+              32,
+              196,
+              145,
+              225,
+              186,
+              183,
+              116,
+              32,
+              108,
+              225,
+              186,
+              161,
+              105,
+              32,
+              109,
+              225,
+              186,
+              173,
+              116,
+              32,
+              107,
+              104,
+              225,
+              186,
+              169,
+              117,
+              32,
+              196,
+              145,
+              195,
+              163,
+              32,
+              196,
+              145,
+              198,
+              176,
+              225,
+              187,
+              163,
+              99,
+              32,
+              116,
+              225,
+              186,
+              161,
+              111,
+              34,
+              44,
+              34,
+              114,
+              101,
+              115,
+              101,
+              116,
+              84,
+              111,
+              107,
+              101,
+              110,
+              34,
+              58,
+              34,
+              51,
+              53,
+              50,
+              57,
+              34,
+              125
+            ]
+          },
+          "cookie": [],
+          "responseTime": 10,
+          "responseSize": 83
+        },
+        "id": "0ff04287-53ea-40d8-9fb0-78a16c496469",
+        "assertions": [
+          {
+            "assertion": "A-001 status 200",
+            "skipped": false
+          },
+          {
+            "assertion": "A-001 body.message == \"Mã đặt lại mật khẩu đã được tạo\"",
+            "skipped": false
+          },
+          {
+            "assertion": "A-001 body.resetToken matches ^[0-9]{6}$",
+            "skipped": false,
+            "error": {
+              "name": "AssertionError",
+              "index": 2,
+              "test": "A-001 body.resetToken matches ^[0-9]{6}$",
+              "message": "expected '3529' to match /^[0-9]{6}$/",
+              "stack": "AssertionError: expected '3529' to match /^[0-9]{6}$/\n   at Object.eval sandbox-script.js:3:2)"
+            }
+          }
+        ]
+      },
+      {
+        "cursor": {
+          "ref": "e3744d12-e354-431a-80e0-d559ce9231e6",
+          "length": 7,
+          "cycles": 1,
+          "position": 2,
+          "iteration": 0,
+          "httpRequestId": "a2ffb21b-2f38-4d4a-96fb-fd3377c50ee1"
+        },
+        "item": {
+          "id": "e1f6ac71-da1d-4f00-8d64-884ccb91fe8d",
+          "name": "A-001 read-back",
+          "request": {
+            "url": {
+              "path": [
+                "api",
+                "login"
+              ],
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "query": [],
+              "variable": []
+            },
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "method": "POST",
+            "body": {
+              "mode": "raw",
+              "raw": "{\"email\": \"{{aUser1Email}}\", \"password\": \"{{aUser1Password}}\"}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "id": "4c627b8a-2e48-496a-b0b5-72876028b7d9",
+                "type": "text/javascript",
+                "exec": [
+                  "let json; try { json = pm.response.json(); } catch (e) { json = null; }",
+                  "const has = (k) => json !== null && typeof json === 'object' && Object.prototype.hasOwnProperty.call(json, k);",
+                  "pm.test('A-001 read-back: POST /api/login → body.token exists', () => {",
+                  "  pm.expect(has('token'), 'token key in the login body').to.equal(true);",
+                  "});"
+                ],
+                "_lastExecutionId": "ed9963b9-e9d5-4266-b274-bc36de13a3da"
+              }
+            }
+          ]
+        },
+        "request": {
+          "url": {
+            "protocol": "http",
+            "port": "3000",
+            "path": [
+              "api",
+              "login"
+            ],
+            "host": [
+              "localhost"
+            ],
+            "query": [],
+            "variable": []
+          },
+          "header": [
+            {
+              "key": "Content-Type",
+              "value": "application/json"
+            },
+            {
+              "key": "X-Student-Id",
+              "value": "23120046"
+            },
+            {
+              "key": "User-Agent",
+              "value": "PostmanRuntime/7.39.1",
+              "system": true
+            },
+            {
+              "key": "Accept",
+              "value": "*/*",
+              "system": true
+            },
+            {
+              "key": "Cache-Control",
+              "value": "no-cache",
+              "system": true
+            },
+            {
+              "key": "Postman-Token",
+              "value": "9c30b031-e54f-4345-bcda-b3fad9381404",
+              "system": true
+            },
+            {
+              "key": "Host",
+              "value": "localhost:3000",
+              "system": true
+            },
+            {
+              "key": "Accept-Encoding",
+              "value": "gzip, deflate, br",
+              "system": true
+            },
+            {
+              "key": "Connection",
+              "value": "keep-alive",
+              "system": true
+            },
+            {
+              "key": "Content-Length",
+              "value": "78",
+              "system": true
+            }
+          ],
+          "method": "POST",
+          "body": {
+            "mode": "raw",
+            "raw": "{\"email\": \"fr03.user1.a001.1796707333396@example.com\", \"password\": \"Init123!\"}",
+            "options": {
+              "raw": {
+                "language": "json"
+              }
+            }
+          }
+        },
+        "response": {
+          "id": "30c6c4e3-567e-480f-beab-7e5ef96720a6",
+          "status": "OK",
+          "code": 200,
+          "header": [
+            {
+              "key": "X-Powered-By",
+              "value": "Express"
+            },
+            {
+              "key": "Access-Control-Allow-Origin",
+              "value": "*"
+            },
+            {
+              "key": "Content-Type",
+              "value": "application/json; charset=utf-8"
+            },
+            {
+              "key": "Content-Length",
+              "value": "395"
+            },
+            {
+              "key": "ETag",
+              "value": "W/\"18b-/CQN4BjGjhZEFA73MloCJChp46g\""
+            },
+            {
+              "key": "Date",
+              "value": "Tue, 08 Dec 2026 05:22:13 GMT"
+            },
+            {
+              "key": "Connection",
+              "value": "keep-alive"
+            },
+            {
+              "key": "Keep-Alive",
+              "value": "timeout=5"
+            }
+          ],
+          "stream": {
+            "type": "Buffer",
+            "data": [
+              123,
+              34,
+              109,
+              101,
+              115,
+              115,
+              97,
+              103,
+              101,
+              34,
+              58,
+              34,
+              76,
+              111,
+              103,
+              105,
+              110,
+              32,
+              115,
+              117,
+              99,
+              99,
+              101,
+              115,
+              115,
+              102,
+              117,
+              108,
+              34,
+              44,
+              34,
+              116,
+              111,
+              107,
+              101,
+              110,
+              34,
+              58,
+              34,
+              101,
+              121,
+              74,
+              104,
+              98,
+              71,
+              99,
+              105,
+              79,
+              105,
+              74,
+              73,
+              85,
+              122,
+              73,
+              49,
+              78,
+              105,
+              73,
+              115,
+              73,
+              110,
+              82,
+              53,
+              99,
+              67,
+              73,
+              54,
+              73,
+              107,
+              112,
+              88,
+              86,
+              67,
+              74,
+              57,
+              46,
+              101,
+              121,
+              74,
+              112,
+              90,
+              67,
+              73,
+              54,
+              77,
+              121,
+              119,
+              105,
+              99,
+              109,
+              57,
+              115,
+              90,
+              83,
+              73,
+              54,
+              73,
+              110,
+              86,
+              122,
+              90,
+              88,
+              73,
+              105,
+              76,
+              67,
+              74,
+              112,
+              89,
+              88,
+              81,
+              105,
+              79,
+              106,
+              69,
+              51,
+              79,
+              84,
+              89,
+              51,
+              77,
+              68,
+              99,
+              122,
+              77,
+              122,
+              78,
+              57,
+              46,
+              83,
+              49,
+              77,
+              90,
+              121,
+              118,
+              103,
+              75,
+              106,
+              88,
+              83,
+              99,
+              50,
+              101,
+              52,
+              65,
+              89,
+              89,
+              107,
+              45,
+              97,
+              87,
+              103,
+              74,
+              116,
+              56,
+              56,
+              71,
+              111,
+              56,
+              110,
+              111,
+              49,
+              100,
+              68,
+              105,
+              88,
+              104,
+              111,
+              87,
+              117,
+              51,
+              52,
+              34,
+              44,
+              34,
+              117,
+              115,
+              101,
+              114,
+              34,
+              58,
+              123,
+              34,
+              105,
+              100,
+              34,
+              58,
+              51,
+              44,
+              34,
+              110,
+              97,
+              109,
+              101,
+              34,
+              58,
+              34,
+              70,
+              82,
+              48,
+              51,
+              32,
+              85,
+              115,
+              101,
+              114,
+              49,
+              34,
+              44,
+              34,
+              101,
+              109,
+              97,
+              105,
+              108,
+              34,
+              58,
+              34,
+              102,
+              114,
+              48,
+              51,
+              46,
+              117,
+              115,
+              101,
+              114,
+              49,
+              46,
+              97,
+              48,
+              48,
+              49,
+              46,
+              49,
+              55,
+              57,
+              54,
+              55,
+              48,
+              55,
+              51,
+              51,
+              51,
+              51,
+              57,
+              54,
+              64,
+              101,
+              120,
+              97,
+              109,
+              112,
+              108,
+              101,
+              46,
+              99,
+              111,
+              109,
+              34,
+              44,
+              34,
+              112,
+              97,
+              115,
+              115,
+              119,
+              111,
+              114,
+              100,
+              34,
+              58,
+              34,
+              73,
+              110,
+              105,
+              116,
+              49,
+              50,
+              51,
+              33,
+              34,
+              44,
+              34,
+              114,
+              111,
+              108,
+              101,
+              34,
+              58,
+              34,
+              117,
+              115,
+              101,
+              114,
+              34,
+              44,
+              34,
+              108,
+              111,
+              103,
+              105,
+              110,
+              95,
+              97,
+              116,
+              116,
+              101,
+              109,
+              112,
+              116,
+              115,
+              34,
+              58,
+              48,
+              44,
+              34,
+              108,
+              111,
+              99,
+              107,
+              101,
+              100,
+              95,
+              117,
+              110,
+              116,
+              105,
+              108,
+              34,
+              58,
+              110,
+              117,
+              108,
+              108,
+              44,
+              34,
+              114,
+              101,
+              115,
+              101,
+              116,
+              95,
+              116,
+              111,
+              107,
+              101,
+              110,
+              34,
+              58,
+              34,
+              51,
+              53,
+              50,
+              57,
+              34,
+              44,
+              34,
+              115,
+              104,
+              105,
+              112,
+              112,
+              105,
+              110,
+              103,
+              95,
+              97,
+              100,
+              100,
+              114,
+              101,
+              115,
+              115,
+              34,
+              58,
+              110,
+              117,
+              108,
+              108,
+              44,
+              34,
+              112,
+              104,
+              111,
+              110,
+              101,
+              34,
+              58,
+              110,
+              117,
+              108,
+              108,
+              125,
+              125
+            ]
+          },
+          "cookie": [],
+          "responseTime": 8,
+          "responseSize": 395
+        },
+        "id": "e1f6ac71-da1d-4f00-8d64-884ccb91fe8d",
+        "assertions": [
+          {
+            "assertion": "A-001 read-back: POST /api/login → body.token exists",
+            "skipped": false
+          }
+        ]
+      },
+      {
+        "cursor": {
+          "ref": "2ce18fa5-326f-4d24-a554-a447f4679d8b",
+          "length": 7,
+          "cycles": 1,
+          "position": 3,
+          "iteration": 0,
+          "httpRequestId": "ba36a669-48b7-46fd-9c75-375451271889"
+        },
+        "item": {
+          "id": "0ab86c3c-c13b-4cd8-ba88-629f52ae1ad8",
+          "name": "A-011 setup register user1",
+          "request": {
+            "url": {
+              "path": [
+                "api",
+                "register"
+              ],
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "query": [],
+              "variable": []
+            },
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "method": "POST",
+            "body": {
+              "mode": "raw",
+              "raw": "{\"name\": \"{{aUser1Name}}\", \"email\": \"{{aUser1Email}}\", \"password\": \"{{aUser1Password}}\"}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "id": "39dbc766-2f50-4a8f-b368-8b793f17f6a5",
+                "type": "text/javascript",
+                "exec": [
+                  "['aUser1Email', 'aUser2Email', 'aOtp', 'aOtp2', 'aOtpUser2', 'aUser2Id', 'aGuessCount', 'aOtpRetry', 'aLockedAt'].forEach((k) => pm.collectionVariables.unset(k));",
+                  "const caseTag = 'A-011'.toLowerCase().replace(/-/g, '');",
+                  "const stamp = Date.now();",
+                  "pm.collectionVariables.set('aUser1Email', `fr03.user1.${caseTag}.${stamp}@example.com`);"
+                ],
+                "_lastExecutionId": "2ecb61e2-37b9-4453-b20a-acdc791a1af3"
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "id": "847fc966-add2-42dc-a7b9-017a516e2970",
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('A-011 precondition: register user1 status 200', () => {",
+                  "  pm.response.to.have.status(200);",
+                  "});"
+                ],
+                "_lastExecutionId": "671e1d0e-2a4c-4071-9d13-4695cd49b846"
+              }
+            }
+          ]
+        },
+        "request": {
+          "url": {
+            "protocol": "http",
+            "port": "3000",
+            "path": [
+              "api",
+              "register"
+            ],
+            "host": [
+              "localhost"
+            ],
+            "query": [],
+            "variable": []
+          },
+          "header": [
+            {
+              "key": "Content-Type",
+              "value": "application/json"
+            },
+            {
+              "key": "X-Student-Id",
+              "value": "23120046"
+            },
+            {
+              "key": "User-Agent",
+              "value": "PostmanRuntime/7.39.1",
+              "system": true
+            },
+            {
+              "key": "Accept",
+              "value": "*/*",
+              "system": true
+            },
+            {
+              "key": "Cache-Control",
+              "value": "no-cache",
+              "system": true
+            },
+            {
+              "key": "Postman-Token",
+              "value": "1b24ba48-87ed-4a6b-9188-51c756deb17a",
+              "system": true
+            },
+            {
+              "key": "Host",
+              "value": "localhost:3000",
+              "system": true
+            },
+            {
+              "key": "Accept-Encoding",
+              "value": "gzip, deflate, br",
+              "system": true
+            },
+            {
+              "key": "Connection",
+              "value": "keep-alive",
+              "system": true
+            },
+            {
+              "key": "Content-Length",
+              "value": "100",
+              "system": true
+            }
+          ],
+          "method": "POST",
+          "body": {
+            "mode": "raw",
+            "raw": "{\"name\": \"FR03 User1\", \"email\": \"fr03.user1.a011.1796707333588@example.com\", \"password\": \"Init123!\"}",
+            "options": {
+              "raw": {
+                "language": "json"
+              }
+            }
+          }
+        },
+        "response": {
+          "id": "02eebec6-e255-46f0-9cfc-ad7abe06976e",
+          "status": "OK",
+          "code": 200,
+          "header": [
+            {
+              "key": "X-Powered-By",
+              "value": "Express"
+            },
+            {
+              "key": "Access-Control-Allow-Origin",
+              "value": "*"
+            },
+            {
+              "key": "Content-Type",
+              "value": "application/json; charset=utf-8"
+            },
+            {
+              "key": "Content-Length",
+              "value": "49"
+            },
+            {
+              "key": "ETag",
+              "value": "W/\"31-9gblabB93EjeSU+W40VtccBK30o\""
+            },
+            {
+              "key": "Date",
+              "value": "Tue, 08 Dec 2026 05:22:13 GMT"
+            },
+            {
+              "key": "Connection",
+              "value": "keep-alive"
+            },
+            {
+              "key": "Keep-Alive",
+              "value": "timeout=5"
+            }
+          ],
+          "stream": {
+            "type": "Buffer",
+            "data": [
+              123,
+              34,
+              109,
+              101,
+              115,
+              115,
+              97,
+              103,
+              101,
+              34,
+              58,
+              34,
+              85,
+              115,
+              101,
+              114,
+              32,
+              114,
+              101,
+              103,
+              105,
+              115,
+              116,
+              101,
+              114,
+              101,
+              100,
+              32,
+              115,
+              117,
+              99,
+              99,
+              101,
+              115,
+              115,
+              102,
+              117,
+              108,
+              108,
+              121,
+              34,
+              44,
+              34,
+              105,
+              100,
+              34,
+              58,
+              52,
+              125
+            ]
+          },
+          "cookie": [],
+          "responseTime": 6,
+          "responseSize": 49
+        },
+        "id": "0ab86c3c-c13b-4cd8-ba88-629f52ae1ad8",
+        "assertions": [
+          {
+            "assertion": "A-011 precondition: register user1 status 200",
+            "skipped": false
+          }
+        ]
+      },
+      {
+        "cursor": {
+          "ref": "922dcb7a-acf1-4101-97d6-28936d17994f",
+          "length": 7,
+          "cycles": 1,
+          "position": 4,
+          "iteration": 0,
+          "httpRequestId": "14d44940-5d7e-4cda-8a28-e1c806a92391"
+        },
+        "item": {
+          "id": "bf389838-75cb-427d-b374-cc49b661449a",
+          "name": "A-011 setup OTP user1",
+          "request": {
+            "url": {
+              "path": [
+                "api",
+                "forgot-password"
+              ],
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "query": [],
+              "variable": []
+            },
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "method": "POST",
+            "body": {
+              "mode": "raw",
+              "raw": "{\"email\": \"{{aUser1Email}}\"}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "id": "3714cc33-0cf1-471d-b9ef-9c38b38d928f",
+                "type": "text/javascript",
+                "exec": [
+                  "let json; try { json = pm.response.json(); } catch (e) { json = null; }",
+                  "pm.collectionVariables.set('aOtp', json && json.resetToken !== undefined ? String(json.resetToken) : '');",
+                  "pm.test('A-011 precondition: OTP user1 status 200', () => {",
+                  "  pm.response.to.have.status(200);",
+                  "});",
+                  "pm.test('A-011 precondition: OTP user1 resetToken exists', () => {",
+                  "  pm.expect(json).to.be.an('object');",
+                  "  pm.expect(json).to.have.property('resetToken');",
+                  "});"
+                ],
+                "_lastExecutionId": "ca4c267a-10e7-4d8e-8c48-2f2c39b0c07a"
+              }
+            }
+          ]
+        },
+        "request": {
+          "url": {
+            "protocol": "http",
+            "port": "3000",
+            "path": [
+              "api",
+              "forgot-password"
+            ],
+            "host": [
+              "localhost"
+            ],
+            "query": [],
+            "variable": []
+          },
+          "header": [
+            {
+              "key": "Content-Type",
+              "value": "application/json"
+            },
+            {
+              "key": "X-Student-Id",
+              "value": "23120046"
+            },
+            {
+              "key": "User-Agent",
+              "value": "PostmanRuntime/7.39.1",
+              "system": true
+            },
+            {
+              "key": "Accept",
+              "value": "*/*",
+              "system": true
+            },
+            {
+              "key": "Cache-Control",
+              "value": "no-cache",
+              "system": true
+            },
+            {
+              "key": "Postman-Token",
+              "value": "ea8d1112-50eb-42cb-9aca-a34ecfed56f8",
+              "system": true
+            },
+            {
+              "key": "Host",
+              "value": "localhost:3000",
+              "system": true
+            },
+            {
+              "key": "Accept-Encoding",
+              "value": "gzip, deflate, br",
+              "system": true
+            },
+            {
+              "key": "Connection",
+              "value": "keep-alive",
+              "system": true
+            },
+            {
+              "key": "Content-Length",
+              "value": "54",
+              "system": true
+            }
+          ],
+          "method": "POST",
+          "body": {
+            "mode": "raw",
+            "raw": "{\"email\": \"fr03.user1.a011.1796707333588@example.com\"}",
+            "options": {
+              "raw": {
+                "language": "json"
+              }
+            }
+          }
+        },
+        "response": {
+          "id": "c6137d59-057f-4ff7-a7e2-70d2ef064162",
+          "status": "OK",
+          "code": 200,
+          "header": [
+            {
+              "key": "X-Powered-By",
+              "value": "Express"
+            },
+            {
+              "key": "Access-Control-Allow-Origin",
+              "value": "*"
+            },
+            {
+              "key": "Content-Type",
+              "value": "application/json; charset=utf-8"
+            },
+            {
+              "key": "Content-Length",
+              "value": "83"
+            },
+            {
+              "key": "ETag",
+              "value": "W/\"53-igb2iViJJwhG2x3GiPnMNRoMmlA\""
+            },
+            {
+              "key": "Date",
+              "value": "Tue, 08 Dec 2026 05:22:13 GMT"
+            },
+            {
+              "key": "Connection",
+              "value": "keep-alive"
+            },
+            {
+              "key": "Keep-Alive",
+              "value": "timeout=5"
+            }
+          ],
+          "stream": {
+            "type": "Buffer",
+            "data": [
+              123,
+              34,
+              109,
+              101,
+              115,
+              115,
+              97,
+              103,
+              101,
+              34,
+              58,
+              34,
+              77,
+              195,
+              163,
+              32,
+              196,
+              145,
+              225,
+              186,
+              183,
+              116,
+              32,
+              108,
+              225,
+              186,
+              161,
+              105,
+              32,
+              109,
+              225,
+              186,
+              173,
+              116,
+              32,
+              107,
+              104,
+              225,
+              186,
+              169,
+              117,
+              32,
+              196,
+              145,
+              195,
+              163,
+              32,
+              196,
+              145,
+              198,
+              176,
+              225,
+              187,
+              163,
+              99,
+              32,
+              116,
+              225,
+              186,
+              161,
+              111,
+              34,
+              44,
+              34,
+              114,
+              101,
+              115,
+              101,
+              116,
+              84,
+              111,
+              107,
+              101,
+              110,
+              34,
+              58,
+              34,
+              56,
+              57,
+              52,
+              50,
+              34,
+              125
+            ]
+          },
+          "cookie": [],
+          "responseTime": 7,
+          "responseSize": 83
+        },
+        "id": "bf389838-75cb-427d-b374-cc49b661449a",
+        "assertions": [
+          {
+            "assertion": "A-011 precondition: OTP user1 status 200",
+            "skipped": false
+          },
+          {
+            "assertion": "A-011 precondition: OTP user1 resetToken exists",
+            "skipped": false
+          }
+        ]
+      },
+      {
+        "cursor": {
+          "ref": "24dfb02d-c853-4f3c-99c4-3b36346aea96",
+          "length": 7,
+          "cycles": 1,
+          "position": 5,
+          "iteration": 0,
+          "httpRequestId": "b2e9dd35-dbc2-40c8-9dfc-b3ede872d16c"
+        },
+        "item": {
+          "id": "ebcf7ca3-9b2b-41c5-8ad9-e3ef47289cc8",
+          "name": "A-011 forgot-password user1 (second request)",
+          "request": {
+            "url": {
+              "path": [
+                "api",
+                "forgot-password"
+              ],
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "query": [],
+              "variable": []
+            },
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "method": "POST",
+            "body": {
+              "mode": "raw",
+              "raw": "{\"email\": \"{{aUser1Email}}\"}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "id": "30e4dd84-86ec-49e5-afc8-837b32bebe75",
+                "type": "text/javascript",
+                "exec": [
+                  "let json; try { json = pm.response.json(); } catch (e) { json = null; }",
+                  "pm.test('A-011 status 200', () => {",
+                  "  pm.response.to.have.status(200);",
+                  "});",
+                  "pm.test('A-011 body.message == \"Mã đặt lại mật khẩu đã được tạo\"', () => {",
+                  "  pm.expect(json && json.message).to.equal('Mã đặt lại mật khẩu đã được tạo');",
+                  "});",
+                  "pm.test('A-011 body.resetToken matches ^[0-9]{6}$', () => {",
+                  "  const token = json && json.resetToken;",
+                  "  pm.expect(token).to.be.a('string');",
+                  "  pm.expect(token).to.match(/^[0-9]{6}$/);",
+                  "});"
+                ],
+                "_lastExecutionId": "36abb05a-fd7a-4094-a41f-acd91070b4bc"
+              }
+            }
+          ]
+        },
+        "request": {
+          "url": {
+            "protocol": "http",
+            "port": "3000",
+            "path": [
+              "api",
+              "forgot-password"
+            ],
+            "host": [
+              "localhost"
+            ],
+            "query": [],
+            "variable": []
+          },
+          "header": [
+            {
+              "key": "Content-Type",
+              "value": "application/json"
+            },
+            {
+              "key": "X-Student-Id",
+              "value": "23120046"
+            },
+            {
+              "key": "User-Agent",
+              "value": "PostmanRuntime/7.39.1",
+              "system": true
+            },
+            {
+              "key": "Accept",
+              "value": "*/*",
+              "system": true
+            },
+            {
+              "key": "Cache-Control",
+              "value": "no-cache",
+              "system": true
+            },
+            {
+              "key": "Postman-Token",
+              "value": "0005a5a4-5244-4b83-a4ed-284c837f0e8a",
+              "system": true
+            },
+            {
+              "key": "Host",
+              "value": "localhost:3000",
+              "system": true
+            },
+            {
+              "key": "Accept-Encoding",
+              "value": "gzip, deflate, br",
+              "system": true
+            },
+            {
+              "key": "Connection",
+              "value": "keep-alive",
+              "system": true
+            },
+            {
+              "key": "Content-Length",
+              "value": "54",
+              "system": true
+            }
+          ],
+          "method": "POST",
+          "body": {
+            "mode": "raw",
+            "raw": "{\"email\": \"fr03.user1.a011.1796707333588@example.com\"}",
+            "options": {
+              "raw": {
+                "language": "json"
+              }
+            }
+          }
+        },
+        "response": {
+          "id": "29c1f314-3490-4e37-a433-684545a42f6a",
+          "status": "OK",
+          "code": 200,
+          "header": [
+            {
+              "key": "X-Powered-By",
+              "value": "Express"
+            },
+            {
+              "key": "Access-Control-Allow-Origin",
+              "value": "*"
+            },
+            {
+              "key": "Content-Type",
+              "value": "application/json; charset=utf-8"
+            },
+            {
+              "key": "Content-Length",
+              "value": "83"
+            },
+            {
+              "key": "ETag",
+              "value": "W/\"53-AQrsQhQIzEAB08X2qinIAS3uJ8I\""
+            },
+            {
+              "key": "Date",
+              "value": "Tue, 08 Dec 2026 05:22:13 GMT"
+            },
+            {
+              "key": "Connection",
+              "value": "keep-alive"
+            },
+            {
+              "key": "Keep-Alive",
+              "value": "timeout=5"
+            }
+          ],
+          "stream": {
+            "type": "Buffer",
+            "data": [
+              123,
+              34,
+              109,
+              101,
+              115,
+              115,
+              97,
+              103,
+              101,
+              34,
+              58,
+              34,
+              77,
+              195,
+              163,
+              32,
+              196,
+              145,
+              225,
+              186,
+              183,
+              116,
+              32,
+              108,
+              225,
+              186,
+              161,
+              105,
+              32,
+              109,
+              225,
+              186,
+              173,
+              116,
+              32,
+              107,
+              104,
+              225,
+              186,
+              169,
+              117,
+              32,
+              196,
+              145,
+              195,
+              163,
+              32,
+              196,
+              145,
+              198,
+              176,
+              225,
+              187,
+              163,
+              99,
+              32,
+              116,
+              225,
+              186,
+              161,
+              111,
+              34,
+              44,
+              34,
+              114,
+              101,
+              115,
+              101,
+              116,
+              84,
+              111,
+              107,
+              101,
+              110,
+              34,
+              58,
+              34,
+              55,
+              57,
+              55,
+              56,
+              34,
+              125
+            ]
+          },
+          "cookie": [],
+          "responseTime": 7,
+          "responseSize": 83
+        },
+        "id": "ebcf7ca3-9b2b-41c5-8ad9-e3ef47289cc8",
+        "assertions": [
+          {
+            "assertion": "A-011 status 200",
+            "skipped": false
+          },
+          {
+            "assertion": "A-011 body.message == \"Mã đặt lại mật khẩu đã được tạo\"",
+            "skipped": false
+          },
+          {
+            "assertion": "A-011 body.resetToken matches ^[0-9]{6}$",
+            "skipped": false,
+            "error": {
+              "name": "AssertionError",
+              "index": 2,
+              "test": "A-011 body.resetToken matches ^[0-9]{6}$",
+              "message": "expected '7978' to match /^[0-9]{6}$/",
+              "stack": "AssertionError: expected '7978' to match /^[0-9]{6}$/\n   at Object.eval sandbox-script.js:3:6)"
+            }
+          }
+        ]
+      },
+      {
+        "cursor": {
+          "ref": "ec35333f-2c41-4a93-984f-339cae375d81",
+          "length": 7,
+          "cycles": 1,
+          "position": 6,
+          "iteration": 0,
+          "httpRequestId": "c1df2f65-b399-46b8-b900-1caf2c0d4c8b"
+        },
+        "item": {
+          "id": "e44ebc5c-c33b-462c-b788-cfecb3101109",
+          "name": "A-011 read-back",
+          "request": {
+            "url": {
+              "path": [
+                "api",
+                "login"
+              ],
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "query": [],
+              "variable": []
+            },
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "method": "POST",
+            "body": {
+              "mode": "raw",
+              "raw": "{\"email\": \"{{aUser1Email}}\", \"password\": \"{{aUser1Password}}\"}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "id": "b2dff6ce-e8c8-4a8e-8c90-2000964eeaa6",
+                "type": "text/javascript",
+                "exec": [
+                  "let json; try { json = pm.response.json(); } catch (e) { json = null; }",
+                  "const has = (k) => json !== null && typeof json === 'object' && Object.prototype.hasOwnProperty.call(json, k);",
+                  "pm.test('A-011 read-back: POST /api/login → body.token exists', () => {",
+                  "  pm.expect(has('token'), 'token key in the login body').to.equal(true);",
+                  "});"
+                ],
+                "_lastExecutionId": "26ac2de0-15e0-4d72-b86c-06049c32b3e1"
+              }
+            }
+          ]
+        },
+        "request": {
+          "url": {
+            "protocol": "http",
+            "port": "3000",
+            "path": [
+              "api",
+              "login"
+            ],
+            "host": [
+              "localhost"
+            ],
+            "query": [],
+            "variable": []
+          },
+          "header": [
+            {
+              "key": "Content-Type",
+              "value": "application/json"
+            },
+            {
+              "key": "X-Student-Id",
+              "value": "23120046"
+            },
+            {
+              "key": "User-Agent",
+              "value": "PostmanRuntime/7.39.1",
+              "system": true
+            },
+            {
+              "key": "Accept",
+              "value": "*/*",
+              "system": true
+            },
+            {
+              "key": "Cache-Control",
+              "value": "no-cache",
+              "system": true
+            },
+            {
+              "key": "Postman-Token",
+              "value": "67887b52-99c3-4fed-a65d-68ffad15dbd3",
+              "system": true
+            },
+            {
+              "key": "Host",
+              "value": "localhost:3000",
+              "system": true
+            },
+            {
+              "key": "Accept-Encoding",
+              "value": "gzip, deflate, br",
+              "system": true
+            },
+            {
+              "key": "Connection",
+              "value": "keep-alive",
+              "system": true
+            },
+            {
+              "key": "Content-Length",
+              "value": "78",
+              "system": true
+            }
+          ],
+          "method": "POST",
+          "body": {
+            "mode": "raw",
+            "raw": "{\"email\": \"fr03.user1.a011.1796707333588@example.com\", \"password\": \"Init123!\"}",
+            "options": {
+              "raw": {
+                "language": "json"
+              }
+            }
+          }
+        },
+        "response": {
+          "id": "c1d79e75-7bfc-404b-97e7-2badbaad41b6",
+          "status": "OK",
+          "code": 200,
+          "header": [
+            {
+              "key": "X-Powered-By",
+              "value": "Express"
+            },
+            {
+              "key": "Access-Control-Allow-Origin",
+              "value": "*"
+            },
+            {
+              "key": "Content-Type",
+              "value": "application/json; charset=utf-8"
+            },
+            {
+              "key": "Content-Length",
+              "value": "395"
+            },
+            {
+              "key": "ETag",
+              "value": "W/\"18b-uW3zz0x+FnUHlzgsLyt9grQTiUo\""
+            },
+            {
+              "key": "Date",
+              "value": "Tue, 08 Dec 2026 05:22:13 GMT"
+            },
+            {
+              "key": "Connection",
+              "value": "keep-alive"
+            },
+            {
+              "key": "Keep-Alive",
+              "value": "timeout=5"
+            }
+          ],
+          "stream": {
+            "type": "Buffer",
+            "data": [
+              123,
+              34,
+              109,
+              101,
+              115,
+              115,
+              97,
+              103,
+              101,
+              34,
+              58,
+              34,
+              76,
+              111,
+              103,
+              105,
+              110,
+              32,
+              115,
+              117,
+              99,
+              99,
+              101,
+              115,
+              115,
+              102,
+              117,
+              108,
+              34,
+              44,
+              34,
+              116,
+              111,
+              107,
+              101,
+              110,
+              34,
+              58,
+              34,
+              101,
+              121,
+              74,
+              104,
+              98,
+              71,
+              99,
+              105,
+              79,
+              105,
+              74,
+              73,
+              85,
+              122,
+              73,
+              49,
+              78,
+              105,
+              73,
+              115,
+              73,
+              110,
+              82,
+              53,
+              99,
+              67,
+              73,
+              54,
+              73,
+              107,
+              112,
+              88,
+              86,
+              67,
+              74,
+              57,
+              46,
+              101,
+              121,
+              74,
+              112,
+              90,
+              67,
+              73,
+              54,
+              78,
+              67,
+              119,
+              105,
+              99,
+              109,
+              57,
+              115,
+              90,
+              83,
+              73,
+              54,
+              73,
+              110,
+              86,
+              122,
+              90,
+              88,
+              73,
+              105,
+              76,
+              67,
+              74,
+              112,
+              89,
+              88,
+              81,
+              105,
+              79,
+              106,
+              69,
+              51,
+              79,
+              84,
+              89,
+              51,
+              77,
+              68,
+              99,
+              122,
+              77,
+              122,
+              78,
+              57,
+              46,
+              54,
+              102,
+              50,
+              122,
+              100,
+              88,
+              110,
+              56,
+              80,
+              71,
+              79,
+              72,
+              74,
+              56,
+              65,
+              68,
+              71,
+              104,
+              111,
+              114,
+              76,
+              52,
+              52,
+              122,
+              117,
+              100,
+              87,
+              66,
+              56,
+              116,
+              84,
+              95,
+              109,
+              73,
+              55,
+              49,
+              48,
+              104,
+              71,
+              56,
+              90,
+              87,
+              52,
+              34,
+              44,
+              34,
+              117,
+              115,
+              101,
+              114,
+              34,
+              58,
+              123,
+              34,
+              105,
+              100,
+              34,
+              58,
+              52,
+              44,
+              34,
+              110,
+              97,
+              109,
+              101,
+              34,
+              58,
+              34,
+              70,
+              82,
+              48,
+              51,
+              32,
+              85,
+              115,
+              101,
+              114,
+              49,
+              34,
+              44,
+              34,
+              101,
+              109,
+              97,
+              105,
+              108,
+              34,
+              58,
+              34,
+              102,
+              114,
+              48,
+              51,
+              46,
+              117,
+              115,
+              101,
+              114,
+              49,
+              46,
+              97,
+              48,
+              49,
+              49,
+              46,
+              49,
+              55,
+              57,
+              54,
+              55,
+              48,
+              55,
+              51,
+              51,
+              51,
+              53,
+              56,
+              56,
+              64,
+              101,
+              120,
+              97,
+              109,
+              112,
+              108,
+              101,
+              46,
+              99,
+              111,
+              109,
+              34,
+              44,
+              34,
+              112,
+              97,
+              115,
+              115,
+              119,
+              111,
+              114,
+              100,
+              34,
+              58,
+              34,
+              73,
+              110,
+              105,
+              116,
+              49,
+              50,
+              51,
+              33,
+              34,
+              44,
+              34,
+              114,
+              111,
+              108,
+              101,
+              34,
+              58,
+              34,
+              117,
+              115,
+              101,
+              114,
+              34,
+              44,
+              34,
+              108,
+              111,
+              103,
+              105,
+              110,
+              95,
+              97,
+              116,
+              116,
+              101,
+              109,
+              112,
+              116,
+              115,
+              34,
+              58,
+              48,
+              44,
+              34,
+              108,
+              111,
+              99,
+              107,
+              101,
+              100,
+              95,
+              117,
+              110,
+              116,
+              105,
+              108,
+              34,
+              58,
+              110,
+              117,
+              108,
+              108,
+              44,
+              34,
+              114,
+              101,
+              115,
+              101,
+              116,
+              95,
+              116,
+              111,
+              107,
+              101,
+              110,
+              34,
+              58,
+              34,
+              55,
+              57,
+              55,
+              56,
+              34,
+              44,
+              34,
+              115,
+              104,
+              105,
+              112,
+              112,
+              105,
+              110,
+              103,
+              95,
+              97,
+              100,
+              100,
+              114,
+              101,
+              115,
+              115,
+              34,
+              58,
+              110,
+              117,
+              108,
+              108,
+              44,
+              34,
+              112,
+              104,
+              111,
+              110,
+              101,
+              34,
+              58,
+              110,
+              117,
+              108,
+              108,
+              125,
+              125
+            ]
+          },
+          "cookie": [],
+          "responseTime": 9,
+          "responseSize": 395
+        },
+        "id": "e44ebc5c-c33b-462c-b788-cfecb3101109",
+        "assertions": [
+          {
+            "assertion": "A-011 read-back: POST /api/login → body.token exists",
+            "skipped": false
+          }
+        ]
+      }
+    ],
+    "transfers": {
+      "responseTotal": 1137
+    },
+    "failures": [
+      {
+        "error": {
+          "name": "AssertionError",
+          "index": 2,
+          "test": "A-001 body.resetToken matches ^[0-9]{6}$",
+          "message": "expected '3529' to match /^[0-9]{6}$/",
+          "stack": "AssertionError: expected '3529' to match /^[0-9]{6}$/\n   at Object.eval sandbox-script.js:3:2)",
+          "checksum": "1e158c22fcf4630ee2ba1c1673f231ef",
+          "id": "4daa6a64-f982-4aee-bd0a-ab5c59353ad3",
+          "timestamp": 1796707333534,
+          "stacktrace": [
+            {
+              "fileName": "sandbox-script.js",
+              "lineNumber": 3,
+              "functionName": "Object.eval",
+              "typeName": "Object",
+              "methodName": "eval",
+              "columnNumber": 2,
+              "native": false
+            }
+          ]
+        },
+        "at": "assertion:2 in test-script",
+        "source": {
+          "id": "0ff04287-53ea-40d8-9fb0-78a16c496469",
+          "name": "A-001 forgot-password user1",
+          "request": {
+            "url": {
+              "path": [
+                "api",
+                "forgot-password"
+              ],
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "query": [],
+              "variable": []
+            },
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "method": "POST",
+            "body": {
+              "mode": "raw",
+              "raw": "{\"email\": \"{{aUser1Email}}\"}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "id": "c882909e-66fb-4f30-ba1a-f631c27528b3",
+                "type": "text/javascript",
+                "exec": [
+                  "let json; try { json = pm.response.json(); } catch (e) { json = null; }",
+                  "pm.test('A-001 status 200', () => {",
+                  "  pm.response.to.have.status(200);",
+                  "});",
+                  "pm.test('A-001 body.message == \"Mã đặt lại mật khẩu đã được tạo\"', () => {",
+                  "  pm.expect(json && json.message).to.equal('Mã đặt lại mật khẩu đã được tạo');",
+                  "});",
+                  "pm.test('A-001 body.resetToken matches ^[0-9]{6}$', () => {",
+                  "  const token = json && json.resetToken;",
+                  "  pm.expect(token).to.be.a('string');",
+                  "  pm.expect(token).to.match(/^[0-9]{6}$/);",
+                  "});"
+                ],
+                "_lastExecutionId": "c313ebeb-60db-4f07-aa3e-db5a37efd596"
+              }
+            }
+          ]
+        },
+        "parent": {
+          "id": "7450b67f-b432-4b3e-8035-cc03a6da8858",
+          "name": "FR-03 Domain – forgot-password",
+          "item": [
+            {
+              "id": "232d1b43-c0d2-483c-91b5-f8bfdbd5eb47",
+              "name": "A-001 setup register user1",
+              "request": {
+                "url": {
+                  "path": [
+                    "api",
+                    "register"
+                  ],
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "query": [],
+                  "variable": []
+                },
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "method": "POST",
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\"name\": \"{{aUser1Name}}\", \"email\": \"{{aUser1Email}}\", \"password\": \"{{aUser1Password}}\"}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                }
+              },
+              "response": [],
+              "event": [
+                {
+                  "listen": "prerequest",
+                  "script": {
+                    "id": "a4f507a3-1e14-4105-8fa2-c298251d76d9",
+                    "type": "text/javascript",
+                    "exec": [
+                      "['aUser1Email', 'aUser2Email', 'aOtp', 'aOtp2', 'aOtpUser2', 'aUser2Id', 'aGuessCount', 'aOtpRetry', 'aLockedAt'].forEach((k) => pm.collectionVariables.unset(k));",
+                      "const caseTag = 'A-001'.toLowerCase().replace(/-/g, '');",
+                      "const stamp = Date.now();",
+                      "pm.collectionVariables.set('aUser1Email', `fr03.user1.${caseTag}.${stamp}@example.com`);"
+                    ],
+                    "_lastExecutionId": "d3bfbeef-18c4-40e5-b070-f085a65d3b7f"
+                  }
+                },
+                {
+                  "listen": "test",
+                  "script": {
+                    "id": "6594f802-8126-4dcc-8fa5-02a5e5413c15",
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test('A-001 precondition: register user1 status 200', () => {",
+                      "  pm.response.to.have.status(200);",
+                      "});"
+                    ],
+                    "_lastExecutionId": "8672d73d-7797-46ab-ac5d-8d3789d8ef50"
+                  }
+                }
+              ]
+            },
+            {
+              "id": "0ff04287-53ea-40d8-9fb0-78a16c496469",
+              "name": "A-001 forgot-password user1",
+              "request": {
+                "url": {
+                  "path": [
+                    "api",
+                    "forgot-password"
+                  ],
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "query": [],
+                  "variable": []
+                },
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "method": "POST",
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\"email\": \"{{aUser1Email}}\"}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                }
+              },
+              "response": [],
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "id": "c882909e-66fb-4f30-ba1a-f631c27528b3",
+                    "type": "text/javascript",
+                    "exec": [
+                      "let json; try { json = pm.response.json(); } catch (e) { json = null; }",
+                      "pm.test('A-001 status 200', () => {",
+                      "  pm.response.to.have.status(200);",
+                      "});",
+                      "pm.test('A-001 body.message == \"Mã đặt lại mật khẩu đã được tạo\"', () => {",
+                      "  pm.expect(json && json.message).to.equal('Mã đặt lại mật khẩu đã được tạo');",
+                      "});",
+                      "pm.test('A-001 body.resetToken matches ^[0-9]{6}$', () => {",
+                      "  const token = json && json.resetToken;",
+                      "  pm.expect(token).to.be.a('string');",
+                      "  pm.expect(token).to.match(/^[0-9]{6}$/);",
+                      "});"
+                    ],
+                    "_lastExecutionId": "c313ebeb-60db-4f07-aa3e-db5a37efd596"
+                  }
+                }
+              ]
+            },
+            {
+              "id": "e1f6ac71-da1d-4f00-8d64-884ccb91fe8d",
+              "name": "A-001 read-back",
+              "request": {
+                "url": {
+                  "path": [
+                    "api",
+                    "login"
+                  ],
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "query": [],
+                  "variable": []
+                },
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "method": "POST",
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\"email\": \"{{aUser1Email}}\", \"password\": \"{{aUser1Password}}\"}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                }
+              },
+              "response": [],
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "id": "4c627b8a-2e48-496a-b0b5-72876028b7d9",
+                    "type": "text/javascript",
+                    "exec": [
+                      "let json; try { json = pm.response.json(); } catch (e) { json = null; }",
+                      "const has = (k) => json !== null && typeof json === 'object' && Object.prototype.hasOwnProperty.call(json, k);",
+                      "pm.test('A-001 read-back: POST /api/login → body.token exists', () => {",
+                      "  pm.expect(has('token'), 'token key in the login body').to.equal(true);",
+                      "});"
+                    ],
+                    "_lastExecutionId": "ed9963b9-e9d5-4266-b274-bc36de13a3da"
+                  }
+                }
+              ]
+            },
+            {
+              "id": "0ab86c3c-c13b-4cd8-ba88-629f52ae1ad8",
+              "name": "A-011 setup register user1",
+              "request": {
+                "url": {
+                  "path": [
+                    "api",
+                    "register"
+                  ],
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "query": [],
+                  "variable": []
+                },
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "method": "POST",
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\"name\": \"{{aUser1Name}}\", \"email\": \"{{aUser1Email}}\", \"password\": \"{{aUser1Password}}\"}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                }
+              },
+              "response": [],
+              "event": [
+                {
+                  "listen": "prerequest",
+                  "script": {
+                    "id": "39dbc766-2f50-4a8f-b368-8b793f17f6a5",
+                    "type": "text/javascript",
+                    "exec": [
+                      "['aUser1Email', 'aUser2Email', 'aOtp', 'aOtp2', 'aOtpUser2', 'aUser2Id', 'aGuessCount', 'aOtpRetry', 'aLockedAt'].forEach((k) => pm.collectionVariables.unset(k));",
+                      "const caseTag = 'A-011'.toLowerCase().replace(/-/g, '');",
+                      "const stamp = Date.now();",
+                      "pm.collectionVariables.set('aUser1Email', `fr03.user1.${caseTag}.${stamp}@example.com`);"
+                    ],
+                    "_lastExecutionId": "2ecb61e2-37b9-4453-b20a-acdc791a1af3"
+                  }
+                },
+                {
+                  "listen": "test",
+                  "script": {
+                    "id": "847fc966-add2-42dc-a7b9-017a516e2970",
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test('A-011 precondition: register user1 status 200', () => {",
+                      "  pm.response.to.have.status(200);",
+                      "});"
+                    ],
+                    "_lastExecutionId": "671e1d0e-2a4c-4071-9d13-4695cd49b846"
+                  }
+                }
+              ]
+            },
+            {
+              "id": "bf389838-75cb-427d-b374-cc49b661449a",
+              "name": "A-011 setup OTP user1",
+              "request": {
+                "url": {
+                  "path": [
+                    "api",
+                    "forgot-password"
+                  ],
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "query": [],
+                  "variable": []
+                },
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "method": "POST",
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\"email\": \"{{aUser1Email}}\"}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                }
+              },
+              "response": [],
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "id": "3714cc33-0cf1-471d-b9ef-9c38b38d928f",
+                    "type": "text/javascript",
+                    "exec": [
+                      "let json; try { json = pm.response.json(); } catch (e) { json = null; }",
+                      "pm.collectionVariables.set('aOtp', json && json.resetToken !== undefined ? String(json.resetToken) : '');",
+                      "pm.test('A-011 precondition: OTP user1 status 200', () => {",
+                      "  pm.response.to.have.status(200);",
+                      "});",
+                      "pm.test('A-011 precondition: OTP user1 resetToken exists', () => {",
+                      "  pm.expect(json).to.be.an('object');",
+                      "  pm.expect(json).to.have.property('resetToken');",
+                      "});"
+                    ],
+                    "_lastExecutionId": "ca4c267a-10e7-4d8e-8c48-2f2c39b0c07a"
+                  }
+                }
+              ]
+            },
+            {
+              "id": "ebcf7ca3-9b2b-41c5-8ad9-e3ef47289cc8",
+              "name": "A-011 forgot-password user1 (second request)",
+              "request": {
+                "url": {
+                  "path": [
+                    "api",
+                    "forgot-password"
+                  ],
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "query": [],
+                  "variable": []
+                },
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "method": "POST",
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\"email\": \"{{aUser1Email}}\"}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                }
+              },
+              "response": [],
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "id": "30e4dd84-86ec-49e5-afc8-837b32bebe75",
+                    "type": "text/javascript",
+                    "exec": [
+                      "let json; try { json = pm.response.json(); } catch (e) { json = null; }",
+                      "pm.test('A-011 status 200', () => {",
+                      "  pm.response.to.have.status(200);",
+                      "});",
+                      "pm.test('A-011 body.message == \"Mã đặt lại mật khẩu đã được tạo\"', () => {",
+                      "  pm.expect(json && json.message).to.equal('Mã đặt lại mật khẩu đã được tạo');",
+                      "});",
+                      "pm.test('A-011 body.resetToken matches ^[0-9]{6}$', () => {",
+                      "  const token = json && json.resetToken;",
+                      "  pm.expect(token).to.be.a('string');",
+                      "  pm.expect(token).to.match(/^[0-9]{6}$/);",
+                      "});"
+                    ],
+                    "_lastExecutionId": "36abb05a-fd7a-4094-a41f-acd91070b4bc"
+                  }
+                }
+              ]
+            },
+            {
+              "id": "e44ebc5c-c33b-462c-b788-cfecb3101109",
+              "name": "A-011 read-back",
+              "request": {
+                "url": {
+                  "path": [
+                    "api",
+                    "login"
+                  ],
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "query": [],
+                  "variable": []
+                },
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "method": "POST",
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\"email\": \"{{aUser1Email}}\", \"password\": \"{{aUser1Password}}\"}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                }
+              },
+              "response": [],
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "id": "b2dff6ce-e8c8-4a8e-8c90-2000964eeaa6",
+                    "type": "text/javascript",
+                    "exec": [
+                      "let json; try { json = pm.response.json(); } catch (e) { json = null; }",
+                      "const has = (k) => json !== null && typeof json === 'object' && Object.prototype.hasOwnProperty.call(json, k);",
+                      "pm.test('A-011 read-back: POST /api/login → body.token exists', () => {",
+                      "  pm.expect(has('token'), 'token key in the login body').to.equal(true);",
+                      "});"
+                    ],
+                    "_lastExecutionId": "26ac2de0-15e0-4d72-b86c-06049c32b3e1"
+                  }
+                }
+              ]
+            }
+          ],
+          "event": []
+        },
+        "cursor": {
+          "ref": "1a7b1574-e820-4962-9dc0-f812a39f747f",
+          "length": 7,
+          "cycles": 1,
+          "position": 1,
+          "iteration": 0,
+          "httpRequestId": "e8cd11f1-0797-44a8-aec4-b7d9f0eae5b8",
+          "scriptId": "c882909e-66fb-4f30-ba1a-f631c27528b3",
+          "execution": "c313ebeb-60db-4f07-aa3e-db5a37efd596"
+        }
+      },
+      {
+        "error": {
+          "name": "AssertionError",
+          "index": 2,
+          "test": "A-011 body.resetToken matches ^[0-9]{6}$",
+          "message": "expected '7978' to match /^[0-9]{6}$/",
+          "stack": "AssertionError: expected '7978' to match /^[0-9]{6}$/\n   at Object.eval sandbox-script.js:3:6)",
+          "checksum": "40a0a80fbca87eff978c4415ca395632",
+          "id": "7e369eb8-6854-4abc-a93d-5f4b0b4ce01c",
+          "timestamp": 1796707333667,
+          "stacktrace": [
+            {
+              "fileName": "sandbox-script.js",
+              "lineNumber": 3,
+              "functionName": "Object.eval",
+              "typeName": "Object",
+              "methodName": "eval",
+              "columnNumber": 6,
+              "native": false
+            }
+          ]
+        },
+        "at": "assertion:2 in test-script",
+        "source": {
+          "id": "ebcf7ca3-9b2b-41c5-8ad9-e3ef47289cc8",
+          "name": "A-011 forgot-password user1 (second request)",
+          "request": {
+            "url": {
+              "path": [
+                "api",
+                "forgot-password"
+              ],
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "query": [],
+              "variable": []
+            },
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "method": "POST",
+            "body": {
+              "mode": "raw",
+              "raw": "{\"email\": \"{{aUser1Email}}\"}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "id": "30e4dd84-86ec-49e5-afc8-837b32bebe75",
+                "type": "text/javascript",
+                "exec": [
+                  "let json; try { json = pm.response.json(); } catch (e) { json = null; }",
+                  "pm.test('A-011 status 200', () => {",
+                  "  pm.response.to.have.status(200);",
+                  "});",
+                  "pm.test('A-011 body.message == \"Mã đặt lại mật khẩu đã được tạo\"', () => {",
+                  "  pm.expect(json && json.message).to.equal('Mã đặt lại mật khẩu đã được tạo');",
+                  "});",
+                  "pm.test('A-011 body.resetToken matches ^[0-9]{6}$', () => {",
+                  "  const token = json && json.resetToken;",
+                  "  pm.expect(token).to.be.a('string');",
+                  "  pm.expect(token).to.match(/^[0-9]{6}$/);",
+                  "});"
+                ],
+                "_lastExecutionId": "36abb05a-fd7a-4094-a41f-acd91070b4bc"
+              }
+            }
+          ]
+        },
+        "parent": {
+          "id": "7450b67f-b432-4b3e-8035-cc03a6da8858",
+          "name": "FR-03 Domain – forgot-password",
+          "item": [
+            {
+              "id": "232d1b43-c0d2-483c-91b5-f8bfdbd5eb47",
+              "name": "A-001 setup register user1",
+              "request": {
+                "url": {
+                  "path": [
+                    "api",
+                    "register"
+                  ],
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "query": [],
+                  "variable": []
+                },
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "method": "POST",
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\"name\": \"{{aUser1Name}}\", \"email\": \"{{aUser1Email}}\", \"password\": \"{{aUser1Password}}\"}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                }
+              },
+              "response": [],
+              "event": [
+                {
+                  "listen": "prerequest",
+                  "script": {
+                    "id": "a4f507a3-1e14-4105-8fa2-c298251d76d9",
+                    "type": "text/javascript",
+                    "exec": [
+                      "['aUser1Email', 'aUser2Email', 'aOtp', 'aOtp2', 'aOtpUser2', 'aUser2Id', 'aGuessCount', 'aOtpRetry', 'aLockedAt'].forEach((k) => pm.collectionVariables.unset(k));",
+                      "const caseTag = 'A-001'.toLowerCase().replace(/-/g, '');",
+                      "const stamp = Date.now();",
+                      "pm.collectionVariables.set('aUser1Email', `fr03.user1.${caseTag}.${stamp}@example.com`);"
+                    ],
+                    "_lastExecutionId": "d3bfbeef-18c4-40e5-b070-f085a65d3b7f"
+                  }
+                },
+                {
+                  "listen": "test",
+                  "script": {
+                    "id": "6594f802-8126-4dcc-8fa5-02a5e5413c15",
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test('A-001 precondition: register user1 status 200', () => {",
+                      "  pm.response.to.have.status(200);",
+                      "});"
+                    ],
+                    "_lastExecutionId": "8672d73d-7797-46ab-ac5d-8d3789d8ef50"
+                  }
+                }
+              ]
+            },
+            {
+              "id": "0ff04287-53ea-40d8-9fb0-78a16c496469",
+              "name": "A-001 forgot-password user1",
+              "request": {
+                "url": {
+                  "path": [
+                    "api",
+                    "forgot-password"
+                  ],
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "query": [],
+                  "variable": []
+                },
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "method": "POST",
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\"email\": \"{{aUser1Email}}\"}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                }
+              },
+              "response": [],
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "id": "c882909e-66fb-4f30-ba1a-f631c27528b3",
+                    "type": "text/javascript",
+                    "exec": [
+                      "let json; try { json = pm.response.json(); } catch (e) { json = null; }",
+                      "pm.test('A-001 status 200', () => {",
+                      "  pm.response.to.have.status(200);",
+                      "});",
+                      "pm.test('A-001 body.message == \"Mã đặt lại mật khẩu đã được tạo\"', () => {",
+                      "  pm.expect(json && json.message).to.equal('Mã đặt lại mật khẩu đã được tạo');",
+                      "});",
+                      "pm.test('A-001 body.resetToken matches ^[0-9]{6}$', () => {",
+                      "  const token = json && json.resetToken;",
+                      "  pm.expect(token).to.be.a('string');",
+                      "  pm.expect(token).to.match(/^[0-9]{6}$/);",
+                      "});"
+                    ],
+                    "_lastExecutionId": "c313ebeb-60db-4f07-aa3e-db5a37efd596"
+                  }
+                }
+              ]
+            },
+            {
+              "id": "e1f6ac71-da1d-4f00-8d64-884ccb91fe8d",
+              "name": "A-001 read-back",
+              "request": {
+                "url": {
+                  "path": [
+                    "api",
+                    "login"
+                  ],
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "query": [],
+                  "variable": []
+                },
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "method": "POST",
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\"email\": \"{{aUser1Email}}\", \"password\": \"{{aUser1Password}}\"}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                }
+              },
+              "response": [],
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "id": "4c627b8a-2e48-496a-b0b5-72876028b7d9",
+                    "type": "text/javascript",
+                    "exec": [
+                      "let json; try { json = pm.response.json(); } catch (e) { json = null; }",
+                      "const has = (k) => json !== null && typeof json === 'object' && Object.prototype.hasOwnProperty.call(json, k);",
+                      "pm.test('A-001 read-back: POST /api/login → body.token exists', () => {",
+                      "  pm.expect(has('token'), 'token key in the login body').to.equal(true);",
+                      "});"
+                    ],
+                    "_lastExecutionId": "ed9963b9-e9d5-4266-b274-bc36de13a3da"
+                  }
+                }
+              ]
+            },
+            {
+              "id": "0ab86c3c-c13b-4cd8-ba88-629f52ae1ad8",
+              "name": "A-011 setup register user1",
+              "request": {
+                "url": {
+                  "path": [
+                    "api",
+                    "register"
+                  ],
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "query": [],
+                  "variable": []
+                },
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "method": "POST",
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\"name\": \"{{aUser1Name}}\", \"email\": \"{{aUser1Email}}\", \"password\": \"{{aUser1Password}}\"}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                }
+              },
+              "response": [],
+              "event": [
+                {
+                  "listen": "prerequest",
+                  "script": {
+                    "id": "39dbc766-2f50-4a8f-b368-8b793f17f6a5",
+                    "type": "text/javascript",
+                    "exec": [
+                      "['aUser1Email', 'aUser2Email', 'aOtp', 'aOtp2', 'aOtpUser2', 'aUser2Id', 'aGuessCount', 'aOtpRetry', 'aLockedAt'].forEach((k) => pm.collectionVariables.unset(k));",
+                      "const caseTag = 'A-011'.toLowerCase().replace(/-/g, '');",
+                      "const stamp = Date.now();",
+                      "pm.collectionVariables.set('aUser1Email', `fr03.user1.${caseTag}.${stamp}@example.com`);"
+                    ],
+                    "_lastExecutionId": "2ecb61e2-37b9-4453-b20a-acdc791a1af3"
+                  }
+                },
+                {
+                  "listen": "test",
+                  "script": {
+                    "id": "847fc966-add2-42dc-a7b9-017a516e2970",
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test('A-011 precondition: register user1 status 200', () => {",
+                      "  pm.response.to.have.status(200);",
+                      "});"
+                    ],
+                    "_lastExecutionId": "671e1d0e-2a4c-4071-9d13-4695cd49b846"
+                  }
+                }
+              ]
+            },
+            {
+              "id": "bf389838-75cb-427d-b374-cc49b661449a",
+              "name": "A-011 setup OTP user1",
+              "request": {
+                "url": {
+                  "path": [
+                    "api",
+                    "forgot-password"
+                  ],
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "query": [],
+                  "variable": []
+                },
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "method": "POST",
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\"email\": \"{{aUser1Email}}\"}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                }
+              },
+              "response": [],
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "id": "3714cc33-0cf1-471d-b9ef-9c38b38d928f",
+                    "type": "text/javascript",
+                    "exec": [
+                      "let json; try { json = pm.response.json(); } catch (e) { json = null; }",
+                      "pm.collectionVariables.set('aOtp', json && json.resetToken !== undefined ? String(json.resetToken) : '');",
+                      "pm.test('A-011 precondition: OTP user1 status 200', () => {",
+                      "  pm.response.to.have.status(200);",
+                      "});",
+                      "pm.test('A-011 precondition: OTP user1 resetToken exists', () => {",
+                      "  pm.expect(json).to.be.an('object');",
+                      "  pm.expect(json).to.have.property('resetToken');",
+                      "});"
+                    ],
+                    "_lastExecutionId": "ca4c267a-10e7-4d8e-8c48-2f2c39b0c07a"
+                  }
+                }
+              ]
+            },
+            {
+              "id": "ebcf7ca3-9b2b-41c5-8ad9-e3ef47289cc8",
+              "name": "A-011 forgot-password user1 (second request)",
+              "request": {
+                "url": {
+                  "path": [
+                    "api",
+                    "forgot-password"
+                  ],
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "query": [],
+                  "variable": []
+                },
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "method": "POST",
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\"email\": \"{{aUser1Email}}\"}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                }
+              },
+              "response": [],
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "id": "30e4dd84-86ec-49e5-afc8-837b32bebe75",
+                    "type": "text/javascript",
+                    "exec": [
+                      "let json; try { json = pm.response.json(); } catch (e) { json = null; }",
+                      "pm.test('A-011 status 200', () => {",
+                      "  pm.response.to.have.status(200);",
+                      "});",
+                      "pm.test('A-011 body.message == \"Mã đặt lại mật khẩu đã được tạo\"', () => {",
+                      "  pm.expect(json && json.message).to.equal('Mã đặt lại mật khẩu đã được tạo');",
+                      "});",
+                      "pm.test('A-011 body.resetToken matches ^[0-9]{6}$', () => {",
+                      "  const token = json && json.resetToken;",
+                      "  pm.expect(token).to.be.a('string');",
+                      "  pm.expect(token).to.match(/^[0-9]{6}$/);",
+                      "});"
+                    ],
+                    "_lastExecutionId": "36abb05a-fd7a-4094-a41f-acd91070b4bc"
+                  }
+                }
+              ]
+            },
+            {
+              "id": "e44ebc5c-c33b-462c-b788-cfecb3101109",
+              "name": "A-011 read-back",
+              "request": {
+                "url": {
+                  "path": [
+                    "api",
+                    "login"
+                  ],
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "query": [],
+                  "variable": []
+                },
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "method": "POST",
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\"email\": \"{{aUser1Email}}\", \"password\": \"{{aUser1Password}}\"}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                }
+              },
+              "response": [],
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "id": "b2dff6ce-e8c8-4a8e-8c90-2000964eeaa6",
+                    "type": "text/javascript",
+                    "exec": [
+                      "let json; try { json = pm.response.json(); } catch (e) { json = null; }",
+                      "const has = (k) => json !== null && typeof json === 'object' && Object.prototype.hasOwnProperty.call(json, k);",
+                      "pm.test('A-011 read-back: POST /api/login → body.token exists', () => {",
+                      "  pm.expect(has('token'), 'token key in the login body').to.equal(true);",
+                      "});"
+                    ],
+                    "_lastExecutionId": "26ac2de0-15e0-4d72-b86c-06049c32b3e1"
+                  }
+                }
+              ]
+            }
+          ],
+          "event": []
+        },
+        "cursor": {
+          "ref": "24dfb02d-c853-4f3c-99c4-3b36346aea96",
+          "length": 7,
+          "cycles": 1,
+          "position": 5,
+          "iteration": 0,
+          "httpRequestId": "b2e9dd35-dbc2-40c8-9dfc-b3ede872d16c",
+          "scriptId": "30e4dd84-86ec-49e5-afc8-837b32bebe75",
+          "execution": "36abb05a-fd7a-4094-a41f-acd91070b4bc"
+        }
+      }
+    ],
+    "error": null
+  }
+}
