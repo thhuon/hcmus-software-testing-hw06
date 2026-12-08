@@ -72,7 +72,7 @@ Sources: [SPEC], [REQ], [PROJECT], [ISTQB-FL], [OWASP-API], [RFC9110], [OAS].
 | 27 | M | Every AI case has one row | IDs of the audit file = IDs of the generation file |
 | 28 | M | Each label has a sourced reason | Reason cites [SPEC] / [REQ] / requirement ID / standard |
 | 29 | M | INVALID and INCOMPLETE cases have a correction or `Dropped: <reason>` | `Field: value` pairs with known field names; the workbook script runs without error |
-| 30 | M | The generation file is unchanged after each part's commit | For every committed sub-step or batch, `git log -p -- <generation file>` shows no later edit of that part; later changes are audit corrections |
+| 30 | M | The generation file is unchanged after each part's commit (the header excepted) | For every committed sub-step or batch, `git log -p -- <generation file>` shows no later edit of that part; later changes are audit corrections |
 | 31 | M | Spec gaps have the human's decision | Gap table: decision and reason, or still `(proposed)` and listed under Decisions needed |
 | 32 | S | The checklist was applied | Reply names which checklist items were found |
 
@@ -113,4 +113,4 @@ The agent goes through it after `check_cases.py` shows 0 errors. A case passes o
 | # | M/S | Criterion | How to check |
 | --- | --- | --- | --- |
 | 38 | M | The self-verification ran before the commit and the review request, and its output is real | The log file `checks/…` exists and is committed with the step. The reply's "Self-verification (raw output)" section pastes its "Cases checked" line, Errors and Warnings tables verbatim, with the same numbers and exit code as the file. Every warning is fixed or explained; the reading checklist is done. No log, no score |
-
+| 35 | M | The header of the generation file is current | Its case count and open-marker counts equal the file and the audit file's decisions after every sub-step and decision |
