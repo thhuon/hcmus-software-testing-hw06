@@ -1,0 +1,2 @@
+npx newman run postman/HW06_EShop_API.postman_collection.json -e postman/environments/ci.postman_environment.json --env-var ciGroup=gates --folder FR-03\ Forgot-password\ rejections\ \(data-driven\) -d postman/data/fr03_forgot_rejections.json -r cli\,json\,htmlextra --reporter-json-export evidence/runs/20261208-1417_ci-local-unknown-group-forgot-data/report.json --reporter-htmlextra-export evidence/runs/20261208-1417_ci-local-unknown-group-forgot-data/report.html 
+working directory: /home/hg/source/software-testing/week06

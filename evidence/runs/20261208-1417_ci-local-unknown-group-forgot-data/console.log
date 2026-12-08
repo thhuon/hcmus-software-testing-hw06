@@ -1,0 +1,473 @@
+newman
+
+HW06 EShop API
+
+Iteration 1/11
+
+❏ Pool A – FR-03 Forgot password and reset / FR-03 Forgot-password rejections (data-driven)
+↳ FR-03 forgot rejections setup register user1
+  ┌
+  │ 'X-Student-Id:', '23120046', '->', 'POST', 'http://loc
+  │ alhost:3000/api/register'
+  └
+  1⠄ Error in prerequest-script
+  POST http://localhost:3000/api/register [200 OK, 318B, 27ms]
+  ✓  A-002 precondition: register user1 status 200
+
+↳ FR-03 forgot rejections case request
+  ┌
+  │ 'X-Student-Id:', '23120046', '->', 'POST', 'http://loc
+  │ alhost:3000/api/forgot-password'
+  └
+  2⠄ Error in prerequest-script
+  ┌
+  │ 'A-002', 'no body', 'body:', '""'
+  └
+  POST http://localhost:3000/api/forgot-password [404 Not Found, 300B, 4ms]
+  3. A-002 status 400 (assumption)
+  ✓  A-002 body.resetToken absent
+  ✓  A-002 no internal detail
+
+Iteration 2/11
+
+↳ FR-03 forgot rejections setup register user1
+  ┌
+  │ 'X-Student-Id:', '23120046', '->', 'POST', 'http://loc
+  │ alhost:3000/api/register'
+  └
+  4⠄ Error in prerequest-script
+  POST http://localhost:3000/api/register [200 OK, 318B, 6ms]
+  ✓  A-003 precondition: register user1 status 200
+
+↳ FR-03 forgot rejections case request
+  ┌
+  │ 'X-Student-Id:', '23120046', '->', 'POST', 'http://loc
+  │ alhost:3000/api/forgot-password'
+  └
+  5⠄ Error in prerequest-script
+  ┌
+  │ 'A-003', 'malformed JSON (closing brace missing)', 'bo
+  │ dy:', '"{\\"email\\": \\"fr03.user1.a003.1796714272206
+  │ @example.com\\""'
+  └
+  POST http://localhost:3000/api/forgot-password [400 Bad Request, 1.56kB, 3ms]
+  ✓  A-003 status 400 (assumption)
+  ✓  A-003 body.resetToken absent
+  6. A-003 no internal detail
+
+Iteration 3/11
+
+↳ FR-03 forgot rejections setup register user1
+  ┌
+  │ 'X-Student-Id:', '23120046', '->', 'POST', 'http://loc
+  │ alhost:3000/api/register'
+  └
+  7⠄ Error in prerequest-script
+  POST http://localhost:3000/api/register [200 OK, 318B, 5ms]
+  ✓  A-004 precondition: register user1 status 200
+
+↳ FR-03 forgot rejections case request
+  ┌
+  │ 'X-Student-Id:', '23120046', '->', 'POST', 'http://loc
+  │ alhost:3000/api/forgot-password'
+  └
+  8⠄ Error in prerequest-script
+  ┌
+  │ 'A-004', 'JSON array instead of an object', 'body:', '
+  │ "[\\"fr03.user1.a004.1796714272272@example.com\\"]"'
+  └
+  POST http://localhost:3000/api/forgot-password [404 Not Found, 300B, 3ms]
+  9. A-004 status 400 (assumption)
+  ✓  A-004 body.resetToken absent
+  ✓  A-004 no internal detail
+
+Iteration 4/11
+
+↳ FR-03 forgot rejections setup register user1
+  ┌
+  │ 'X-Student-Id:', '23120046', '->', 'POST', 'http://loc
+  │ alhost:3000/api/register'
+  └
+ 10⠄ Error in prerequest-script
+  POST http://localhost:3000/api/register [200 OK, 318B, 6ms]
+  ✓  A-005 precondition: register user1 status 200
+
+↳ FR-03 forgot rejections case request
+  ┌
+  │ 'X-Student-Id:', '23120046', '->', 'POST', 'http://loc
+  │ alhost:3000/api/forgot-password'
+  └
+ 11⠄ Error in prerequest-script
+  ┌
+  │ 'A-005', 'email missing (empty object)', 'body:', '"{}
+  │ "'
+  └
+  POST http://localhost:3000/api/forgot-password [404 Not Found, 300B, 3ms]
+ 12. A-005 status 400 (assumption)
+  ✓  A-005 body.resetToken absent
+  ✓  A-005 no internal detail
+
+Iteration 5/11
+
+↳ FR-03 forgot rejections setup register user1
+  ┌
+  │ 'X-Student-Id:', '23120046', '->', 'POST', 'http://loc
+  │ alhost:3000/api/register'
+  └
+ 13⠄ Error in prerequest-script
+  POST http://localhost:3000/api/register [200 OK, 318B, 7ms]
+  ✓  A-006 precondition: register user1 status 200
+
+↳ FR-03 forgot rejections case request
+  ┌
+  │ 'X-Student-Id:', '23120046', '->', 'POST', 'http://loc
+  │ alhost:3000/api/forgot-password'
+  └
+ 14⠄ Error in prerequest-script
+  ┌
+  │ 'A-006', 'email null', 'body:', '"{\\"email\\": null}"
+  │ '
+  └
+  POST http://localhost:3000/api/forgot-password [404 Not Found, 300B, 3ms]
+ 15. A-006 status 400 (assumption)
+  ✓  A-006 body.resetToken absent
+  ✓  A-006 no internal detail
+
+Iteration 6/11
+
+↳ FR-03 forgot rejections setup register user1
+  ┌
+  │ 'X-Student-Id:', '23120046', '->', 'POST', 'http://loc
+  │ alhost:3000/api/register'
+  └
+ 16⠄ Error in prerequest-script
+  POST http://localhost:3000/api/register [200 OK, 318B, 5ms]
+  ✓  A-007 precondition: register user1 status 200
+
+↳ FR-03 forgot rejections case request
+  ┌
+  │ 'X-Student-Id:', '23120046', '->', 'POST', 'http://loc
+  │ alhost:3000/api/forgot-password'
+  └
+ 17⠄ Error in prerequest-script
+  ┌
+  │ 'A-007', 'email wrong type (number)', 'body:', '"{\\"e
+  │ mail\\": 12345}"'
+  └
+  POST http://localhost:3000/api/forgot-password [404 Not Found, 300B, 2ms]
+ 18. A-007 status 400 (assumption)
+  ✓  A-007 body.resetToken absent
+  ✓  A-007 no internal detail
+
+Iteration 7/11
+
+↳ FR-03 forgot rejections setup register user1
+  ┌
+  │ 'X-Student-Id:', '23120046', '->', 'POST', 'http://loc
+  │ alhost:3000/api/register'
+  └
+ 19⠄ Error in prerequest-script
+  POST http://localhost:3000/api/register [200 OK, 318B, 5ms]
+  ✓  A-008 precondition: register user1 status 200
+
+↳ FR-03 forgot rejections case request
+  ┌
+  │ 'X-Student-Id:', '23120046', '->', 'POST', 'http://loc
+  │ alhost:3000/api/forgot-password'
+  └
+ 20⠄ Error in prerequest-script
+  ┌
+  │ 'A-008', 'email empty string', 'body:', '"{\\"email\\"
+  │ : \\"\\"}"'
+  └
+  POST http://localhost:3000/api/forgot-password [404 Not Found, 300B, 2ms]
+ 21. A-008 status 400 (assumption)
+  ✓  A-008 body.resetToken absent
+  ✓  A-008 no internal detail
+
+Iteration 8/11
+
+↳ FR-03 forgot rejections setup register user1
+  ┌
+  │ 'X-Student-Id:', '23120046', '->', 'POST', 'http://loc
+  │ alhost:3000/api/register'
+  └
+ 22⠄ Error in prerequest-script
+  POST http://localhost:3000/api/register [200 OK, 318B, 4ms]
+  ✓  A-009 precondition: register user1 status 200
+
+↳ FR-03 forgot rejections case request
+  ┌
+  │ 'X-Student-Id:', '23120046', '->', 'POST', 'http://loc
+  │ alhost:3000/api/forgot-password'
+  └
+ 23⠄ Error in prerequest-script
+  ┌
+  │ 'A-009', 'email not in format user@domain.com (no @)',
+  │  'body:', '"{\\"email\\": \\"fr03.user1.a009.179671427
+  │ 2514.example.com\\"}"'
+  └
+  POST http://localhost:3000/api/forgot-password [404 Not Found, 300B, 2ms]
+ 24. A-009 status 400 (assumption)
+  ✓  A-009 body.resetToken absent
+  ✓  A-009 no internal detail
+
+Iteration 9/11
+
+↳ FR-03 forgot rejections setup register user1
+  ┌
+  │ 'X-Student-Id:', '23120046', '->', 'POST', 'http://loc
+  │ alhost:3000/api/register'
+  └
+ 25⠄ Error in prerequest-script
+  POST http://localhost:3000/api/register [200 OK, 318B, 4ms]
+  ✓  A-010 precondition: register user1 status 200
+
+↳ FR-03 forgot rejections case request
+  ┌
+  │ 'X-Student-Id:', '23120046', '->', 'POST', 'http://loc
+  │ alhost:3000/api/forgot-password'
+  └
+ 26⠄ Error in prerequest-script
+  ┌
+  │ 'A-010', 'unregistered well-formed email', 'body:', '"
+  │ {\\"email\\": \\"fr03.unregistered@example.com\\"}"'
+  └
+  POST http://localhost:3000/api/forgot-password [404 Not Found, 300B, 2ms]
+  ✓  A-010 status 404 (assumption)
+  ✓  A-010 body.resetToken absent
+  ✓  A-010 no internal detail
+
+Iteration 10/11
+
+↳ FR-03 forgot rejections setup register user1
+  ┌
+  │ 'X-Student-Id:', '23120046', '->', 'POST', 'http://loc
+  │ alhost:3000/api/register'
+  └
+ 27⠄ Error in prerequest-script
+  POST http://localhost:3000/api/register [200 OK, 318B, 5ms]
+  ✓  A-051 precondition: register user1 status 200
+
+↳ FR-03 forgot rejections case request
+  ┌
+  │ 'X-Student-Id:', '23120046', '->', 'POST', 'http://loc
+  │ alhost:3000/api/forgot-password'
+  └
+ 28⠄ Error in prerequest-script
+  ┌
+  │ 'A-051', 'SQL metacharacters in email', 'body:', `"{\\
+  │ "email\\": \\"' OR '1'='1' --\\"}"`
+  └
+  POST http://localhost:3000/api/forgot-password [404 Not Found, 300B, 3ms]
+ 29. A-051 status 400 (assumption)
+  ✓  A-051 body.resetToken absent
+  ✓  A-051 no internal detail
+
+Iteration 11/11
+
+↳ FR-03 forgot rejections setup register user1
+  ┌
+  │ 'X-Student-Id:', '23120046', '->', 'POST', 'http://loc
+  │ alhost:3000/api/register'
+  └
+ 30⠄ Error in prerequest-script
+  POST http://localhost:3000/api/register [200 OK, 318B, 5ms]
+  ✓  A-052 precondition: register user1 status 200
+
+↳ FR-03 forgot rejections case request
+  ┌
+  │ 'X-Student-Id:', '23120046', '->', 'POST', 'http://loc
+  │ alhost:3000/api/forgot-password'
+  └
+ 31⠄ Error in prerequest-script
+  ┌
+  │ 'A-052', 'HTML / script in email', 'body:', '"{\\"emai
+  │ l\\": \\"<script>alert(1)</script>\\"}"'
+  └
+  POST http://localhost:3000/api/forgot-password [404 Not Found, 300B, 2ms]
+ 32. A-052 status 400 (assumption)
+  ✓  A-052 body.resetToken absent
+  ✓  A-052 no internal detail
+
+┌─────────────────────────┬─────────────────┬─────────────────┐
+│                         │        executed │          failed │
+├─────────────────────────┼─────────────────┼─────────────────┤
+│              iterations │              11 │               0 │
+├─────────────────────────┼─────────────────┼─────────────────┤
+│                requests │              22 │               0 │
+├─────────────────────────┼─────────────────┼─────────────────┤
+│            test-scripts │              22 │               0 │
+├─────────────────────────┼─────────────────┼─────────────────┤
+│      prerequest-scripts │              44 │              22 │
+├─────────────────────────┼─────────────────┼─────────────────┤
+│              assertions │              44 │              10 │
+├─────────────────────────┴─────────────────┴─────────────────┤
+│ total run duration: 617ms                                   │
+├─────────────────────────────────────────────────────────────┤
+│ total data received: 2.07kB (approx)                        │
+├─────────────────────────────────────────────────────────────┤
+│ average response time: 4ms [min: 2ms, max: 27ms, s.d.: 5ms] │
+└─────────────────────────────────────────────────────────────┘
+
+   #  failure         detail                                                                                                                                            
+                                                                                                                                                                        
+ 01.  Error                                                                                                                                                             
+      iteration: 1    Unknown ciGroup "gates": use gate or known-defects                                                                                                
+                      at prerequest-script                                                                                                                              
+                      inside "Pool A – FR-03 Forgot password and reset / FR-03 Forgot-password rejections (data-driven) / FR-03 forgot rejections setup register user1" 
+                                                                                                                                                                        
+ 02.  Error                                                                                                                                                             
+      iteration: 1    Unknown ciGroup "gates": use gate or known-defects                                                                                                
+                      at prerequest-script                                                                                                                              
+                      inside "Pool A – FR-03 Forgot password and reset / FR-03 Forgot-password rejections (data-driven) / FR-03 forgot rejections case request"         
+                                                                                                                                                                        
+ 03.  AssertionError  A-002 status 400 (assumption)                                                                                                                     
+      iteration: 1    expected response to have status code 400 but got 404                                                                                             
+                      at assertion:0 in test-script                                                                                                                     
+                      inside "Pool A – FR-03 Forgot password and reset / FR-03 Forgot-password rejections (data-driven) / FR-03 forgot rejections case request"         
+                                                                                                                                                                        
+ 04.  Error                                                                                                                                                             
+      iteration: 2    Unknown ciGroup "gates": use gate or known-defects                                                                                                
+                      at prerequest-script                                                                                                                              
+                      inside "Pool A – FR-03 Forgot password and reset / FR-03 Forgot-password rejections (data-driven) / FR-03 forgot rejections setup register user1" 
+                                                                                                                                                                        
+ 05.  Error                                                                                                                                                             
+      iteration: 2    Unknown ciGroup "gates": use gate or known-defects                                                                                                
+                      at prerequest-script                                                                                                                              
+                      inside "Pool A – FR-03 Forgot password and reset / FR-03 Forgot-password rejections (data-driven) / FR-03 forgot rejections case request"         
+                                                                                                                                                                        
+ 06.  AssertionError  A-003 no internal detail                                                                                                                          
+      iteration: 2    internal detail patterns found: expected [ 'stack-frame line', …(3) ] to deeply equal []                                                          
+                      at assertion:2 in test-script                                                                                                                     
+                      inside "Pool A – FR-03 Forgot password and reset / FR-03 Forgot-password rejections (data-driven) / FR-03 forgot rejections case request"         
+                                                                                                                                                                        
+ 07.  Error                                                                                                                                                             
+      iteration: 3    Unknown ciGroup "gates": use gate or known-defects                                                                                                
+                      at prerequest-script                                                                                                                              
+                      inside "Pool A – FR-03 Forgot password and reset / FR-03 Forgot-password rejections (data-driven) / FR-03 forgot rejections setup register user1" 
+                                                                                                                                                                        
+ 08.  Error                                                                                                                                                             
+      iteration: 3    Unknown ciGroup "gates": use gate or known-defects                                                                                                
+                      at prerequest-script                                                                                                                              
+                      inside "Pool A – FR-03 Forgot password and reset / FR-03 Forgot-password rejections (data-driven) / FR-03 forgot rejections case request"         
+                                                                                                                                                                        
+ 09.  AssertionError  A-004 status 400 (assumption)                                                                                                                     
+      iteration: 3    expected response to have status code 400 but got 404                                                                                             
+                      at assertion:0 in test-script                                                                                                                     
+                      inside "Pool A – FR-03 Forgot password and reset / FR-03 Forgot-password rejections (data-driven) / FR-03 forgot rejections case request"         
+                                                                                                                                                                        
+ 10.  Error                                                                                                                                                             
+      iteration: 4    Unknown ciGroup "gates": use gate or known-defects                                                                                                
+                      at prerequest-script                                                                                                                              
+                      inside "Pool A – FR-03 Forgot password and reset / FR-03 Forgot-password rejections (data-driven) / FR-03 forgot rejections setup register user1" 
+                                                                                                                                                                        
+ 11.  Error                                                                                                                                                             
+      iteration: 4    Unknown ciGroup "gates": use gate or known-defects                                                                                                
+                      at prerequest-script                                                                                                                              
+                      inside "Pool A – FR-03 Forgot password and reset / FR-03 Forgot-password rejections (data-driven) / FR-03 forgot rejections case request"         
+                                                                                                                                                                        
+ 12.  AssertionError  A-005 status 400 (assumption)                                                                                                                     
+      iteration: 4    expected response to have status code 400 but got 404                                                                                             
+                      at assertion:0 in test-script                                                                                                                     
+                      inside "Pool A – FR-03 Forgot password and reset / FR-03 Forgot-password rejections (data-driven) / FR-03 forgot rejections case request"         
+                                                                                                                                                                        
+ 13.  Error                                                                                                                                                             
+      iteration: 5    Unknown ciGroup "gates": use gate or known-defects                                                                                                
+                      at prerequest-script                                                                                                                              
+                      inside "Pool A – FR-03 Forgot password and reset / FR-03 Forgot-password rejections (data-driven) / FR-03 forgot rejections setup register user1" 
+                                                                                                                                                                        
+ 14.  Error                                                                                                                                                             
+      iteration: 5    Unknown ciGroup "gates": use gate or known-defects                                                                                                
+                      at prerequest-script                                                                                                                              
+                      inside "Pool A – FR-03 Forgot password and reset / FR-03 Forgot-password rejections (data-driven) / FR-03 forgot rejections case request"         
+                                                                                                                                                                        
+ 15.  AssertionError  A-006 status 400 (assumption)                                                                                                                     
+      iteration: 5    expected response to have status code 400 but got 404                                                                                             
+                      at assertion:0 in test-script                                                                                                                     
+                      inside "Pool A – FR-03 Forgot password and reset / FR-03 Forgot-password rejections (data-driven) / FR-03 forgot rejections case request"         
+                                                                                                                                                                        
+ 16.  Error                                                                                                                                                             
+      iteration: 6    Unknown ciGroup "gates": use gate or known-defects                                                                                                
+                      at prerequest-script                                                                                                                              
+                      inside "Pool A – FR-03 Forgot password and reset / FR-03 Forgot-password rejections (data-driven) / FR-03 forgot rejections setup register user1" 
+                                                                                                                                                                        
+ 17.  Error                                                                                                                                                             
+      iteration: 6    Unknown ciGroup "gates": use gate or known-defects                                                                                                
+                      at prerequest-script                                                                                                                              
+                      inside "Pool A – FR-03 Forgot password and reset / FR-03 Forgot-password rejections (data-driven) / FR-03 forgot rejections case request"         
+                                                                                                                                                                        
+ 18.  AssertionError  A-007 status 400 (assumption)                                                                                                                     
+      iteration: 6    expected response to have status code 400 but got 404                                                                                             
+                      at assertion:0 in test-script                                                                                                                     
+                      inside "Pool A – FR-03 Forgot password and reset / FR-03 Forgot-password rejections (data-driven) / FR-03 forgot rejections case request"         
+                                                                                                                                                                        
+ 19.  Error                                                                                                                                                             
+      iteration: 7    Unknown ciGroup "gates": use gate or known-defects                                                                                                
+                      at prerequest-script                                                                                                                              
+                      inside "Pool A – FR-03 Forgot password and reset / FR-03 Forgot-password rejections (data-driven) / FR-03 forgot rejections setup register user1" 
+                                                                                                                                                                        
+ 20.  Error                                                                                                                                                             
+      iteration: 7    Unknown ciGroup "gates": use gate or known-defects                                                                                                
+                      at prerequest-script                                                                                                                              
+                      inside "Pool A – FR-03 Forgot password and reset / FR-03 Forgot-password rejections (data-driven) / FR-03 forgot rejections case request"         
+                                                                                                                                                                        
+ 21.  AssertionError  A-008 status 400 (assumption)                                                                                                                     
+      iteration: 7    expected response to have status code 400 but got 404                                                                                             
+                      at assertion:0 in test-script                                                                                                                     
+                      inside "Pool A – FR-03 Forgot password and reset / FR-03 Forgot-password rejections (data-driven) / FR-03 forgot rejections case request"         
+                                                                                                                                                                        
+ 22.  Error                                                                                                                                                             
+      iteration: 8    Unknown ciGroup "gates": use gate or known-defects                                                                                                
+                      at prerequest-script                                                                                                                              
+                      inside "Pool A – FR-03 Forgot password and reset / FR-03 Forgot-password rejections (data-driven) / FR-03 forgot rejections setup register user1" 
+                                                                                                                                                                        
+ 23.  Error                                                                                                                                                             
+      iteration: 8    Unknown ciGroup "gates": use gate or known-defects                                                                                                
+                      at prerequest-script                                                                                                                              
+                      inside "Pool A – FR-03 Forgot password and reset / FR-03 Forgot-password rejections (data-driven) / FR-03 forgot rejections case request"         
+                                                                                                                                                                        
+ 24.  AssertionError  A-009 status 400 (assumption)                                                                                                                     
+      iteration: 8    expected response to have status code 400 but got 404                                                                                             
+                      at assertion:0 in test-script                                                                                                                     
+                      inside "Pool A – FR-03 Forgot password and reset / FR-03 Forgot-password rejections (data-driven) / FR-03 forgot rejections case request"         
+                                                                                                                                                                        
+ 25.  Error                                                                                                                                                             
+      iteration: 9    Unknown ciGroup "gates": use gate or known-defects                                                                                                
+                      at prerequest-script                                                                                                                              
+                      inside "Pool A – FR-03 Forgot password and reset / FR-03 Forgot-password rejections (data-driven) / FR-03 forgot rejections setup register user1" 
+                                                                                                                                                                        
+ 26.  Error                                                                                                                                                             
+      iteration: 9    Unknown ciGroup "gates": use gate or known-defects                                                                                                
+                      at prerequest-script                                                                                                                              
+                      inside "Pool A – FR-03 Forgot password and reset / FR-03 Forgot-password rejections (data-driven) / FR-03 forgot rejections case request"         
+                                                                                                                                                                        
+ 27.  Error                                                                                                                                                             
+      iteration: 10   Unknown ciGroup "gates": use gate or known-defects                                                                                                
+                      at prerequest-script                                                                                                                              
+                      inside "Pool A – FR-03 Forgot password and reset / FR-03 Forgot-password rejections (data-driven) / FR-03 forgot rejections setup register user1" 
+                                                                                                                                                                        
+ 28.  Error                                                                                                                                                             
+      iteration: 10   Unknown ciGroup "gates": use gate or known-defects                                                                                                
+                      at prerequest-script                                                                                                                              
+                      inside "Pool A – FR-03 Forgot password and reset / FR-03 Forgot-password rejections (data-driven) / FR-03 forgot rejections case request"         
+                                                                                                                                                                        
+ 29.  AssertionError  A-051 status 400 (assumption)                                                                                                                     
+      iteration: 10   expected response to have status code 400 but got 404                                                                                             
+                      at assertion:0 in test-script                                                                                                                     
+                      inside "Pool A – FR-03 Forgot password and reset / FR-03 Forgot-password rejections (data-driven) / FR-03 forgot rejections case request"         
+                                                                                                                                                                        
+ 30.  Error                                                                                                                                                             
+      iteration: 11   Unknown ciGroup "gates": use gate or known-defects                                                                                                
+                      at prerequest-script                                                                                                                              
+                      inside "Pool A – FR-03 Forgot password and reset / FR-03 Forgot-password rejections (data-driven) / FR-03 forgot rejections setup register user1" 
+                                                                                                                                                                        
+ 31.  Error                                                                                                                                                             
+      iteration: 11   Unknown ciGroup "gates": use gate or known-defects                                                                                                
+                      at prerequest-script                                                                                                                              
+                      inside "Pool A – FR-03 Forgot password and reset / FR-03 Forgot-password rejections (data-driven) / FR-03 forgot rejections case request"         
+                                                                                                                                                                        
+ 32.  AssertionError  A-052 status 400 (assumption)                                                                                                                     
+      iteration: 11   expected response to have status code 400 but got 404                                                                                             
+                      at assertion:0 in test-script                                                                                                                     
+                      inside "Pool A – FR-03 Forgot password and reset / FR-03 Forgot-password rejections (data-driven) / FR-03 forgot rejections case request"         

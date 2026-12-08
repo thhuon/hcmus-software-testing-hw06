@@ -1,0 +1,11 @@
+started: 2026-12-08T14:16:35+07:00
+hostname: hg
+OS user: hg
+OS: Linux 7.0.0-44-generic x86_64
+run by: agent
+base URL=http://localhost:3000
+system commit=85af3ba
+purpose=local check of the CI groups
+backend=not restarted by the agent: backend already running on port 3000 (PID 616353, node server.js in eshop-sut/backend, started 08/12/2026 13:56:50, not by the agent)
+version (npx newman --version): 6.2.3
+ended: 2026-12-08T14:16:40+07:00
