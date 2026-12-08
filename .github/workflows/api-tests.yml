@@ -1,0 +1,154 @@
+# API tests of the EShop backend with Newman (ci/CI_REPORT.md §1).
+# Two groups of cases (student decision of 08/12/2026, CLAUDE.md › CI/CD):
+# - gate: the cases that pass on the current system; these steps decide the job result;
+# - known-defects: the cases listed in knownDefectCases (postman/environments/ci.postman_environment.json),
+#   whose failure is a confirmed product defect or a specification-gap finding; continue-on-error.
+# The collection-level pre-request script skips the requests of the other group (ciGroup). No assertion is weakened.
+name: API tests
+
+on:
+  push:
+    paths:
+      - "postman/**"
+      - ".github/workflows/**"
+      - "package.json"
+      - "package-lock.json"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+env:
+  COLLECTION: postman/HW06_EShop_API.postman_collection.json
+  CI_ENVIRONMENT: postman/environments/ci.postman_environment.json
+
+jobs:
+  api-tests:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - name: Check out the tests
+        uses: actions/checkout@v4
+
+      - name: Check out the system under test
+        uses: actions/checkout@v4
+        with:
+          repository: ttbhanh/eshop-sut
+          ref: 85af3ba
+          path: sut
+
+      - name: Set up Node 22
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22.22.1"
+
+      - name: Install the test tools
+        run: npm ci   # Newman 6.2.3 and newman-reporter-htmlextra 1.23.1 from package-lock.json
+
+      - name: Install the system under test
+        working-directory: sut/backend
+        run: npm ci
+
+      - name: Start the system under test
+        working-directory: sut/backend
+        run: nohup node server.js > "$RUNNER_TEMP/sut.log" 2>&1 &
+
+      - name: Wait for the API
+        id: wait-api
+        run: |
+          for i in $(seq 1 30); do
+            curl -sf -o /dev/null "http://localhost:3000/api/products" && exit 0
+            sleep 1
+          done
+          echo "The API did not start"; cat "$RUNNER_TEMP/sut.log"; exit 1
+
+      # Gate group. Every gate step runs once the API answers, even when an earlier gate step failed
+      # (!cancelled() instead of the default success()). A failed gate step has no continue-on-error,
+      # so the job still ends red.
+      - name: Gate – main folders
+        if: ${{ !cancelled() && steps.wait-api.outcome == 'success' }}
+        run: >-
+          npx newman run "$COLLECTION" -e "$CI_ENVIRONMENT" --env-var "ciGroup=gate"
+          --folder "FR-03 Domain – forgot-password"
+          --folder "FR-03 Domain – reset-password"
+          --folder "FR-03 State transitions"
+          --folder "FR-03 Security"
+          --folder "FR-03 Schema and errors"
+          --folder "FR-03 Added cases"
+          --folder "FR-03 Lockout (slow)"
+          --folder "FR-03 No Content-Type"
+          -r cli,json,htmlextra
+          --reporter-json-export reports/ci/gate-main/report.json
+          --reporter-htmlextra-export reports/ci/gate-main/report.html
+
+      - name: Gate – forgot-password data rows
+        if: ${{ !cancelled() && steps.wait-api.outcome == 'success' }}
+        run: >-
+          npx newman run "$COLLECTION" -e "$CI_ENVIRONMENT" --env-var "ciGroup=gate"
+          --folder "FR-03 Forgot-password rejections (data-driven)"
+          -d postman/data/fr03_forgot_rejections.json
+          -r cli,json,htmlextra
+          --reporter-json-export reports/ci/gate-forgot-data/report.json
+          --reporter-htmlextra-export reports/ci/gate-forgot-data/report.html
+
+      - name: Gate – reset-password data rows
+        if: ${{ !cancelled() && steps.wait-api.outcome == 'success' }}
+        run: >-
+          npx newman run "$COLLECTION" -e "$CI_ENVIRONMENT" --env-var "ciGroup=gate"
+          --folder "FR-03 Reset-password rejections (data-driven)"
+          -d postman/data/fr03_reset_rejections.json
+          -r cli,json,htmlextra
+          --reporter-json-export reports/ci/gate-reset-data/report.json
+          --reporter-htmlextra-export reports/ci/gate-reset-data/report.html
+
+      # Known-defects group: expected to fail until the defects are fixed; reported, never deciding the job result.
+      - name: Known defects – main folders
+        if: ${{ !cancelled() && steps.wait-api.outcome == 'success' }}
+        continue-on-error: true
+        run: >-
+          npx newman run "$COLLECTION" -e "$CI_ENVIRONMENT" --env-var "ciGroup=known-defects"
+          --folder "FR-03 Domain – forgot-password"
+          --folder "FR-03 Domain – reset-password"
+          --folder "FR-03 State transitions"
+          --folder "FR-03 Security"
+          --folder "FR-03 Schema and errors"
+          --folder "FR-03 Added cases"
+          --folder "FR-03 Lockout (slow)"
+          --folder "FR-03 No Content-Type"
+          -r cli,json,htmlextra
+          --reporter-json-export reports/ci/known-defects-main/report.json
+          --reporter-htmlextra-export reports/ci/known-defects-main/report.html
+
+      - name: Known defects – forgot-password data rows
+        if: ${{ !cancelled() && steps.wait-api.outcome == 'success' }}
+        continue-on-error: true
+        run: >-
+          npx newman run "$COLLECTION" -e "$CI_ENVIRONMENT" --env-var "ciGroup=known-defects"
+          --folder "FR-03 Forgot-password rejections (data-driven)"
+          -d postman/data/fr03_forgot_rejections.json
+          -r cli,json,htmlextra
+          --reporter-json-export reports/ci/known-defects-forgot-data/report.json
+          --reporter-htmlextra-export reports/ci/known-defects-forgot-data/report.html
+
+      - name: Known defects – reset-password data rows
+        if: ${{ !cancelled() && steps.wait-api.outcome == 'success' }}
+        continue-on-error: true
+        run: >-
+          npx newman run "$COLLECTION" -e "$CI_ENVIRONMENT" --env-var "ciGroup=known-defects"
+          --folder "FR-03 Reset-password rejections (data-driven)"
+          -d postman/data/fr03_reset_rejections.json
+          -r cli,json,htmlextra
+          --reporter-json-export reports/ci/known-defects-reset-data/report.json
+          --reporter-htmlextra-export reports/ci/known-defects-reset-data/report.html
+
+      - name: Print the backend log
+        if: always()
+        run: cat "$RUNNER_TEMP/sut.log" || true
+
+      - name: Upload the reports
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: api-test-reports
+          path: reports/ci/
+          if-no-files-found: warn
