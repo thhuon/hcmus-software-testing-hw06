@@ -1,0 +1,388 @@
+newman
+
+HW06 EShop API
+
+❏ Pool C – FR-15 Product management / FR-15 Setup
+↳ FR-15 setup login admin
+  ┌
+  │ 'X-Student-Id:', '23120046', '->', 'POST', 'http://loc
+  │ alhost:3000/api/login'
+  └
+  POST http://localhost:3000/api/login [200 OK, 640B, 49ms]
+  ✓  FR-15 setup precondition: admin login → body.token exists
+  ┌
+  │ `Using "CryptoJS" is deprecated. Use "require('crypto-
+  │ js')" instead.`
+  └
+  ✓  FR-15 setup precondition: admin token payload holds id and role
+
+↳ FR-15 setup login user
+  ┌
+  │ 'X-Student-Id:', '23120046', '->', 'POST', 'http://loc
+  │ alhost:3000/api/login'
+  └
+  POST http://localhost:3000/api/login [200 OK, 635B, 7ms]
+  ✓  FR-15 setup precondition: user login → body.token exists
+  ┌
+  │ `Using "CryptoJS" is deprecated. Use "require('crypto-
+  │ js')" instead.`
+  └
+  ✓  FR-15 setup precondition: decoded user payload role is not admin
+  ✓  FR-15 setup precondition: forged header and signature == user token
+
+↳ FR-15 setup categories
+  ┌
+  │ 'X-Student-Id:', '23120046', '->', 'GET', 'http://loca
+  │ lhost:3000/api/categories'
+  └
+  GET http://localhost:3000/api/categories [200 OK, 358B, 5ms]
+  ✓  FR-15 setup precondition: GET /api/categories → non-empty array of objects with a numeric id
+
+❏ Pool C – FR-15 Product management / FR-15 Main / FR-15 Domain – POST
+↳ C-001 POST valid product (name 2–254 characters, every field)
+  ┌
+  │ 'X-Student-Id:', '23120046', '->', 'POST', 'http://loc
+  │ alhost:3000/api/products'
+  └
+  POST http://localhost:3000/api/products [200 OK, 303B, 7ms]
+  ✓  C-001 status 2xx
+
+↳ C-001 read-back
+  ┌
+  │ 'X-Student-Id:', '23120046', '->', 'GET', 'http://loca
+  │ lhost:3000/api/products?search=HW06-C C-001 1796758610
+  │ 958'
+  └
+  GET http://localhost:3000/api/products?search=HW06-C C-001 1796758610958 [200 OK, 436B, 4ms]
+  ✓  C-001 read-back: GET /api/products?search=<name> → some body[*].name == "HW06-C C-001 <run id>" (assumption)
+  ✓  C-001 read-back: GET /api/products?search=<name> → some body[*].price == 100000 (assumption)
+  ✓  C-001 read-back: GET /api/products?search=<name> → some body[*].category_id == <category id> (assumption)
+  ✓  C-001 read-back: GET /api/products?search=<name> → some body[*].description == "HW06-C C-001 desc <run id>" (assumption)
+  ✓  C-001 read-back: GET /api/products?search=<name> → some body[*].imageUrl == "http://example.com/hw06-c.png" (assumption)
+
+↳ C-007 POST name length 1 (min)
+  ┌
+  │ 'X-Student-Id:', '23120046', '->', 'POST', 'http://loc
+  │ alhost:3000/api/products'
+  └
+  POST http://localhost:3000/api/products [200 OK, 303B, 6ms]
+  ✓  C-007 status 2xx
+  ✓  C-007 no internal detail
+
+↳ C-008 POST name length 255 (max)
+  ┌
+  │ 'X-Student-Id:', '23120046', '->', 'POST', 'http://loc
+  │ alhost:3000/api/products'
+  └
+  ✓  C-008 precondition: name has exactly 255 characters
+  POST http://localhost:3000/api/products [200 OK, 303B, 8ms]
+  ✓  C-008 status 2xx
+
+↳ C-008 read-back
+  ┌
+  │ 'X-Student-Id:', '23120046', '->', 'GET', 'http://loca
+  │ lhost:3000/api/products?search=HW06-C C-008 1796758610
+  │ 958 xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx
+  │ xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx
+  │ xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx
+  │ xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx
+  │ xxxxxxxxxxxxxxxx'
+  └
+  GET http://localhost:3000/api/products?search=HW06-C C-008 1796758610958 xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx [200 OK, 666B, 5ms]
+  ✓  C-008 read-back: GET /api/products?search=<name> → some body[*].name == "<name>" (assumption)
+  ✓  C-008 read-back: GET /api/products?search=<name> → some body[*].price == 100000 (assumption)
+  ✓  C-008 read-back: GET /api/products?search=<name> → some body[*].category_id == <category id> (assumption)
+
+↳ C-010 POST name 255 multi-byte characters (max)
+  ┌
+  │ 'X-Student-Id:', '23120046', '->', 'POST', 'http://loc
+  │ alhost:3000/api/products'
+  └
+  ✓  C-010 precondition: name has exactly 255 characters
+  POST http://localhost:3000/api/products [200 OK, 303B, 7ms]
+  ✓  C-010 status 2xx
+
+↳ C-010 read-back
+  ┌
+  │ 'X-Student-Id:', '23120046', '->', 'GET', 'http://loca
+  │ lhost:3000/api/products?search=HW06-C C-010 1796758610
+  │ 958 ệệệệệệệệệệệệệệệệệệệệệệệệệệệệệệệệệệệệệệệệệệệệệệệệệệ
+  │ ệệệệệệệệệệệệệệệệệệệệệệệệệệệệệệệệệệệệệệệệệệệệệệệệệệệệệệ
+  │ ệệệệệệệệệệệệệệệệệệệệệệệệệệệệệệệệệệệệệệệệệệệệệệệệệệệệệệ
+  │ ệệệệệệệệệệệệệệệệệệệệệệệệệệệệệệệệệệệệệệệệệệệệệệệệệệệệệệ
+  │ ệệệệệệệệệệệệệệệệ'
+  └
+  GET http://localhost:3000/api/products?search=HW06-C C-010 1796758610958 ệệệệệệệệệệệệệệệệệệệệệệệệệệệệệệệệệệệệệệệệệệệệệệệệệệệệệệệệệệệệệệệệệệệệệệệệệệệệệệệệệệệệệệệệệệệệệệệệệệệệệệệệệệệệệệệệệệệệệệệệệệệệệệệệệệệệệệệệệệệệệệệệệệệệệệệệệệệệệệệệệệệệệệệệệệệệệệệệệệệệệệệệệệệệệệệệệệệệệệệệệệệệệệệệệệệệệệệệệệệệệệệệệệệệ [200 OK, 1.12kB, 4ms]
+  ✓  C-010 read-back: GET /api/products?search=<name> → some body[*].name == "<name>" (assumption)
+  ✓  C-010 read-back: GET /api/products?search=<name> → some body[*].price == 100000 (assumption)
+  ✓  C-010 read-back: GET /api/products?search=<name> → some body[*].category_id == <category id> (assumption)
+
+↳ C-011 setup create
+  ┌
+  │ 'X-Student-Id:', '23120046', '->', 'POST', 'http://loc
+  │ alhost:3000/api/products'
+  └
+  POST http://localhost:3000/api/products [200 OK, 304B, 6ms]
+  ✓  C-011 precondition: setup create status 2xx
+
+↳ C-011 POST name same as an existing product
+  ┌
+  │ 'X-Student-Id:', '23120046', '->', 'POST', 'http://loc
+  │ alhost:3000/api/products'
+  └
+  POST http://localhost:3000/api/products [200 OK, 304B, 5ms]
+  ✓  C-011 status 2xx
+
+↳ C-011 read-back
+  ┌
+  │ 'X-Student-Id:', '23120046', '->', 'GET', 'http://loca
+  │ lhost:3000/api/products?search=HW06-C C-011 setup 1796
+  │ 758610958'
+  └
+  GET http://localhost:3000/api/products?search=HW06-C C-011 setup 1796758610958 [200 OK, 618B, 3ms]
+  ✓  C-011 read-back: GET /api/products?search=<name> → body length == 2
+  ✓  C-011 read-back: GET /api/products?search=<name> → every body[*].name == "<name>" (assumption)
+
+↳ C-012 POST price 1 (smallest valid)
+  ┌
+  │ 'X-Student-Id:', '23120046', '->', 'POST', 'http://loc
+  │ alhost:3000/api/products'
+  └
+  POST http://localhost:3000/api/products [200 OK, 304B, 7ms]
+  ✓  C-012 status 2xx
+
+↳ C-012 read-back
+  ┌
+  │ 'X-Student-Id:', '23120046', '->', 'GET', 'http://loca
+  │ lhost:3000/api/products?search=HW06-C C-012 1796758610
+  │ 958'
+  └
+  GET http://localhost:3000/api/products?search=HW06-C C-012 1796758610958 [200 OK, 432B, 3ms]
+  ✓  C-012 read-back: GET /api/products?search=<name> → some body[*].name == "HW06-C C-012 <run id>" (assumption)
+  ✓  C-012 read-back: GET /api/products?search=<name> → some body[*].price == 1 (assumption)
+  ✓  C-012 read-back: GET /api/products?search=<name> → some body[*].category_id == <category id> (assumption)
+
+↳ C-015 POST price 0.5 (fractional)
+  ┌
+  │ 'X-Student-Id:', '23120046', '->', 'POST', 'http://loc
+  │ alhost:3000/api/products'
+  └
+  POST http://localhost:3000/api/products [200 OK, 304B, 6ms]
+  ✓  C-015 status 2xx
+
+↳ C-015 read-back
+  ┌
+  │ 'X-Student-Id:', '23120046', '->', 'GET', 'http://loca
+  │ lhost:3000/api/products?search=HW06-C C-015 1796758610
+  │ 958'
+  └
+  GET http://localhost:3000/api/products?search=HW06-C C-015 1796758610958 [200 OK, 434B, 2ms]
+  ✓  C-015 read-back: GET /api/products?search=<name> → some body[*].name == "HW06-C C-015 <run id>" (assumption)
+  ✓  C-015 read-back: GET /api/products?search=<name> → some body[*].price == 0.5 (assumption)
+  ✓  C-015 read-back: GET /api/products?search=<name> → some body[*].category_id == <category id> (assumption)
+
+↳ C-026 POST description missing
+  ┌
+  │ 'X-Student-Id:', '23120046', '->', 'POST', 'http://loc
+  │ alhost:3000/api/products'
+  └
+  POST http://localhost:3000/api/products [200 OK, 304B, 5ms]
+  ✓  C-026 status 2xx
+
+↳ C-026 read-back
+  ┌
+  │ 'X-Student-Id:', '23120046', '->', 'GET', 'http://loca
+  │ lhost:3000/api/products?search=HW06-C C-026 1796758610
+  │ 958'
+  └
+  GET http://localhost:3000/api/products?search=HW06-C C-026 1796758610958 [200 OK, 408B, 3ms]
+  ✓  C-026 read-back: GET /api/products?search=<name> → some body[*].name == "HW06-C C-026 <run id>" (assumption)
+  ✓  C-026 read-back: GET /api/products?search=<name> → some body[*].price == 100000 (assumption)
+  ✓  C-026 read-back: GET /api/products?search=<name> → some body[*].category_id == <category id> (assumption)
+
+↳ C-027 POST description empty string
+  ┌
+  │ 'X-Student-Id:', '23120046', '->', 'POST', 'http://loc
+  │ alhost:3000/api/products'
+  └
+  POST http://localhost:3000/api/products [200 OK, 304B, 5ms]
+  ✓  C-027 status 2xx
+
+↳ C-027 read-back
+  ┌
+  │ 'X-Student-Id:', '23120046', '->', 'GET', 'http://loca
+  │ lhost:3000/api/products?search=HW06-C C-027 1796758610
+  │ 958'
+  └
+  GET http://localhost:3000/api/products?search=HW06-C C-027 1796758610958 [200 OK, 406B, 3ms]
+  ✓  C-027 read-back: GET /api/products?search=<name> → some body[*].name == "HW06-C C-027 <run id>" (assumption)
+  ✓  C-027 read-back: GET /api/products?search=<name> → some body[*].price == 100000 (assumption)
+  ✓  C-027 read-back: GET /api/products?search=<name> → some body[*].category_id == <category id> (assumption)
+  ✓  C-027 read-back: GET /api/products?search=<name> → some body[*].description == "" (assumption)
+
+↳ C-028 POST description null
+  ┌
+  │ 'X-Student-Id:', '23120046', '->', 'POST', 'http://loc
+  │ alhost:3000/api/products'
+  └
+  POST http://localhost:3000/api/products [200 OK, 304B, 5ms]
+  ✓  C-028 status 2xx
+
+↳ C-028 read-back
+  ┌
+  │ 'X-Student-Id:', '23120046', '->', 'GET', 'http://loca
+  │ lhost:3000/api/products?search=HW06-C C-028 1796758610
+  │ 958'
+  └
+  GET http://localhost:3000/api/products?search=HW06-C C-028 1796758610958 [200 OK, 408B, 3ms]
+  ✓  C-028 read-back: GET /api/products?search=<name> → some body[*].name == "HW06-C C-028 <run id>" (assumption)
+  ✓  C-028 read-back: GET /api/products?search=<name> → some body[*].price == 100000 (assumption)
+  ✓  C-028 read-back: GET /api/products?search=<name> → some body[*].category_id == <category id> (assumption)
+
+↳ C-029 POST description wrong type (number)
+  ┌
+  │ 'X-Student-Id:', '23120046', '->', 'POST', 'http://loc
+  │ alhost:3000/api/products'
+  └
+  POST http://localhost:3000/api/products [200 OK, 304B, 4ms]
+  1. C-029 status 400 (assumption)
+  ✓  C-029 no internal detail
+
+↳ C-029 read-back
+  ┌
+  │ 'X-Student-Id:', '23120046', '->', 'GET', 'http://loca
+  │ lhost:3000/api/products?search=HW06-C C-029 1796758610
+  │ 958'
+  └
+  GET http://localhost:3000/api/products?search=HW06-C C-029 1796758610958 [200 OK, 411B, 3ms]
+  2. C-029 read-back: GET /api/products?search=<name> → none body[*].name == "HW06-C C-029 <run id>" (assumption)
+
+↳ C-030 POST imageUrl missing
+  ┌
+  │ 'X-Student-Id:', '23120046', '->', 'POST', 'http://loc
+  │ alhost:3000/api/products'
+  └
+  POST http://localhost:3000/api/products [200 OK, 304B, 5ms]
+  ✓  C-030 status 2xx
+
+↳ C-030 read-back
+  ┌
+  │ 'X-Student-Id:', '23120046', '->', 'GET', 'http://loca
+  │ lhost:3000/api/products?search=HW06-C C-030 1796758610
+  │ 958'
+  └
+  GET http://localhost:3000/api/products?search=HW06-C C-030 1796758610958 [200 OK, 410B, 2ms]
+  ✓  C-030 read-back: GET /api/products?search=<name> → some body[*].name == "HW06-C C-030 <run id>" (assumption)
+  ✓  C-030 read-back: GET /api/products?search=<name> → some body[*].price == 100000 (assumption)
+  ✓  C-030 read-back: GET /api/products?search=<name> → some body[*].category_id == <category id> (assumption)
+
+↳ C-031 POST imageUrl empty string
+  ┌
+  │ 'X-Student-Id:', '23120046', '->', 'POST', 'http://loc
+  │ alhost:3000/api/products'
+  └
+  POST http://localhost:3000/api/products [200 OK, 304B, 5ms]
+  ✓  C-031 status 2xx
+
+↳ C-031 read-back
+  ┌
+  │ 'X-Student-Id:', '23120046', '->', 'GET', 'http://loca
+  │ lhost:3000/api/products?search=HW06-C C-031 1796758610
+  │ 958'
+  └
+  GET http://localhost:3000/api/products?search=HW06-C C-031 1796758610958 [200 OK, 408B, 3ms]
+  ✓  C-031 read-back: GET /api/products?search=<name> → some body[*].name == "HW06-C C-031 <run id>" (assumption)
+  ✓  C-031 read-back: GET /api/products?search=<name> → some body[*].price == 100000 (assumption)
+  ✓  C-031 read-back: GET /api/products?search=<name> → some body[*].category_id == <category id> (assumption)
+  ✓  C-031 read-back: GET /api/products?search=<name> → some body[*].imageUrl == "" (assumption)
+
+↳ C-032 POST imageUrl not a URL
+  ┌
+  │ 'X-Student-Id:', '23120046', '->', 'POST', 'http://loc
+  │ alhost:3000/api/products'
+  └
+  POST http://localhost:3000/api/products [200 OK, 304B, 4ms]
+  ✓  C-032 status 2xx
+
+↳ C-032 read-back
+  ┌
+  │ 'X-Student-Id:', '23120046', '->', 'GET', 'http://loca
+  │ lhost:3000/api/products?search=HW06-C C-032 1796758610
+  │ 958'
+  └
+  GET http://localhost:3000/api/products?search=HW06-C C-032 1796758610958 [200 OK, 417B, 3ms]
+  ✓  C-032 read-back: GET /api/products?search=<name> → some body[*].name == "HW06-C C-032 <run id>" (assumption)
+  ✓  C-032 read-back: GET /api/products?search=<name> → some body[*].price == 100000 (assumption)
+  ✓  C-032 read-back: GET /api/products?search=<name> → some body[*].category_id == <category id> (assumption)
+  ✓  C-032 read-back: GET /api/products?search=<name> → some body[*].imageUrl == "not a url" (assumption)
+
+↳ C-033 POST imageUrl null
+  ┌
+  │ 'X-Student-Id:', '23120046', '->', 'POST', 'http://loc
+  │ alhost:3000/api/products'
+  └
+  POST http://localhost:3000/api/products [200 OK, 304B, 6ms]
+  ✓  C-033 status 2xx
+
+↳ C-033 read-back
+  ┌
+  │ 'X-Student-Id:', '23120046', '->', 'GET', 'http://loca
+  │ lhost:3000/api/products?search=HW06-C C-033 1796758610
+  │ 958'
+  └
+  GET http://localhost:3000/api/products?search=HW06-C C-033 1796758610958 [200 OK, 410B, 2ms]
+  ✓  C-033 read-back: GET /api/products?search=<name> → some body[*].name == "HW06-C C-033 <run id>" (assumption)
+  ✓  C-033 read-back: GET /api/products?search=<name> → some body[*].price == 100000 (assumption)
+  ✓  C-033 read-back: GET /api/products?search=<name> → some body[*].category_id == <category id> (assumption)
+
+↳ C-035 POST extra field id ignored (mass assignment)
+  ┌
+  │ 'X-Student-Id:', '23120046', '->', 'POST', 'http://loc
+  │ alhost:3000/api/products'
+  └
+  POST http://localhost:3000/api/products [200 OK, 304B, 5ms]
+  ✓  C-035 status 2xx
+
+↳ C-035 read-back
+  ┌
+  │ 'X-Student-Id:', '23120046', '->', 'GET', 'http://loca
+  │ lhost:3000/api/products?search=HW06-C C-035 1796758610
+  │ 958'
+  └
+  GET http://localhost:3000/api/products?search=HW06-C C-035 1796758610958 [200 OK, 437B, 2ms]
+  ✓  C-035 read-back: GET /api/products?search=<name> → some body[*].name == "HW06-C C-035 <run id>" (assumption)
+  ✓  C-035 read-back: GET /api/products?search=<name> → some body[*].price == 100000 (assumption)
+  ✓  C-035 read-back: GET /api/products?search=<name> → some body[*].category_id == <category id> (assumption)
+  ✓  C-035 read-back: GET /api/products?search=<name> → none body[*].id == 999999 (assumption)
+
+┌─────────────────────────┬─────────────────┬─────────────────┐
+│                         │        executed │          failed │
+├─────────────────────────┼─────────────────┼─────────────────┤
+│              iterations │               1 │               0 │
+├─────────────────────────┼─────────────────┼─────────────────┤
+│                requests │              35 │               0 │
+├─────────────────────────┼─────────────────┼─────────────────┤
+│            test-scripts │              35 │               0 │
+├─────────────────────────┼─────────────────┼─────────────────┤
+│      prerequest-scripts │              52 │               0 │
+├─────────────────────────┼─────────────────┼─────────────────┤
+│              assertions │              75 │               2 │
+├─────────────────────────┴─────────────────┴─────────────────┤
+│ total run duration: 1244ms                                  │
+├─────────────────────────────────────────────────────────────┤
+│ total data received: 4.85kB (approx)                        │
+├─────────────────────────────────────────────────────────────┤
+│ average response time: 5ms [min: 2ms, max: 49ms, s.d.: 7ms] │
+└─────────────────────────────────────────────────────────────┘
+
+  #  failure         detail                                                                                                                     
+                                                                                                                                                
+ 1.  AssertionError  C-029 status 400 (assumption)                                                                                              
+                     expected response to have status code 400 but got 200                                                                      
+                     at assertion:0 in test-script                                                                                              
+                     inside "Pool C – FR-15 Product management / FR-15 Main / FR-15 Domain – POST / C-029 POST description wrong type (number)" 
+                                                                                                                                                
+ 2.  AssertionError  C-029 read-back: GET /api/products?search=<name> → none body[*].name == "HW06-C C-029 <run id>" (assumption)               
+                     an item has name === the value that must be absent: expected true to deeply equal false                                    
+                     at assertion:0 in test-script                                                                                              
+                     inside "Pool C – FR-15 Product management / FR-15 Main / FR-15 Domain – POST / C-029 read-back"                            

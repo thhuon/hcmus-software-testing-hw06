@@ -1,0 +1,10 @@
+started: 2026-12-09T02:36:48+07:00
+hostname: hg
+OS user: hg
+OS: Linux 7.0.0-44-generic x86_64
+run by: agent
+base URL=http://localhost:3000
+system commit=85af3ba
+purpose=dev run of pool C batch R1
+version (npx newman --version): 6.2.3
+ended: 2026-12-09T02:36:52+07:00
