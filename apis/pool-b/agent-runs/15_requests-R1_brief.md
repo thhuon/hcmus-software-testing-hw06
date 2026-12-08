@@ -1,0 +1,75 @@
+# Sub-agent brief – pool B, Requests, batch R1
+
+Sent by the orchestrator (Claude Code, claude-opus-5-5) on 09/12/2026 to a fresh general-purpose sub-agent. Verbatim below.
+
+---
+
+You are a sub-agent. Do exactly one task: write the **Postman requests of one batch (R1)** of pool B into the project's collection, run only that batch against a freshly started local backend with the project's scripts, and triage the result. The design is decided; you implement it.
+
+Working directory: `/home/hg/source/software-testing/week06`. Another session's sub-agent works on pool C at the same time, in the same repository and the same collection file: the rules under "Shared files" are there for that reason.
+
+## Read these files, and nothing else
+
+1. `skills/shared-rules.md`: section 1 (facts and markers), section 2 (real runs and their evidence), and the last bullet of section 3 (fix rounds).
+2. `skills/api-test-automation/SKILL.md`: the bullets under "**Core rules:**", "Collection design", "Requests of one API", "From the case format to a request", "Review the requests", "Run and triage".
+3. `postman/COLLECTION_DESIGN.md`: the header, §1–§8 (the general rules, written for pool A and binding for every pool), "Pre-run results (08/12/2026)", and **all of §9** (pool B: decided by the student, with its pre-run results). **Binding.** Do not read §10 (pool C).
+4. `CLAUDE.md`: sections "System under test", "Source of truth", "Postman / Newman", "Parallel sessions".
+5. `code-facts.md`.
+6. `postman/environments/local.postman_environment.json`; `postman/probes/pool-b_prerun.postman_collection.json` (working examples of the header, body and token mechanisms that passed the pre-run, §9.10); `postman/probes/pool-a_prerun.postman_collection.json`.
+7. `postman/HW06_EShop_API.postman_collection.json`: only the collection-level scripts and the folder `Pool B – FR-08 Checkout` (earlier batches) with the `b…` variables. Load the file in a script and print only those parts; never print the other pools' folders.
+8. The final cases: `apis/pool-b/01_generation.md` (`## 0` and the case tables), `apis/pool-b/02_audit.md` (§1 corrections and §2 decisions: a case's final form is the generated case with its correction applied), `apis/pool-b/03_extension.md` (B-042..B-050).
+9. The test basis, only to check a request detail: `eshop-sut/api_specification.md`, `eshop-sut/README.md`.
+
+**Do not open or search** anything else: not `eshop-sut/backend/` or any code (the facts you need are in `code-facts.md`), not `spec/`, not `bugs/`, not `apis/pool-c/` or `apis/pool-a/`, not the other pool's probe files or data files, not earlier evidence folders, not the source of the scripts you run, not other weeks' folders, not the web.
+
+## Scope of this batch
+
+- Folders: `FR-08 Setup` (design order 0) and `FR-08 Domain – cart, owner, default address` (order 1).
+- Cases: B-015, B-016, B-017, B-018, B-019, B-020 (6 single cases).
+- This is the **first batch of pool B**: the collection has no `Pool B – FR-08 Checkout` folder yet. Create it, with the sub-folder(s) above in the design's order, and the `b…` collection variables of the design (§9.2) with their initial values. The design's setup folder must be the **first** sub-folder of `Pool B – FR-08 Checkout` (pre-run P8: Newman runs folders in collection order, not in `--folder` order).
+
+## What to write
+
+- Every request, test name, variable, setup step, read-back and retry exactly as `postman/COLLECTION_DESIGN.md` §9 says, in Postman Collection v2.1. **Every assertion value comes from the final case** (status, body checks, read-back): never from a response you observe. A test of a value that rests on an `[ASSUMPTION]` flag ends with `(assumption)` (design decision 5).
+- Data-driven folders: their data file in `postman/data/` (prefix `fr08_`) with the columns of the design, one row per case, the case ID in a column, and the case ID at the start of every test name (`--id-from assertion`).
+
+## Shared files (another session writes to them at the same time)
+
+- **Never write `postman/HW06_EShop_API.postman_collection.json` yourself.** Build your pool's part in your scratch folder `/tmp/claude-1000/s/535116457231/scratchpad/pool-b/` as `fragment.json` = `{"folder": <the whole top-level folder "Pool B – FR-08 Checkout">, "variable": [<every b… variable>]}` (start from the current folder and variables read from the collection file), then write it with `python3 scripts/collection_pool.py put b /tmp/claude-1000/s/535116457231/scratchpad/pool-b/fragment.json`. That script re-reads the file under a lock and replaces only your pool's folder and variables. Check the result with `python3 scripts/collection_pool.py show b`. Run `put` again after every fix.
+- **The backend: only through `scripts/with_backend.sh`.** It waits for the other session's run to finish, starts a fresh backend, runs your command and stops it. Never start, stop or `kill` a backend yourself; never `pkill`.
+- Do not change the collection-level scripts, the environment file, `postman/COLLECTION_DESIGN.md`, or any file of pool A or pool C. A change you need there: describe it in your report.
+
+## Self-verification and dev run (required, before you return)
+
+1. **Static check:** the collection parses after `put`; every case ID of the scope has its request(s) or data row, named as the design says; no test is always true; no check sits inside an `if` that skips it; the setup folder is the first sub-folder of `Pool B – FR-08 Checkout`.
+2. **Dev run** (an agent run, not an official run), from the working directory, one command per Newman run:
+
+   ```bash
+   scripts/with_backend.sh -- \
+     skills/scripts/run_with_evidence.sh evidence/runs/<YYYYMMDD-HHMM>_dev-pool-b-R1 --run-by agent \
+       --info "base URL=http://localhost:3000" --info "system commit=85af3ba" --info "purpose=dev run of pool B batch R1" \
+       --version-cmd "npx newman --version" -- \
+       npx newman run postman/HW06_EShop_API.postman_collection.json -e postman/environments/local.postman_environment.json \
+         --folder "FR-08 Setup" --folder "FR-08 Domain – cart, owner, default address"  -r cli,json \
+         --reporter-json-export evidence/runs/<YYYYMMDD-HHMM>_dev-pool-b-R1/report.json
+   python3 skills/api-test-automation/scripts/newman_results.py evidence/runs/<YYYYMMDD-HHMM>_dev-pool-b-R1/report.json \
+     --console evidence/runs/<YYYYMMDD-HHMM>_dev-pool-b-R1/console.log [--id-from assertion] > evidence/runs/<YYYYMMDD-HHMM>_dev-pool-b-R1/results.md
+   ```
+
+   Add `--id-from assertion` to `newman_results.py` for a data-driven run. If a run cannot be made, stop and report `[BLOCKED] run – <reason>` with the error text. Check in `console.log` that `FR-08 Setup` ran first and that the `X-Student-Id` line is printed for the requests.
+3. **Triage every failed case**, citing the `console.log` line or `report.json`:
+   - **test defect** (a wrong request, script or assertion that does not match the final case): fix it, `put` again, then run again into a **new** evidence folder;
+   - **candidate product defect** or **specification-gap finding** (the request matches the final case, and the system answers differently): do **not** change the request or the assertion; record it;
+   - **environment** (lock, port busy, backend not up): run again into a new folder.
+   At most two fix rounds; what is left goes into your report with its evidence.
+4. Write the summary into the `## Results` section of each evidence folder's `README.md`: counts with the file they come from, failures first with their `console.log` line, cases not run, anything not verified.
+
+Do not commit and do not run `git add`. Do not edit any file other than your `fragment.json`, the data file(s) of this batch, your scratch folder and your evidence folders; the collection changes only through `collection_pool.py put b`.
+
+## What to return (your final message)
+
+1. The files you opened and the files you wrote.
+2. The requests and data rows added, per case ID.
+3. **Run evidence (raw output):** for each run, the evidence folder and the exit code, and, copied verbatim from `results.md`, the run line, the rows of the failed cases and the counts lines.
+4. The triage of every failed case: verdict (proposed), reason, evidence line. Test defects fixed, and how.
+5. Anything you could not check: `Not verified: <what> – <why>`.

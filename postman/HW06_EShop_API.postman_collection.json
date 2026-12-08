@@ -8231,6 +8231,2162 @@
           ]
         }
       ]
+    },
+    {
+      "name": "Pool B – FR-08 Checkout",
+      "description": "Pool B – FR-08 checkout (POST /api/checkout). Design: postman/COLLECTION_DESIGN.md §9. FR-08 Setup must stay the first sub-folder (Newman runs folders in collection order, §9.10 P8).",
+      "item": [
+        {
+          "name": "FR-08 Setup",
+          "description": "Reads P1, P2 (id, name, catalogue price) once per run (COLLECTION_DESIGN.md §9.1 order 0, §9.7 decision 4).",
+          "item": [
+            {
+              "name": "Pool B setup read products",
+              "request": {
+                "method": "GET",
+                "header": [],
+                "url": {
+                  "raw": "{{baseUrl}}/api/products",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "api",
+                    "products"
+                  ]
+                },
+                "auth": {
+                  "type": "noauth"
+                }
+              },
+              "event": [
+                {
+                  "listen": "prerequest",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "// P1, P2 read once per run (COLLECTION_DESIGN.md §9.1, §9.7 decision 4); no stale value",
+                      "['bP1Id', 'bP1Name', 'bP1Price', 'bP2Id', 'bP2Name', 'bP2Price'].forEach(k => pm.collectionVariables.unset(k));"
+                    ]
+                  }
+                },
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "let json; try { json = pm.response.json(); } catch (e) { json = null; }",
+                      "pm.test('Pool B setup precondition: read products status 2xx', () => pm.expect(pm.response.code).to.be.within(200, 299));",
+                      "pm.test('Pool B setup precondition: at least 2 products', () => pm.expect(json).to.be.an('array').that.has.lengthOf.at.least(2));",
+                      "if (Array.isArray(json) && json.length >= 2) {",
+                      "  pm.collectionVariables.set('bP1Id', json[0].id); pm.collectionVariables.set('bP1Name', json[0].name);",
+                      "  pm.collectionVariables.set('bP2Id', json[1].id); pm.collectionVariables.set('bP2Name', json[1].name);",
+                      "}",
+                      "console.log('Pool B setup P1', pm.collectionVariables.get('bP1Id'), pm.collectionVariables.get('bP1Name'), '| P2', pm.collectionVariables.get('bP2Id'), pm.collectionVariables.get('bP2Name'));"
+                    ]
+                  }
+                }
+              ]
+            },
+            {
+              "name": "Pool B setup read P1 price",
+              "request": {
+                "method": "GET",
+                "header": [],
+                "url": {
+                  "raw": "{{baseUrl}}/api/products/{{bP1Id}}",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "api",
+                    "products",
+                    "{{bP1Id}}"
+                  ]
+                },
+                "auth": {
+                  "type": "noauth"
+                }
+              },
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "let json; try { json = pm.response.json(); } catch (e) { json = null; }",
+                      "pm.test('Pool B setup precondition: read P1 status 2xx', () => pm.expect(pm.response.code).to.be.within(200, 299));",
+                      "pm.test('Pool B setup precondition: P1 catalogue price is a number', () => pm.expect(json !== null && json.price !== undefined && json.price !== null && json.price !== '' && Number.isFinite(Number(json.price)), 'price ' + JSON.stringify(json && json.price)).to.be.true);",
+                      "// stored with Number(): GET /api/products/:id may answer the price as a string (COLLECTION_DESIGN.md §9.9; a setup computation, not an assertion)",
+                      "if (json && json.price !== undefined && json.price !== null && json.price !== '' && Number.isFinite(Number(json.price))) pm.collectionVariables.set('bP1Price', Number(json.price));",
+                      "console.log('Pool B setup P1 catalogue price', pm.collectionVariables.get('bP1Price'));"
+                    ]
+                  }
+                }
+              ]
+            },
+            {
+              "name": "Pool B setup read P2 price",
+              "request": {
+                "method": "GET",
+                "header": [],
+                "url": {
+                  "raw": "{{baseUrl}}/api/products/{{bP2Id}}",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "api",
+                    "products",
+                    "{{bP2Id}}"
+                  ]
+                },
+                "auth": {
+                  "type": "noauth"
+                }
+              },
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "let json; try { json = pm.response.json(); } catch (e) { json = null; }",
+                      "pm.test('Pool B setup precondition: read P2 status 2xx', () => pm.expect(pm.response.code).to.be.within(200, 299));",
+                      "pm.test('Pool B setup precondition: P2 catalogue price is a number', () => pm.expect(json !== null && json.price !== undefined && json.price !== null && json.price !== '' && Number.isFinite(Number(json.price)), 'price ' + JSON.stringify(json && json.price)).to.be.true);",
+                      "// stored with Number(): GET /api/products/:id may answer the price as a string (COLLECTION_DESIGN.md §9.9; a setup computation, not an assertion)",
+                      "if (json && json.price !== undefined && json.price !== null && json.price !== '' && Number.isFinite(Number(json.price))) pm.collectionVariables.set('bP2Price', Number(json.price));",
+                      "console.log('Pool B setup P2 catalogue price', pm.collectionVariables.get('bP2Price'));"
+                    ]
+                  }
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "name": "FR-08 Domain – cart, owner, default address",
+          "description": "§1.3.b cases that are not data-driven: B-015..B-020 (COLLECTION_DESIGN.md §9.1 order 1, §9.5.4).",
+          "item": [
+            {
+              "name": "B-015 setup register buyer",
+              "request": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "url": {
+                  "raw": "{{baseUrl}}/api/register",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "api",
+                    "register"
+                  ]
+                },
+                "auth": {
+                  "type": "noauth"
+                },
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\"name\": \"FR08 Buyer B-015\", \"email\": \"{{bBuyerEmail}}\", \"password\": \"{{bBuyerPassword}}\"}"
+                }
+              },
+              "event": [
+                {
+                  "listen": "prerequest",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "// first request of the case: no stale value of the previous case (COLLECTION_DESIGN.md §9.2)",
+                      "['bCaseRunId', 'bBuyerEmail', 'bBuyerId', 'bBuyerToken', 'bOtherEmail', 'bOtherId', 'bOtherToken', 'bForgedToken', 'bExpiredToken', 'bControlToken', 'bCartTotal', 'bCartTotal1', 'bCartTotal2', 'bOtherTotal', 'bOtherOrderId', 'bOwnOrderId', 'bAdminOldTotals', 'bAdminAddCount'].forEach(k => pm.collectionVariables.unset(k));",
+                      "pm.collectionVariables.set('bCaseRunId', String(Date.now()));",
+                      "pm.collectionVariables.set('bBuyerEmail', 'fr08.buyer.b015.' + pm.collectionVariables.get('bCaseRunId') + '@example.com');",
+                      "console.log('B-015 buyer e-mail', pm.collectionVariables.get('bBuyerEmail'));"
+                    ]
+                  }
+                },
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "let json; try { json = pm.response.json(); } catch (e) { json = null; }",
+                      "pm.test('B-015 precondition: P1 and P2 read by FR-08 Setup', () => {",
+                      "  ['bP1Id', 'bP2Id', 'bP1Name', 'bP2Name'].forEach(k => pm.expect(String(pm.collectionVariables.get(k) || ''), k).to.not.eql(''));",
+                      "  ['bP1Price', 'bP2Price'].forEach(k => pm.expect(Number.isFinite(Number(pm.collectionVariables.get(k))) && String(pm.collectionVariables.get(k)) !== '', k).to.be.true);",
+                      "});",
+                      "pm.test('B-015 precondition: register buyer status 200', () => pm.response.to.have.status(200));",
+                      "pm.test('B-015 precondition: register buyer body.id exists', () => pm.expect(json).to.be.an('object').that.has.property('id'));",
+                      "if (json && json.id !== undefined) pm.collectionVariables.set('bBuyerId', json.id);"
+                    ]
+                  }
+                }
+              ]
+            },
+            {
+              "name": "B-015 setup login buyer",
+              "request": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "url": {
+                  "raw": "{{baseUrl}}/api/login",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "api",
+                    "login"
+                  ]
+                },
+                "auth": {
+                  "type": "noauth"
+                },
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\"email\": \"{{bBuyerEmail}}\", \"password\": \"{{bBuyerPassword}}\"}"
+                }
+              },
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "let json; try { json = pm.response.json(); } catch (e) { json = null; }",
+                      "pm.test('B-015 precondition: login buyer status 200', () => pm.response.to.have.status(200));",
+                      "pm.test('B-015 precondition: login buyer body.token exists', () => pm.expect(json).to.be.an('object').that.has.property('token'));",
+                      "if (json && json.token) pm.collectionVariables.set('bBuyerToken', json.token);",
+                      "// <cart total> = 0: Σ over an empty cart (B-015 Preconditions; COLLECTION_DESIGN.md §9.5.3)",
+                      "pm.collectionVariables.set('bCartTotal', 0);",
+                      "console.log('B-015 <cart total> =', pm.collectionVariables.get('bCartTotal'));"
+                    ]
+                  }
+                }
+              ]
+            },
+            {
+              "name": "B-015 checkout with an empty cart",
+              "request": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Authorization",
+                    "value": "Bearer {{bBuyerToken}}"
+                  },
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "url": {
+                  "raw": "{{baseUrl}}/api/checkout",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "api",
+                    "checkout"
+                  ]
+                },
+                "auth": {
+                  "type": "noauth"
+                },
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\"total_amount\": {{bCartTotal}}, \"shipping_address\": \"{{bAddress}}\"}"
+                }
+              },
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "let json; try { json = pm.response.json(); } catch (e) { json = null; }",
+                      "pm.test('B-015 status 400 (assumption)', () => pm.response.to.have.status(400));",
+                      "const text = pm.response.text();",
+                      "const internal = [",
+                      "  /\\bat \\S+ \\([^()]*:\\d+:\\d+\\)/,          // stack-frame line: at <name> (<path>:<line>:<col>)",
+                      "  /node_modules/,                              // dependency path",
+                      "  /(^|[\\s\"'(=])\\/(?:[\\w.-]+\\/)+[\\w.-]+\\.(?:js|cjs|mjs|ts|json|sqlite|db)\\b/,  // absolute Unix file path",
+                      "  /\\b[A-Za-z]:\\\\[\\w.-]/,                      // absolute Windows path",
+                      "  /SQLITE/,                                    // database error code",
+                      "  /Error:[^\\n]*\\n\\s+at /                      // Error: followed by a stack",
+                      "];",
+                      "pm.test('B-015 no internal detail', () => pm.expect(internal.filter(re => re.test(text)).map(String), 'patterns matched').to.eql([]));"
+                    ]
+                  }
+                }
+              ]
+            },
+            {
+              "name": "B-015 read-back orders",
+              "request": {
+                "method": "GET",
+                "header": [
+                  {
+                    "key": "Authorization",
+                    "value": "Bearer {{bBuyerToken}}"
+                  }
+                ],
+                "url": {
+                  "raw": "{{baseUrl}}/api/orders/my-orders",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "api",
+                    "orders",
+                    "my-orders"
+                  ]
+                },
+                "auth": {
+                  "type": "noauth"
+                }
+              },
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "let list; try { list = pm.response.json(); } catch (e) { list = null; }",
+                      "pm.test(\"B-015 read-back: GET /api/orders/my-orders → body length == 0\", () => pm.expect(list).to.have.lengthOf(0));"
+                    ]
+                  }
+                }
+              ]
+            },
+            {
+              "name": "B-015 read-back cart",
+              "request": {
+                "method": "GET",
+                "header": [
+                  {
+                    "key": "Authorization",
+                    "value": "Bearer {{bBuyerToken}}"
+                  }
+                ],
+                "url": {
+                  "raw": "{{baseUrl}}/api/cart",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "api",
+                    "cart"
+                  ]
+                },
+                "auth": {
+                  "type": "noauth"
+                }
+              },
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "let list; try { list = pm.response.json(); } catch (e) { list = null; }",
+                      "pm.test(\"B-015 read-back: GET /api/cart → body length == 0\", () => pm.expect(list).to.have.lengthOf(0));"
+                    ]
+                  }
+                }
+              ]
+            },
+            {
+              "name": "B-016 setup register buyer",
+              "request": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "url": {
+                  "raw": "{{baseUrl}}/api/register",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "api",
+                    "register"
+                  ]
+                },
+                "auth": {
+                  "type": "noauth"
+                },
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\"name\": \"FR08 Buyer B-016\", \"email\": \"{{bBuyerEmail}}\", \"password\": \"{{bBuyerPassword}}\"}"
+                }
+              },
+              "event": [
+                {
+                  "listen": "prerequest",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "// first request of the case: no stale value of the previous case (COLLECTION_DESIGN.md §9.2)",
+                      "['bCaseRunId', 'bBuyerEmail', 'bBuyerId', 'bBuyerToken', 'bOtherEmail', 'bOtherId', 'bOtherToken', 'bForgedToken', 'bExpiredToken', 'bControlToken', 'bCartTotal', 'bCartTotal1', 'bCartTotal2', 'bOtherTotal', 'bOtherOrderId', 'bOwnOrderId', 'bAdminOldTotals', 'bAdminAddCount'].forEach(k => pm.collectionVariables.unset(k));",
+                      "pm.collectionVariables.set('bCaseRunId', String(Date.now()));",
+                      "pm.collectionVariables.set('bBuyerEmail', 'fr08.buyer.b016.' + pm.collectionVariables.get('bCaseRunId') + '@example.com');",
+                      "console.log('B-016 buyer e-mail', pm.collectionVariables.get('bBuyerEmail'));"
+                    ]
+                  }
+                },
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "let json; try { json = pm.response.json(); } catch (e) { json = null; }",
+                      "pm.test('B-016 precondition: P1 and P2 read by FR-08 Setup', () => {",
+                      "  ['bP1Id', 'bP2Id', 'bP1Name', 'bP2Name'].forEach(k => pm.expect(String(pm.collectionVariables.get(k) || ''), k).to.not.eql(''));",
+                      "  ['bP1Price', 'bP2Price'].forEach(k => pm.expect(Number.isFinite(Number(pm.collectionVariables.get(k))) && String(pm.collectionVariables.get(k)) !== '', k).to.be.true);",
+                      "});",
+                      "pm.test('B-016 precondition: register buyer status 200', () => pm.response.to.have.status(200));",
+                      "pm.test('B-016 precondition: register buyer body.id exists', () => pm.expect(json).to.be.an('object').that.has.property('id'));",
+                      "if (json && json.id !== undefined) pm.collectionVariables.set('bBuyerId', json.id);"
+                    ]
+                  }
+                }
+              ]
+            },
+            {
+              "name": "B-016 setup login buyer",
+              "request": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "url": {
+                  "raw": "{{baseUrl}}/api/login",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "api",
+                    "login"
+                  ]
+                },
+                "auth": {
+                  "type": "noauth"
+                },
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\"email\": \"{{bBuyerEmail}}\", \"password\": \"{{bBuyerPassword}}\"}"
+                }
+              },
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "let json; try { json = pm.response.json(); } catch (e) { json = null; }",
+                      "pm.test('B-016 precondition: login buyer status 200', () => pm.response.to.have.status(200));",
+                      "pm.test('B-016 precondition: login buyer body.token exists', () => pm.expect(json).to.be.an('object').that.has.property('token'));",
+                      "if (json && json.token) pm.collectionVariables.set('bBuyerToken', json.token);"
+                    ]
+                  }
+                }
+              ]
+            },
+            {
+              "name": "B-016 setup cart 1 x P1",
+              "request": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Authorization",
+                    "value": "Bearer {{bBuyerToken}}"
+                  },
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "url": {
+                  "raw": "{{baseUrl}}/api/cart",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "api",
+                    "cart"
+                  ]
+                },
+                "auth": {
+                  "type": "noauth"
+                },
+                "body": {
+                  "mode": "raw",
+                  "raw": "{{bCartBody}}"
+                }
+              },
+              "event": [
+                {
+                  "listen": "prerequest",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "// cart body built with JSON.stringify (COLLECTION_DESIGN.md §9.5.3)",
+                      "pm.variables.set('bCartBody', JSON.stringify({ id: Number(pm.collectionVariables.get('bP1Id')), name: pm.collectionVariables.get('bP1Name'), price: Number(pm.collectionVariables.get('bP1Price')), quantity: 1 }));",
+                      "console.log('B-016 cart body', pm.variables.get('bCartBody'));"
+                    ]
+                  }
+                },
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test('B-016 precondition: cart 1 x P1 status 2xx', () => pm.expect(pm.response.code).to.be.within(200, 299));"
+                    ]
+                  }
+                }
+              ]
+            },
+            {
+              "name": "B-016 setup cart 3 x P2",
+              "request": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Authorization",
+                    "value": "Bearer {{bBuyerToken}}"
+                  },
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "url": {
+                  "raw": "{{baseUrl}}/api/cart",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "api",
+                    "cart"
+                  ]
+                },
+                "auth": {
+                  "type": "noauth"
+                },
+                "body": {
+                  "mode": "raw",
+                  "raw": "{{bCartBody}}"
+                }
+              },
+              "event": [
+                {
+                  "listen": "prerequest",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "// cart body built with JSON.stringify (COLLECTION_DESIGN.md §9.5.3)",
+                      "pm.variables.set('bCartBody', JSON.stringify({ id: Number(pm.collectionVariables.get('bP2Id')), name: pm.collectionVariables.get('bP2Name'), price: Number(pm.collectionVariables.get('bP2Price')), quantity: 3 }));",
+                      "console.log('B-016 cart body', pm.variables.get('bCartBody'));"
+                    ]
+                  }
+                },
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test('B-016 precondition: cart 3 x P2 status 2xx', () => pm.expect(pm.response.code).to.be.within(200, 299));",
+                      "// <cart total> from the catalogue prices read by FR-08 Setup, never from a response (COLLECTION_DESIGN.md §9.5.3)",
+                      "const p1 = Number(pm.collectionVariables.get('bP1Price')), p2 = Number(pm.collectionVariables.get('bP2Price'));",
+                      "pm.collectionVariables.set('bCartTotal', p1 * 1 + p2 * 3);",
+                      "console.log('B-016 <cart total> =', pm.collectionVariables.get('bCartTotal'));"
+                    ]
+                  }
+                }
+              ]
+            },
+            {
+              "name": "B-016 checkout with two different products",
+              "request": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Authorization",
+                    "value": "Bearer {{bBuyerToken}}"
+                  },
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "url": {
+                  "raw": "{{baseUrl}}/api/checkout",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "api",
+                    "checkout"
+                  ]
+                },
+                "auth": {
+                  "type": "noauth"
+                },
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\"total_amount\": {{bCartTotal}}, \"shipping_address\": \"{{bAddress}}\"}"
+                }
+              },
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "let json; try { json = pm.response.json(); } catch (e) { json = null; }",
+                      "pm.test('B-016 status 2xx', () => pm.expect(pm.response.code).to.be.within(200, 299));"
+                    ]
+                  }
+                }
+              ]
+            },
+            {
+              "name": "B-016 read-back orders",
+              "request": {
+                "method": "GET",
+                "header": [
+                  {
+                    "key": "Authorization",
+                    "value": "Bearer {{bBuyerToken}}"
+                  }
+                ],
+                "url": {
+                  "raw": "{{baseUrl}}/api/orders/my-orders",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "api",
+                    "orders",
+                    "my-orders"
+                  ]
+                },
+                "auth": {
+                  "type": "noauth"
+                }
+              },
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "let list; try { list = pm.response.json(); } catch (e) { list = null; }",
+                      "const total = Number(pm.collectionVariables.get('bCartTotal'));",
+                      "console.log('B-016 read-back orders: <cart total> used =', total);",
+                      "pm.test(\"B-016 read-back: GET /api/orders/my-orders → body length == 1\", () => pm.expect(list).to.have.lengthOf(1));",
+                      "pm.test('B-016 read-back: GET /api/orders/my-orders → every body[*].total_amount == <cart total>', () => pm.expect(list.every(o => o.total_amount === total), 'total_amount values ' + JSON.stringify(list.map(o => o.total_amount)) + ' vs <cart total> ' + total).to.be.true);",
+                      "pm.test('B-016 read-back: GET /api/orders/my-orders → every body[*].status == \"pending\"', () => pm.expect(list.every(o => o.status === 'pending'), 'status values ' + JSON.stringify(list.map(o => o.status))).to.be.true);"
+                    ]
+                  }
+                }
+              ]
+            },
+            {
+              "name": "B-016 read-back cart",
+              "request": {
+                "method": "GET",
+                "header": [
+                  {
+                    "key": "Authorization",
+                    "value": "Bearer {{bBuyerToken}}"
+                  }
+                ],
+                "url": {
+                  "raw": "{{baseUrl}}/api/cart",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "api",
+                    "cart"
+                  ]
+                },
+                "auth": {
+                  "type": "noauth"
+                }
+              },
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "let list; try { list = pm.response.json(); } catch (e) { list = null; }",
+                      "pm.test(\"B-016 read-back: GET /api/cart → body length == 0\", () => pm.expect(list).to.have.lengthOf(0));"
+                    ]
+                  }
+                }
+              ]
+            },
+            {
+              "name": "B-017 setup register buyer",
+              "request": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "url": {
+                  "raw": "{{baseUrl}}/api/register",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "api",
+                    "register"
+                  ]
+                },
+                "auth": {
+                  "type": "noauth"
+                },
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\"name\": \"FR08 Buyer B-017\", \"email\": \"{{bBuyerEmail}}\", \"password\": \"{{bBuyerPassword}}\"}"
+                }
+              },
+              "event": [
+                {
+                  "listen": "prerequest",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "// first request of the case: no stale value of the previous case (COLLECTION_DESIGN.md §9.2)",
+                      "['bCaseRunId', 'bBuyerEmail', 'bBuyerId', 'bBuyerToken', 'bOtherEmail', 'bOtherId', 'bOtherToken', 'bForgedToken', 'bExpiredToken', 'bControlToken', 'bCartTotal', 'bCartTotal1', 'bCartTotal2', 'bOtherTotal', 'bOtherOrderId', 'bOwnOrderId', 'bAdminOldTotals', 'bAdminAddCount'].forEach(k => pm.collectionVariables.unset(k));",
+                      "pm.collectionVariables.set('bCaseRunId', String(Date.now()));",
+                      "pm.collectionVariables.set('bBuyerEmail', 'fr08.buyer.b017.' + pm.collectionVariables.get('bCaseRunId') + '@example.com');",
+                      "console.log('B-017 buyer e-mail', pm.collectionVariables.get('bBuyerEmail'));"
+                    ]
+                  }
+                },
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "let json; try { json = pm.response.json(); } catch (e) { json = null; }",
+                      "pm.test('B-017 precondition: P1 and P2 read by FR-08 Setup', () => {",
+                      "  ['bP1Id', 'bP2Id', 'bP1Name', 'bP2Name'].forEach(k => pm.expect(String(pm.collectionVariables.get(k) || ''), k).to.not.eql(''));",
+                      "  ['bP1Price', 'bP2Price'].forEach(k => pm.expect(Number.isFinite(Number(pm.collectionVariables.get(k))) && String(pm.collectionVariables.get(k)) !== '', k).to.be.true);",
+                      "});",
+                      "pm.test('B-017 precondition: register buyer status 200', () => pm.response.to.have.status(200));",
+                      "pm.test('B-017 precondition: register buyer body.id exists', () => pm.expect(json).to.be.an('object').that.has.property('id'));",
+                      "if (json && json.id !== undefined) pm.collectionVariables.set('bBuyerId', json.id);"
+                    ]
+                  }
+                }
+              ]
+            },
+            {
+              "name": "B-017 setup login buyer",
+              "request": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "url": {
+                  "raw": "{{baseUrl}}/api/login",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "api",
+                    "login"
+                  ]
+                },
+                "auth": {
+                  "type": "noauth"
+                },
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\"email\": \"{{bBuyerEmail}}\", \"password\": \"{{bBuyerPassword}}\"}"
+                }
+              },
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "let json; try { json = pm.response.json(); } catch (e) { json = null; }",
+                      "pm.test('B-017 precondition: login buyer status 200', () => pm.response.to.have.status(200));",
+                      "pm.test('B-017 precondition: login buyer body.token exists', () => pm.expect(json).to.be.an('object').that.has.property('token'));",
+                      "if (json && json.token) pm.collectionVariables.set('bBuyerToken', json.token);"
+                    ]
+                  }
+                }
+              ]
+            },
+            {
+              "name": "B-017 setup cart 1 x P1",
+              "request": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Authorization",
+                    "value": "Bearer {{bBuyerToken}}"
+                  },
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "url": {
+                  "raw": "{{baseUrl}}/api/cart",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "api",
+                    "cart"
+                  ]
+                },
+                "auth": {
+                  "type": "noauth"
+                },
+                "body": {
+                  "mode": "raw",
+                  "raw": "{{bCartBody}}"
+                }
+              },
+              "event": [
+                {
+                  "listen": "prerequest",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "// cart body built with JSON.stringify (COLLECTION_DESIGN.md §9.5.3)",
+                      "pm.variables.set('bCartBody', JSON.stringify({ id: Number(pm.collectionVariables.get('bP1Id')), name: pm.collectionVariables.get('bP1Name'), price: Number(pm.collectionVariables.get('bP1Price')), quantity: 1 }));",
+                      "console.log('B-017 cart body', pm.variables.get('bCartBody'));"
+                    ]
+                  }
+                },
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test('B-017 precondition: cart 1 x P1 status 2xx', () => pm.expect(pm.response.code).to.be.within(200, 299));"
+                    ]
+                  }
+                }
+              ]
+            },
+            {
+              "name": "B-017 setup cart 1 x P1 again",
+              "request": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Authorization",
+                    "value": "Bearer {{bBuyerToken}}"
+                  },
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "url": {
+                  "raw": "{{baseUrl}}/api/cart",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "api",
+                    "cart"
+                  ]
+                },
+                "auth": {
+                  "type": "noauth"
+                },
+                "body": {
+                  "mode": "raw",
+                  "raw": "{{bCartBody}}"
+                }
+              },
+              "event": [
+                {
+                  "listen": "prerequest",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "// cart body built with JSON.stringify (COLLECTION_DESIGN.md §9.5.3)",
+                      "pm.variables.set('bCartBody', JSON.stringify({ id: Number(pm.collectionVariables.get('bP1Id')), name: pm.collectionVariables.get('bP1Name'), price: Number(pm.collectionVariables.get('bP1Price')), quantity: 1 }));",
+                      "console.log('B-017 cart body', pm.variables.get('bCartBody'));"
+                    ]
+                  }
+                },
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test('B-017 precondition: cart 1 x P1 again status 2xx', () => pm.expect(pm.response.code).to.be.within(200, 299));",
+                      "// <cart total> from the catalogue prices read by FR-08 Setup, never from a response (COLLECTION_DESIGN.md §9.5.3)",
+                      "const p1 = Number(pm.collectionVariables.get('bP1Price')), p2 = Number(pm.collectionVariables.get('bP2Price'));",
+                      "pm.collectionVariables.set('bCartTotal', p1 * 2);",
+                      "console.log('B-017 <cart total> =', pm.collectionVariables.get('bCartTotal'));"
+                    ]
+                  }
+                }
+              ]
+            },
+            {
+              "name": "B-017 checkout with the same product added twice",
+              "request": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Authorization",
+                    "value": "Bearer {{bBuyerToken}}"
+                  },
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "url": {
+                  "raw": "{{baseUrl}}/api/checkout",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "api",
+                    "checkout"
+                  ]
+                },
+                "auth": {
+                  "type": "noauth"
+                },
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\"total_amount\": {{bCartTotal}}, \"shipping_address\": \"{{bAddress}}\"}"
+                }
+              },
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "let json; try { json = pm.response.json(); } catch (e) { json = null; }",
+                      "pm.test('B-017 status 2xx', () => pm.expect(pm.response.code).to.be.within(200, 299));"
+                    ]
+                  }
+                }
+              ]
+            },
+            {
+              "name": "B-017 read-back orders",
+              "request": {
+                "method": "GET",
+                "header": [
+                  {
+                    "key": "Authorization",
+                    "value": "Bearer {{bBuyerToken}}"
+                  }
+                ],
+                "url": {
+                  "raw": "{{baseUrl}}/api/orders/my-orders",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "api",
+                    "orders",
+                    "my-orders"
+                  ]
+                },
+                "auth": {
+                  "type": "noauth"
+                }
+              },
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "let list; try { list = pm.response.json(); } catch (e) { list = null; }",
+                      "const total = Number(pm.collectionVariables.get('bCartTotal'));",
+                      "console.log('B-017 read-back orders: <cart total> used =', total);",
+                      "pm.test(\"B-017 read-back: GET /api/orders/my-orders → body length == 1\", () => pm.expect(list).to.have.lengthOf(1));",
+                      "pm.test('B-017 read-back: GET /api/orders/my-orders → every body[*].total_amount == <cart total>', () => pm.expect(list.every(o => o.total_amount === total), 'total_amount values ' + JSON.stringify(list.map(o => o.total_amount)) + ' vs <cart total> ' + total).to.be.true);",
+                      "pm.test('B-017 read-back: GET /api/orders/my-orders → every body[*].status == \"pending\"', () => pm.expect(list.every(o => o.status === 'pending'), 'status values ' + JSON.stringify(list.map(o => o.status))).to.be.true);"
+                    ]
+                  }
+                }
+              ]
+            },
+            {
+              "name": "B-017 read-back cart",
+              "request": {
+                "method": "GET",
+                "header": [
+                  {
+                    "key": "Authorization",
+                    "value": "Bearer {{bBuyerToken}}"
+                  }
+                ],
+                "url": {
+                  "raw": "{{baseUrl}}/api/cart",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "api",
+                    "cart"
+                  ]
+                },
+                "auth": {
+                  "type": "noauth"
+                }
+              },
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "let list; try { list = pm.response.json(); } catch (e) { list = null; }",
+                      "pm.test(\"B-017 read-back: GET /api/cart → body length == 0\", () => pm.expect(list).to.have.lengthOf(0));"
+                    ]
+                  }
+                }
+              ]
+            },
+            {
+              "name": "B-018 setup register buyer",
+              "request": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "url": {
+                  "raw": "{{baseUrl}}/api/register",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "api",
+                    "register"
+                  ]
+                },
+                "auth": {
+                  "type": "noauth"
+                },
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\"name\": \"FR08 Buyer B-018\", \"email\": \"{{bBuyerEmail}}\", \"password\": \"{{bBuyerPassword}}\"}"
+                }
+              },
+              "event": [
+                {
+                  "listen": "prerequest",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "// first request of the case: no stale value of the previous case (COLLECTION_DESIGN.md §9.2)",
+                      "['bCaseRunId', 'bBuyerEmail', 'bBuyerId', 'bBuyerToken', 'bOtherEmail', 'bOtherId', 'bOtherToken', 'bForgedToken', 'bExpiredToken', 'bControlToken', 'bCartTotal', 'bCartTotal1', 'bCartTotal2', 'bOtherTotal', 'bOtherOrderId', 'bOwnOrderId', 'bAdminOldTotals', 'bAdminAddCount'].forEach(k => pm.collectionVariables.unset(k));",
+                      "pm.collectionVariables.set('bCaseRunId', String(Date.now()));",
+                      "pm.collectionVariables.set('bBuyerEmail', 'fr08.buyer.b018.' + pm.collectionVariables.get('bCaseRunId') + '@example.com');",
+                      "console.log('B-018 buyer e-mail', pm.collectionVariables.get('bBuyerEmail'));"
+                    ]
+                  }
+                },
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "let json; try { json = pm.response.json(); } catch (e) { json = null; }",
+                      "pm.test('B-018 precondition: P1 and P2 read by FR-08 Setup', () => {",
+                      "  ['bP1Id', 'bP2Id', 'bP1Name', 'bP2Name'].forEach(k => pm.expect(String(pm.collectionVariables.get(k) || ''), k).to.not.eql(''));",
+                      "  ['bP1Price', 'bP2Price'].forEach(k => pm.expect(Number.isFinite(Number(pm.collectionVariables.get(k))) && String(pm.collectionVariables.get(k)) !== '', k).to.be.true);",
+                      "});",
+                      "pm.test('B-018 precondition: catalogue price of P1 is not 1', () => pm.expect(Number(pm.collectionVariables.get('bP1Price'))).to.not.eql(1));",
+                      "pm.test('B-018 precondition: register buyer status 200', () => pm.response.to.have.status(200));",
+                      "pm.test('B-018 precondition: register buyer body.id exists', () => pm.expect(json).to.be.an('object').that.has.property('id'));",
+                      "if (json && json.id !== undefined) pm.collectionVariables.set('bBuyerId', json.id);"
+                    ]
+                  }
+                }
+              ]
+            },
+            {
+              "name": "B-018 setup login buyer",
+              "request": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "url": {
+                  "raw": "{{baseUrl}}/api/login",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "api",
+                    "login"
+                  ]
+                },
+                "auth": {
+                  "type": "noauth"
+                },
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\"email\": \"{{bBuyerEmail}}\", \"password\": \"{{bBuyerPassword}}\"}"
+                }
+              },
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "let json; try { json = pm.response.json(); } catch (e) { json = null; }",
+                      "pm.test('B-018 precondition: login buyer status 200', () => pm.response.to.have.status(200));",
+                      "pm.test('B-018 precondition: login buyer body.token exists', () => pm.expect(json).to.be.an('object').that.has.property('token'));",
+                      "if (json && json.token) pm.collectionVariables.set('bBuyerToken', json.token);"
+                    ]
+                  }
+                }
+              ]
+            },
+            {
+              "name": "B-018 setup cart P1 with price 1, quantity 2",
+              "request": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Authorization",
+                    "value": "Bearer {{bBuyerToken}}"
+                  },
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "url": {
+                  "raw": "{{baseUrl}}/api/cart",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "api",
+                    "cart"
+                  ]
+                },
+                "auth": {
+                  "type": "noauth"
+                },
+                "body": {
+                  "mode": "raw",
+                  "raw": "{{bCartBody}}"
+                }
+              },
+              "event": [
+                {
+                  "listen": "prerequest",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "// cart body built with JSON.stringify (COLLECTION_DESIGN.md §9.5.3)",
+                      "pm.variables.set('bCartBody', JSON.stringify({ id: Number(pm.collectionVariables.get('bP1Id')), name: pm.collectionVariables.get('bP1Name'), price: 1, quantity: 2 }));",
+                      "console.log('B-018 cart body', pm.variables.get('bCartBody'));"
+                    ]
+                  }
+                },
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test('B-018 precondition: cart P1 with price 1, quantity 2 status 2xx', () => pm.expect(pm.response.code).to.be.within(200, 299));",
+                      "// <cart total> from the catalogue prices read by FR-08 Setup, never from a response (COLLECTION_DESIGN.md §9.5.3)",
+                      "const p1 = Number(pm.collectionVariables.get('bP1Price')), p2 = Number(pm.collectionVariables.get('bP2Price'));",
+                      "pm.collectionVariables.set('bCartTotal', p1 * 2);",
+                      "console.log('B-018 <cart total> =', pm.collectionVariables.get('bCartTotal'));"
+                    ]
+                  }
+                }
+              ]
+            },
+            {
+              "name": "B-018 checkout after a cart price of 1",
+              "request": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Authorization",
+                    "value": "Bearer {{bBuyerToken}}"
+                  },
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "url": {
+                  "raw": "{{baseUrl}}/api/checkout",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "api",
+                    "checkout"
+                  ]
+                },
+                "auth": {
+                  "type": "noauth"
+                },
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\"total_amount\": {{bCartTotal}}, \"shipping_address\": \"{{bAddress}}\"}"
+                }
+              },
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "let json; try { json = pm.response.json(); } catch (e) { json = null; }",
+                      "pm.test('B-018 status 2xx', () => pm.expect(pm.response.code).to.be.within(200, 299));"
+                    ]
+                  }
+                }
+              ]
+            },
+            {
+              "name": "B-018 read-back orders",
+              "request": {
+                "method": "GET",
+                "header": [
+                  {
+                    "key": "Authorization",
+                    "value": "Bearer {{bBuyerToken}}"
+                  }
+                ],
+                "url": {
+                  "raw": "{{baseUrl}}/api/orders/my-orders",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "api",
+                    "orders",
+                    "my-orders"
+                  ]
+                },
+                "auth": {
+                  "type": "noauth"
+                }
+              },
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "let list; try { list = pm.response.json(); } catch (e) { list = null; }",
+                      "const total = Number(pm.collectionVariables.get('bCartTotal'));",
+                      "console.log('B-018 read-back orders: <cart total> used =', total);",
+                      "pm.test(\"B-018 read-back: GET /api/orders/my-orders → body length == 1\", () => pm.expect(list).to.have.lengthOf(1));",
+                      "pm.test('B-018 read-back: GET /api/orders/my-orders → every body[*].total_amount == <cart total>', () => pm.expect(list.every(o => o.total_amount === total), 'total_amount values ' + JSON.stringify(list.map(o => o.total_amount)) + ' vs <cart total> ' + total).to.be.true);",
+                      "pm.test('B-018 read-back: GET /api/orders/my-orders → every body[*].status == \"pending\"', () => pm.expect(list.every(o => o.status === 'pending'), 'status values ' + JSON.stringify(list.map(o => o.status))).to.be.true);"
+                    ]
+                  }
+                }
+              ]
+            },
+            {
+              "name": "B-018 read-back cart",
+              "request": {
+                "method": "GET",
+                "header": [
+                  {
+                    "key": "Authorization",
+                    "value": "Bearer {{bBuyerToken}}"
+                  }
+                ],
+                "url": {
+                  "raw": "{{baseUrl}}/api/cart",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "api",
+                    "cart"
+                  ]
+                },
+                "auth": {
+                  "type": "noauth"
+                }
+              },
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "let list; try { list = pm.response.json(); } catch (e) { list = null; }",
+                      "pm.test(\"B-018 read-back: GET /api/cart → body length == 0\", () => pm.expect(list).to.have.lengthOf(0));"
+                    ]
+                  }
+                }
+              ]
+            },
+            {
+              "name": "B-019 setup register buyer",
+              "request": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "url": {
+                  "raw": "{{baseUrl}}/api/register",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "api",
+                    "register"
+                  ]
+                },
+                "auth": {
+                  "type": "noauth"
+                },
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\"name\": \"FR08 Buyer B-019\", \"email\": \"{{bBuyerEmail}}\", \"password\": \"{{bBuyerPassword}}\"}"
+                }
+              },
+              "event": [
+                {
+                  "listen": "prerequest",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "// first request of the case: no stale value of the previous case (COLLECTION_DESIGN.md §9.2)",
+                      "['bCaseRunId', 'bBuyerEmail', 'bBuyerId', 'bBuyerToken', 'bOtherEmail', 'bOtherId', 'bOtherToken', 'bForgedToken', 'bExpiredToken', 'bControlToken', 'bCartTotal', 'bCartTotal1', 'bCartTotal2', 'bOtherTotal', 'bOtherOrderId', 'bOwnOrderId', 'bAdminOldTotals', 'bAdminAddCount'].forEach(k => pm.collectionVariables.unset(k));",
+                      "pm.collectionVariables.set('bCaseRunId', String(Date.now()));",
+                      "pm.collectionVariables.set('bBuyerEmail', 'fr08.buyer.b019.' + pm.collectionVariables.get('bCaseRunId') + '@example.com');",
+                      "console.log('B-019 buyer e-mail', pm.collectionVariables.get('bBuyerEmail'));"
+                    ]
+                  }
+                },
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "let json; try { json = pm.response.json(); } catch (e) { json = null; }",
+                      "pm.test('B-019 precondition: P1 and P2 read by FR-08 Setup', () => {",
+                      "  ['bP1Id', 'bP2Id', 'bP1Name', 'bP2Name'].forEach(k => pm.expect(String(pm.collectionVariables.get(k) || ''), k).to.not.eql(''));",
+                      "  ['bP1Price', 'bP2Price'].forEach(k => pm.expect(Number.isFinite(Number(pm.collectionVariables.get(k))) && String(pm.collectionVariables.get(k)) !== '', k).to.be.true);",
+                      "});",
+                      "pm.test('B-019 precondition: register buyer status 200', () => pm.response.to.have.status(200));",
+                      "pm.test('B-019 precondition: register buyer body.id exists', () => pm.expect(json).to.be.an('object').that.has.property('id'));",
+                      "if (json && json.id !== undefined) pm.collectionVariables.set('bBuyerId', json.id);"
+                    ]
+                  }
+                }
+              ]
+            },
+            {
+              "name": "B-019 setup login buyer",
+              "request": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "url": {
+                  "raw": "{{baseUrl}}/api/login",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "api",
+                    "login"
+                  ]
+                },
+                "auth": {
+                  "type": "noauth"
+                },
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\"email\": \"{{bBuyerEmail}}\", \"password\": \"{{bBuyerPassword}}\"}"
+                }
+              },
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "let json; try { json = pm.response.json(); } catch (e) { json = null; }",
+                      "pm.test('B-019 precondition: login buyer status 200', () => pm.response.to.have.status(200));",
+                      "pm.test('B-019 precondition: login buyer body.token exists', () => pm.expect(json).to.be.an('object').that.has.property('token'));",
+                      "if (json && json.token) pm.collectionVariables.set('bBuyerToken', json.token);"
+                    ]
+                  }
+                }
+              ]
+            },
+            {
+              "name": "B-019 setup register other",
+              "request": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "url": {
+                  "raw": "{{baseUrl}}/api/register",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "api",
+                    "register"
+                  ]
+                },
+                "auth": {
+                  "type": "noauth"
+                },
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\"name\": \"FR08 Other B-019\", \"email\": \"{{bOtherEmail}}\", \"password\": \"{{bOtherPassword}}\"}"
+                }
+              },
+              "event": [
+                {
+                  "listen": "prerequest",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.collectionVariables.set('bOtherEmail', 'fr08.other.b019.' + pm.collectionVariables.get('bCaseRunId') + '@example.com');",
+                      "console.log('B-019 other e-mail', pm.collectionVariables.get('bOtherEmail'));"
+                    ]
+                  }
+                },
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "let json; try { json = pm.response.json(); } catch (e) { json = null; }",
+                      "pm.test('B-019 precondition: register other status 200', () => pm.response.to.have.status(200));",
+                      "pm.test('B-019 precondition: register other body.id exists', () => pm.expect(json).to.be.an('object').that.has.property('id'));",
+                      "if (json && json.id !== undefined) pm.collectionVariables.set('bOtherId', json.id);"
+                    ]
+                  }
+                }
+              ]
+            },
+            {
+              "name": "B-019 setup login other",
+              "request": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "url": {
+                  "raw": "{{baseUrl}}/api/login",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "api",
+                    "login"
+                  ]
+                },
+                "auth": {
+                  "type": "noauth"
+                },
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\"email\": \"{{bOtherEmail}}\", \"password\": \"{{bOtherPassword}}\"}"
+                }
+              },
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "let json; try { json = pm.response.json(); } catch (e) { json = null; }",
+                      "pm.test('B-019 precondition: login other status 200', () => pm.response.to.have.status(200));",
+                      "pm.test('B-019 precondition: login other body.token exists', () => pm.expect(json).to.be.an('object').that.has.property('token'));",
+                      "if (json && json.token) pm.collectionVariables.set('bOtherToken', json.token);"
+                    ]
+                  }
+                }
+              ]
+            },
+            {
+              "name": "B-019 setup cart 1 x P1",
+              "request": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Authorization",
+                    "value": "Bearer {{bBuyerToken}}"
+                  },
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "url": {
+                  "raw": "{{baseUrl}}/api/cart",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "api",
+                    "cart"
+                  ]
+                },
+                "auth": {
+                  "type": "noauth"
+                },
+                "body": {
+                  "mode": "raw",
+                  "raw": "{{bCartBody}}"
+                }
+              },
+              "event": [
+                {
+                  "listen": "prerequest",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "// cart body built with JSON.stringify (COLLECTION_DESIGN.md §9.5.3)",
+                      "pm.variables.set('bCartBody', JSON.stringify({ id: Number(pm.collectionVariables.get('bP1Id')), name: pm.collectionVariables.get('bP1Name'), price: Number(pm.collectionVariables.get('bP1Price')), quantity: 1 }));",
+                      "console.log('B-019 cart body', pm.variables.get('bCartBody'));"
+                    ]
+                  }
+                },
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test('B-019 precondition: cart 1 x P1 status 2xx', () => pm.expect(pm.response.code).to.be.within(200, 299));"
+                    ]
+                  }
+                }
+              ]
+            },
+            {
+              "name": "B-019 setup cart other user 3 x P2",
+              "request": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Authorization",
+                    "value": "Bearer {{bOtherToken}}"
+                  },
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "url": {
+                  "raw": "{{baseUrl}}/api/cart",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "api",
+                    "cart"
+                  ]
+                },
+                "auth": {
+                  "type": "noauth"
+                },
+                "body": {
+                  "mode": "raw",
+                  "raw": "{{bCartBody}}"
+                }
+              },
+              "event": [
+                {
+                  "listen": "prerequest",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "// cart body built with JSON.stringify (COLLECTION_DESIGN.md §9.5.3)",
+                      "pm.variables.set('bCartBody', JSON.stringify({ id: Number(pm.collectionVariables.get('bP2Id')), name: pm.collectionVariables.get('bP2Name'), price: Number(pm.collectionVariables.get('bP2Price')), quantity: 3 }));",
+                      "console.log('B-019 cart body', pm.variables.get('bCartBody'));"
+                    ]
+                  }
+                },
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test('B-019 precondition: cart other user 3 x P2 status 2xx', () => pm.expect(pm.response.code).to.be.within(200, 299));",
+                      "// <cart total> from the catalogue prices read by FR-08 Setup, never from a response (COLLECTION_DESIGN.md §9.5.3)",
+                      "const p1 = Number(pm.collectionVariables.get('bP1Price')), p2 = Number(pm.collectionVariables.get('bP2Price'));",
+                      "pm.collectionVariables.set('bCartTotal', p1 * 1);",
+                      "console.log('B-019 <cart total> =', pm.collectionVariables.get('bCartTotal'));"
+                    ]
+                  }
+                }
+              ]
+            },
+            {
+              "name": "B-019 checkout while another user has a cart",
+              "request": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Authorization",
+                    "value": "Bearer {{bBuyerToken}}"
+                  },
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "url": {
+                  "raw": "{{baseUrl}}/api/checkout",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "api",
+                    "checkout"
+                  ]
+                },
+                "auth": {
+                  "type": "noauth"
+                },
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\"total_amount\": {{bCartTotal}}, \"shipping_address\": \"{{bAddress}}\"}"
+                }
+              },
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "let json; try { json = pm.response.json(); } catch (e) { json = null; }",
+                      "pm.test('B-019 status 2xx', () => pm.expect(pm.response.code).to.be.within(200, 299));"
+                    ]
+                  }
+                }
+              ]
+            },
+            {
+              "name": "B-019 read-back orders",
+              "request": {
+                "method": "GET",
+                "header": [
+                  {
+                    "key": "Authorization",
+                    "value": "Bearer {{bBuyerToken}}"
+                  }
+                ],
+                "url": {
+                  "raw": "{{baseUrl}}/api/orders/my-orders",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "api",
+                    "orders",
+                    "my-orders"
+                  ]
+                },
+                "auth": {
+                  "type": "noauth"
+                }
+              },
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "let list; try { list = pm.response.json(); } catch (e) { list = null; }",
+                      "const total = Number(pm.collectionVariables.get('bCartTotal'));",
+                      "console.log('B-019 read-back orders: <cart total> used =', total);",
+                      "pm.test(\"B-019 read-back: GET /api/orders/my-orders → body length == 1\", () => pm.expect(list).to.have.lengthOf(1));",
+                      "pm.test('B-019 read-back: GET /api/orders/my-orders → every body[*].total_amount == <cart total>', () => pm.expect(list.every(o => o.total_amount === total), 'total_amount values ' + JSON.stringify(list.map(o => o.total_amount)) + ' vs <cart total> ' + total).to.be.true);",
+                      "pm.test('B-019 read-back: GET /api/orders/my-orders → every body[*].status == \"pending\"', () => pm.expect(list.every(o => o.status === 'pending'), 'status values ' + JSON.stringify(list.map(o => o.status))).to.be.true);"
+                    ]
+                  }
+                }
+              ]
+            },
+            {
+              "name": "B-019 read-back cart",
+              "request": {
+                "method": "GET",
+                "header": [
+                  {
+                    "key": "Authorization",
+                    "value": "Bearer {{bBuyerToken}}"
+                  }
+                ],
+                "url": {
+                  "raw": "{{baseUrl}}/api/cart",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "api",
+                    "cart"
+                  ]
+                },
+                "auth": {
+                  "type": "noauth"
+                }
+              },
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "let list; try { list = pm.response.json(); } catch (e) { list = null; }",
+                      "pm.test(\"B-019 read-back: GET /api/cart → body length == 0\", () => pm.expect(list).to.have.lengthOf(0));"
+                    ]
+                  }
+                }
+              ]
+            },
+            {
+              "name": "B-019 read-back cart (other user's token)",
+              "request": {
+                "method": "GET",
+                "header": [
+                  {
+                    "key": "Authorization",
+                    "value": "Bearer {{bOtherToken}}"
+                  }
+                ],
+                "url": {
+                  "raw": "{{baseUrl}}/api/cart",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "api",
+                    "cart"
+                  ]
+                },
+                "auth": {
+                  "type": "noauth"
+                }
+              },
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "let list; try { list = pm.response.json(); } catch (e) { list = null; }",
+                      "pm.test(\"B-019 read-back (other user's token): GET /api/cart → body length == 1\", () => pm.expect(list).to.have.lengthOf(1));"
+                    ]
+                  }
+                }
+              ]
+            },
+            {
+              "name": "B-020 setup register buyer",
+              "request": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "url": {
+                  "raw": "{{baseUrl}}/api/register",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "api",
+                    "register"
+                  ]
+                },
+                "auth": {
+                  "type": "noauth"
+                },
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\"name\": \"FR08 Buyer B-020\", \"email\": \"{{bBuyerEmail}}\", \"password\": \"{{bBuyerPassword}}\"}"
+                }
+              },
+              "event": [
+                {
+                  "listen": "prerequest",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "// first request of the case: no stale value of the previous case (COLLECTION_DESIGN.md §9.2)",
+                      "['bCaseRunId', 'bBuyerEmail', 'bBuyerId', 'bBuyerToken', 'bOtherEmail', 'bOtherId', 'bOtherToken', 'bForgedToken', 'bExpiredToken', 'bControlToken', 'bCartTotal', 'bCartTotal1', 'bCartTotal2', 'bOtherTotal', 'bOtherOrderId', 'bOwnOrderId', 'bAdminOldTotals', 'bAdminAddCount'].forEach(k => pm.collectionVariables.unset(k));",
+                      "pm.collectionVariables.set('bCaseRunId', String(Date.now()));",
+                      "pm.collectionVariables.set('bBuyerEmail', 'fr08.buyer.b020.' + pm.collectionVariables.get('bCaseRunId') + '@example.com');",
+                      "console.log('B-020 buyer e-mail', pm.collectionVariables.get('bBuyerEmail'));"
+                    ]
+                  }
+                },
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "let json; try { json = pm.response.json(); } catch (e) { json = null; }",
+                      "pm.test('B-020 precondition: P1 and P2 read by FR-08 Setup', () => {",
+                      "  ['bP1Id', 'bP2Id', 'bP1Name', 'bP2Name'].forEach(k => pm.expect(String(pm.collectionVariables.get(k) || ''), k).to.not.eql(''));",
+                      "  ['bP1Price', 'bP2Price'].forEach(k => pm.expect(Number.isFinite(Number(pm.collectionVariables.get(k))) && String(pm.collectionVariables.get(k)) !== '', k).to.be.true);",
+                      "});",
+                      "pm.test('B-020 precondition: register buyer status 200', () => pm.response.to.have.status(200));",
+                      "pm.test('B-020 precondition: register buyer body.id exists', () => pm.expect(json).to.be.an('object').that.has.property('id'));",
+                      "if (json && json.id !== undefined) pm.collectionVariables.set('bBuyerId', json.id);"
+                    ]
+                  }
+                }
+              ]
+            },
+            {
+              "name": "B-020 setup login buyer",
+              "request": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "url": {
+                  "raw": "{{baseUrl}}/api/login",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "api",
+                    "login"
+                  ]
+                },
+                "auth": {
+                  "type": "noauth"
+                },
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\"email\": \"{{bBuyerEmail}}\", \"password\": \"{{bBuyerPassword}}\"}"
+                }
+              },
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "let json; try { json = pm.response.json(); } catch (e) { json = null; }",
+                      "pm.test('B-020 precondition: login buyer status 200', () => pm.response.to.have.status(200));",
+                      "pm.test('B-020 precondition: login buyer body.token exists', () => pm.expect(json).to.be.an('object').that.has.property('token'));",
+                      "if (json && json.token) pm.collectionVariables.set('bBuyerToken', json.token);"
+                    ]
+                  }
+                }
+              ]
+            },
+            {
+              "name": "B-020 setup profile address",
+              "request": {
+                "method": "PUT",
+                "header": [
+                  {
+                    "key": "Authorization",
+                    "value": "Bearer {{bBuyerToken}}"
+                  },
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "url": {
+                  "raw": "{{baseUrl}}/api/users/me",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "api",
+                    "users",
+                    "me"
+                  ]
+                },
+                "auth": {
+                  "type": "noauth"
+                },
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\"name\": \"Buyer One\", \"shipping_address\": \"1 Nguyen Hue, TP.HCM\", \"phone\": \"0912345678\"}"
+                }
+              },
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test('B-020 precondition: profile update status 2xx', () => pm.expect(pm.response.code).to.be.within(200, 299));"
+                    ]
+                  }
+                }
+              ]
+            },
+            {
+              "name": "B-020 setup cart 2 x P1",
+              "request": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Authorization",
+                    "value": "Bearer {{bBuyerToken}}"
+                  },
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "url": {
+                  "raw": "{{baseUrl}}/api/cart",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "api",
+                    "cart"
+                  ]
+                },
+                "auth": {
+                  "type": "noauth"
+                },
+                "body": {
+                  "mode": "raw",
+                  "raw": "{{bCartBody}}"
+                }
+              },
+              "event": [
+                {
+                  "listen": "prerequest",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "// cart body built with JSON.stringify (COLLECTION_DESIGN.md §9.5.3)",
+                      "pm.variables.set('bCartBody', JSON.stringify({ id: Number(pm.collectionVariables.get('bP1Id')), name: pm.collectionVariables.get('bP1Name'), price: Number(pm.collectionVariables.get('bP1Price')), quantity: 2 }));",
+                      "console.log('B-020 cart body', pm.variables.get('bCartBody'));"
+                    ]
+                  }
+                },
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test('B-020 precondition: cart 2 x P1 status 2xx', () => pm.expect(pm.response.code).to.be.within(200, 299));",
+                      "// <cart total> from the catalogue prices read by FR-08 Setup, never from a response (COLLECTION_DESIGN.md §9.5.3)",
+                      "const p1 = Number(pm.collectionVariables.get('bP1Price')), p2 = Number(pm.collectionVariables.get('bP2Price'));",
+                      "pm.collectionVariables.set('bCartTotal', p1 * 2);",
+                      "console.log('B-020 <cart total> =', pm.collectionVariables.get('bCartTotal'));"
+                    ]
+                  }
+                }
+              ]
+            },
+            {
+              "name": "B-020 checkout without shipping_address, profile address set",
+              "request": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Authorization",
+                    "value": "Bearer {{bBuyerToken}}"
+                  },
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "url": {
+                  "raw": "{{baseUrl}}/api/checkout",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "api",
+                    "checkout"
+                  ]
+                },
+                "auth": {
+                  "type": "noauth"
+                },
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\"total_amount\": {{bCartTotal}}}"
+                }
+              },
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "let json; try { json = pm.response.json(); } catch (e) { json = null; }",
+                      "pm.test('B-020 status 400 (assumption)', () => pm.response.to.have.status(400));",
+                      "const text = pm.response.text();",
+                      "const internal = [",
+                      "  /\\bat \\S+ \\([^()]*:\\d+:\\d+\\)/,          // stack-frame line: at <name> (<path>:<line>:<col>)",
+                      "  /node_modules/,                              // dependency path",
+                      "  /(^|[\\s\"'(=])\\/(?:[\\w.-]+\\/)+[\\w.-]+\\.(?:js|cjs|mjs|ts|json|sqlite|db)\\b/,  // absolute Unix file path",
+                      "  /\\b[A-Za-z]:\\\\[\\w.-]/,                      // absolute Windows path",
+                      "  /SQLITE/,                                    // database error code",
+                      "  /Error:[^\\n]*\\n\\s+at /                      // Error: followed by a stack",
+                      "];",
+                      "pm.test('B-020 no internal detail', () => pm.expect(internal.filter(re => re.test(text)).map(String), 'patterns matched').to.eql([]));"
+                    ]
+                  }
+                }
+              ]
+            },
+            {
+              "name": "B-020 read-back orders",
+              "request": {
+                "method": "GET",
+                "header": [
+                  {
+                    "key": "Authorization",
+                    "value": "Bearer {{bBuyerToken}}"
+                  }
+                ],
+                "url": {
+                  "raw": "{{baseUrl}}/api/orders/my-orders",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "api",
+                    "orders",
+                    "my-orders"
+                  ]
+                },
+                "auth": {
+                  "type": "noauth"
+                }
+              },
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "let list; try { list = pm.response.json(); } catch (e) { list = null; }",
+                      "pm.test(\"B-020 read-back: GET /api/orders/my-orders → body length == 0\", () => pm.expect(list).to.have.lengthOf(0));"
+                    ]
+                  }
+                }
+              ]
+            },
+            {
+              "name": "B-020 read-back cart",
+              "request": {
+                "method": "GET",
+                "header": [
+                  {
+                    "key": "Authorization",
+                    "value": "Bearer {{bBuyerToken}}"
+                  }
+                ],
+                "url": {
+                  "raw": "{{baseUrl}}/api/cart",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "api",
+                    "cart"
+                  ]
+                },
+                "auth": {
+                  "type": "noauth"
+                }
+              },
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "let list; try { list = pm.response.json(); } catch (e) { list = null; }",
+                      "pm.test(\"B-020 read-back: GET /api/cart → body length == 1\", () => pm.expect(list).to.have.lengthOf(1));"
+                    ]
+                  }
+                }
+              ]
+            }
+          ]
+        }
+      ]
     }
   ],
   "event": [
@@ -8339,6 +10495,198 @@
       "key": "aLockedAt",
       "value": "",
       "type": "string"
+    },
+    {
+      "key": "bBuyerPassword",
+      "value": "Buyer123!",
+      "type": "string",
+      "description": "Password of every buyer (01_generation.md ## 0 Test accounts)"
+    },
+    {
+      "key": "bOtherPassword",
+      "value": "Other123!",
+      "type": "string",
+      "description": "Password of every other user (01_generation.md ## 0 Test accounts)"
+    },
+    {
+      "key": "bAdminEmail",
+      "value": "admin@eshop.com",
+      "type": "string",
+      "description": "Seed admin ([SRS] §1 l. 23; ## 0)"
+    },
+    {
+      "key": "bAdminPassword",
+      "value": "Admin123!",
+      "type": "string",
+      "description": "Seed admin ([SRS] §1 l. 23; ## 0)"
+    },
+    {
+      "key": "bAddress",
+      "value": "123 Le Loi, TP.HCM",
+      "type": "string",
+      "description": "Default valid shipping_address (## 0 Default valid body; [API] §4.3)"
+    },
+    {
+      "key": "bMalformedToken",
+      "value": "not-a-jwt",
+      "type": "string",
+      "description": "B-026 (02_audit.md §2 row §1.1 Q18)"
+    },
+    {
+      "key": "bJwtKey",
+      "value": "super_secret_key_that_should_not_be_here",
+      "type": "string",
+      "description": "The system's hard-coded JWT key, written in the public upstream code (server.js l. 9; code-facts.md, JWT key row); used only to build B-028's tokens (COLLECTION_DESIGN.md §9.7 decision 5 option a). Not a tester credential"
+    },
+    {
+      "key": "bP1Id",
+      "value": "",
+      "type": "string",
+      "description": "Set by FR-08 Setup: id of item 0 of GET /api/products"
+    },
+    {
+      "key": "bP1Name",
+      "value": "",
+      "type": "string",
+      "description": "Set by FR-08 Setup: name of item 0 of GET /api/products"
+    },
+    {
+      "key": "bP1Price",
+      "value": "",
+      "type": "string",
+      "description": "Set by FR-08 Setup: catalogue price of P1 from GET /api/products/:id, stored with Number()"
+    },
+    {
+      "key": "bP2Id",
+      "value": "",
+      "type": "string",
+      "description": "Set by FR-08 Setup: id of item 1 of GET /api/products"
+    },
+    {
+      "key": "bP2Name",
+      "value": "",
+      "type": "string",
+      "description": "Set by FR-08 Setup: name of item 1 of GET /api/products"
+    },
+    {
+      "key": "bP2Price",
+      "value": "",
+      "type": "string",
+      "description": "Set by FR-08 Setup: catalogue price of P2 from GET /api/products/:id, stored with Number()"
+    },
+    {
+      "key": "bAdminToken",
+      "value": "",
+      "type": "string",
+      "description": "Set by B-031 setup admin login"
+    },
+    {
+      "key": "bCaseRunId",
+      "value": "",
+      "type": "string",
+      "description": "Case-level value set by script; unset by the first setup request of each case (COLLECTION_DESIGN.md §9.2)"
+    },
+    {
+      "key": "bBuyerEmail",
+      "value": "",
+      "type": "string",
+      "description": "Case-level value set by script; unset by the first setup request of each case (COLLECTION_DESIGN.md §9.2)"
+    },
+    {
+      "key": "bBuyerId",
+      "value": "",
+      "type": "string",
+      "description": "Case-level value set by script; unset by the first setup request of each case (COLLECTION_DESIGN.md §9.2)"
+    },
+    {
+      "key": "bBuyerToken",
+      "value": "",
+      "type": "string",
+      "description": "Case-level value set by script; unset by the first setup request of each case (COLLECTION_DESIGN.md §9.2)"
+    },
+    {
+      "key": "bOtherEmail",
+      "value": "",
+      "type": "string",
+      "description": "Case-level value set by script; unset by the first setup request of each case (COLLECTION_DESIGN.md §9.2)"
+    },
+    {
+      "key": "bOtherId",
+      "value": "",
+      "type": "string",
+      "description": "Case-level value set by script; unset by the first setup request of each case (COLLECTION_DESIGN.md §9.2)"
+    },
+    {
+      "key": "bOtherToken",
+      "value": "",
+      "type": "string",
+      "description": "Case-level value set by script; unset by the first setup request of each case (COLLECTION_DESIGN.md §9.2)"
+    },
+    {
+      "key": "bForgedToken",
+      "value": "",
+      "type": "string",
+      "description": "Case-level value set by script; unset by the first setup request of each case (COLLECTION_DESIGN.md §9.2)"
+    },
+    {
+      "key": "bExpiredToken",
+      "value": "",
+      "type": "string",
+      "description": "Case-level value set by script; unset by the first setup request of each case (COLLECTION_DESIGN.md §9.2)"
+    },
+    {
+      "key": "bControlToken",
+      "value": "",
+      "type": "string",
+      "description": "Case-level value set by script; unset by the first setup request of each case (COLLECTION_DESIGN.md §9.2)"
+    },
+    {
+      "key": "bCartTotal",
+      "value": "",
+      "type": "string",
+      "description": "Case-level value set by script; unset by the first setup request of each case (COLLECTION_DESIGN.md §9.2)"
+    },
+    {
+      "key": "bCartTotal1",
+      "value": "",
+      "type": "string",
+      "description": "Case-level value set by script; unset by the first setup request of each case (COLLECTION_DESIGN.md §9.2)"
+    },
+    {
+      "key": "bCartTotal2",
+      "value": "",
+      "type": "string",
+      "description": "Case-level value set by script; unset by the first setup request of each case (COLLECTION_DESIGN.md §9.2)"
+    },
+    {
+      "key": "bOtherTotal",
+      "value": "",
+      "type": "string",
+      "description": "Case-level value set by script; unset by the first setup request of each case (COLLECTION_DESIGN.md §9.2)"
+    },
+    {
+      "key": "bOtherOrderId",
+      "value": "",
+      "type": "string",
+      "description": "Case-level value set by script; unset by the first setup request of each case (COLLECTION_DESIGN.md §9.2)"
+    },
+    {
+      "key": "bOwnOrderId",
+      "value": "",
+      "type": "string",
+      "description": "Case-level value set by script; unset by the first setup request of each case (COLLECTION_DESIGN.md §9.2)"
+    },
+    {
+      "key": "bAdminOldTotals",
+      "value": "",
+      "type": "string",
+      "description": "Case-level value set by script; unset by the first setup request of each case (COLLECTION_DESIGN.md §9.2)"
+    },
+    {
+      "key": "bAdminAddCount",
+      "value": "",
+      "type": "string",
+      "description": "Case-level value set by script; unset by the first setup request of each case (COLLECTION_DESIGN.md §9.2)"
     }
   ]
 }
