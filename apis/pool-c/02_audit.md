@@ -18,5 +18,30 @@
 
 ## 2. Spec gaps
 
+The open questions of §1.1 are numbered Q1–Q23 in the order of the list.
+
 | Gap | Cases | Decision (expected result used) | Decided by | Reason |
 | --- | --- | --- | --- | --- |
+| §1.1 Q1 – success status of POST, PUT, DELETE not specified ([API] §3.3 l. 87–100) | all successful cases | Assert the `2xx` class only (option a) | Student, 08/12/2026 | `skills/SOURCES.md`: success status not given → `2xx` + marker |
+| §1.1 Q2 – response shape of POST, PUT, DELETE and of the read-backs not specified ([API] §3.1–3.4) | all read-back cases | The read-back checks the field names of the request body ([API] §3.3 l. 94–98) with the values sent, each such check flagged `[ASSUMPTION]` (option b) | Student, 08/12/2026 | Same approach as the pool B read-back decision (`spec/openapi_audit.md` §4.4 decision 3) |
+| §1.1 Q3 – how a case gets the id of the product it created | all cases on an existing product | Search `GET /api/products?search=<unique name>` ([API] §3.1 l. 82) (option b) | Student, 08/12/2026 | Does not depend on the unspecified POST response |
+| §1.1 Q4 – PUT / DELETE on an id that never existed, was deleted, or is not numeric | not-found cases | `4xx`; exact code per the project rule (`[ASSUMPTION]`, [SLIDE] p. 24) (option a) | Student, 08/12/2026 | Neither [API] §3.3 nor [SRS] FR-15 states it |
+| §1.1 Q5 – `[ASSUMPTION]` path id is a positive integer | id cases | Accepted | Student, 08/12/2026 | Numeric ids in the [API] examples (l. 21, l. 98) |
+| §1.1 Q6 – PUT full replacement or partial update (kept open, `spec/openapi_audit.md` §5.4 decision 3) | PUT cases | PUT cases send the full body; a case that leaves a field out on purpose keeps this `[NEEDS_CONFIRMATION]` in its Flag | Student, 08/12/2026 | [API] §3.3 l. 91 gives one body for "Thêm/Sửa" |
+| §1.1 Q7 – a name of only spaces | name cases | Counts as empty: `4xx` (option a) | Student, 08/12/2026 | By analogy with "không được để trống" ([SRS] FR-14 l. 189) |
+| §1.1 Q8 – `[ASSUMPTION]` the 255 limit counts characters | name boundary cases | Accepted | Student, 08/12/2026 | [SRS] FR-15 l. 195 "ký tự" |
+| §1.1 Q9 – price with a fractional part | price cases | Accepted as valid (option a) | Student, 08/12/2026 | FR-15 l. 196 states no integer rule |
+| §1.1 Q10 – `[ASSUMPTION]` price has no upper limit | – | Accepted | Student, 08/12/2026 | FR-15 l. 196 states only the lower bound |
+| §1.1 Q11 – `price` / `category_id` sent as JSON strings | type cases | Rejected: `4xx` (option a) | Student, 08/12/2026 | [API] §3.3 l. 95, 98 show JSON numbers |
+| §1.1 Q12 – `[ASSUMPTION]` `imageUrl` has no format or length rule | – | Accepted | Student, 08/12/2026 | [SRS] FR-15 gives none |
+| §1.1 Q13 – `[ASSUMPTION]` `description` has no length rule | – | Accepted | Student, 08/12/2026 | [SRS] FR-15 gives none |
+| §1.1 Q14 – `[ASSUMPTION]` product names need not be unique | – | Accepted | Student, 08/12/2026 | FR-15 l. 195 states no uniqueness |
+| §1.1 Q15 – body fields not in [API] §3.3 (e.g. `id`) | mass-assignment cases | Ignored and not stored; the case says so in its Target (option a) | Student, 08/12/2026 | No source; property-level rule of the skill (API3) |
+| §1.1 Q16 – how to obtain an expired token | expired-token cases | The cases are written with Auth "expired token" and flagged; how to get the token is settled at the audit, when the code may be read (option a) | Student, 08/12/2026 | No token lifetime in [API] / [SRS] |
+| §1.1 Q17 – `[ASSUMPTION]` `Authorization: Bearer <token>` on POST, PUT, DELETE | auth matrix | Accepted | Student, 08/12/2026 | [SRS] FR-02 l. 43; [API] l. 59, 112, 167, 173 |
+| §1.1 Q18 – `[ASSUMPTION]` the read-back GETs need no token | read-back cases | Accepted | Student, 08/12/2026 | [API] §3.1–3.4 show no header; FR-12 l. 177 |
+| §1.1 Q19 – `[ASSUMPTION]` `test@eshop.com` is not an admin | role cases | Accepted | Student, 08/12/2026 | [SRS] §1 l. 24 "User test" |
+| §1.1 Q20 – `[ASSUMPTION]` other products stay unchanged on DELETE | delete cases | Accepted | Student, 08/12/2026 | FR-15 l. 198 states it for "Sửa" |
+| §1.1 Q21 – `[ASSUMPTION]` a rejected POST, PUT or DELETE changes no data | negative cases | Accepted | Student, 08/12/2026 | Agent judgement |
+| §1.1 Q22 – `[ASSUMPTION]` each case creates its own product in setup | all cases | Accepted | Student, 08/12/2026 | [SRS] §1 lists no seed products |
+| §1.1 Q23 – `[ASSUMPTION]` malformed token `Bearer not-a-jwt`; forged token = the non-admin token with `role` changed to `"admin"`, signature kept | auth matrix | Accepted | Student, 08/12/2026 | No sample in the sources; SEC-03 l. 280 |

@@ -11,7 +11,7 @@
 | Not given to the AI | Backend code (`eshop-sut/backend/`), `code-facts.md`, earlier bug reports (HW02–HW05 issues), `spec/eshop-openapi.yaml` and its audit |
 | AI tool | Claude Code (claude-opus-5-5): orchestrator + one sub-agent per sub-step or batch; briefs and outputs in `agent-runs/` |
 | Cases generated | 0 (target: ≥ 35, brief §6.1) |
-| Open markers | `[BLOCKED]` 0 · `[NEEDS_CONFIRMATION]` 10 (§1.1 open questions; the table cells marked `[NEEDS_CONFIRMATION]` point to them) · `[ASSUMPTION]` 13 (§1.1 open questions and the cells they name) |
+| Open markers | `[BLOCKED]` 0 · `[NEEDS_CONFIRMATION]` 0 open (10 raised in §1.1, all decided by the student on 08/12/2026: `02_audit.md` §2) · `[ASSUMPTION]` 0 open (13 raised in §1.1, all accepted: `02_audit.md` §2) |
 
 ## 1. Model and domain partitions
 
