@@ -2,7 +2,7 @@
 
 Design of the whole collection; filled for pool A (FR-03), with a placeholder for pools B and C. Written from `skills/api-test-automation/templates/collection-design.md`.
 
-**Status:** pool A proposed by the agent on 08/12/2026 and decided by the student on 08/12/2026 (Decisions needed below); pools B and C proposed on 09/12/2026 and decided by the student on 09/12/2026 (§9.7, §10.7). Every item listed under "Decisions needed" is still open. The folders, variables and mappings below assume the recommended answers, so they change if the student chooses another option. Nothing was run to write this design.
+**Status:** pool A proposed by the agent on 08/12/2026 and decided by the student on 08/12/2026 (Decisions needed below); pools B and C proposed on 09/12/2026 and decided by the student on 09/12/2026 (§9.7, §10.7). The open points left are the `Not verified` items, answered by the pre-runs.
 
 **Input:** the 75 final cases of pool A. These are the 69 generated cases (`apis/pool-a/01_generation.md` §1.3–§4) with the audit corrections of `apis/pool-a/02_audit.md` §1 applied (A-043, A-053, A-063, A-067, A-068), plus the added cases A-070..A-075 (`apis/pool-a/03_extension.md`). "`## 0`" below means `01_generation.md` § 0 (conventions shared by the cases).
 
