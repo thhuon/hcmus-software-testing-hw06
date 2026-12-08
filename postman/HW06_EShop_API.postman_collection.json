@@ -2093,6 +2093,257 @@
               ]
             }
           ]
+        },
+        {
+          "name": "FR-03 Reset-password rejections (data-driven)",
+          "item": [
+            {
+              "name": "FR-03 reset rejections setup register user1",
+              "request": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\"name\": \"{{aUser1Name}}\", \"email\": \"{{aUser1Email}}\", \"password\": \"{{aUser1Password}}\"}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                },
+                "url": {
+                  "raw": "{{baseUrl}}/api/register",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "api",
+                    "register"
+                  ]
+                }
+              },
+              "event": [
+                {
+                  "listen": "prerequest",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "const caseId = pm.iterationData.get('caseId');",
+                      "['aUser1Email', 'aUser2Email', 'aOtp', 'aOtp2', 'aOtpUser2', 'aUser2Id', 'aGuessCount', 'aOtpRetry', 'aLockedAt'].forEach((k) => pm.collectionVariables.unset(k));",
+                      "const caseTag = caseId.toLowerCase().replace(/-/g, '');",
+                      "const stamp = Date.now();",
+                      "pm.collectionVariables.set('aUser1Email', `fr03.user1.${caseTag}.${stamp}@example.com`);"
+                    ]
+                  }
+                },
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "const caseId = pm.iterationData.get('caseId');",
+                      "pm.test(`${caseId} precondition: register user1 status 200`, () => {",
+                      "  pm.response.to.have.status(200);",
+                      "});"
+                    ]
+                  }
+                }
+              ]
+            },
+            {
+              "name": "FR-03 reset rejections setup OTP user1",
+              "request": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\"email\": \"{{aUser1Email}}\"}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                },
+                "url": {
+                  "raw": "{{baseUrl}}/api/forgot-password",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "api",
+                    "forgot-password"
+                  ]
+                }
+              },
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "const caseId = pm.iterationData.get('caseId');",
+                      "let json; try { json = pm.response.json(); } catch (e) { json = null; }",
+                      "pm.collectionVariables.set('aOtp', json && json.resetToken !== undefined ? String(json.resetToken) : '');",
+                      "// Precondition per COLLECTION_DESIGN.md §6 (student 08/12/2026): status 200 and resetToken present, not its 6-digit format",
+                      "pm.test(`${caseId} precondition: OTP user1 status 200`, () => {",
+                      "  pm.response.to.have.status(200);",
+                      "});",
+                      "pm.test(`${caseId} precondition: OTP user1 resetToken exists`, () => {",
+                      "  pm.expect(json).to.be.an('object');",
+                      "  pm.expect(json).to.have.property('resetToken');",
+                      "});"
+                    ]
+                  }
+                }
+              ]
+            },
+            {
+              "name": "FR-03 reset rejections case request",
+              "request": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{{aBody}}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                },
+                "url": {
+                  "raw": "{{baseUrl}}/api/reset-password",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "api",
+                    "reset-password"
+                  ]
+                }
+              },
+              "event": [
+                {
+                  "listen": "prerequest",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "// Body template of the data row, markers replaced (COLLECTION_DESIGN.md §5, §2, §4.1)",
+                      "// Values derived from the OTP actually returned by the setup request (cases A-025..A-028):",
+                      "//   <OTP_5> the OTP without its last digit; <OTP_7> the OTP with 0 appended;",
+                      "//   <OTP_ALPHA> its last digit replaced by a; <OTP_WRONG> last digit d replaced by (d + 1) mod 10",
+                      "const otp = String(pm.collectionVariables.get('aOtp') || '');",
+                      "const email = pm.collectionVariables.get('aUser1Email') || '';",
+                      "const last = otp.slice(-1);",
+                      "const otp5 = otp.slice(0, -1);",
+                      "const otp7 = otp + '0';",
+                      "const otpAlpha = otp.slice(0, -1) + 'a';",
+                      "const otpWrong = /^[0-9]$/.test(last) ? otp.slice(0, -1) + String((Number(last) + 1) % 10) : otp;",
+                      "if (!/^[0-9]$/.test(last)) { console.log('WARNING: OTP from setup does not end with a digit:', JSON.stringify(otp)); }",
+                      "const body = String(pm.iterationData.get('body') ?? '')",
+                      "  .split('<USER1_EMAIL>').join(email)",
+                      "  .split('<UNREGISTERED_EMAIL>').join(pm.collectionVariables.get('aUnregisteredEmail'))",
+                      "  .split('<OTP_5>').join(otp5)",
+                      "  .split('<OTP_7>').join(otp7)",
+                      "  .split('<OTP_ALPHA>').join(otpAlpha)",
+                      "  .split('<OTP_WRONG>').join(otpWrong)",
+                      "  .split('<OTP>').join(otp);",
+                      "pm.variables.set('aBody', body);",
+                      "console.log(pm.iterationData.get('caseId'), pm.iterationData.get('title'), 'OTP from setup:', JSON.stringify(otp), 'body:', JSON.stringify(body));"
+                    ]
+                  }
+                },
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "const caseId = pm.iterationData.get('caseId');",
+                      "const expectedStatus = Number(pm.iterationData.get('expectedStatus'));",
+                      "const statusSuffix = pm.iterationData.get('statusAssumption') === true ? ' (assumption)' : '';",
+                      "pm.test(`${caseId} status ${expectedStatus}${statusSuffix}`, () => {",
+                      "  pm.response.to.have.status(expectedStatus);",
+                      "});",
+                      "const text = pm.response.text();",
+                      "const patterns = {",
+                      "  'stack-frame line': /\\bat\\s+\\S+\\s+\\([^()\\s]+:\\d+:\\d+\\)/,",
+                      "  'node_modules': /node_modules/,",
+                      "  'absolute file path': /(?:^|[\\s\"'(=])(?:\\/(?:home|usr|var|opt|root|tmp|srv|app|Users)\\/[^\\s\"'<>]+|\\/(?:[\\w.-]+\\/)+[\\w.-]+\\.(?:js|mjs|cjs|ts|json|sqlite|db)\\b|[A-Za-z]:\\\\[^\\s\"'<>]+)/,",
+                      "  'SQLITE': /SQLITE/,",
+                      "  'Error: followed by a stack': /Error:[^\\n]*(?:\\n|<br\\s*\\/?>)\\s*(?:&nbsp;|\\s)*at\\s/",
+                      "};",
+                      "const found = Object.keys(patterns).filter((name) => patterns[name].test(text));",
+                      "pm.test(`${caseId} no internal detail`, () => {",
+                      "  pm.expect(found, 'internal detail patterns found').to.eql([]);",
+                      "});"
+                    ]
+                  }
+                }
+              ]
+            },
+            {
+              "name": "FR-03 reset rejections read-back",
+              "request": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\"email\": \"{{aUser1Email}}\", \"password\": \"{{aUser1Password}}\"}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                },
+                "url": {
+                  "raw": "{{baseUrl}}/api/login",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "api",
+                    "login"
+                  ]
+                }
+              },
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "const caseId = pm.iterationData.get('caseId');",
+                      "let json; try { json = pm.response.json(); } catch (e) { json = null; }",
+                      "const has = (k) => json !== null && typeof json === 'object' && Object.prototype.hasOwnProperty.call(json, k);",
+                      "pm.test(`${caseId} read-back: POST /api/login → body.token exists`, () => {",
+                      "  pm.expect(has('token'), 'token key in the login body').to.equal(true);",
+                      "});"
+                    ]
+                  }
+                }
+              ]
+            }
+          ]
         }
       ]
     }

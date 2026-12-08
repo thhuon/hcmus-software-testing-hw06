@@ -1,0 +1,205 @@
+[
+  {
+    "caseId": "A-013",
+    "title": "no body",
+    "body": "",
+    "expectedStatus": 400,
+    "statusAssumption": true
+  },
+  {
+    "caseId": "A-014",
+    "title": "malformed JSON (closing brace missing)",
+    "body": "{\"email\": \"<USER1_EMAIL>\", \"resetToken\": \"<OTP>\", \"newPassword\": \"NewPass1!\"",
+    "expectedStatus": 400,
+    "statusAssumption": true
+  },
+  {
+    "caseId": "A-015",
+    "title": "JSON array instead of an object",
+    "body": "[\"<USER1_EMAIL>\", \"<OTP>\", \"NewPass1!\"]",
+    "expectedStatus": 400,
+    "statusAssumption": true
+  },
+  {
+    "caseId": "A-016",
+    "title": "email missing",
+    "body": "{\"resetToken\": \"<OTP>\", \"newPassword\": \"NewPass1!\"}",
+    "expectedStatus": 400,
+    "statusAssumption": true
+  },
+  {
+    "caseId": "A-017",
+    "title": "email null",
+    "body": "{\"email\": null, \"resetToken\": \"<OTP>\", \"newPassword\": \"NewPass1!\"}",
+    "expectedStatus": 400,
+    "statusAssumption": true
+  },
+  {
+    "caseId": "A-018",
+    "title": "email wrong type (number)",
+    "body": "{\"email\": 12345, \"resetToken\": \"<OTP>\", \"newPassword\": \"NewPass1!\"}",
+    "expectedStatus": 400,
+    "statusAssumption": true
+  },
+  {
+    "caseId": "A-019",
+    "title": "email empty string",
+    "body": "{\"email\": \"\", \"resetToken\": \"<OTP>\", \"newPassword\": \"NewPass1!\"}",
+    "expectedStatus": 400,
+    "statusAssumption": true
+  },
+  {
+    "caseId": "A-021",
+    "title": "resetToken missing",
+    "body": "{\"email\": \"<USER1_EMAIL>\", \"newPassword\": \"NewPass1!\"}",
+    "expectedStatus": 400,
+    "statusAssumption": true
+  },
+  {
+    "caseId": "A-022",
+    "title": "resetToken null",
+    "body": "{\"email\": \"<USER1_EMAIL>\", \"resetToken\": null, \"newPassword\": \"NewPass1!\"}",
+    "expectedStatus": 400,
+    "statusAssumption": true
+  },
+  {
+    "caseId": "A-024",
+    "title": "resetToken empty string",
+    "body": "{\"email\": \"<USER1_EMAIL>\", \"resetToken\": \"\", \"newPassword\": \"NewPass1!\"}",
+    "expectedStatus": 400,
+    "statusAssumption": true
+  },
+  {
+    "caseId": "A-025",
+    "title": "resetToken = OTP without its last digit (5 digits)",
+    "body": "{\"email\": \"<USER1_EMAIL>\", \"resetToken\": \"<OTP_5>\", \"newPassword\": \"NewPass1!\"}",
+    "expectedStatus": 400,
+    "statusAssumption": true
+  },
+  {
+    "caseId": "A-026",
+    "title": "resetToken = OTP with 0 appended (7 digits)",
+    "body": "{\"email\": \"<USER1_EMAIL>\", \"resetToken\": \"<OTP_7>\", \"newPassword\": \"NewPass1!\"}",
+    "expectedStatus": 400,
+    "statusAssumption": true
+  },
+  {
+    "caseId": "A-027",
+    "title": "resetToken = OTP with its last digit replaced by a",
+    "body": "{\"email\": \"<USER1_EMAIL>\", \"resetToken\": \"<OTP_ALPHA>\", \"newPassword\": \"NewPass1!\"}",
+    "expectedStatus": 400,
+    "statusAssumption": true
+  },
+  {
+    "caseId": "A-028",
+    "title": "resetToken = OTP with last digit d replaced by (d + 1) mod 10",
+    "body": "{\"email\": \"<USER1_EMAIL>\", \"resetToken\": \"<OTP_WRONG>\", \"newPassword\": \"NewPass1!\"}",
+    "expectedStatus": 400,
+    "statusAssumption": true
+  },
+  {
+    "caseId": "A-029",
+    "title": "newPassword missing",
+    "body": "{\"email\": \"<USER1_EMAIL>\", \"resetToken\": \"<OTP>\"}",
+    "expectedStatus": 400,
+    "statusAssumption": true
+  },
+  {
+    "caseId": "A-030",
+    "title": "newPassword null",
+    "body": "{\"email\": \"<USER1_EMAIL>\", \"resetToken\": \"<OTP>\", \"newPassword\": null}",
+    "expectedStatus": 400,
+    "statusAssumption": true
+  },
+  {
+    "caseId": "A-031",
+    "title": "newPassword wrong type (number)",
+    "body": "{\"email\": \"<USER1_EMAIL>\", \"resetToken\": \"<OTP>\", \"newPassword\": 12345678}",
+    "expectedStatus": 400,
+    "statusAssumption": true
+  },
+  {
+    "caseId": "A-032",
+    "title": "newPassword empty string",
+    "body": "{\"email\": \"<USER1_EMAIL>\", \"resetToken\": \"<OTP>\", \"newPassword\": \"\"}",
+    "expectedStatus": 400,
+    "statusAssumption": true
+  },
+  {
+    "caseId": "A-033",
+    "title": "newPassword of 7 characters (NewPa1!)",
+    "body": "{\"email\": \"<USER1_EMAIL>\", \"resetToken\": \"<OTP>\", \"newPassword\": \"NewPa1!\"}",
+    "expectedStatus": 400,
+    "statusAssumption": true
+  },
+  {
+    "caseId": "A-035",
+    "title": "newPassword with no uppercase letter (newpass1!)",
+    "body": "{\"email\": \"<USER1_EMAIL>\", \"resetToken\": \"<OTP>\", \"newPassword\": \"newpass1!\"}",
+    "expectedStatus": 400,
+    "statusAssumption": true
+  },
+  {
+    "caseId": "A-036",
+    "title": "newPassword with no lowercase letter (NEWPASS1!)",
+    "body": "{\"email\": \"<USER1_EMAIL>\", \"resetToken\": \"<OTP>\", \"newPassword\": \"NEWPASS1!\"}",
+    "expectedStatus": 400,
+    "statusAssumption": true
+  },
+  {
+    "caseId": "A-037",
+    "title": "newPassword with no digit (NewPassw!)",
+    "body": "{\"email\": \"<USER1_EMAIL>\", \"resetToken\": \"<OTP>\", \"newPassword\": \"NewPassw!\"}",
+    "expectedStatus": 400,
+    "statusAssumption": true
+  },
+  {
+    "caseId": "A-038",
+    "title": "newPassword with no symbol (NewPass12)",
+    "body": "{\"email\": \"<USER1_EMAIL>\", \"resetToken\": \"<OTP>\", \"newPassword\": \"NewPass12\"}",
+    "expectedStatus": 400,
+    "statusAssumption": true
+  },
+  {
+    "caseId": "A-039",
+    "title": "newPassword whose only symbol is outside the FR-01 list (NewPass1#)",
+    "body": "{\"email\": \"<USER1_EMAIL>\", \"resetToken\": \"<OTP>\", \"newPassword\": \"NewPass1#\"}",
+    "expectedStatus": 400,
+    "statusAssumption": true
+  },
+  {
+    "caseId": "A-056",
+    "title": "SQL metacharacters in email",
+    "body": "{\"email\": \"' OR '1'='1' --\", \"resetToken\": \"<OTP>\", \"newPassword\": \"NewPass1!\"}",
+    "expectedStatus": 400,
+    "statusAssumption": true
+  },
+  {
+    "caseId": "A-057",
+    "title": "HTML / script in email",
+    "body": "{\"email\": \"<script>alert(1)</script>\", \"resetToken\": \"<OTP>\", \"newPassword\": \"NewPass1!\"}",
+    "expectedStatus": 400,
+    "statusAssumption": true
+  },
+  {
+    "caseId": "A-058",
+    "title": "SQL metacharacters in resetToken",
+    "body": "{\"email\": \"<USER1_EMAIL>\", \"resetToken\": \"' OR '1'='1' --\", \"newPassword\": \"NewPass1!\"}",
+    "expectedStatus": 400,
+    "statusAssumption": true
+  },
+  {
+    "caseId": "A-059",
+    "title": "HTML / script in resetToken",
+    "body": "{\"email\": \"<USER1_EMAIL>\", \"resetToken\": \"<script>alert(1)</script>\", \"newPassword\": \"NewPass1!\"}",
+    "expectedStatus": 400,
+    "statusAssumption": true
+  },
+  {
+    "caseId": "A-069",
+    "title": "unregistered well-formed email with user1 OTP",
+    "body": "{\"email\": \"<UNREGISTERED_EMAIL>\", \"resetToken\": \"<OTP>\", \"newPassword\": \"NewPass1!\"}",
+    "expectedStatus": 400,
+    "statusAssumption": true
+  }
+]
