@@ -54,6 +54,7 @@ Kept by the orchestrator, like the header. Every case batch of sections 1.3–4 
 - The login of a read-back uses body `{"email": …, "password": …}` ([API] §1.2 l. 25–31). Name the password used in Preconditions or Target.
 - Plan at most 2 consecutive failed logins per account ([SRS] FR-02 l. 42).
 - **Source** always holds at least one code in brackets, for example `[SRS] FR-03 l. 60; 02_audit.md §2 Q6`.
+- **A decision of the student is cited by its question or row** (`02_audit.md` §2 Q6, row 14), never with the words "assumption" or "spec gap": those words make `check_cases.py` ask for a marker, although the point is decided (added 08/12/2026 after the same error in batches 1.3.a, 1.3.b, 1.3.d and §2).
 
 ## 1. Model and domain partitions
 
