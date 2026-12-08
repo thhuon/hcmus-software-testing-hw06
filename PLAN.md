@@ -23,9 +23,10 @@
 | --- | --- |
 | Chọn 3 API (A, B, C) và kiểm không trùng bộ 3 của thành viên khác trong nhóm (đề §5) | SV chọn trong file nhóm `HW06_Chon_feature_Nhom.xlsx` (06/12; 2 file CSV xuất từ file này xóa khỏi repo 07/12 khi đã chốt): **A FR-03** quên / đặt lại mật khẩu, **B FR-08** thanh toán, **C FR-15** quản lý sản phẩm. Agent kiểm theo đề (không theo bản tóm tắt trong file nhóm): đạt §5 (đúng pool, có trong `api_specification.md` §1.3–1.4, §4.3, §3.3, không trùng bộ của Ngọc FR-01 / FR-07 / FR-18) và đủ 4 nhóm test của §6.1. Lưu ý (đề xuất): đặc tả không mô tả response của reset-password, checkout, thêm / sửa / xóa sản phẩm → phần schema "khớp chính xác đặc tả" thiếu căn cứ, nên làm OpenAPI (đề §14, tùy chọn) cho 3 API và ghi chỗ thiếu của đặc tả; FR-08 có chuyển trạng thái mức vừa (giỏ → đơn `pending`, giỏ bị xóa) – có thể đổi B sang FR-10 (hủy đơn, chưa ai chọn) nếu muốn mạnh phần trạng thái. **SV chốt 06/12: giữ FR-08, làm OpenAPI cho 3 API** (`spec/`) |
 | Nơi báo bug: repo nhóm HW02 (như HW04, HW05) hay Issues của repo cá nhân `hcmus-software-testing-hw06` (đề §6.5 ghi "your GitHub Issues page") | Chưa |
-| Quy ước commit: `[A-FRxx][generate] …` theo README nhóm §3 (đề xuất) hay mục HW06 riêng nếu nhóm thêm | Đề xuất – chờ SV |
-| Công cụ: Postman + Newman (mặc định, đề §8) hay Karate / RestAssured | Đề xuất Postman + Newman |
-| CI "pass toàn bộ": các test case phát hiện bug thật luôn fail → chạy CI trên folder nào / xử lý thế nào | Quyết định ở bước CI/CD |
+| Quy ước commit: `[A-FRxx][generate] …` theo README nhóm §3 (đề xuất) hay mục HW06 riêng nếu nhóm thêm | **SV chốt 08/12: giữ `[A-FRxx][generate] …`** |
+| Công cụ: Postman + Newman (mặc định, đề §8) hay Karate / RestAssured | **SV chốt 08/12: Postman + Newman** |
+| CI "pass toàn bộ": các test case phát hiện bug thật luôn fail → chạy CI trên folder nào / xử lý thế nào | Quyết định ở bước CI/CD (SV đồng ý 08/12) |
+| Mã test case | **SV chốt 08/12: `<pool>-<NNN>` cho mọi case, AI sinh hay SV thêm đều đánh số chung một dãy; ai viết thì xem cột Origin trong workbook** |
 
 ## 2. Giai đoạn 0 – Chuẩn bị
 
