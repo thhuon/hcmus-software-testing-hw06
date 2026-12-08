@@ -4477,7 +4477,7 @@
                       "  pm.expect(token).to.be.a('string');",
                       "  pm.expect(token).to.match(/^[0-9]{6}$/);",
                       "});",
-                      "pm.test('A-055 body.resetToken differs from the OTP of user1 (assumption)', () => {",
+                      "pm.test('A-055 body.resetToken matches ^(?!<OTP of user1>$) (assumption)', () => {",
                       "  pm.expect(json, 'response body').to.have.property('resetToken').that.does.not.equal(otpUser1);",
                       "});"
                     ]
