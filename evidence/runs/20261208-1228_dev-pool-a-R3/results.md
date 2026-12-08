@@ -1,0 +1,36 @@
+Run of `HW06 EShop API` started 2026-12-08T12:28:45+07:00: 29 iteration(s), 116 request(s), 174 assertion(s), 21 failed.
+
+| Case ID | Requests | Status codes | Assertions failed / total | Result | First failure | Console line |
+| --- | --- | --- | ---: | --- | --- | ---: |
+| A-013 | FR-03 reset rejections setup register user1<br>FR-03 reset rejections setup OTP user1<br>FR-03 reset rejections case request<br>FR-03 reset rejections read-back | 200, 400 | 0 / 6 | Pass |  | 8 |
+| A-014 | FR-03 reset rejections setup register user1<br>FR-03 reset rejections setup OTP user1<br>FR-03 reset rejections case request<br>FR-03 reset rejections read-back | 200, 400 | 1 / 6 | Fail | A-014 no internal detail: internal detail patterns found: expected [ 'stack-frame line', …(3) ] to deeply equal [] | 8 |
+| A-015 | FR-03 reset rejections setup register user1<br>FR-03 reset rejections setup OTP user1<br>FR-03 reset rejections case request<br>FR-03 reset rejections read-back | 200, 400 | 0 / 6 | Pass |  | 8 |
+| A-016 | FR-03 reset rejections setup register user1<br>FR-03 reset rejections setup OTP user1<br>FR-03 reset rejections case request<br>FR-03 reset rejections read-back | 200, 400 | 0 / 6 | Pass |  | 8 |
+| A-017 | FR-03 reset rejections setup register user1<br>FR-03 reset rejections setup OTP user1<br>FR-03 reset rejections case request<br>FR-03 reset rejections read-back | 200, 400 | 0 / 6 | Pass |  | 8 |
+| A-018 | FR-03 reset rejections setup register user1<br>FR-03 reset rejections setup OTP user1<br>FR-03 reset rejections case request<br>FR-03 reset rejections read-back | 200, 400 | 0 / 6 | Pass |  | 8 |
+| A-019 | FR-03 reset rejections setup register user1<br>FR-03 reset rejections setup OTP user1<br>FR-03 reset rejections case request<br>FR-03 reset rejections read-back | 200, 400 | 0 / 6 | Pass |  | 8 |
+| A-021 | FR-03 reset rejections setup register user1<br>FR-03 reset rejections setup OTP user1<br>FR-03 reset rejections case request<br>FR-03 reset rejections read-back | 200, 400 | 0 / 6 | Pass |  | 8 |
+| A-022 | FR-03 reset rejections setup register user1<br>FR-03 reset rejections setup OTP user1<br>FR-03 reset rejections case request<br>FR-03 reset rejections read-back | 200, 400 | 0 / 6 | Pass |  | 8 |
+| A-024 | FR-03 reset rejections setup register user1<br>FR-03 reset rejections setup OTP user1<br>FR-03 reset rejections case request<br>FR-03 reset rejections read-back | 200, 400 | 0 / 6 | Pass |  | 8 |
+| A-025 | FR-03 reset rejections setup register user1<br>FR-03 reset rejections setup OTP user1<br>FR-03 reset rejections case request<br>FR-03 reset rejections read-back | 200, 400 | 0 / 6 | Pass |  | 8 |
+| A-026 | FR-03 reset rejections setup register user1<br>FR-03 reset rejections setup OTP user1<br>FR-03 reset rejections case request<br>FR-03 reset rejections read-back | 200, 400 | 0 / 6 | Pass |  | 8 |
+| A-027 | FR-03 reset rejections setup register user1<br>FR-03 reset rejections setup OTP user1<br>FR-03 reset rejections case request<br>FR-03 reset rejections read-back | 200, 400 | 0 / 6 | Pass |  | 8 |
+| A-028 | FR-03 reset rejections setup register user1<br>FR-03 reset rejections setup OTP user1<br>FR-03 reset rejections case request<br>FR-03 reset rejections read-back | 200, 400 | 0 / 6 | Pass |  | 8 |
+| A-029 | FR-03 reset rejections setup register user1<br>FR-03 reset rejections setup OTP user1<br>FR-03 reset rejections case request<br>FR-03 reset rejections read-back | 200, 401 | 2 / 6 | Fail | A-029 status 400 (assumption): expected response to have status code 400 but got 200 | 8 |
+| A-030 | FR-03 reset rejections setup register user1<br>FR-03 reset rejections setup OTP user1<br>FR-03 reset rejections case request<br>FR-03 reset rejections read-back | 200, 401 | 2 / 6 | Fail | A-030 status 400 (assumption): expected response to have status code 400 but got 200 | 8 |
+| A-031 | FR-03 reset rejections setup register user1<br>FR-03 reset rejections setup OTP user1<br>FR-03 reset rejections case request<br>FR-03 reset rejections read-back | 200, 401 | 2 / 6 | Fail | A-031 status 400 (assumption): expected response to have status code 400 but got 200 | 8 |
+| A-032 | FR-03 reset rejections setup register user1<br>FR-03 reset rejections setup OTP user1<br>FR-03 reset rejections case request<br>FR-03 reset rejections read-back | 200, 401 | 2 / 6 | Fail | A-032 status 400 (assumption): expected response to have status code 400 but got 200 | 8 |
+| A-033 | FR-03 reset rejections setup register user1<br>FR-03 reset rejections setup OTP user1<br>FR-03 reset rejections case request<br>FR-03 reset rejections read-back | 200, 401 | 2 / 6 | Fail | A-033 status 400 (assumption): expected response to have status code 400 but got 200 | 8 |
+| A-035 | FR-03 reset rejections setup register user1<br>FR-03 reset rejections setup OTP user1<br>FR-03 reset rejections case request<br>FR-03 reset rejections read-back | 200, 401 | 2 / 6 | Fail | A-035 status 400 (assumption): expected response to have status code 400 but got 200 | 8 |
+| A-036 | FR-03 reset rejections setup register user1<br>FR-03 reset rejections setup OTP user1<br>FR-03 reset rejections case request<br>FR-03 reset rejections read-back | 200, 401 | 2 / 6 | Fail | A-036 status 400 (assumption): expected response to have status code 400 but got 200 | 8 |
+| A-037 | FR-03 reset rejections setup register user1<br>FR-03 reset rejections setup OTP user1<br>FR-03 reset rejections case request<br>FR-03 reset rejections read-back | 200, 401 | 2 / 6 | Fail | A-037 status 400 (assumption): expected response to have status code 400 but got 200 | 8 |
+| A-038 | FR-03 reset rejections setup register user1<br>FR-03 reset rejections setup OTP user1<br>FR-03 reset rejections case request<br>FR-03 reset rejections read-back | 200, 401 | 2 / 6 | Fail | A-038 status 400 (assumption): expected response to have status code 400 but got 200 | 8 |
+| A-039 | FR-03 reset rejections setup register user1<br>FR-03 reset rejections setup OTP user1<br>FR-03 reset rejections case request<br>FR-03 reset rejections read-back | 200, 401 | 2 / 6 | Fail | A-039 status 400 (assumption): expected response to have status code 400 but got 200 | 8 |
+| A-056 | FR-03 reset rejections setup register user1<br>FR-03 reset rejections setup OTP user1<br>FR-03 reset rejections case request<br>FR-03 reset rejections read-back | 200, 400 | 0 / 6 | Pass |  | 8 |
+| A-057 | FR-03 reset rejections setup register user1<br>FR-03 reset rejections setup OTP user1<br>FR-03 reset rejections case request<br>FR-03 reset rejections read-back | 200, 400 | 0 / 6 | Pass |  | 8 |
+| A-058 | FR-03 reset rejections setup register user1<br>FR-03 reset rejections setup OTP user1<br>FR-03 reset rejections case request<br>FR-03 reset rejections read-back | 200, 400 | 0 / 6 | Pass |  | 8 |
+| A-059 | FR-03 reset rejections setup register user1<br>FR-03 reset rejections setup OTP user1<br>FR-03 reset rejections case request<br>FR-03 reset rejections read-back | 200, 400 | 0 / 6 | Pass |  | 8 |
+| A-069 | FR-03 reset rejections setup register user1<br>FR-03 reset rejections setup OTP user1<br>FR-03 reset rejections case request<br>FR-03 reset rejections read-back | 200, 400 | 0 / 6 | Pass |  | 8 |
+
+Cases: 29 executed, 18 passed, 11 failed, 0 without assertions.
+Requests without a case ID (setup, helpers): 0, 0 failed.

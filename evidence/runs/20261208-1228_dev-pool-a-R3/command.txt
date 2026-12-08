@@ -1,0 +1,2 @@
+npx newman run postman/HW06_EShop_API.postman_collection.json -e postman/environments/local.postman_environment.json --folder FR-03\ Reset-password\ rejections\ \(data-driven\) -d postman/data/fr03_reset_rejections.json -r cli\,json --reporter-json-export evidence/runs/20261208-1228_dev-pool-a-R3/report.json 
+working directory: /home/hg/source/software-testing/week06
