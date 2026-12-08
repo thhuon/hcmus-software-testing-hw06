@@ -216,8 +216,12 @@ def main():
                                  if c.get("Endpoint")))
     matrix = {ep: {cat: [c["ID"] for c in cases if re.sub(r"\s+", " ", c.get("Endpoint", "").strip("` ")) == ep
                          and c.get("Category") == cat] for cat in CATEGORIES} for ep in endpoints}
+    # only tokens shaped like this file's case IDs are case IDs (a requirement ID such as SEC-07 or FR-03 is not)
+    prefixes = {m.group(0) for m in (re.match(r"[A-Za-z]+-", c["ID"]) for c in cases) if m}
     for r in rows:
         for cid in r["cases"]:
+            if not any(cid.startswith(px) for px in prefixes):
+                continue
             if a.ids and cid not in selected_ids:
                 continue
             c = by_id.get(cid)
