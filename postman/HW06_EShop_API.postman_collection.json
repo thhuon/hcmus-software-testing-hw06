@@ -374,6 +374,1584 @@
           ]
         },
         {
+          "name": "FR-03 Domain – reset-password",
+          "item": [
+            {
+              "name": "A-012 setup register user1",
+              "request": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\"name\": \"{{aUser1Name}}\", \"email\": \"{{aUser1Email}}\", \"password\": \"{{aUser1Password}}\"}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                },
+                "url": {
+                  "raw": "{{baseUrl}}/api/register",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "api",
+                    "register"
+                  ]
+                }
+              },
+              "event": [
+                {
+                  "listen": "prerequest",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "['aUser1Email', 'aUser2Email', 'aOtp', 'aOtp2', 'aOtpUser2', 'aUser2Id', 'aGuessCount', 'aOtpRetry', 'aLockedAt'].forEach((k) => pm.collectionVariables.unset(k));",
+                      "const caseTag = 'A-012'.toLowerCase().replace(/-/g, '');",
+                      "const stamp = Date.now();",
+                      "pm.collectionVariables.set('aUser1Email', `fr03.user1.${caseTag}.${stamp}@example.com`);"
+                    ]
+                  }
+                },
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test('A-012 precondition: register user1 status 200', () => {",
+                      "  pm.response.to.have.status(200);",
+                      "});"
+                    ]
+                  }
+                }
+              ]
+            },
+            {
+              "name": "A-012 setup OTP user1",
+              "request": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\"email\": \"{{aUser1Email}}\"}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                },
+                "url": {
+                  "raw": "{{baseUrl}}/api/forgot-password",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "api",
+                    "forgot-password"
+                  ]
+                }
+              },
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "let json; try { json = pm.response.json(); } catch (e) { json = null; }",
+                      "pm.collectionVariables.set('aOtp', json && json.resetToken !== undefined ? String(json.resetToken) : '');",
+                      "pm.test('A-012 precondition: OTP user1 status 200', () => {",
+                      "  pm.response.to.have.status(200);",
+                      "});",
+                      "pm.test('A-012 precondition: OTP user1 resetToken exists', () => {",
+                      "  pm.expect(json).to.be.an('object');",
+                      "  pm.expect(json).to.have.property('resetToken');",
+                      "});"
+                    ]
+                  }
+                }
+              ]
+            },
+            {
+              "name": "A-012 reset with valid OTP",
+              "request": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\"email\": \"{{aUser1Email}}\", \"resetToken\": \"{{aOtp}}\", \"newPassword\": \"NewPass1!\"}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                },
+                "url": {
+                  "raw": "{{baseUrl}}/api/reset-password",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "api",
+                    "reset-password"
+                  ]
+                }
+              },
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test('A-012 status 2xx', () => {",
+                      "  pm.expect(pm.response.code).to.be.within(200, 299);",
+                      "});"
+                    ]
+                  }
+                }
+              ]
+            },
+            {
+              "name": "A-012 read-back",
+              "request": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\"email\": \"{{aUser1Email}}\", \"password\": \"NewPass1!\"}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                },
+                "url": {
+                  "raw": "{{baseUrl}}/api/login",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "api",
+                    "login"
+                  ]
+                }
+              },
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "let json; try { json = pm.response.json(); } catch (e) { json = null; }",
+                      "const has = (k) => json !== null && typeof json === 'object' && Object.prototype.hasOwnProperty.call(json, k);",
+                      "pm.test('A-012 read-back: POST /api/login → body.token exists', () => {",
+                      "  pm.expect(has('token'), 'token key in the login body').to.equal(true);",
+                      "});"
+                    ]
+                  }
+                }
+              ]
+            },
+            {
+              "name": "A-020 setup register user1",
+              "request": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\"name\": \"{{aUser1Name}}\", \"email\": \"{{aUser1Email}}\", \"password\": \"{{aUser1Password}}\"}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                },
+                "url": {
+                  "raw": "{{baseUrl}}/api/register",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "api",
+                    "register"
+                  ]
+                }
+              },
+              "event": [
+                {
+                  "listen": "prerequest",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "['aUser1Email', 'aUser2Email', 'aOtp', 'aOtp2', 'aOtpUser2', 'aUser2Id', 'aGuessCount', 'aOtpRetry', 'aLockedAt'].forEach((k) => pm.collectionVariables.unset(k));",
+                      "const caseTag = 'A-020'.toLowerCase().replace(/-/g, '');",
+                      "const stamp = Date.now();",
+                      "pm.collectionVariables.set('aUser1Email', `fr03.user1.${caseTag}.${stamp}@example.com`);",
+                      "pm.collectionVariables.set('aUser2Email', `fr03.user2.${caseTag}.${stamp}@example.com`);"
+                    ]
+                  }
+                },
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test('A-020 precondition: register user1 status 200', () => {",
+                      "  pm.response.to.have.status(200);",
+                      "});"
+                    ]
+                  }
+                }
+              ]
+            },
+            {
+              "name": "A-020 setup register user2",
+              "request": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\"name\": \"{{aUser2Name}}\", \"email\": \"{{aUser2Email}}\", \"password\": \"{{aUser2Password}}\"}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                },
+                "url": {
+                  "raw": "{{baseUrl}}/api/register",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "api",
+                    "register"
+                  ]
+                }
+              },
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test('A-020 precondition: register user2 status 200', () => {",
+                      "  pm.response.to.have.status(200);",
+                      "});"
+                    ]
+                  }
+                }
+              ]
+            },
+            {
+              "name": "A-020 setup OTP user1",
+              "request": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\"email\": \"{{aUser1Email}}\"}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                },
+                "url": {
+                  "raw": "{{baseUrl}}/api/forgot-password",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "api",
+                    "forgot-password"
+                  ]
+                }
+              },
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "let json; try { json = pm.response.json(); } catch (e) { json = null; }",
+                      "pm.collectionVariables.set('aOtp', json && json.resetToken !== undefined ? String(json.resetToken) : '');",
+                      "pm.test('A-020 precondition: OTP user1 status 200', () => {",
+                      "  pm.response.to.have.status(200);",
+                      "});",
+                      "pm.test('A-020 precondition: OTP user1 resetToken exists', () => {",
+                      "  pm.expect(json).to.be.an('object');",
+                      "  pm.expect(json).to.have.property('resetToken');",
+                      "});"
+                    ]
+                  }
+                }
+              ]
+            },
+            {
+              "name": "A-020 setup OTP user2",
+              "request": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\"email\": \"{{aUser2Email}}\"}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                },
+                "url": {
+                  "raw": "{{baseUrl}}/api/forgot-password",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "api",
+                    "forgot-password"
+                  ]
+                }
+              },
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "let json; try { json = pm.response.json(); } catch (e) { json = null; }",
+                      "pm.collectionVariables.set('aOtpUser2', json && json.resetToken !== undefined ? String(json.resetToken) : '');",
+                      "pm.test('A-020 precondition: OTP user2 status 200', () => {",
+                      "  pm.response.to.have.status(200);",
+                      "});",
+                      "pm.test('A-020 precondition: OTP user2 resetToken exists', () => {",
+                      "  pm.expect(json).to.be.an('object');",
+                      "  pm.expect(json).to.have.property('resetToken');",
+                      "});",
+                      "const tries = Number(pm.collectionVariables.get('aOtpRetry') || 0) + 1;",
+                      "pm.collectionVariables.set('aOtpRetry', tries);",
+                      "const same = pm.collectionVariables.get('aOtpUser2') === pm.collectionVariables.get('aOtp');",
+                      "console.log('A-020 OTP user2 try', tries, 'equal to user1 OTP:', same);",
+                      "if (same && tries < 2) {",
+                      "  pm.execution.setNextRequest('A-020 setup OTP user2');",
+                      "}"
+                    ]
+                  }
+                }
+              ]
+            },
+            {
+              "name": "A-020 reset with user2 e-mail and user1 OTP",
+              "request": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\"email\": \"{{aUser2Email}}\", \"resetToken\": \"{{aOtp}}\", \"newPassword\": \"NewPass1!\"}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                },
+                "url": {
+                  "raw": "{{baseUrl}}/api/reset-password",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "api",
+                    "reset-password"
+                  ]
+                }
+              },
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test('A-020 status 400 (assumption)', () => {",
+                      "  pm.response.to.have.status(400);",
+                      "});",
+                      "const text = pm.response.text();",
+                      "const patterns = {",
+                      "  'stack-frame line': /\\bat\\s+\\S+\\s+\\([^()\\s]+:\\d+:\\d+\\)/,",
+                      "  'node_modules': /node_modules/,",
+                      "  'absolute file path': /(?:^|[\\s\"'(=])(?:\\/(?:home|usr|var|opt|root|tmp|srv|app|Users)\\/[^\\s\"'<>]+|\\/(?:[\\w.-]+\\/)+[\\w.-]+\\.(?:js|mjs|cjs|ts|json|sqlite|db)\\b|[A-Za-z]:\\\\[^\\s\"'<>]+)/,",
+                      "  'SQLITE': /SQLITE/,",
+                      "  'Error: followed by a stack': /Error:[^\\n]*(?:\\n|<br\\s*\\/?>)\\s*(?:&nbsp;|\\s)*at\\s/",
+                      "};",
+                      "const found = Object.keys(patterns).filter((name) => patterns[name].test(text));",
+                      "pm.test('A-020 no internal detail', () => {",
+                      "  pm.expect(found, 'internal detail patterns found').to.eql([]);",
+                      "});",
+                      "pm.test('A-020 precondition: OTP user2 differs from OTP user1', () => {",
+                      "  pm.expect(pm.collectionVariables.get('aOtpUser2')).to.not.equal(pm.collectionVariables.get('aOtp'));",
+                      "});"
+                    ]
+                  }
+                }
+              ]
+            },
+            {
+              "name": "A-020 read-back",
+              "request": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\"email\": \"{{aUser2Email}}\", \"password\": \"{{aUser2Password}}\"}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                },
+                "url": {
+                  "raw": "{{baseUrl}}/api/login",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "api",
+                    "login"
+                  ]
+                }
+              },
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "let json; try { json = pm.response.json(); } catch (e) { json = null; }",
+                      "const has = (k) => json !== null && typeof json === 'object' && Object.prototype.hasOwnProperty.call(json, k);",
+                      "pm.test('A-020 read-back: POST /api/login → body.token exists', () => {",
+                      "  pm.expect(has('token'), 'token key in the login body').to.equal(true);",
+                      "});"
+                    ]
+                  }
+                }
+              ]
+            },
+            {
+              "name": "A-023 setup register user1",
+              "request": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\"name\": \"{{aUser1Name}}\", \"email\": \"{{aUser1Email}}\", \"password\": \"{{aUser1Password}}\"}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                },
+                "url": {
+                  "raw": "{{baseUrl}}/api/register",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "api",
+                    "register"
+                  ]
+                }
+              },
+              "event": [
+                {
+                  "listen": "prerequest",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "['aUser1Email', 'aUser2Email', 'aOtp', 'aOtp2', 'aOtpUser2', 'aUser2Id', 'aGuessCount', 'aOtpRetry', 'aLockedAt'].forEach((k) => pm.collectionVariables.unset(k));",
+                      "const caseTag = 'A-023'.toLowerCase().replace(/-/g, '');",
+                      "const stamp = Date.now();",
+                      "pm.collectionVariables.set('aUser1Email', `fr03.user1.${caseTag}.${stamp}@example.com`);"
+                    ]
+                  }
+                },
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test('A-023 precondition: register user1 status 200', () => {",
+                      "  pm.response.to.have.status(200);",
+                      "});"
+                    ]
+                  }
+                }
+              ]
+            },
+            {
+              "name": "A-023 setup OTP user1",
+              "request": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\"email\": \"{{aUser1Email}}\"}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                },
+                "url": {
+                  "raw": "{{baseUrl}}/api/forgot-password",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "api",
+                    "forgot-password"
+                  ]
+                }
+              },
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "let json; try { json = pm.response.json(); } catch (e) { json = null; }",
+                      "pm.collectionVariables.set('aOtp', json && json.resetToken !== undefined ? String(json.resetToken) : '');",
+                      "pm.test('A-023 precondition: OTP user1 status 200', () => {",
+                      "  pm.response.to.have.status(200);",
+                      "});",
+                      "pm.test('A-023 precondition: OTP user1 resetToken exists', () => {",
+                      "  pm.expect(json).to.be.an('object');",
+                      "  pm.expect(json).to.have.property('resetToken');",
+                      "});",
+                      "const tries = Number(pm.collectionVariables.get('aOtpRetry') || 0) + 1;",
+                      "pm.collectionVariables.set('aOtpRetry', tries);",
+                      "const otp = pm.collectionVariables.get('aOtp');",
+                      "console.log('A-023 OTP user1 try', tries, 'starts with 0:', otp.startsWith('0'));",
+                      "if (otp.startsWith('0') && tries < 5) {",
+                      "  pm.execution.setNextRequest('A-023 setup OTP user1');",
+                      "}"
+                    ]
+                  }
+                }
+              ]
+            },
+            {
+              "name": "A-023 reset with resetToken as a JSON number",
+              "request": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\"email\": \"{{aUser1Email}}\", \"resetToken\": {{aOtp}}, \"newPassword\": \"NewPass1!\"}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                },
+                "url": {
+                  "raw": "{{baseUrl}}/api/reset-password",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "api",
+                    "reset-password"
+                  ]
+                }
+              },
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test('A-023 status 400 (assumption)', () => {",
+                      "  pm.response.to.have.status(400);",
+                      "});",
+                      "const text = pm.response.text();",
+                      "const patterns = {",
+                      "  'stack-frame line': /\\bat\\s+\\S+\\s+\\([^()\\s]+:\\d+:\\d+\\)/,",
+                      "  'node_modules': /node_modules/,",
+                      "  'absolute file path': /(?:^|[\\s\"'(=])(?:\\/(?:home|usr|var|opt|root|tmp|srv|app|Users)\\/[^\\s\"'<>]+|\\/(?:[\\w.-]+\\/)+[\\w.-]+\\.(?:js|mjs|cjs|ts|json|sqlite|db)\\b|[A-Za-z]:\\\\[^\\s\"'<>]+)/,",
+                      "  'SQLITE': /SQLITE/,",
+                      "  'Error: followed by a stack': /Error:[^\\n]*(?:\\n|<br\\s*\\/?>)\\s*(?:&nbsp;|\\s)*at\\s/",
+                      "};",
+                      "const found = Object.keys(patterns).filter((name) => patterns[name].test(text));",
+                      "pm.test('A-023 no internal detail', () => {",
+                      "  pm.expect(found, 'internal detail patterns found').to.eql([]);",
+                      "});",
+                      "pm.test('A-023 precondition: OTP user1 does not start with 0', () => {",
+                      "  pm.expect(pm.collectionVariables.get('aOtp')).to.match(/^[^0]/);",
+                      "});"
+                    ]
+                  }
+                }
+              ]
+            },
+            {
+              "name": "A-023 read-back",
+              "request": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\"email\": \"{{aUser1Email}}\", \"password\": \"{{aUser1Password}}\"}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                },
+                "url": {
+                  "raw": "{{baseUrl}}/api/login",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "api",
+                    "login"
+                  ]
+                }
+              },
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "let json; try { json = pm.response.json(); } catch (e) { json = null; }",
+                      "const has = (k) => json !== null && typeof json === 'object' && Object.prototype.hasOwnProperty.call(json, k);",
+                      "pm.test('A-023 read-back: POST /api/login → body.token exists', () => {",
+                      "  pm.expect(has('token'), 'token key in the login body').to.equal(true);",
+                      "});"
+                    ]
+                  }
+                }
+              ]
+            },
+            {
+              "name": "A-034 setup register user1",
+              "request": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\"name\": \"{{aUser1Name}}\", \"email\": \"{{aUser1Email}}\", \"password\": \"{{aUser1Password}}\"}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                },
+                "url": {
+                  "raw": "{{baseUrl}}/api/register",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "api",
+                    "register"
+                  ]
+                }
+              },
+              "event": [
+                {
+                  "listen": "prerequest",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "['aUser1Email', 'aUser2Email', 'aOtp', 'aOtp2', 'aOtpUser2', 'aUser2Id', 'aGuessCount', 'aOtpRetry', 'aLockedAt'].forEach((k) => pm.collectionVariables.unset(k));",
+                      "const caseTag = 'A-034'.toLowerCase().replace(/-/g, '');",
+                      "const stamp = Date.now();",
+                      "pm.collectionVariables.set('aUser1Email', `fr03.user1.${caseTag}.${stamp}@example.com`);"
+                    ]
+                  }
+                },
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test('A-034 precondition: register user1 status 200', () => {",
+                      "  pm.response.to.have.status(200);",
+                      "});"
+                    ]
+                  }
+                }
+              ]
+            },
+            {
+              "name": "A-034 setup OTP user1",
+              "request": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\"email\": \"{{aUser1Email}}\"}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                },
+                "url": {
+                  "raw": "{{baseUrl}}/api/forgot-password",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "api",
+                    "forgot-password"
+                  ]
+                }
+              },
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "let json; try { json = pm.response.json(); } catch (e) { json = null; }",
+                      "pm.collectionVariables.set('aOtp', json && json.resetToken !== undefined ? String(json.resetToken) : '');",
+                      "pm.test('A-034 precondition: OTP user1 status 200', () => {",
+                      "  pm.response.to.have.status(200);",
+                      "});",
+                      "pm.test('A-034 precondition: OTP user1 resetToken exists', () => {",
+                      "  pm.expect(json).to.be.an('object');",
+                      "  pm.expect(json).to.have.property('resetToken');",
+                      "});"
+                    ]
+                  }
+                }
+              ]
+            },
+            {
+              "name": "A-034 reset with 8-character password",
+              "request": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\"email\": \"{{aUser1Email}}\", \"resetToken\": \"{{aOtp}}\", \"newPassword\": \"NewPas1!\"}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                },
+                "url": {
+                  "raw": "{{baseUrl}}/api/reset-password",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "api",
+                    "reset-password"
+                  ]
+                }
+              },
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test('A-034 status 2xx', () => {",
+                      "  pm.expect(pm.response.code).to.be.within(200, 299);",
+                      "});"
+                    ]
+                  }
+                }
+              ]
+            },
+            {
+              "name": "A-034 read-back",
+              "request": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\"email\": \"{{aUser1Email}}\", \"password\": \"NewPas1!\"}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                },
+                "url": {
+                  "raw": "{{baseUrl}}/api/login",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "api",
+                    "login"
+                  ]
+                }
+              },
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "let json; try { json = pm.response.json(); } catch (e) { json = null; }",
+                      "const has = (k) => json !== null && typeof json === 'object' && Object.prototype.hasOwnProperty.call(json, k);",
+                      "pm.test('A-034 read-back: POST /api/login → body.token exists', () => {",
+                      "  pm.expect(has('token'), 'token key in the login body').to.equal(true);",
+                      "});"
+                    ]
+                  }
+                }
+              ]
+            },
+            {
+              "name": "A-040 setup register user2",
+              "request": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\"name\": \"{{aUser2Name}}\", \"email\": \"{{aUser2Email}}\", \"password\": \"{{aUser2Password}}\"}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                },
+                "url": {
+                  "raw": "{{baseUrl}}/api/register",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "api",
+                    "register"
+                  ]
+                }
+              },
+              "event": [
+                {
+                  "listen": "prerequest",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "['aUser1Email', 'aUser2Email', 'aOtp', 'aOtp2', 'aOtpUser2', 'aUser2Id', 'aGuessCount', 'aOtpRetry', 'aLockedAt'].forEach((k) => pm.collectionVariables.unset(k));",
+                      "const caseTag = 'A-040'.toLowerCase().replace(/-/g, '');",
+                      "const stamp = Date.now();",
+                      "pm.collectionVariables.set('aUser2Email', `fr03.user2.${caseTag}.${stamp}@example.com`);"
+                    ]
+                  }
+                },
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test('A-040 precondition: register user2 status 200', () => {",
+                      "  pm.response.to.have.status(200);",
+                      "});"
+                    ]
+                  }
+                }
+              ]
+            },
+            {
+              "name": "A-040 reset user2 with OTP never issued",
+              "request": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\"email\": \"{{aUser2Email}}\", \"resetToken\": \"123456\", \"newPassword\": \"NewPass1!\"}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                },
+                "url": {
+                  "raw": "{{baseUrl}}/api/reset-password",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "api",
+                    "reset-password"
+                  ]
+                }
+              },
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test('A-040 status 400 (assumption)', () => {",
+                      "  pm.response.to.have.status(400);",
+                      "});",
+                      "const text = pm.response.text();",
+                      "const patterns = {",
+                      "  'stack-frame line': /\\bat\\s+\\S+\\s+\\([^()\\s]+:\\d+:\\d+\\)/,",
+                      "  'node_modules': /node_modules/,",
+                      "  'absolute file path': /(?:^|[\\s\"'(=])(?:\\/(?:home|usr|var|opt|root|tmp|srv|app|Users)\\/[^\\s\"'<>]+|\\/(?:[\\w.-]+\\/)+[\\w.-]+\\.(?:js|mjs|cjs|ts|json|sqlite|db)\\b|[A-Za-z]:\\\\[^\\s\"'<>]+)/,",
+                      "  'SQLITE': /SQLITE/,",
+                      "  'Error: followed by a stack': /Error:[^\\n]*(?:\\n|<br\\s*\\/?>)\\s*(?:&nbsp;|\\s)*at\\s/",
+                      "};",
+                      "const found = Object.keys(patterns).filter((name) => patterns[name].test(text));",
+                      "pm.test('A-040 no internal detail', () => {",
+                      "  pm.expect(found, 'internal detail patterns found').to.eql([]);",
+                      "});"
+                    ]
+                  }
+                }
+              ]
+            },
+            {
+              "name": "A-040 read-back",
+              "request": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\"email\": \"{{aUser2Email}}\", \"password\": \"{{aUser2Password}}\"}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                },
+                "url": {
+                  "raw": "{{baseUrl}}/api/login",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "api",
+                    "login"
+                  ]
+                }
+              },
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "let json; try { json = pm.response.json(); } catch (e) { json = null; }",
+                      "const has = (k) => json !== null && typeof json === 'object' && Object.prototype.hasOwnProperty.call(json, k);",
+                      "pm.test('A-040 read-back: POST /api/login → body.token exists', () => {",
+                      "  pm.expect(has('token'), 'token key in the login body').to.equal(true);",
+                      "});"
+                    ]
+                  }
+                }
+              ]
+            },
+            {
+              "name": "A-041 setup register user1",
+              "request": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\"name\": \"{{aUser1Name}}\", \"email\": \"{{aUser1Email}}\", \"password\": \"{{aUser1Password}}\"}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                },
+                "url": {
+                  "raw": "{{baseUrl}}/api/register",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "api",
+                    "register"
+                  ]
+                }
+              },
+              "event": [
+                {
+                  "listen": "prerequest",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "['aUser1Email', 'aUser2Email', 'aOtp', 'aOtp2', 'aOtpUser2', 'aUser2Id', 'aGuessCount', 'aOtpRetry', 'aLockedAt'].forEach((k) => pm.collectionVariables.unset(k));",
+                      "const caseTag = 'A-041'.toLowerCase().replace(/-/g, '');",
+                      "const stamp = Date.now();",
+                      "pm.collectionVariables.set('aUser1Email', `fr03.user1.${caseTag}.${stamp}@example.com`);"
+                    ]
+                  }
+                },
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test('A-041 precondition: register user1 status 200', () => {",
+                      "  pm.response.to.have.status(200);",
+                      "});"
+                    ]
+                  }
+                }
+              ]
+            },
+            {
+              "name": "A-041 setup OTP user1",
+              "request": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\"email\": \"{{aUser1Email}}\"}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                },
+                "url": {
+                  "raw": "{{baseUrl}}/api/forgot-password",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "api",
+                    "forgot-password"
+                  ]
+                }
+              },
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "let json; try { json = pm.response.json(); } catch (e) { json = null; }",
+                      "pm.collectionVariables.set('aOtp', json && json.resetToken !== undefined ? String(json.resetToken) : '');",
+                      "pm.test('A-041 precondition: OTP user1 status 200', () => {",
+                      "  pm.response.to.have.status(200);",
+                      "});",
+                      "pm.test('A-041 precondition: OTP user1 resetToken exists', () => {",
+                      "  pm.expect(json).to.be.an('object');",
+                      "  pm.expect(json).to.have.property('resetToken');",
+                      "});"
+                    ]
+                  }
+                }
+              ]
+            },
+            {
+              "name": "A-041 setup reset NewPa1! (rejected)",
+              "request": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\"email\": \"{{aUser1Email}}\", \"resetToken\": \"{{aOtp}}\", \"newPassword\": \"NewPa1!\"}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                },
+                "url": {
+                  "raw": "{{baseUrl}}/api/reset-password",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "api",
+                    "reset-password"
+                  ]
+                }
+              },
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test('A-041 precondition: reset NewPa1! rejected (4xx)', () => {",
+                      "  pm.expect(pm.response.code).to.be.within(400, 499);",
+                      "});"
+                    ]
+                  }
+                }
+              ]
+            },
+            {
+              "name": "A-041 reset with OTP sent before only in a rejected call",
+              "request": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\"email\": \"{{aUser1Email}}\", \"resetToken\": \"{{aOtp}}\", \"newPassword\": \"NewPass1!\"}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                },
+                "url": {
+                  "raw": "{{baseUrl}}/api/reset-password",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "api",
+                    "reset-password"
+                  ]
+                }
+              },
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test('A-041 status 2xx', () => {",
+                      "  pm.expect(pm.response.code).to.be.within(200, 299);",
+                      "});"
+                    ]
+                  }
+                }
+              ]
+            },
+            {
+              "name": "A-041 read-back",
+              "request": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\"email\": \"{{aUser1Email}}\", \"password\": \"NewPass1!\"}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                },
+                "url": {
+                  "raw": "{{baseUrl}}/api/login",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "api",
+                    "login"
+                  ]
+                }
+              },
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "let json; try { json = pm.response.json(); } catch (e) { json = null; }",
+                      "const has = (k) => json !== null && typeof json === 'object' && Object.prototype.hasOwnProperty.call(json, k);",
+                      "pm.test('A-041 read-back: POST /api/login → body.token exists', () => {",
+                      "  pm.expect(has('token'), 'token key in the login body').to.equal(true);",
+                      "});"
+                    ]
+                  }
+                }
+              ]
+            },
+            {
+              "name": "A-042 setup register user1",
+              "request": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\"name\": \"{{aUser1Name}}\", \"email\": \"{{aUser1Email}}\", \"password\": \"{{aUser1Password}}\"}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                },
+                "url": {
+                  "raw": "{{baseUrl}}/api/register",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "api",
+                    "register"
+                  ]
+                }
+              },
+              "event": [
+                {
+                  "listen": "prerequest",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "['aUser1Email', 'aUser2Email', 'aOtp', 'aOtp2', 'aOtpUser2', 'aUser2Id', 'aGuessCount', 'aOtpRetry', 'aLockedAt'].forEach((k) => pm.collectionVariables.unset(k));",
+                      "const caseTag = 'A-042'.toLowerCase().replace(/-/g, '');",
+                      "const stamp = Date.now();",
+                      "pm.collectionVariables.set('aUser1Email', `fr03.user1.${caseTag}.${stamp}@example.com`);"
+                    ]
+                  }
+                },
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test('A-042 precondition: register user1 status 200', () => {",
+                      "  pm.response.to.have.status(200);",
+                      "});"
+                    ]
+                  }
+                }
+              ]
+            },
+            {
+              "name": "A-042 setup OTP user1",
+              "request": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\"email\": \"{{aUser1Email}}\"}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                },
+                "url": {
+                  "raw": "{{baseUrl}}/api/forgot-password",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "api",
+                    "forgot-password"
+                  ]
+                }
+              },
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "let json; try { json = pm.response.json(); } catch (e) { json = null; }",
+                      "pm.collectionVariables.set('aOtp', json && json.resetToken !== undefined ? String(json.resetToken) : '');",
+                      "pm.test('A-042 precondition: OTP user1 status 200', () => {",
+                      "  pm.response.to.have.status(200);",
+                      "});",
+                      "pm.test('A-042 precondition: OTP user1 resetToken exists', () => {",
+                      "  pm.expect(json).to.be.an('object');",
+                      "  pm.expect(json).to.have.property('resetToken');",
+                      "});"
+                    ]
+                  }
+                }
+              ]
+            },
+            {
+              "name": "A-042 setup reset NewPass1! (2xx)",
+              "request": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\"email\": \"{{aUser1Email}}\", \"resetToken\": \"{{aOtp}}\", \"newPassword\": \"NewPass1!\"}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                },
+                "url": {
+                  "raw": "{{baseUrl}}/api/reset-password",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "api",
+                    "reset-password"
+                  ]
+                }
+              },
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test('A-042 precondition: reset NewPass1! status 2xx', () => {",
+                      "  pm.expect(pm.response.code).to.be.within(200, 299);",
+                      "});"
+                    ]
+                  }
+                }
+              ]
+            },
+            {
+              "name": "A-042 reset with used OTP",
+              "request": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\"email\": \"{{aUser1Email}}\", \"resetToken\": \"{{aOtp}}\", \"newPassword\": \"NewPass2@\"}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                },
+                "url": {
+                  "raw": "{{baseUrl}}/api/reset-password",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "api",
+                    "reset-password"
+                  ]
+                }
+              },
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test('A-042 status 400 (assumption)', () => {",
+                      "  pm.response.to.have.status(400);",
+                      "});",
+                      "const text = pm.response.text();",
+                      "const patterns = {",
+                      "  'stack-frame line': /\\bat\\s+\\S+\\s+\\([^()\\s]+:\\d+:\\d+\\)/,",
+                      "  'node_modules': /node_modules/,",
+                      "  'absolute file path': /(?:^|[\\s\"'(=])(?:\\/(?:home|usr|var|opt|root|tmp|srv|app|Users)\\/[^\\s\"'<>]+|\\/(?:[\\w.-]+\\/)+[\\w.-]+\\.(?:js|mjs|cjs|ts|json|sqlite|db)\\b|[A-Za-z]:\\\\[^\\s\"'<>]+)/,",
+                      "  'SQLITE': /SQLITE/,",
+                      "  'Error: followed by a stack': /Error:[^\\n]*(?:\\n|<br\\s*\\/?>)\\s*(?:&nbsp;|\\s)*at\\s/",
+                      "};",
+                      "const found = Object.keys(patterns).filter((name) => patterns[name].test(text));",
+                      "pm.test('A-042 no internal detail', () => {",
+                      "  pm.expect(found, 'internal detail patterns found').to.eql([]);",
+                      "});"
+                    ]
+                  }
+                }
+              ]
+            },
+            {
+              "name": "A-042 read-back",
+              "request": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\"email\": \"{{aUser1Email}}\", \"password\": \"NewPass1!\"}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                },
+                "url": {
+                  "raw": "{{baseUrl}}/api/login",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "api",
+                    "login"
+                  ]
+                }
+              },
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "let json; try { json = pm.response.json(); } catch (e) { json = null; }",
+                      "const has = (k) => json !== null && typeof json === 'object' && Object.prototype.hasOwnProperty.call(json, k);",
+                      "pm.test('A-042 read-back: POST /api/login → body.token exists', () => {",
+                      "  pm.expect(has('token'), 'token key in the login body').to.equal(true);",
+                      "});"
+                    ]
+                  }
+                }
+              ]
+            }
+          ]
+        },
+        {
           "name": "FR-03 Forgot-password rejections (data-driven)",
           "item": [
             {
