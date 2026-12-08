@@ -1,0 +1,1075 @@
+newman
+
+HW06 EShop API
+
+Iteration 1/29
+
+❏ Pool A – FR-03 Forgot password and reset / FR-03 Reset-password rejections (data-driven)
+↳ FR-03 reset rejections setup register user1
+  ┌
+  │ 'X-Student-Id:', '23120046', '->', 'POST', 'http://loc
+  │ alhost:3000/api/register'
+  └
+  POST http://localhost:3000/api/register [200 OK, 317B, 35ms]
+  ✓  A-013 precondition: register user1 status 200
+
+↳ FR-03 reset rejections setup OTP user1
+  ┌
+  │ 'X-Student-Id:', '23120046', '->', 'POST', 'http://loc
+  │ alhost:3000/api/forgot-password'
+  └
+  POST http://localhost:3000/api/forgot-password [200 OK, 350B, 7ms]
+  ✓  A-013 precondition: OTP user1 status 200
+  ✓  A-013 precondition: OTP user1 resetToken exists
+
+↳ FR-03 reset rejections case request
+  ┌
+  │ 'X-Student-Id:', '23120046', '->', 'POST', 'http://loc
+  │ alhost:3000/api/reset-password'
+  │ 'A-013', 'no body', 'OTP from setup:', '"9792"', 'body
+  │ :', '""'
+  └
+  POST http://localhost:3000/api/reset-password [400 Bad Request, 310B, 4ms]
+  ✓  A-013 status 400 (assumption)
+  ✓  A-013 no internal detail
+
+↳ FR-03 reset rejections read-back
+  ┌
+  │ 'X-Student-Id:', '23120046', '->', 'POST', 'http://loc
+  │ alhost:3000/api/login'
+  └
+  POST http://localhost:3000/api/login [200 OK, 667B, 4ms]
+  ✓  A-013 read-back: POST /api/login → body.token exists
+
+Iteration 2/29
+
+↳ FR-03 reset rejections setup register user1
+  ┌
+  │ 'X-Student-Id:', '23120046', '->', 'POST', 'http://loc
+  │ alhost:3000/api/register'
+  │ 'skip', 'A-014', 'gate'
+  └
+
+↳ FR-03 reset rejections setup OTP user1
+  ┌
+  │ 'X-Student-Id:', '23120046', '->', 'POST', 'http://loc
+  │ alhost:3000/api/forgot-password'
+  │ 'skip', 'A-014', 'gate'
+  └
+
+↳ FR-03 reset rejections case request
+  ┌
+  │ 'X-Student-Id:', '23120046', '->', 'POST', 'http://loc
+  │ alhost:3000/api/reset-password'
+  │ 'skip', 'A-014', 'gate'
+  └
+
+↳ FR-03 reset rejections read-back
+  ┌
+  │ 'X-Student-Id:', '23120046', '->', 'POST', 'http://loc
+  │ alhost:3000/api/login'
+  │ 'skip', 'A-014', 'gate'
+  └
+
+Iteration 3/29
+
+↳ FR-03 reset rejections setup register user1
+  ┌
+  │ 'X-Student-Id:', '23120046', '->', 'POST', 'http://loc
+  │ alhost:3000/api/register'
+  └
+  POST http://localhost:3000/api/register [200 OK, 317B, 6ms]
+  ✓  A-015 precondition: register user1 status 200
+
+↳ FR-03 reset rejections setup OTP user1
+  ┌
+  │ 'X-Student-Id:', '23120046', '->', 'POST', 'http://loc
+  │ alhost:3000/api/forgot-password'
+  └
+  POST http://localhost:3000/api/forgot-password [200 OK, 350B, 5ms]
+  ✓  A-015 precondition: OTP user1 status 200
+  ✓  A-015 precondition: OTP user1 resetToken exists
+
+↳ FR-03 reset rejections case request
+  ┌
+  │ 'X-Student-Id:', '23120046', '->', 'POST', 'http://loc
+  │ alhost:3000/api/reset-password'
+  │ 'A-015', 'JSON array instead of an object', 'OTP from 
+  │ setup:', '"9216"', 'body:', '"[\\"fr03.user1.a015.1796
+  │ 767808010@example.com\\", \\"9216\\", \\"NewPass1!\\"]
+  │ "'
+  └
+  POST http://localhost:3000/api/reset-password [400 Bad Request, 310B, 4ms]
+  ✓  A-015 status 400 (assumption)
+  ✓  A-015 no internal detail
+
+↳ FR-03 reset rejections read-back
+  ┌
+  │ 'X-Student-Id:', '23120046', '->', 'POST', 'http://loc
+  │ alhost:3000/api/login'
+  └
+  POST http://localhost:3000/api/login [200 OK, 667B, 3ms]
+  ✓  A-015 read-back: POST /api/login → body.token exists
+
+Iteration 4/29
+
+↳ FR-03 reset rejections setup register user1
+  ┌
+  │ 'X-Student-Id:', '23120046', '->', 'POST', 'http://loc
+  │ alhost:3000/api/register'
+  └
+  POST http://localhost:3000/api/register [200 OK, 317B, 6ms]
+  ✓  A-016 precondition: register user1 status 200
+
+↳ FR-03 reset rejections setup OTP user1
+  ┌
+  │ 'X-Student-Id:', '23120046', '->', 'POST', 'http://loc
+  │ alhost:3000/api/forgot-password'
+  └
+  POST http://localhost:3000/api/forgot-password [200 OK, 350B, 6ms]
+  ✓  A-016 precondition: OTP user1 status 200
+  ✓  A-016 precondition: OTP user1 resetToken exists
+
+↳ FR-03 reset rejections case request
+  ┌
+  │ 'X-Student-Id:', '23120046', '->', 'POST', 'http://loc
+  │ alhost:3000/api/reset-password'
+  │ 'A-016', 'email missing', 'OTP from setup:', '"4570"',
+  │  'body:', '"{\\"resetToken\\": \\"4570\\", \\"newPassw
+  │ ord\\": \\"NewPass1!\\"}"'
+  └
+  POST http://localhost:3000/api/reset-password [400 Bad Request, 310B, 3ms]
+  ✓  A-016 status 400 (assumption)
+  ✓  A-016 no internal detail
+
+↳ FR-03 reset rejections read-back
+  ┌
+  │ 'X-Student-Id:', '23120046', '->', 'POST', 'http://loc
+  │ alhost:3000/api/login'
+  └
+  POST http://localhost:3000/api/login [200 OK, 667B, 3ms]
+  ✓  A-016 read-back: POST /api/login → body.token exists
+
+Iteration 5/29
+
+↳ FR-03 reset rejections setup register user1
+  ┌
+  │ 'X-Student-Id:', '23120046', '->', 'POST', 'http://loc
+  │ alhost:3000/api/register'
+  └
+  POST http://localhost:3000/api/register [200 OK, 317B, 5ms]
+  ✓  A-017 precondition: register user1 status 200
+
+↳ FR-03 reset rejections setup OTP user1
+  ┌
+  │ 'X-Student-Id:', '23120046', '->', 'POST', 'http://loc
+  │ alhost:3000/api/forgot-password'
+  └
+  POST http://localhost:3000/api/forgot-password [200 OK, 350B, 5ms]
+  ✓  A-017 precondition: OTP user1 status 200
+  ✓  A-017 precondition: OTP user1 resetToken exists
+
+↳ FR-03 reset rejections case request
+  ┌
+  │ 'X-Student-Id:', '23120046', '->', 'POST', 'http://loc
+  │ alhost:3000/api/reset-password'
+  │ 'A-017', 'email null', 'OTP from setup:', '"9065"', 'b
+  │ ody:', '"{\\"email\\": null, \\"resetToken\\": \\"9065
+  │ \\", \\"newPassword\\": \\"NewPass1!\\"}"'
+  └
+  POST http://localhost:3000/api/reset-password [400 Bad Request, 310B, 3ms]
+  ✓  A-017 status 400 (assumption)
+  ✓  A-017 no internal detail
+
+↳ FR-03 reset rejections read-back
+  ┌
+  │ 'X-Student-Id:', '23120046', '->', 'POST', 'http://loc
+  │ alhost:3000/api/login'
+  └
+  POST http://localhost:3000/api/login [200 OK, 667B, 3ms]
+  ✓  A-017 read-back: POST /api/login → body.token exists
+
+Iteration 6/29
+
+↳ FR-03 reset rejections setup register user1
+  ┌
+  │ 'X-Student-Id:', '23120046', '->', 'POST', 'http://loc
+  │ alhost:3000/api/register'
+  └
+  POST http://localhost:3000/api/register [200 OK, 317B, 5ms]
+  ✓  A-018 precondition: register user1 status 200
+
+↳ FR-03 reset rejections setup OTP user1
+  ┌
+  │ 'X-Student-Id:', '23120046', '->', 'POST', 'http://loc
+  │ alhost:3000/api/forgot-password'
+  └
+  POST http://localhost:3000/api/forgot-password [200 OK, 350B, 5ms]
+  ✓  A-018 precondition: OTP user1 status 200
+  ✓  A-018 precondition: OTP user1 resetToken exists
+
+↳ FR-03 reset rejections case request
+  ┌
+  │ 'X-Student-Id:', '23120046', '->', 'POST', 'http://loc
+  │ alhost:3000/api/reset-password'
+  │ 'A-018', 'email wrong type (number)', 'OTP from setup:
+  │ ', '"7111"', 'body:', '"{\\"email\\": 12345, \\"resetT
+  │ oken\\": \\"7111\\", \\"newPassword\\": \\"NewPass1!\\
+  │ "}"'
+  └
+  POST http://localhost:3000/api/reset-password [400 Bad Request, 310B, 3ms]
+  ✓  A-018 status 400 (assumption)
+  ✓  A-018 no internal detail
+
+↳ FR-03 reset rejections read-back
+  ┌
+  │ 'X-Student-Id:', '23120046', '->', 'POST', 'http://loc
+  │ alhost:3000/api/login'
+  └
+  POST http://localhost:3000/api/login [200 OK, 667B, 3ms]
+  ✓  A-018 read-back: POST /api/login → body.token exists
+
+Iteration 7/29
+
+↳ FR-03 reset rejections setup register user1
+  ┌
+  │ 'X-Student-Id:', '23120046', '->', 'POST', 'http://loc
+  │ alhost:3000/api/register'
+  └
+  POST http://localhost:3000/api/register [200 OK, 317B, 4ms]
+  ✓  A-019 precondition: register user1 status 200
+
+↳ FR-03 reset rejections setup OTP user1
+  ┌
+  │ 'X-Student-Id:', '23120046', '->', 'POST', 'http://loc
+  │ alhost:3000/api/forgot-password'
+  └
+  POST http://localhost:3000/api/forgot-password [200 OK, 350B, 4ms]
+  ✓  A-019 precondition: OTP user1 status 200
+  ✓  A-019 precondition: OTP user1 resetToken exists
+
+↳ FR-03 reset rejections case request
+  ┌
+  │ 'X-Student-Id:', '23120046', '->', 'POST', 'http://loc
+  │ alhost:3000/api/reset-password'
+  │ 'A-019', 'email empty string', 'OTP from setup:', '"96
+  │ 59"', 'body:', '"{\\"email\\": \\"\\", \\"resetToken\\
+  │ ": \\"9659\\", \\"newPassword\\": \\"NewPass1!\\"}"'
+  └
+  POST http://localhost:3000/api/reset-password [400 Bad Request, 310B, 3ms]
+  ✓  A-019 status 400 (assumption)
+  ✓  A-019 no internal detail
+
+↳ FR-03 reset rejections read-back
+  ┌
+  │ 'X-Student-Id:', '23120046', '->', 'POST', 'http://loc
+  │ alhost:3000/api/login'
+  └
+  POST http://localhost:3000/api/login [200 OK, 667B, 3ms]
+  ✓  A-019 read-back: POST /api/login → body.token exists
+
+Iteration 8/29
+
+↳ FR-03 reset rejections setup register user1
+  ┌
+  │ 'X-Student-Id:', '23120046', '->', 'POST', 'http://loc
+  │ alhost:3000/api/register'
+  └
+  POST http://localhost:3000/api/register [200 OK, 317B, 5ms]
+  ✓  A-021 precondition: register user1 status 200
+
+↳ FR-03 reset rejections setup OTP user1
+  ┌
+  │ 'X-Student-Id:', '23120046', '->', 'POST', 'http://loc
+  │ alhost:3000/api/forgot-password'
+  └
+  POST http://localhost:3000/api/forgot-password [200 OK, 350B, 5ms]
+  ✓  A-021 precondition: OTP user1 status 200
+  ✓  A-021 precondition: OTP user1 resetToken exists
+
+↳ FR-03 reset rejections case request
+  ┌
+  │ 'X-Student-Id:', '23120046', '->', 'POST', 'http://loc
+  │ alhost:3000/api/reset-password'
+  │ 'A-021', 'resetToken missing', 'OTP from setup:', '"81
+  │ 14"', 'body:', '"{\\"email\\": \\"fr03.user1.a021.1796
+  │ 767808591@example.com\\", \\"newPassword\\": \\"NewPas
+  │ s1!\\"}"'
+  └
+  POST http://localhost:3000/api/reset-password [400 Bad Request, 310B, 2ms]
+  ✓  A-021 status 400 (assumption)
+  ✓  A-021 no internal detail
+
+↳ FR-03 reset rejections read-back
+  ┌
+  │ 'X-Student-Id:', '23120046', '->', 'POST', 'http://loc
+  │ alhost:3000/api/login'
+  └
+  POST http://localhost:3000/api/login [200 OK, 667B, 3ms]
+  ✓  A-021 read-back: POST /api/login → body.token exists
+
+Iteration 9/29
+
+↳ FR-03 reset rejections setup register user1
+  ┌
+  │ 'X-Student-Id:', '23120046', '->', 'POST', 'http://loc
+  │ alhost:3000/api/register'
+  └
+  POST http://localhost:3000/api/register [200 OK, 317B, 5ms]
+  ✓  A-022 precondition: register user1 status 200
+
+↳ FR-03 reset rejections setup OTP user1
+  ┌
+  │ 'X-Student-Id:', '23120046', '->', 'POST', 'http://loc
+  │ alhost:3000/api/forgot-password'
+  └
+  POST http://localhost:3000/api/forgot-password [200 OK, 350B, 5ms]
+  ✓  A-022 precondition: OTP user1 status 200
+  ✓  A-022 precondition: OTP user1 resetToken exists
+
+↳ FR-03 reset rejections case request
+  ┌
+  │ 'X-Student-Id:', '23120046', '->', 'POST', 'http://loc
+  │ alhost:3000/api/reset-password'
+  │ 'A-022', 'resetToken null', 'OTP from setup:', '"7281"
+  │ ', 'body:', '"{\\"email\\": \\"fr03.user1.a022.1796767
+  │ 808700@example.com\\", \\"resetToken\\": null, \\"newP
+  │ assword\\": \\"NewPass1!\\"}"'
+  └
+  POST http://localhost:3000/api/reset-password [400 Bad Request, 310B, 3ms]
+  ✓  A-022 status 400 (assumption)
+  ✓  A-022 no internal detail
+
+↳ FR-03 reset rejections read-back
+  ┌
+  │ 'X-Student-Id:', '23120046', '->', 'POST', 'http://loc
+  │ alhost:3000/api/login'
+  └
+  POST http://localhost:3000/api/login [200 OK, 667B, 3ms]
+  ✓  A-022 read-back: POST /api/login → body.token exists
+
+Iteration 10/29
+
+↳ FR-03 reset rejections setup register user1
+  ┌
+  │ 'X-Student-Id:', '23120046', '->', 'POST', 'http://loc
+  │ alhost:3000/api/register'
+  └
+  POST http://localhost:3000/api/register [200 OK, 317B, 4ms]
+  ✓  A-024 precondition: register user1 status 200
+
+↳ FR-03 reset rejections setup OTP user1
+  ┌
+  │ 'X-Student-Id:', '23120046', '->', 'POST', 'http://loc
+  │ alhost:3000/api/forgot-password'
+  └
+  POST http://localhost:3000/api/forgot-password [200 OK, 350B, 5ms]
+  ✓  A-024 precondition: OTP user1 status 200
+  ✓  A-024 precondition: OTP user1 resetToken exists
+
+↳ FR-03 reset rejections case request
+  ┌
+  │ 'X-Student-Id:', '23120046', '->', 'POST', 'http://loc
+  │ alhost:3000/api/reset-password'
+  │ 'A-024', 'resetToken empty string', 'OTP from setup:',
+  │  '"8148"', 'body:', '"{\\"email\\": \\"fr03.user1.a024
+  │ .1796767808811@example.com\\", \\"resetToken\\": \\"\\
+  │ ", \\"newPassword\\": \\"NewPass1!\\"}"'
+  └
+  POST http://localhost:3000/api/reset-password [400 Bad Request, 310B, 3ms]
+  ✓  A-024 status 400 (assumption)
+  ✓  A-024 no internal detail
+
+↳ FR-03 reset rejections read-back
+  ┌
+  │ 'X-Student-Id:', '23120046', '->', 'POST', 'http://loc
+  │ alhost:3000/api/login'
+  └
+  POST http://localhost:3000/api/login [200 OK, 667B, 3ms]
+  ✓  A-024 read-back: POST /api/login → body.token exists
+
+Iteration 11/29
+
+↳ FR-03 reset rejections setup register user1
+  ┌
+  │ 'X-Student-Id:', '23120046', '->', 'POST', 'http://loc
+  │ alhost:3000/api/register'
+  └
+  POST http://localhost:3000/api/register [200 OK, 317B, 4ms]
+  ✓  A-025 precondition: register user1 status 200
+
+↳ FR-03 reset rejections setup OTP user1
+  ┌
+  │ 'X-Student-Id:', '23120046', '->', 'POST', 'http://loc
+  │ alhost:3000/api/forgot-password'
+  └
+  POST http://localhost:3000/api/forgot-password [200 OK, 350B, 5ms]
+  ✓  A-025 precondition: OTP user1 status 200
+  ✓  A-025 precondition: OTP user1 resetToken exists
+
+↳ FR-03 reset rejections case request
+  ┌
+  │ 'X-Student-Id:', '23120046', '->', 'POST', 'http://loc
+  │ alhost:3000/api/reset-password'
+  │ 'A-025', 'resetToken = OTP without its last digit (5 d
+  │ igits)', 'OTP from setup:', '"4719"', 'body:', '"{\\"e
+  │ mail\\": \\"fr03.user1.a025.1796767808919@example.com\
+  │ \", \\"resetToken\\": \\"471\\", \\"newPassword\\": \\
+  │ "NewPass1!\\"}"'
+  └
+  POST http://localhost:3000/api/reset-password [400 Bad Request, 310B, 3ms]
+  ✓  A-025 status 400 (assumption)
+  ✓  A-025 no internal detail
+
+↳ FR-03 reset rejections read-back
+  ┌
+  │ 'X-Student-Id:', '23120046', '->', 'POST', 'http://loc
+  │ alhost:3000/api/login'
+  └
+  POST http://localhost:3000/api/login [200 OK, 667B, 2ms]
+  ✓  A-025 read-back: POST /api/login → body.token exists
+
+Iteration 12/29
+
+↳ FR-03 reset rejections setup register user1
+  ┌
+  │ 'X-Student-Id:', '23120046', '->', 'POST', 'http://loc
+  │ alhost:3000/api/register'
+  └
+  POST http://localhost:3000/api/register [200 OK, 317B, 5ms]
+  ✓  A-026 precondition: register user1 status 200
+
+↳ FR-03 reset rejections setup OTP user1
+  ┌
+  │ 'X-Student-Id:', '23120046', '->', 'POST', 'http://loc
+  │ alhost:3000/api/forgot-password'
+  └
+  POST http://localhost:3000/api/forgot-password [200 OK, 350B, 4ms]
+  ✓  A-026 precondition: OTP user1 status 200
+  ✓  A-026 precondition: OTP user1 resetToken exists
+
+↳ FR-03 reset rejections case request
+  ┌
+  │ 'X-Student-Id:', '23120046', '->', 'POST', 'http://loc
+  │ alhost:3000/api/reset-password'
+  │ 'A-026', 'resetToken = OTP with 0 appended (7 digits)'
+  │ , 'OTP from setup:', '"1051"', 'body:', '"{\\"email\\"
+  │ : \\"fr03.user1.a026.1796767809029@example.com\\", \\"
+  │ resetToken\\": \\"10510\\", \\"newPassword\\": \\"NewP
+  │ ass1!\\"}"'
+  └
+  POST http://localhost:3000/api/reset-password [400 Bad Request, 310B, 2ms]
+  ✓  A-026 status 400 (assumption)
+  ✓  A-026 no internal detail
+
+↳ FR-03 reset rejections read-back
+  ┌
+  │ 'X-Student-Id:', '23120046', '->', 'POST', 'http://loc
+  │ alhost:3000/api/login'
+  └
+  POST http://localhost:3000/api/login [200 OK, 667B, 3ms]
+  ✓  A-026 read-back: POST /api/login → body.token exists
+
+Iteration 13/29
+
+↳ FR-03 reset rejections setup register user1
+  ┌
+  │ 'X-Student-Id:', '23120046', '->', 'POST', 'http://loc
+  │ alhost:3000/api/register'
+  └
+  POST http://localhost:3000/api/register [200 OK, 317B, 5ms]
+  ✓  A-027 precondition: register user1 status 200
+
+↳ FR-03 reset rejections setup OTP user1
+  ┌
+  │ 'X-Student-Id:', '23120046', '->', 'POST', 'http://loc
+  │ alhost:3000/api/forgot-password'
+  └
+  POST http://localhost:3000/api/forgot-password [200 OK, 350B, 4ms]
+  ✓  A-027 precondition: OTP user1 status 200
+  ✓  A-027 precondition: OTP user1 resetToken exists
+
+↳ FR-03 reset rejections case request
+  ┌
+  │ 'X-Student-Id:', '23120046', '->', 'POST', 'http://loc
+  │ alhost:3000/api/reset-password'
+  │ 'A-027', 'resetToken = OTP with its last digit replace
+  │ d by a', 'OTP from setup:', '"3628"', 'body:', '"{\\"e
+  │ mail\\": \\"fr03.user1.a027.1796767809140@example.com\
+  │ \", \\"resetToken\\": \\"362a\\", \\"newPassword\\": \
+  │ \"NewPass1!\\"}"'
+  └
+  POST http://localhost:3000/api/reset-password [400 Bad Request, 310B, 2ms]
+  ✓  A-027 status 400 (assumption)
+  ✓  A-027 no internal detail
+
+↳ FR-03 reset rejections read-back
+  ┌
+  │ 'X-Student-Id:', '23120046', '->', 'POST', 'http://loc
+  │ alhost:3000/api/login'
+  └
+  POST http://localhost:3000/api/login [200 OK, 667B, 3ms]
+  ✓  A-027 read-back: POST /api/login → body.token exists
+
+Iteration 14/29
+
+↳ FR-03 reset rejections setup register user1
+  ┌
+  │ 'X-Student-Id:', '23120046', '->', 'POST', 'http://loc
+  │ alhost:3000/api/register'
+  └
+  POST http://localhost:3000/api/register [200 OK, 317B, 5ms]
+  ✓  A-028 precondition: register user1 status 200
+
+↳ FR-03 reset rejections setup OTP user1
+  ┌
+  │ 'X-Student-Id:', '23120046', '->', 'POST', 'http://loc
+  │ alhost:3000/api/forgot-password'
+  └
+  POST http://localhost:3000/api/forgot-password [200 OK, 350B, 4ms]
+  ✓  A-028 precondition: OTP user1 status 200
+  ✓  A-028 precondition: OTP user1 resetToken exists
+
+↳ FR-03 reset rejections case request
+  ┌
+  │ 'X-Student-Id:', '23120046', '->', 'POST', 'http://loc
+  │ alhost:3000/api/reset-password'
+  │ 'A-028', 'resetToken = OTP with last digit d replaced 
+  │ by (d + 1) mod 10', 'OTP from setup:', '"8108"', 'body
+  │ :', '"{\\"email\\": \\"fr03.user1.a028.1796767809248@e
+  │ xample.com\\", \\"resetToken\\": \\"8109\\", \\"newPas
+  │ sword\\": \\"NewPass1!\\"}"'
+  └
+  POST http://localhost:3000/api/reset-password [400 Bad Request, 310B, 2ms]
+  ✓  A-028 status 400 (assumption)
+  ✓  A-028 no internal detail
+
+↳ FR-03 reset rejections read-back
+  ┌
+  │ 'X-Student-Id:', '23120046', '->', 'POST', 'http://loc
+  │ alhost:3000/api/login'
+  └
+  POST http://localhost:3000/api/login [200 OK, 667B, 3ms]
+  ✓  A-028 read-back: POST /api/login → body.token exists
+
+Iteration 15/29
+
+↳ FR-03 reset rejections setup register user1
+  ┌
+  │ 'X-Student-Id:', '23120046', '->', 'POST', 'http://loc
+  │ alhost:3000/api/register'
+  │ 'skip', 'A-029', 'gate'
+  └
+
+↳ FR-03 reset rejections setup OTP user1
+  ┌
+  │ 'X-Student-Id:', '23120046', '->', 'POST', 'http://loc
+  │ alhost:3000/api/forgot-password'
+  │ 'skip', 'A-029', 'gate'
+  └
+
+↳ FR-03 reset rejections case request
+  ┌
+  │ 'X-Student-Id:', '23120046', '->', 'POST', 'http://loc
+  │ alhost:3000/api/reset-password'
+  │ 'skip', 'A-029', 'gate'
+  └
+
+↳ FR-03 reset rejections read-back
+  ┌
+  │ 'X-Student-Id:', '23120046', '->', 'POST', 'http://loc
+  │ alhost:3000/api/login'
+  │ 'skip', 'A-029', 'gate'
+  └
+
+Iteration 16/29
+
+↳ FR-03 reset rejections setup register user1
+  ┌
+  │ 'X-Student-Id:', '23120046', '->', 'POST', 'http://loc
+  │ alhost:3000/api/register'
+  │ 'skip', 'A-030', 'gate'
+  └
+
+↳ FR-03 reset rejections setup OTP user1
+  ┌
+  │ 'X-Student-Id:', '23120046', '->', 'POST', 'http://loc
+  │ alhost:3000/api/forgot-password'
+  │ 'skip', 'A-030', 'gate'
+  └
+
+↳ FR-03 reset rejections case request
+  ┌
+  │ 'X-Student-Id:', '23120046', '->', 'POST', 'http://loc
+  │ alhost:3000/api/reset-password'
+  │ 'skip', 'A-030', 'gate'
+  └
+
+↳ FR-03 reset rejections read-back
+  ┌
+  │ 'X-Student-Id:', '23120046', '->', 'POST', 'http://loc
+  │ alhost:3000/api/login'
+  │ 'skip', 'A-030', 'gate'
+  └
+
+Iteration 17/29
+
+↳ FR-03 reset rejections setup register user1
+  ┌
+  │ 'X-Student-Id:', '23120046', '->', 'POST', 'http://loc
+  │ alhost:3000/api/register'
+  │ 'skip', 'A-031', 'gate'
+  └
+
+↳ FR-03 reset rejections setup OTP user1
+  ┌
+  │ 'X-Student-Id:', '23120046', '->', 'POST', 'http://loc
+  │ alhost:3000/api/forgot-password'
+  │ 'skip', 'A-031', 'gate'
+  └
+
+↳ FR-03 reset rejections case request
+  ┌
+  │ 'X-Student-Id:', '23120046', '->', 'POST', 'http://loc
+  │ alhost:3000/api/reset-password'
+  │ 'skip', 'A-031', 'gate'
+  └
+
+↳ FR-03 reset rejections read-back
+  ┌
+  │ 'X-Student-Id:', '23120046', '->', 'POST', 'http://loc
+  │ alhost:3000/api/login'
+  │ 'skip', 'A-031', 'gate'
+  └
+
+Iteration 18/29
+
+↳ FR-03 reset rejections setup register user1
+  ┌
+  │ 'X-Student-Id:', '23120046', '->', 'POST', 'http://loc
+  │ alhost:3000/api/register'
+  │ 'skip', 'A-032', 'gate'
+  └
+
+↳ FR-03 reset rejections setup OTP user1
+  ┌
+  │ 'X-Student-Id:', '23120046', '->', 'POST', 'http://loc
+  │ alhost:3000/api/forgot-password'
+  │ 'skip', 'A-032', 'gate'
+  └
+
+↳ FR-03 reset rejections case request
+  ┌
+  │ 'X-Student-Id:', '23120046', '->', 'POST', 'http://loc
+  │ alhost:3000/api/reset-password'
+  │ 'skip', 'A-032', 'gate'
+  └
+
+↳ FR-03 reset rejections read-back
+  ┌
+  │ 'X-Student-Id:', '23120046', '->', 'POST', 'http://loc
+  │ alhost:3000/api/login'
+  │ 'skip', 'A-032', 'gate'
+  └
+
+Iteration 19/29
+
+↳ FR-03 reset rejections setup register user1
+  ┌
+  │ 'X-Student-Id:', '23120046', '->', 'POST', 'http://loc
+  │ alhost:3000/api/register'
+  │ 'skip', 'A-033', 'gate'
+  └
+
+↳ FR-03 reset rejections setup OTP user1
+  ┌
+  │ 'X-Student-Id:', '23120046', '->', 'POST', 'http://loc
+  │ alhost:3000/api/forgot-password'
+  │ 'skip', 'A-033', 'gate'
+  └
+
+↳ FR-03 reset rejections case request
+  ┌
+  │ 'X-Student-Id:', '23120046', '->', 'POST', 'http://loc
+  │ alhost:3000/api/reset-password'
+  │ 'skip', 'A-033', 'gate'
+  └
+
+↳ FR-03 reset rejections read-back
+  ┌
+  │ 'X-Student-Id:', '23120046', '->', 'POST', 'http://loc
+  │ alhost:3000/api/login'
+  │ 'skip', 'A-033', 'gate'
+  └
+
+Iteration 20/29
+
+↳ FR-03 reset rejections setup register user1
+  ┌
+  │ 'X-Student-Id:', '23120046', '->', 'POST', 'http://loc
+  │ alhost:3000/api/register'
+  │ 'skip', 'A-035', 'gate'
+  └
+
+↳ FR-03 reset rejections setup OTP user1
+  ┌
+  │ 'X-Student-Id:', '23120046', '->', 'POST', 'http://loc
+  │ alhost:3000/api/forgot-password'
+  │ 'skip', 'A-035', 'gate'
+  └
+
+↳ FR-03 reset rejections case request
+  ┌
+  │ 'X-Student-Id:', '23120046', '->', 'POST', 'http://loc
+  │ alhost:3000/api/reset-password'
+  │ 'skip', 'A-035', 'gate'
+  └
+
+↳ FR-03 reset rejections read-back
+  ┌
+  │ 'X-Student-Id:', '23120046', '->', 'POST', 'http://loc
+  │ alhost:3000/api/login'
+  │ 'skip', 'A-035', 'gate'
+  └
+
+Iteration 21/29
+
+↳ FR-03 reset rejections setup register user1
+  ┌
+  │ 'X-Student-Id:', '23120046', '->', 'POST', 'http://loc
+  │ alhost:3000/api/register'
+  │ 'skip', 'A-036', 'gate'
+  └
+
+↳ FR-03 reset rejections setup OTP user1
+  ┌
+  │ 'X-Student-Id:', '23120046', '->', 'POST', 'http://loc
+  │ alhost:3000/api/forgot-password'
+  │ 'skip', 'A-036', 'gate'
+  └
+
+↳ FR-03 reset rejections case request
+  ┌
+  │ 'X-Student-Id:', '23120046', '->', 'POST', 'http://loc
+  │ alhost:3000/api/reset-password'
+  │ 'skip', 'A-036', 'gate'
+  └
+
+↳ FR-03 reset rejections read-back
+  ┌
+  │ 'X-Student-Id:', '23120046', '->', 'POST', 'http://loc
+  │ alhost:3000/api/login'
+  │ 'skip', 'A-036', 'gate'
+  └
+
+Iteration 22/29
+
+↳ FR-03 reset rejections setup register user1
+  ┌
+  │ 'X-Student-Id:', '23120046', '->', 'POST', 'http://loc
+  │ alhost:3000/api/register'
+  │ 'skip', 'A-037', 'gate'
+  └
+
+↳ FR-03 reset rejections setup OTP user1
+  ┌
+  │ 'X-Student-Id:', '23120046', '->', 'POST', 'http://loc
+  │ alhost:3000/api/forgot-password'
+  │ 'skip', 'A-037', 'gate'
+  └
+
+↳ FR-03 reset rejections case request
+  ┌
+  │ 'X-Student-Id:', '23120046', '->', 'POST', 'http://loc
+  │ alhost:3000/api/reset-password'
+  │ 'skip', 'A-037', 'gate'
+  └
+
+↳ FR-03 reset rejections read-back
+  ┌
+  │ 'X-Student-Id:', '23120046', '->', 'POST', 'http://loc
+  │ alhost:3000/api/login'
+  │ 'skip', 'A-037', 'gate'
+  └
+
+Iteration 23/29
+
+↳ FR-03 reset rejections setup register user1
+  ┌
+  │ 'X-Student-Id:', '23120046', '->', 'POST', 'http://loc
+  │ alhost:3000/api/register'
+  │ 'skip', 'A-038', 'gate'
+  └
+
+↳ FR-03 reset rejections setup OTP user1
+  ┌
+  │ 'X-Student-Id:', '23120046', '->', 'POST', 'http://loc
+  │ alhost:3000/api/forgot-password'
+  │ 'skip', 'A-038', 'gate'
+  └
+
+↳ FR-03 reset rejections case request
+  ┌
+  │ 'X-Student-Id:', '23120046', '->', 'POST', 'http://loc
+  │ alhost:3000/api/reset-password'
+  │ 'skip', 'A-038', 'gate'
+  └
+
+↳ FR-03 reset rejections read-back
+  ┌
+  │ 'X-Student-Id:', '23120046', '->', 'POST', 'http://loc
+  │ alhost:3000/api/login'
+  │ 'skip', 'A-038', 'gate'
+  └
+
+Iteration 24/29
+
+↳ FR-03 reset rejections setup register user1
+  ┌
+  │ 'X-Student-Id:', '23120046', '->', 'POST', 'http://loc
+  │ alhost:3000/api/register'
+  │ 'skip', 'A-039', 'gate'
+  └
+
+↳ FR-03 reset rejections setup OTP user1
+  ┌
+  │ 'X-Student-Id:', '23120046', '->', 'POST', 'http://loc
+  │ alhost:3000/api/forgot-password'
+  │ 'skip', 'A-039', 'gate'
+  └
+
+↳ FR-03 reset rejections case request
+  ┌
+  │ 'X-Student-Id:', '23120046', '->', 'POST', 'http://loc
+  │ alhost:3000/api/reset-password'
+  │ 'skip', 'A-039', 'gate'
+  └
+
+↳ FR-03 reset rejections read-back
+  ┌
+  │ 'X-Student-Id:', '23120046', '->', 'POST', 'http://loc
+  │ alhost:3000/api/login'
+  │ 'skip', 'A-039', 'gate'
+  └
+
+Iteration 25/29
+
+↳ FR-03 reset rejections setup register user1
+  ┌
+  │ 'X-Student-Id:', '23120046', '->', 'POST', 'http://loc
+  │ alhost:3000/api/register'
+  └
+  POST http://localhost:3000/api/register [200 OK, 317B, 5ms]
+  ✓  A-056 precondition: register user1 status 200
+
+↳ FR-03 reset rejections setup OTP user1
+  ┌
+  │ 'X-Student-Id:', '23120046', '->', 'POST', 'http://loc
+  │ alhost:3000/api/forgot-password'
+  └
+  POST http://localhost:3000/api/forgot-password [200 OK, 350B, 6ms]
+  ✓  A-056 precondition: OTP user1 status 200
+  ✓  A-056 precondition: OTP user1 resetToken exists
+
+↳ FR-03 reset rejections case request
+  ┌
+  │ 'X-Student-Id:', '23120046', '->', 'POST', 'http://loc
+  │ alhost:3000/api/reset-password'
+  │ 'A-056', 'SQL metacharacters in email', 'OTP from setu
+  │ p:', '"9044"', 'body:', `"{\\"email\\": \\"' OR '1'='1
+  │ ' --\\", \\"resetToken\\": \\"9044\\", \\"newPassword\
+  │ \": \\"NewPass1!\\"}"`
+  └
+  POST http://localhost:3000/api/reset-password [400 Bad Request, 310B, 2ms]
+  ✓  A-056 status 400 (assumption)
+  ✓  A-056 no internal detail
+
+↳ FR-03 reset rejections read-back
+  ┌
+  │ 'X-Student-Id:', '23120046', '->', 'POST', 'http://loc
+  │ alhost:3000/api/login'
+  └
+  POST http://localhost:3000/api/login [200 OK, 667B, 3ms]
+  ✓  A-056 read-back: POST /api/login → body.token exists
+
+Iteration 26/29
+
+↳ FR-03 reset rejections setup register user1
+  ┌
+  │ 'X-Student-Id:', '23120046', '->', 'POST', 'http://loc
+  │ alhost:3000/api/register'
+  └
+  POST http://localhost:3000/api/register [200 OK, 317B, 5ms]
+  ✓  A-057 precondition: register user1 status 200
+
+↳ FR-03 reset rejections setup OTP user1
+  ┌
+  │ 'X-Student-Id:', '23120046', '->', 'POST', 'http://loc
+  │ alhost:3000/api/forgot-password'
+  └
+  POST http://localhost:3000/api/forgot-password [200 OK, 350B, 5ms]
+  ✓  A-057 precondition: OTP user1 status 200
+  ✓  A-057 precondition: OTP user1 resetToken exists
+
+↳ FR-03 reset rejections case request
+  ┌
+  │ 'X-Student-Id:', '23120046', '->', 'POST', 'http://loc
+  │ alhost:3000/api/reset-password'
+  │ 'A-057', 'HTML / script in email', 'OTP from setup:', 
+  │ '"1648"', 'body:', '"{\\"email\\": \\"<script>alert(1)
+  │ </script>\\", \\"resetToken\\": \\"1648\\", \\"newPass
+  │ word\\": \\"NewPass1!\\"}"'
+  └
+  POST http://localhost:3000/api/reset-password [400 Bad Request, 310B, 3ms]
+  ✓  A-057 status 400 (assumption)
+  ✓  A-057 no internal detail
+
+↳ FR-03 reset rejections read-back
+  ┌
+  │ 'X-Student-Id:', '23120046', '->', 'POST', 'http://loc
+  │ alhost:3000/api/login'
+  └
+  POST http://localhost:3000/api/login [200 OK, 667B, 3ms]
+  ✓  A-057 read-back: POST /api/login → body.token exists
+
+Iteration 27/29
+
+↳ FR-03 reset rejections setup register user1
+  ┌
+  │ 'X-Student-Id:', '23120046', '->', 'POST', 'http://loc
+  │ alhost:3000/api/register'
+  └
+  POST http://localhost:3000/api/register [200 OK, 317B, 4ms]
+  ✓  A-058 precondition: register user1 status 200
+
+↳ FR-03 reset rejections setup OTP user1
+  ┌
+  │ 'X-Student-Id:', '23120046', '->', 'POST', 'http://loc
+  │ alhost:3000/api/forgot-password'
+  └
+  POST http://localhost:3000/api/forgot-password [200 OK, 350B, 5ms]
+  ✓  A-058 precondition: OTP user1 status 200
+  ✓  A-058 precondition: OTP user1 resetToken exists
+
+↳ FR-03 reset rejections case request
+  ┌
+  │ 'X-Student-Id:', '23120046', '->', 'POST', 'http://loc
+  │ alhost:3000/api/reset-password'
+  │ 'A-058', 'SQL metacharacters in resetToken', 'OTP from
+  │  setup:', '"9440"', 'body:', `"{\\"email\\": \\"fr03.u
+  │ ser1.a058.1796767809956@example.com\\", \\"resetToken\
+  │ \": \\"' OR '1'='1' --\\", \\"newPassword\\": \\"NewPa
+  │ ss1!\\"}"`
+  └
+  POST http://localhost:3000/api/reset-password [400 Bad Request, 310B, 3ms]
+  ✓  A-058 status 400 (assumption)
+  ✓  A-058 no internal detail
+
+↳ FR-03 reset rejections read-back
+  ┌
+  │ 'X-Student-Id:', '23120046', '->', 'POST', 'http://loc
+  │ alhost:3000/api/login'
+  └
+  POST http://localhost:3000/api/login [200 OK, 667B, 3ms]
+  ✓  A-058 read-back: POST /api/login → body.token exists
+
+Iteration 28/29
+
+↳ FR-03 reset rejections setup register user1
+  ┌
+  │ 'X-Student-Id:', '23120046', '->', 'POST', 'http://loc
+  │ alhost:3000/api/register'
+  └
+  POST http://localhost:3000/api/register [200 OK, 317B, 4ms]
+  ✓  A-059 precondition: register user1 status 200
+
+↳ FR-03 reset rejections setup OTP user1
+  ┌
+  │ 'X-Student-Id:', '23120046', '->', 'POST', 'http://loc
+  │ alhost:3000/api/forgot-password'
+  └
+  POST http://localhost:3000/api/forgot-password [200 OK, 350B, 5ms]
+  ✓  A-059 precondition: OTP user1 status 200
+  ✓  A-059 precondition: OTP user1 resetToken exists
+
+↳ FR-03 reset rejections case request
+  ┌
+  │ 'X-Student-Id:', '23120046', '->', 'POST', 'http://loc
+  │ alhost:3000/api/reset-password'
+  │ 'A-059', 'HTML / script in resetToken', 'OTP from setu
+  │ p:', '"2359"', 'body:', '"{\\"email\\": \\"fr03.user1.
+  │ a059.1796767810058@example.com\\", \\"resetToken\\": \
+  │ \"<script>alert(1)</script>\\", \\"newPassword\\": \\"
+  │ NewPass1!\\"}"'
+  └
+  POST http://localhost:3000/api/reset-password [400 Bad Request, 310B, 3ms]
+  ✓  A-059 status 400 (assumption)
+  ✓  A-059 no internal detail
+
+↳ FR-03 reset rejections read-back
+  ┌
+  │ 'X-Student-Id:', '23120046', '->', 'POST', 'http://loc
+  │ alhost:3000/api/login'
+  └
+  POST http://localhost:3000/api/login [200 OK, 667B, 3ms]
+  ✓  A-059 read-back: POST /api/login → body.token exists
+
+Iteration 29/29
+
+↳ FR-03 reset rejections setup register user1
+  ┌
+  │ 'X-Student-Id:', '23120046', '->', 'POST', 'http://loc
+  │ alhost:3000/api/register'
+  └
+  POST http://localhost:3000/api/register [200 OK, 317B, 5ms]
+  ✓  A-069 precondition: register user1 status 200
+
+↳ FR-03 reset rejections setup OTP user1
+  ┌
+  │ 'X-Student-Id:', '23120046', '->', 'POST', 'http://loc
+  │ alhost:3000/api/forgot-password'
+  └
+  POST http://localhost:3000/api/forgot-password [200 OK, 350B, 6ms]
+  ✓  A-069 precondition: OTP user1 status 200
+  ✓  A-069 precondition: OTP user1 resetToken exists
+
+↳ FR-03 reset rejections case request
+  ┌
+  │ 'X-Student-Id:', '23120046', '->', 'POST', 'http://loc
+  │ alhost:3000/api/reset-password'
+  │ 'A-069', 'unregistered well-formed email with user1 OT
+  │ P', 'OTP from setup:', '"2769"', 'body:', '"{\\"email\
+  │ \": \\"fr03.unregistered@example.com\\", \\"resetToken
+  │ \\": \\"2769\\", \\"newPassword\\": \\"NewPass1!\\"}"'
+  └
+  POST http://localhost:3000/api/reset-password [400 Bad Request, 310B, 3ms]
+  ✓  A-069 status 400 (assumption)
+  ✓  A-069 no internal detail
+
+↳ FR-03 reset rejections read-back
+  ┌
+  │ 'X-Student-Id:', '23120046', '->', 'POST', 'http://loc
+  │ alhost:3000/api/login'
+  └
+  POST http://localhost:3000/api/login [200 OK, 667B, 3ms]
+  ✓  A-069 read-back: POST /api/login → body.token exists
+
+┌─────────────────────────┬─────────────────┬─────────────────┐
+│                         │        executed │          failed │
+├─────────────────────────┼─────────────────┼─────────────────┤
+│              iterations │              29 │               0 │
+├─────────────────────────┼─────────────────┼─────────────────┤
+│                requests │              72 │               0 │
+├─────────────────────────┼─────────────────┼─────────────────┤
+│            test-scripts │              72 │               0 │
+├─────────────────────────┼─────────────────┼─────────────────┤
+│      prerequest-scripts │             152 │               0 │
+├─────────────────────────┼─────────────────┼─────────────────┤
+│              assertions │             108 │               0 │
+├─────────────────────────┴─────────────────┴─────────────────┤
+│ total run duration: 2.5s                                    │
+├─────────────────────────────────────────────────────────────┤
+│ total data received: 10.17kB (approx)                       │
+├─────────────────────────────────────────────────────────────┤
+│ average response time: 4ms [min: 2ms, max: 35ms, s.d.: 3ms] │
+└─────────────────────────────────────────────────────────────┘

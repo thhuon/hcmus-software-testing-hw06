@@ -1,0 +1,11 @@
+started: 2026-12-09T05:10:24+07:00
+hostname: hg
+OS user: hg
+OS: Linux 7.0.0-44-generic x86_64
+run by: agent
+purpose=local copy of the CI job
+base URL=http://localhost:3000
+system commit=85af3ba
+workflow step=Gate – pool C main folders
+version (npx newman --version): 6.2.3
+ended: 2026-12-09T05:10:31+07:00

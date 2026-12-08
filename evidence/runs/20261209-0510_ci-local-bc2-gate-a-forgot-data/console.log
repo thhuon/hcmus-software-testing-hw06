@@ -1,0 +1,206 @@
+newman
+
+HW06 EShop API
+
+Iteration 1/11
+
+❏ Pool A – FR-03 Forgot password and reset / FR-03 Forgot-password rejections (data-driven)
+↳ FR-03 forgot rejections setup register user1
+  ┌
+  │ 'X-Student-Id:', '23120046', '->', 'POST', 'http://loc
+  │ alhost:3000/api/register'
+  │ 'skip', 'A-002', 'gate'
+  └
+
+↳ FR-03 forgot rejections case request
+  ┌
+  │ 'X-Student-Id:', '23120046', '->', 'POST', 'http://loc
+  │ alhost:3000/api/forgot-password'
+  │ 'skip', 'A-002', 'gate'
+  └
+
+Iteration 2/11
+
+↳ FR-03 forgot rejections setup register user1
+  ┌
+  │ 'X-Student-Id:', '23120046', '->', 'POST', 'http://loc
+  │ alhost:3000/api/register'
+  │ 'skip', 'A-003', 'gate'
+  └
+
+↳ FR-03 forgot rejections case request
+  ┌
+  │ 'X-Student-Id:', '23120046', '->', 'POST', 'http://loc
+  │ alhost:3000/api/forgot-password'
+  │ 'skip', 'A-003', 'gate'
+  └
+
+Iteration 3/11
+
+↳ FR-03 forgot rejections setup register user1
+  ┌
+  │ 'X-Student-Id:', '23120046', '->', 'POST', 'http://loc
+  │ alhost:3000/api/register'
+  │ 'skip', 'A-004', 'gate'
+  └
+
+↳ FR-03 forgot rejections case request
+  ┌
+  │ 'X-Student-Id:', '23120046', '->', 'POST', 'http://loc
+  │ alhost:3000/api/forgot-password'
+  │ 'skip', 'A-004', 'gate'
+  └
+
+Iteration 4/11
+
+↳ FR-03 forgot rejections setup register user1
+  ┌
+  │ 'X-Student-Id:', '23120046', '->', 'POST', 'http://loc
+  │ alhost:3000/api/register'
+  │ 'skip', 'A-005', 'gate'
+  └
+
+↳ FR-03 forgot rejections case request
+  ┌
+  │ 'X-Student-Id:', '23120046', '->', 'POST', 'http://loc
+  │ alhost:3000/api/forgot-password'
+  │ 'skip', 'A-005', 'gate'
+  └
+
+Iteration 5/11
+
+↳ FR-03 forgot rejections setup register user1
+  ┌
+  │ 'X-Student-Id:', '23120046', '->', 'POST', 'http://loc
+  │ alhost:3000/api/register'
+  │ 'skip', 'A-006', 'gate'
+  └
+
+↳ FR-03 forgot rejections case request
+  ┌
+  │ 'X-Student-Id:', '23120046', '->', 'POST', 'http://loc
+  │ alhost:3000/api/forgot-password'
+  │ 'skip', 'A-006', 'gate'
+  └
+
+Iteration 6/11
+
+↳ FR-03 forgot rejections setup register user1
+  ┌
+  │ 'X-Student-Id:', '23120046', '->', 'POST', 'http://loc
+  │ alhost:3000/api/register'
+  │ 'skip', 'A-007', 'gate'
+  └
+
+↳ FR-03 forgot rejections case request
+  ┌
+  │ 'X-Student-Id:', '23120046', '->', 'POST', 'http://loc
+  │ alhost:3000/api/forgot-password'
+  │ 'skip', 'A-007', 'gate'
+  └
+
+Iteration 7/11
+
+↳ FR-03 forgot rejections setup register user1
+  ┌
+  │ 'X-Student-Id:', '23120046', '->', 'POST', 'http://loc
+  │ alhost:3000/api/register'
+  │ 'skip', 'A-008', 'gate'
+  └
+
+↳ FR-03 forgot rejections case request
+  ┌
+  │ 'X-Student-Id:', '23120046', '->', 'POST', 'http://loc
+  │ alhost:3000/api/forgot-password'
+  │ 'skip', 'A-008', 'gate'
+  └
+
+Iteration 8/11
+
+↳ FR-03 forgot rejections setup register user1
+  ┌
+  │ 'X-Student-Id:', '23120046', '->', 'POST', 'http://loc
+  │ alhost:3000/api/register'
+  │ 'skip', 'A-009', 'gate'
+  └
+
+↳ FR-03 forgot rejections case request
+  ┌
+  │ 'X-Student-Id:', '23120046', '->', 'POST', 'http://loc
+  │ alhost:3000/api/forgot-password'
+  │ 'skip', 'A-009', 'gate'
+  └
+
+Iteration 9/11
+
+↳ FR-03 forgot rejections setup register user1
+  ┌
+  │ 'X-Student-Id:', '23120046', '->', 'POST', 'http://loc
+  │ alhost:3000/api/register'
+  └
+  POST http://localhost:3000/api/register [200 OK, 317B, 34ms]
+  ✓  A-010 precondition: register user1 status 200
+
+↳ FR-03 forgot rejections case request
+  ┌
+  │ 'X-Student-Id:', '23120046', '->', 'POST', 'http://loc
+  │ alhost:3000/api/forgot-password'
+  │ 'A-010', 'unregistered well-formed email', 'body:', '"
+  │ {\\"email\\": \\"fr03.unregistered@example.com\\"}"'
+  └
+  POST http://localhost:3000/api/forgot-password [404 Not Found, 300B, 4ms]
+  ✓  A-010 status 404 (assumption)
+  ✓  A-010 body.resetToken absent
+  ✓  A-010 no internal detail
+
+Iteration 10/11
+
+↳ FR-03 forgot rejections setup register user1
+  ┌
+  │ 'X-Student-Id:', '23120046', '->', 'POST', 'http://loc
+  │ alhost:3000/api/register'
+  │ 'skip', 'A-051', 'gate'
+  └
+
+↳ FR-03 forgot rejections case request
+  ┌
+  │ 'X-Student-Id:', '23120046', '->', 'POST', 'http://loc
+  │ alhost:3000/api/forgot-password'
+  │ 'skip', 'A-051', 'gate'
+  └
+
+Iteration 11/11
+
+↳ FR-03 forgot rejections setup register user1
+  ┌
+  │ 'X-Student-Id:', '23120046', '->', 'POST', 'http://loc
+  │ alhost:3000/api/register'
+  │ 'skip', 'A-052', 'gate'
+  └
+
+↳ FR-03 forgot rejections case request
+  ┌
+  │ 'X-Student-Id:', '23120046', '->', 'POST', 'http://loc
+  │ alhost:3000/api/forgot-password'
+  │ 'skip', 'A-052', 'gate'
+  └
+
+┌─────────────────────────┬──────────────────┬──────────────────┐
+│                         │         executed │           failed │
+├─────────────────────────┼──────────────────┼──────────────────┤
+│              iterations │               11 │                0 │
+├─────────────────────────┼──────────────────┼──────────────────┤
+│                requests │                2 │                0 │
+├─────────────────────────┼──────────────────┼──────────────────┤
+│            test-scripts │                2 │                0 │
+├─────────────────────────┼──────────────────┼──────────────────┤
+│      prerequest-scripts │               24 │                0 │
+├─────────────────────────┼──────────────────┼──────────────────┤
+│              assertions │                4 │                0 │
+├─────────────────────────┴──────────────────┴──────────────────┤
+│ total run duration: 425ms                                     │
+├───────────────────────────────────────────────────────────────┤
+│ total data received: 76B (approx)                             │
+├───────────────────────────────────────────────────────────────┤
+│ average response time: 19ms [min: 4ms, max: 34ms, s.d.: 15ms] │
+└───────────────────────────────────────────────────────────────┘

@@ -1,0 +1,1633 @@
+newman
+
+HW06 EShop API
+
+❏ Pool B – FR-08 Checkout / FR-08 Setup
+↳ Pool B setup read products
+  ┌
+  │ 'X-Student-Id:', '23120046', '->', 'GET', 'http://loca
+  │ lhost:3000/api/products'
+  └
+  GET http://localhost:3000/api/products [200 OK, 1.24kB, 27ms]
+  ✓  Pool B setup precondition: read products status 2xx
+  ✓  Pool B setup precondition: at least 2 products
+  ┌
+  │ 'Pool B setup P1', 1, 'iPhone 15 Pro Max', '| P2', 2, 
+  │ 'Samsung Galaxy S24 Ultra'
+  └
+
+↳ Pool B setup read P1 price
+  ┌
+  │ 'X-Student-Id:', '23120046', '->', 'GET', 'http://loca
+  │ lhost:3000/api/products/1'
+  └
+  GET http://localhost:3000/api/products/1 [200 OK, 451B, 4ms]
+  ✓  Pool B setup precondition: read P1 status 2xx
+  ✓  Pool B setup precondition: P1 catalogue price is a number
+  ┌
+  │ 'Pool B setup P1 catalogue price', 30000000
+  └
+
+↳ Pool B setup read P2 price
+  ┌
+  │ 'X-Student-Id:', '23120046', '->', 'GET', 'http://loca
+  │ lhost:3000/api/products/2'
+  └
+  GET http://localhost:3000/api/products/2 [200 OK, 480B, 2ms]
+  ✓  Pool B setup precondition: read P2 status 2xx
+  ✓  Pool B setup precondition: P2 catalogue price is a number
+  ┌
+  │ 'Pool B setup P2 catalogue price', 28000000
+  └
+
+❏ Pool B – FR-08 Checkout / FR-08 Domain – cart, owner, default address
+↳ B-015 setup register buyer
+  ┌
+  │ 'X-Student-Id:', '23120046', '->', 'POST', 'http://loc
+  │ alhost:3000/api/register'
+  │ 'skip', 'B-015', 'gate'
+  └
+
+↳ B-015 setup login buyer
+  ┌
+  │ 'X-Student-Id:', '23120046', '->', 'POST', 'http://loc
+  │ alhost:3000/api/login'
+  │ 'skip', 'B-015', 'gate'
+  └
+
+↳ B-015 checkout with an empty cart
+  ┌
+  │ 'X-Student-Id:', '23120046', '->', 'POST', 'http://loc
+  │ alhost:3000/api/checkout'
+  │ 'skip', 'B-015', 'gate'
+  └
+
+↳ B-015 read-back orders
+  ┌
+  │ 'X-Student-Id:', '23120046', '->', 'GET', 'http://loca
+  │ lhost:3000/api/orders/my-orders'
+  │ 'skip', 'B-015', 'gate'
+  └
+
+↳ B-015 read-back cart
+  ┌
+  │ 'X-Student-Id:', '23120046', '->', 'GET', 'http://loca
+  │ lhost:3000/api/cart'
+  │ 'skip', 'B-015', 'gate'
+  └
+
+↳ B-016 setup register buyer
+  ┌
+  │ 'X-Student-Id:', '23120046', '->', 'POST', 'http://loc
+  │ alhost:3000/api/register'
+  │ 'skip', 'B-016', 'gate'
+  └
+
+↳ B-016 setup login buyer
+  ┌
+  │ 'X-Student-Id:', '23120046', '->', 'POST', 'http://loc
+  │ alhost:3000/api/login'
+  │ 'skip', 'B-016', 'gate'
+  └
+
+↳ B-016 setup cart 1 x P1
+  ┌
+  │ 'X-Student-Id:', '23120046', '->', 'POST', 'http://loc
+  │ alhost:3000/api/cart'
+  │ 'skip', 'B-016', 'gate'
+  └
+
+↳ B-016 setup cart 3 x P2
+  ┌
+  │ 'X-Student-Id:', '23120046', '->', 'POST', 'http://loc
+  │ alhost:3000/api/cart'
+  │ 'skip', 'B-016', 'gate'
+  └
+
+↳ B-016 checkout with two different products
+  ┌
+  │ 'X-Student-Id:', '23120046', '->', 'POST', 'http://loc
+  │ alhost:3000/api/checkout'
+  │ 'skip', 'B-016', 'gate'
+  └
+
+↳ B-016 read-back orders
+  ┌
+  │ 'X-Student-Id:', '23120046', '->', 'GET', 'http://loca
+  │ lhost:3000/api/orders/my-orders'
+  │ 'skip', 'B-016', 'gate'
+  └
+
+↳ B-016 read-back cart
+  ┌
+  │ 'X-Student-Id:', '23120046', '->', 'GET', 'http://loca
+  │ lhost:3000/api/cart'
+  │ 'skip', 'B-016', 'gate'
+  └
+
+↳ B-017 setup register buyer
+  ┌
+  │ 'X-Student-Id:', '23120046', '->', 'POST', 'http://loc
+  │ alhost:3000/api/register'
+  │ 'skip', 'B-017', 'gate'
+  └
+
+↳ B-017 setup login buyer
+  ┌
+  │ 'X-Student-Id:', '23120046', '->', 'POST', 'http://loc
+  │ alhost:3000/api/login'
+  │ 'skip', 'B-017', 'gate'
+  └
+
+↳ B-017 setup cart 1 x P1
+  ┌
+  │ 'X-Student-Id:', '23120046', '->', 'POST', 'http://loc
+  │ alhost:3000/api/cart'
+  │ 'skip', 'B-017', 'gate'
+  └
+
+↳ B-017 setup cart 1 x P1 again
+  ┌
+  │ 'X-Student-Id:', '23120046', '->', 'POST', 'http://loc
+  │ alhost:3000/api/cart'
+  │ 'skip', 'B-017', 'gate'
+  └
+
+↳ B-017 checkout with the same product added twice
+  ┌
+  │ 'X-Student-Id:', '23120046', '->', 'POST', 'http://loc
+  │ alhost:3000/api/checkout'
+  │ 'skip', 'B-017', 'gate'
+  └
+
+↳ B-017 read-back orders
+  ┌
+  │ 'X-Student-Id:', '23120046', '->', 'GET', 'http://loca
+  │ lhost:3000/api/orders/my-orders'
+  │ 'skip', 'B-017', 'gate'
+  └
+
+↳ B-017 read-back cart
+  ┌
+  │ 'X-Student-Id:', '23120046', '->', 'GET', 'http://loca
+  │ lhost:3000/api/cart'
+  │ 'skip', 'B-017', 'gate'
+  └
+
+↳ B-018 setup register buyer
+  ┌
+  │ 'X-Student-Id:', '23120046', '->', 'POST', 'http://loc
+  │ alhost:3000/api/register'
+  │ 'skip', 'B-018', 'gate'
+  └
+
+↳ B-018 setup login buyer
+  ┌
+  │ 'X-Student-Id:', '23120046', '->', 'POST', 'http://loc
+  │ alhost:3000/api/login'
+  │ 'skip', 'B-018', 'gate'
+  └
+
+↳ B-018 setup cart P1 with price 1, quantity 2
+  ┌
+  │ 'X-Student-Id:', '23120046', '->', 'POST', 'http://loc
+  │ alhost:3000/api/cart'
+  │ 'skip', 'B-018', 'gate'
+  └
+
+↳ B-018 checkout after a cart price of 1
+  ┌
+  │ 'X-Student-Id:', '23120046', '->', 'POST', 'http://loc
+  │ alhost:3000/api/checkout'
+  │ 'skip', 'B-018', 'gate'
+  └
+
+↳ B-018 read-back orders
+  ┌
+  │ 'X-Student-Id:', '23120046', '->', 'GET', 'http://loca
+  │ lhost:3000/api/orders/my-orders'
+  │ 'skip', 'B-018', 'gate'
+  └
+
+↳ B-018 read-back cart
+  ┌
+  │ 'X-Student-Id:', '23120046', '->', 'GET', 'http://loca
+  │ lhost:3000/api/cart'
+  │ 'skip', 'B-018', 'gate'
+  └
+
+↳ B-019 setup register buyer
+  ┌
+  │ 'X-Student-Id:', '23120046', '->', 'POST', 'http://loc
+  │ alhost:3000/api/register'
+  │ 'skip', 'B-019', 'gate'
+  └
+
+↳ B-019 setup login buyer
+  ┌
+  │ 'X-Student-Id:', '23120046', '->', 'POST', 'http://loc
+  │ alhost:3000/api/login'
+  │ 'skip', 'B-019', 'gate'
+  └
+
+↳ B-019 setup register other
+  ┌
+  │ 'X-Student-Id:', '23120046', '->', 'POST', 'http://loc
+  │ alhost:3000/api/register'
+  │ 'skip', 'B-019', 'gate'
+  └
+
+↳ B-019 setup login other
+  ┌
+  │ 'X-Student-Id:', '23120046', '->', 'POST', 'http://loc
+  │ alhost:3000/api/login'
+  │ 'skip', 'B-019', 'gate'
+  └
+
+↳ B-019 setup cart 1 x P1
+  ┌
+  │ 'X-Student-Id:', '23120046', '->', 'POST', 'http://loc
+  │ alhost:3000/api/cart'
+  │ 'skip', 'B-019', 'gate'
+  └
+
+↳ B-019 setup cart other user 3 x P2
+  ┌
+  │ 'X-Student-Id:', '23120046', '->', 'POST', 'http://loc
+  │ alhost:3000/api/cart'
+  │ 'skip', 'B-019', 'gate'
+  └
+
+↳ B-019 checkout while another user has a cart
+  ┌
+  │ 'X-Student-Id:', '23120046', '->', 'POST', 'http://loc
+  │ alhost:3000/api/checkout'
+  │ 'skip', 'B-019', 'gate'
+  └
+
+↳ B-019 read-back orders
+  ┌
+  │ 'X-Student-Id:', '23120046', '->', 'GET', 'http://loca
+  │ lhost:3000/api/orders/my-orders'
+  │ 'skip', 'B-019', 'gate'
+  └
+
+↳ B-019 read-back cart
+  ┌
+  │ 'X-Student-Id:', '23120046', '->', 'GET', 'http://loca
+  │ lhost:3000/api/cart'
+  │ 'skip', 'B-019', 'gate'
+  └
+
+↳ B-019 read-back cart (other user's token)
+  ┌
+  │ 'X-Student-Id:', '23120046', '->', 'GET', 'http://loca
+  │ lhost:3000/api/cart'
+  │ 'skip', 'B-019', 'gate'
+  └
+
+↳ B-020 setup register buyer
+  ┌
+  │ 'X-Student-Id:', '23120046', '->', 'POST', 'http://loc
+  │ alhost:3000/api/register'
+  │ 'skip', 'B-020', 'gate'
+  └
+
+↳ B-020 setup login buyer
+  ┌
+  │ 'X-Student-Id:', '23120046', '->', 'POST', 'http://loc
+  │ alhost:3000/api/login'
+  │ 'skip', 'B-020', 'gate'
+  └
+
+↳ B-020 setup profile address
+  ┌
+  │ 'X-Student-Id:', '23120046', '->', 'PUT', 'http://loca
+  │ lhost:3000/api/users/me'
+  │ 'skip', 'B-020', 'gate'
+  └
+
+↳ B-020 setup cart 2 x P1
+  ┌
+  │ 'X-Student-Id:', '23120046', '->', 'POST', 'http://loc
+  │ alhost:3000/api/cart'
+  │ 'skip', 'B-020', 'gate'
+  └
+
+↳ B-020 checkout without shipping_address, profile address set
+  ┌
+  │ 'X-Student-Id:', '23120046', '->', 'POST', 'http://loc
+  │ alhost:3000/api/checkout'
+  │ 'skip', 'B-020', 'gate'
+  └
+
+↳ B-020 read-back orders
+  ┌
+  │ 'X-Student-Id:', '23120046', '->', 'GET', 'http://loca
+  │ lhost:3000/api/orders/my-orders'
+  │ 'skip', 'B-020', 'gate'
+  └
+
+↳ B-020 read-back cart
+  ┌
+  │ 'X-Student-Id:', '23120046', '->', 'GET', 'http://loca
+  │ lhost:3000/api/cart'
+  │ 'skip', 'B-020', 'gate'
+  └
+
+❏ Pool B – FR-08 Checkout / FR-08 State transitions
+↳ B-021 setup register buyer
+  ┌
+  │ 'X-Student-Id:', '23120046', '->', 'POST', 'http://loc
+  │ alhost:3000/api/register'
+  │ 'skip', 'B-021', 'gate'
+  └
+
+↳ B-021 setup login buyer
+  ┌
+  │ 'X-Student-Id:', '23120046', '->', 'POST', 'http://loc
+  │ alhost:3000/api/login'
+  │ 'skip', 'B-021', 'gate'
+  └
+
+↳ B-021 setup cart 2 x P1
+  ┌
+  │ 'X-Student-Id:', '23120046', '->', 'POST', 'http://loc
+  │ alhost:3000/api/cart'
+  │ 'skip', 'B-021', 'gate'
+  └
+
+↳ B-021 setup first checkout
+  ┌
+  │ 'X-Student-Id:', '23120046', '->', 'POST', 'http://loc
+  │ alhost:3000/api/checkout'
+  │ 'skip', 'B-021', 'gate'
+  └
+
+↳ B-021 setup cart after first checkout
+  ┌
+  │ 'X-Student-Id:', '23120046', '->', 'GET', 'http://loca
+  │ lhost:3000/api/cart'
+  │ 'skip', 'B-021', 'gate'
+  └
+
+↳ B-021 setup orders after first checkout
+  ┌
+  │ 'X-Student-Id:', '23120046', '->', 'GET', 'http://loca
+  │ lhost:3000/api/orders/my-orders'
+  │ 'skip', 'B-021', 'gate'
+  └
+
+↳ B-021 checkout again on the emptied cart
+  ┌
+  │ 'X-Student-Id:', '23120046', '->', 'POST', 'http://loc
+  │ alhost:3000/api/checkout'
+  │ 'skip', 'B-021', 'gate'
+  └
+
+↳ B-021 read-back orders
+  ┌
+  │ 'X-Student-Id:', '23120046', '->', 'GET', 'http://loca
+  │ lhost:3000/api/orders/my-orders'
+  │ 'skip', 'B-021', 'gate'
+  └
+
+↳ B-021 read-back cart
+  ┌
+  │ 'X-Student-Id:', '23120046', '->', 'GET', 'http://loca
+  │ lhost:3000/api/cart'
+  │ 'skip', 'B-021', 'gate'
+  └
+
+↳ B-022 setup register buyer
+  ┌
+  │ 'X-Student-Id:', '23120046', '->', 'POST', 'http://loc
+  │ alhost:3000/api/register'
+  │ 'skip', 'B-022', 'gate'
+  └
+
+↳ B-022 setup login buyer
+  ┌
+  │ 'X-Student-Id:', '23120046', '->', 'POST', 'http://loc
+  │ alhost:3000/api/login'
+  │ 'skip', 'B-022', 'gate'
+  └
+
+↳ B-022 setup cart 2 x P1
+  ┌
+  │ 'X-Student-Id:', '23120046', '->', 'POST', 'http://loc
+  │ alhost:3000/api/cart'
+  │ 'skip', 'B-022', 'gate'
+  └
+
+↳ B-022 setup checkout without shipping_address
+  ┌
+  │ 'X-Student-Id:', '23120046', '->', 'POST', 'http://loc
+  │ alhost:3000/api/checkout'
+  │ 'skip', 'B-022', 'gate'
+  └
+
+↳ B-022 setup orders after refused checkout
+  ┌
+  │ 'X-Student-Id:', '23120046', '->', 'GET', 'http://loca
+  │ lhost:3000/api/orders/my-orders'
+  │ 'skip', 'B-022', 'gate'
+  └
+
+↳ B-022 valid checkout after a rejected one
+  ┌
+  │ 'X-Student-Id:', '23120046', '->', 'POST', 'http://loc
+  │ alhost:3000/api/checkout'
+  │ 'skip', 'B-022', 'gate'
+  └
+
+↳ B-022 read-back orders
+  ┌
+  │ 'X-Student-Id:', '23120046', '->', 'GET', 'http://loca
+  │ lhost:3000/api/orders/my-orders'
+  │ 'skip', 'B-022', 'gate'
+  └
+
+↳ B-022 read-back cart
+  ┌
+  │ 'X-Student-Id:', '23120046', '->', 'GET', 'http://loca
+  │ lhost:3000/api/cart'
+  │ 'skip', 'B-022', 'gate'
+  └
+
+↳ B-023 setup register buyer
+  ┌
+  │ 'X-Student-Id:', '23120046', '->', 'POST', 'http://loc
+  │ alhost:3000/api/register'
+  │ 'skip', 'B-023', 'gate'
+  └
+
+↳ B-023 setup login buyer
+  ┌
+  │ 'X-Student-Id:', '23120046', '->', 'POST', 'http://loc
+  │ alhost:3000/api/login'
+  │ 'skip', 'B-023', 'gate'
+  └
+
+↳ B-023 setup cart 2 x P1
+  ┌
+  │ 'X-Student-Id:', '23120046', '->', 'POST', 'http://loc
+  │ alhost:3000/api/cart'
+  │ 'skip', 'B-023', 'gate'
+  └
+
+↳ B-023 setup first checkout
+  ┌
+  │ 'X-Student-Id:', '23120046', '->', 'POST', 'http://loc
+  │ alhost:3000/api/checkout'
+  │ 'skip', 'B-023', 'gate'
+  └
+
+↳ B-023 setup cart after first checkout
+  ┌
+  │ 'X-Student-Id:', '23120046', '->', 'GET', 'http://loca
+  │ lhost:3000/api/cart'
+  │ 'skip', 'B-023', 'gate'
+  └
+
+↳ B-023 setup orders after first checkout
+  ┌
+  │ 'X-Student-Id:', '23120046', '->', 'GET', 'http://loca
+  │ lhost:3000/api/orders/my-orders'
+  │ 'skip', 'B-023', 'gate'
+  └
+
+↳ B-023 setup cart 1 x P1
+  ┌
+  │ 'X-Student-Id:', '23120046', '->', 'POST', 'http://loc
+  │ alhost:3000/api/cart'
+  │ 'skip', 'B-023', 'gate'
+  └
+
+↳ B-023 second checkout after a new cart
+  ┌
+  │ 'X-Student-Id:', '23120046', '->', 'POST', 'http://loc
+  │ alhost:3000/api/checkout'
+  │ 'skip', 'B-023', 'gate'
+  └
+
+↳ B-023 read-back orders
+  ┌
+  │ 'X-Student-Id:', '23120046', '->', 'GET', 'http://loca
+  │ lhost:3000/api/orders/my-orders'
+  │ 'skip', 'B-023', 'gate'
+  └
+
+↳ B-023 read-back cart
+  ┌
+  │ 'X-Student-Id:', '23120046', '->', 'GET', 'http://loca
+  │ lhost:3000/api/cart'
+  │ 'skip', 'B-023', 'gate'
+  └
+
+↳ B-024 setup register buyer
+  ┌
+  │ 'X-Student-Id:', '23120046', '->', 'POST', 'http://loc
+  │ alhost:3000/api/register'
+  │ 'skip', 'B-024', 'gate'
+  └
+
+↳ B-024 setup login buyer
+  ┌
+  │ 'X-Student-Id:', '23120046', '->', 'POST', 'http://loc
+  │ alhost:3000/api/login'
+  │ 'skip', 'B-024', 'gate'
+  └
+
+↳ B-024 setup cart 2 x P1
+  ┌
+  │ 'X-Student-Id:', '23120046', '->', 'POST', 'http://loc
+  │ alhost:3000/api/cart'
+  │ 'skip', 'B-024', 'gate'
+  └
+
+↳ B-024 setup checkout without Authorization
+  ┌
+  │ 'X-Student-Id:', '23120046', '->', 'POST', 'http://loc
+  │ alhost:3000/api/checkout'
+  │ 'skip', 'B-024', 'gate'
+  └
+
+↳ B-024 setup orders after refused checkout
+  ┌
+  │ 'X-Student-Id:', '23120046', '->', 'GET', 'http://loca
+  │ lhost:3000/api/orders/my-orders'
+  │ 'skip', 'B-024', 'gate'
+  └
+
+↳ B-024 checkout with the token after a refusal without one
+  ┌
+  │ 'X-Student-Id:', '23120046', '->', 'POST', 'http://loc
+  │ alhost:3000/api/checkout'
+  │ 'skip', 'B-024', 'gate'
+  └
+
+↳ B-024 read-back orders
+  ┌
+  │ 'X-Student-Id:', '23120046', '->', 'GET', 'http://loca
+  │ lhost:3000/api/orders/my-orders'
+  │ 'skip', 'B-024', 'gate'
+  └
+
+↳ B-024 read-back cart
+  ┌
+  │ 'X-Student-Id:', '23120046', '->', 'GET', 'http://loca
+  │ lhost:3000/api/cart'
+  │ 'skip', 'B-024', 'gate'
+  └
+
+❏ Pool B – FR-08 Checkout / FR-08 Security – auth matrix
+↳ B-025 setup register buyer
+  ┌
+  │ 'X-Student-Id:', '23120046', '->', 'POST', 'http://loc
+  │ alhost:3000/api/register'
+  │ 'B-025 buyer e-mail', 'fr08.buyer.b025.1796767813932@e
+  │ xample.com'
+  └
+  POST http://localhost:3000/api/register [200 OK, 317B, 7ms]
+  ✓  B-025 precondition: P1 and P2 read by FR-08 Setup
+  ✓  B-025 precondition: register buyer status 200
+  ✓  B-025 precondition: register buyer body.id exists
+
+↳ B-025 setup login buyer
+  ┌
+  │ 'X-Student-Id:', '23120046', '->', 'POST', 'http://loc
+  │ alhost:3000/api/login'
+  └
+  POST http://localhost:3000/api/login [200 OK, 672B, 3ms]
+  ✓  B-025 precondition: login buyer status 200
+  ✓  B-025 precondition: login buyer body.token exists
+
+↳ B-025 setup cart 2 x P1
+  ┌
+  │ 'X-Student-Id:', '23120046', '->', 'POST', 'http://loc
+  │ alhost:3000/api/cart'
+  │ 'B-025 cart body', '{"id":1,"name":"iPhone 15 Pro Max"
+  │ ,"price":30000000,"quantity":2}'
+  └
+  POST http://localhost:3000/api/cart [200 OK, 294B, 5ms]
+  ✓  B-025 precondition: cart 2 x P1 status 2xx
+  ┌
+  │ 'B-025 bCartTotal =', 60000000
+  └
+
+↳ B-025 checkout without Authorization
+  ┌
+  │ 'X-Student-Id:', '23120046', '->', 'POST', 'http://loc
+  │ alhost:3000/api/checkout'
+  └
+  POST http://localhost:3000/api/checkout [401 Unauthorized, 301B, 3ms]
+  ✓  B-025 status 401 (assumption)
+  ✓  B-025 no internal detail
+
+↳ B-025 read-back orders (buyer token)
+  ┌
+  │ 'X-Student-Id:', '23120046', '->', 'GET', 'http://loca
+  │ lhost:3000/api/orders/my-orders'
+  └
+  GET http://localhost:3000/api/orders/my-orders [200 OK, 267B, 3ms]
+  ✓  B-025 read-back (buyer token): GET /api/orders/my-orders → body length == 0
+
+↳ B-025 read-back cart (buyer token)
+  ┌
+  │ 'X-Student-Id:', '23120046', '->', 'GET', 'http://loca
+  │ lhost:3000/api/cart'
+  └
+  GET http://localhost:3000/api/cart [200 OK, 334B, 4ms]
+  ✓  B-025 read-back (buyer token): GET /api/cart → body length == 1
+
+↳ B-026 setup register buyer
+  ┌
+  │ 'X-Student-Id:', '23120046', '->', 'POST', 'http://loc
+  │ alhost:3000/api/register'
+  │ 'skip', 'B-026', 'gate'
+  └
+
+↳ B-026 setup login buyer
+  ┌
+  │ 'X-Student-Id:', '23120046', '->', 'POST', 'http://loc
+  │ alhost:3000/api/login'
+  │ 'skip', 'B-026', 'gate'
+  └
+
+↳ B-026 setup cart 2 x P1
+  ┌
+  │ 'X-Student-Id:', '23120046', '->', 'POST', 'http://loc
+  │ alhost:3000/api/cart'
+  │ 'skip', 'B-026', 'gate'
+  └
+
+↳ B-026 checkout with a malformed token
+  ┌
+  │ 'X-Student-Id:', '23120046', '->', 'POST', 'http://loc
+  │ alhost:3000/api/checkout'
+  │ 'skip', 'B-026', 'gate'
+  └
+
+↳ B-026 read-back orders (buyer token)
+  ┌
+  │ 'X-Student-Id:', '23120046', '->', 'GET', 'http://loca
+  │ lhost:3000/api/orders/my-orders'
+  │ 'skip', 'B-026', 'gate'
+  └
+
+↳ B-026 read-back cart (buyer token)
+  ┌
+  │ 'X-Student-Id:', '23120046', '->', 'GET', 'http://loca
+  │ lhost:3000/api/cart'
+  │ 'skip', 'B-026', 'gate'
+  └
+
+↳ B-027 setup register buyer
+  ┌
+  │ 'X-Student-Id:', '23120046', '->', 'POST', 'http://loc
+  │ alhost:3000/api/register'
+  │ 'skip', 'B-027', 'gate'
+  └
+
+↳ B-027 setup login buyer
+  ┌
+  │ 'X-Student-Id:', '23120046', '->', 'POST', 'http://loc
+  │ alhost:3000/api/login'
+  │ 'skip', 'B-027', 'gate'
+  └
+
+↳ B-027 setup cart 2 x P1
+  ┌
+  │ 'X-Student-Id:', '23120046', '->', 'POST', 'http://loc
+  │ alhost:3000/api/cart'
+  │ 'skip', 'B-027', 'gate'
+  └
+
+↳ B-027 checkout with a forged token
+  ┌
+  │ 'X-Student-Id:', '23120046', '->', 'POST', 'http://loc
+  │ alhost:3000/api/checkout'
+  │ 'skip', 'B-027', 'gate'
+  └
+
+↳ B-027 read-back orders (buyer token)
+  ┌
+  │ 'X-Student-Id:', '23120046', '->', 'GET', 'http://loca
+  │ lhost:3000/api/orders/my-orders'
+  │ 'skip', 'B-027', 'gate'
+  └
+
+↳ B-027 read-back cart (buyer token)
+  ┌
+  │ 'X-Student-Id:', '23120046', '->', 'GET', 'http://loca
+  │ lhost:3000/api/cart'
+  │ 'skip', 'B-027', 'gate'
+  └
+
+↳ B-028 setup register buyer
+  ┌
+  │ 'X-Student-Id:', '23120046', '->', 'POST', 'http://loc
+  │ alhost:3000/api/register'
+  │ 'skip', 'B-028', 'gate'
+  └
+
+↳ B-028 setup login buyer
+  ┌
+  │ 'X-Student-Id:', '23120046', '->', 'POST', 'http://loc
+  │ alhost:3000/api/login'
+  │ 'skip', 'B-028', 'gate'
+  └
+
+↳ B-028 setup cart 2 x P1
+  ┌
+  │ 'X-Student-Id:', '23120046', '->', 'POST', 'http://loc
+  │ alhost:3000/api/cart'
+  │ 'skip', 'B-028', 'gate'
+  └
+
+↳ B-028 setup control token
+  ┌
+  │ 'X-Student-Id:', '23120046', '->', 'GET', 'http://loca
+  │ lhost:3000/api/cart'
+  │ 'skip', 'B-028', 'gate'
+  └
+
+↳ B-028 checkout with an expired token
+  ┌
+  │ 'X-Student-Id:', '23120046', '->', 'POST', 'http://loc
+  │ alhost:3000/api/checkout'
+  │ 'skip', 'B-028', 'gate'
+  └
+
+↳ B-028 read-back orders (buyer token)
+  ┌
+  │ 'X-Student-Id:', '23120046', '->', 'GET', 'http://loca
+  │ lhost:3000/api/orders/my-orders'
+  │ 'skip', 'B-028', 'gate'
+  └
+
+↳ B-028 read-back cart (buyer token)
+  ┌
+  │ 'X-Student-Id:', '23120046', '->', 'GET', 'http://loca
+  │ lhost:3000/api/cart'
+  │ 'skip', 'B-028', 'gate'
+  └
+
+↳ B-029 setup register buyer
+  ┌
+  │ 'X-Student-Id:', '23120046', '->', 'POST', 'http://loc
+  │ alhost:3000/api/register'
+  │ 'B-029 buyer e-mail', 'fr08.buyer.b029.1796767814240@e
+  │ xample.com'
+  └
+  POST http://localhost:3000/api/register [200 OK, 317B, 5ms]
+  ✓  B-029 precondition: P1 and P2 read by FR-08 Setup
+  ✓  B-029 precondition: register buyer status 200
+  ✓  B-029 precondition: register buyer body.id exists
+
+↳ B-029 setup login buyer
+  ┌
+  │ 'X-Student-Id:', '23120046', '->', 'POST', 'http://loc
+  │ alhost:3000/api/login'
+  └
+  POST http://localhost:3000/api/login [200 OK, 672B, 3ms]
+  ✓  B-029 precondition: login buyer status 200
+  ✓  B-029 precondition: login buyer body.token exists
+
+↳ B-029 setup cart 2 x P1
+  ┌
+  │ 'X-Student-Id:', '23120046', '->', 'POST', 'http://loc
+  │ alhost:3000/api/cart'
+  │ 'B-029 cart body', '{"id":1,"name":"iPhone 15 Pro Max"
+  │ ,"price":30000000,"quantity":2}'
+  └
+  POST http://localhost:3000/api/cart [200 OK, 294B, 2ms]
+  ✓  B-029 precondition: cart 2 x P1 status 2xx
+  ┌
+  │ 'B-029 bCartTotal =', 60000000
+  └
+
+↳ B-029 checkout with Bearer and an empty token
+  ┌
+  │ 'X-Student-Id:', '23120046', '->', 'POST', 'http://loc
+  │ alhost:3000/api/checkout'
+  └
+  POST http://localhost:3000/api/checkout [401 Unauthorized, 301B, 3ms]
+  ✓  B-029 status 401 (assumption)
+  ✓  B-029 no internal detail
+
+↳ B-029 read-back orders (buyer token)
+  ┌
+  │ 'X-Student-Id:', '23120046', '->', 'GET', 'http://loca
+  │ lhost:3000/api/orders/my-orders'
+  └
+  GET http://localhost:3000/api/orders/my-orders [200 OK, 267B, 3ms]
+  ✓  B-029 read-back (buyer token): GET /api/orders/my-orders → body length == 0
+
+↳ B-029 read-back cart (buyer token)
+  ┌
+  │ 'X-Student-Id:', '23120046', '->', 'GET', 'http://loca
+  │ lhost:3000/api/cart'
+  └
+  GET http://localhost:3000/api/cart [200 OK, 334B, 2ms]
+  ✓  B-029 read-back (buyer token): GET /api/cart → body length == 1
+
+↳ B-030 setup register buyer
+  ┌
+  │ 'X-Student-Id:', '23120046', '->', 'POST', 'http://loc
+  │ alhost:3000/api/register'
+  │ 'B-030 buyer e-mail', 'fr08.buyer.b030.1796767814387@e
+  │ xample.com'
+  └
+  POST http://localhost:3000/api/register [200 OK, 317B, 5ms]
+  ✓  B-030 precondition: P1 and P2 read by FR-08 Setup
+  ✓  B-030 precondition: register buyer status 200
+  ✓  B-030 precondition: register buyer body.id exists
+
+↳ B-030 setup login buyer
+  ┌
+  │ 'X-Student-Id:', '23120046', '->', 'POST', 'http://loc
+  │ alhost:3000/api/login'
+  └
+  POST http://localhost:3000/api/login [200 OK, 672B, 3ms]
+  ✓  B-030 precondition: login buyer status 200
+  ✓  B-030 precondition: login buyer body.token exists
+
+↳ B-030 setup cart 2 x P1
+  ┌
+  │ 'X-Student-Id:', '23120046', '->', 'POST', 'http://loc
+  │ alhost:3000/api/cart'
+  │ 'B-030 cart body', '{"id":1,"name":"iPhone 15 Pro Max"
+  │ ,"price":30000000,"quantity":2}'
+  └
+  POST http://localhost:3000/api/cart [200 OK, 294B, 3ms]
+  ✓  B-030 precondition: cart 2 x P1 status 2xx
+  ┌
+  │ 'B-030 bCartTotal =', 60000000
+  └
+
+↳ B-030 checkout with the token without Bearer
+  ┌
+  │ 'X-Student-Id:', '23120046', '->', 'POST', 'http://loc
+  │ alhost:3000/api/checkout'
+  └
+  POST http://localhost:3000/api/checkout [401 Unauthorized, 301B, 2ms]
+  ✓  B-030 status 401 (assumption)
+  ✓  B-030 no internal detail
+
+↳ B-030 read-back orders
+  ┌
+  │ 'X-Student-Id:', '23120046', '->', 'GET', 'http://loca
+  │ lhost:3000/api/orders/my-orders'
+  └
+  GET http://localhost:3000/api/orders/my-orders [200 OK, 267B, 2ms]
+  ✓  B-030 read-back: GET /api/orders/my-orders → body length == 0
+
+↳ B-030 read-back cart
+  ┌
+  │ 'X-Student-Id:', '23120046', '->', 'GET', 'http://loca
+  │ lhost:3000/api/cart'
+  └
+  GET http://localhost:3000/api/cart [200 OK, 334B, 3ms]
+  ✓  B-030 read-back: GET /api/cart → body length == 1
+
+↳ B-031 setup login admin
+  ┌
+  │ 'X-Student-Id:', '23120046', '->', 'POST', 'http://loc
+  │ alhost:3000/api/login'
+  │ 'skip', 'B-031', 'gate'
+  └
+
+↳ B-031 setup admin orders before
+  ┌
+  │ 'X-Student-Id:', '23120046', '->', 'GET', 'http://loca
+  │ lhost:3000/api/orders/my-orders'
+  │ 'skip', 'B-031', 'gate'
+  └
+
+↳ B-031 setup admin cart 2 x P1
+  ┌
+  │ 'X-Student-Id:', '23120046', '->', 'POST', 'http://loc
+  │ alhost:3000/api/cart'
+  │ 'skip', 'B-031', 'gate'
+  └
+
+↳ B-031 setup admin cart read
+  ┌
+  │ 'X-Student-Id:', '23120046', '->', 'GET', 'http://loca
+  │ lhost:3000/api/cart'
+  │ 'skip', 'B-031', 'gate'
+  └
+
+↳ B-031 setup admin cart 1 x P1 (only when the total equals an earlier admin order total)
+  ┌
+  │ 'X-Student-Id:', '23120046', '->', 'POST', 'http://loc
+  │ alhost:3000/api/cart'
+  │ 'skip', 'B-031', 'gate'
+  └
+
+↳ B-031 checkout with the admin token
+  ┌
+  │ 'X-Student-Id:', '23120046', '->', 'POST', 'http://loc
+  │ alhost:3000/api/checkout'
+  │ 'skip', 'B-031', 'gate'
+  └
+
+↳ B-031 read-back orders
+  ┌
+  │ 'X-Student-Id:', '23120046', '->', 'GET', 'http://loca
+  │ lhost:3000/api/orders/my-orders'
+  │ 'skip', 'B-031', 'gate'
+  └
+
+↳ B-031 read-back cart
+  ┌
+  │ 'X-Student-Id:', '23120046', '->', 'GET', 'http://loca
+  │ lhost:3000/api/cart'
+  │ 'skip', 'B-031', 'gate'
+  └
+
+❏ Pool B – FR-08 Checkout / FR-08 Security – object level, exposure, injection
+↳ B-032 setup register buyer
+  ┌
+  │ 'X-Student-Id:', '23120046', '->', 'POST', 'http://loc
+  │ alhost:3000/api/register'
+  │ 'skip', 'B-032', 'gate'
+  └
+
+↳ B-032 setup login buyer
+  ┌
+  │ 'X-Student-Id:', '23120046', '->', 'POST', 'http://loc
+  │ alhost:3000/api/login'
+  │ 'skip', 'B-032', 'gate'
+  └
+
+↳ B-032 setup register other
+  ┌
+  │ 'X-Student-Id:', '23120046', '->', 'POST', 'http://loc
+  │ alhost:3000/api/register'
+  │ 'skip', 'B-032', 'gate'
+  └
+
+↳ B-032 setup login other
+  ┌
+  │ 'X-Student-Id:', '23120046', '->', 'POST', 'http://loc
+  │ alhost:3000/api/login'
+  │ 'skip', 'B-032', 'gate'
+  └
+
+↳ B-032 setup cart other user 1 x P1
+  ┌
+  │ 'X-Student-Id:', '23120046', '->', 'POST', 'http://loc
+  │ alhost:3000/api/cart'
+  │ 'skip', 'B-032', 'gate'
+  └
+
+↳ B-032 setup other checkout
+  ┌
+  │ 'X-Student-Id:', '23120046', '->', 'POST', 'http://loc
+  │ alhost:3000/api/checkout'
+  │ 'skip', 'B-032', 'gate'
+  └
+
+↳ B-032 setup other my-orders
+  ┌
+  │ 'X-Student-Id:', '23120046', '->', 'GET', 'http://loca
+  │ lhost:3000/api/orders/my-orders'
+  │ 'skip', 'B-032', 'gate'
+  └
+
+↳ B-032 buyer reads the other user's order
+  ┌
+  │ 'X-Student-Id:', '23120046', '->', 'GET', 'http://loca
+  │ lhost:3000/api/orders/{{bOtherOrderId}}'
+  │ 'skip', 'B-032', 'gate'
+  └
+
+↳ B-033 setup register buyer
+  ┌
+  │ 'X-Student-Id:', '23120046', '->', 'POST', 'http://loc
+  │ alhost:3000/api/register'
+  │ 'skip', 'B-033', 'gate'
+  └
+
+↳ B-033 setup login buyer
+  ┌
+  │ 'X-Student-Id:', '23120046', '->', 'POST', 'http://loc
+  │ alhost:3000/api/login'
+  │ 'skip', 'B-033', 'gate'
+  └
+
+↳ B-033 setup register other
+  ┌
+  │ 'X-Student-Id:', '23120046', '->', 'POST', 'http://loc
+  │ alhost:3000/api/register'
+  │ 'skip', 'B-033', 'gate'
+  └
+
+↳ B-033 setup login other
+  ┌
+  │ 'X-Student-Id:', '23120046', '->', 'POST', 'http://loc
+  │ alhost:3000/api/login'
+  │ 'skip', 'B-033', 'gate'
+  └
+
+↳ B-033 setup cart 2 x P1
+  ┌
+  │ 'X-Student-Id:', '23120046', '->', 'POST', 'http://loc
+  │ alhost:3000/api/cart'
+  │ 'skip', 'B-033', 'gate'
+  └
+
+↳ B-033 checkout with user_id of the other user
+  ┌
+  │ 'X-Student-Id:', '23120046', '->', 'POST', 'http://loc
+  │ alhost:3000/api/checkout'
+  │ 'skip', 'B-033', 'gate'
+  └
+
+↳ B-033 read-back orders
+  ┌
+  │ 'X-Student-Id:', '23120046', '->', 'GET', 'http://loca
+  │ lhost:3000/api/orders/my-orders'
+  │ 'skip', 'B-033', 'gate'
+  └
+
+↳ B-033 read-back cart
+  ┌
+  │ 'X-Student-Id:', '23120046', '->', 'GET', 'http://loca
+  │ lhost:3000/api/cart'
+  │ 'skip', 'B-033', 'gate'
+  └
+
+↳ B-033 read-back orders (other user's token)
+  ┌
+  │ 'X-Student-Id:', '23120046', '->', 'GET', 'http://loca
+  │ lhost:3000/api/orders/my-orders'
+  │ 'skip', 'B-033', 'gate'
+  └
+
+↳ B-034 setup register buyer
+  ┌
+  │ 'X-Student-Id:', '23120046', '->', 'POST', 'http://loc
+  │ alhost:3000/api/register'
+  │ 'skip', 'B-034', 'gate'
+  └
+
+↳ B-034 setup login buyer
+  ┌
+  │ 'X-Student-Id:', '23120046', '->', 'POST', 'http://loc
+  │ alhost:3000/api/login'
+  │ 'skip', 'B-034', 'gate'
+  └
+
+↳ B-034 setup register other
+  ┌
+  │ 'X-Student-Id:', '23120046', '->', 'POST', 'http://loc
+  │ alhost:3000/api/register'
+  │ 'skip', 'B-034', 'gate'
+  └
+
+↳ B-034 setup login other
+  ┌
+  │ 'X-Student-Id:', '23120046', '->', 'POST', 'http://loc
+  │ alhost:3000/api/login'
+  │ 'skip', 'B-034', 'gate'
+  └
+
+↳ B-034 setup cart other user 1 x P1
+  ┌
+  │ 'X-Student-Id:', '23120046', '->', 'POST', 'http://loc
+  │ alhost:3000/api/cart'
+  │ 'skip', 'B-034', 'gate'
+  └
+
+↳ B-034 setup other checkout
+  ┌
+  │ 'X-Student-Id:', '23120046', '->', 'POST', 'http://loc
+  │ alhost:3000/api/checkout'
+  │ 'skip', 'B-034', 'gate'
+  └
+
+↳ B-034 setup other my-orders
+  ┌
+  │ 'X-Student-Id:', '23120046', '->', 'GET', 'http://loca
+  │ lhost:3000/api/orders/my-orders'
+  │ 'skip', 'B-034', 'gate'
+  └
+
+↳ B-034 setup cart 2 x P1
+  ┌
+  │ 'X-Student-Id:', '23120046', '->', 'POST', 'http://loc
+  │ alhost:3000/api/cart'
+  │ 'skip', 'B-034', 'gate'
+  └
+
+↳ B-034 checkout with id of the other user's order
+  ┌
+  │ 'X-Student-Id:', '23120046', '->', 'POST', 'http://loc
+  │ alhost:3000/api/checkout'
+  │ 'skip', 'B-034', 'gate'
+  └
+
+↳ B-034 read-back orders
+  ┌
+  │ 'X-Student-Id:', '23120046', '->', 'GET', 'http://loca
+  │ lhost:3000/api/orders/my-orders'
+  │ 'skip', 'B-034', 'gate'
+  └
+
+↳ B-034 read-back cart
+  ┌
+  │ 'X-Student-Id:', '23120046', '->', 'GET', 'http://loca
+  │ lhost:3000/api/cart'
+  │ 'skip', 'B-034', 'gate'
+  └
+
+↳ B-034 read-back orders (other user's token)
+  ┌
+  │ 'X-Student-Id:', '23120046', '->', 'GET', 'http://loca
+  │ lhost:3000/api/orders/my-orders'
+  │ 'skip', 'B-034', 'gate'
+  └
+
+↳ B-035 setup register buyer
+  ┌
+  │ 'X-Student-Id:', '23120046', '->', 'POST', 'http://loc
+  │ alhost:3000/api/register'
+  │ 'skip', 'B-035', 'gate'
+  └
+
+↳ B-035 setup login buyer
+  ┌
+  │ 'X-Student-Id:', '23120046', '->', 'POST', 'http://loc
+  │ alhost:3000/api/login'
+  │ 'skip', 'B-035', 'gate'
+  └
+
+↳ B-035 setup cart 2 x P1
+  ┌
+  │ 'X-Student-Id:', '23120046', '->', 'POST', 'http://loc
+  │ alhost:3000/api/cart'
+  │ 'skip', 'B-035', 'gate'
+  └
+
+↳ B-035 checkout response holds no password and no token
+  ┌
+  │ 'X-Student-Id:', '23120046', '->', 'POST', 'http://loc
+  │ alhost:3000/api/checkout'
+  │ 'skip', 'B-035', 'gate'
+  └
+
+↳ B-035 read-back orders
+  ┌
+  │ 'X-Student-Id:', '23120046', '->', 'GET', 'http://loca
+  │ lhost:3000/api/orders/my-orders'
+  │ 'skip', 'B-035', 'gate'
+  └
+
+↳ B-035 read-back cart
+  ┌
+  │ 'X-Student-Id:', '23120046', '->', 'GET', 'http://loca
+  │ lhost:3000/api/cart'
+  │ 'skip', 'B-035', 'gate'
+  └
+
+↳ B-036 setup register buyer
+  ┌
+  │ 'X-Student-Id:', '23120046', '->', 'POST', 'http://loc
+  │ alhost:3000/api/register'
+  │ 'skip', 'B-036', 'gate'
+  └
+
+↳ B-036 setup login buyer
+  ┌
+  │ 'X-Student-Id:', '23120046', '->', 'POST', 'http://loc
+  │ alhost:3000/api/login'
+  │ 'skip', 'B-036', 'gate'
+  └
+
+↳ B-036 setup cart 2 x P1
+  ┌
+  │ 'X-Student-Id:', '23120046', '->', 'POST', 'http://loc
+  │ alhost:3000/api/cart'
+  │ 'skip', 'B-036', 'gate'
+  └
+
+↳ B-036 checkout with SQL metacharacters in the address
+  ┌
+  │ 'X-Student-Id:', '23120046', '->', 'POST', 'http://loc
+  │ alhost:3000/api/checkout'
+  │ 'skip', 'B-036', 'gate'
+  └
+
+↳ B-036 read-back orders
+  ┌
+  │ 'X-Student-Id:', '23120046', '->', 'GET', 'http://loca
+  │ lhost:3000/api/orders/my-orders'
+  │ 'skip', 'B-036', 'gate'
+  └
+
+↳ B-036 read-back cart
+  ┌
+  │ 'X-Student-Id:', '23120046', '->', 'GET', 'http://loca
+  │ lhost:3000/api/cart'
+  │ 'skip', 'B-036', 'gate'
+  └
+
+❏ Pool B – FR-08 Checkout / FR-08 Schema and errors
+↳ B-041 setup register buyer
+  ┌
+  │ 'X-Student-Id:', '23120046', '->', 'POST', 'http://loc
+  │ alhost:3000/api/register'
+  │ 'skip', 'B-041', 'gate'
+  └
+
+↳ B-041 setup login buyer
+  ┌
+  │ 'X-Student-Id:', '23120046', '->', 'POST', 'http://loc
+  │ alhost:3000/api/login'
+  │ 'skip', 'B-041', 'gate'
+  └
+
+↳ B-041 setup cart 2 x P1
+  ┌
+  │ 'X-Student-Id:', '23120046', '->', 'POST', 'http://loc
+  │ alhost:3000/api/cart'
+  │ 'skip', 'B-041', 'gate'
+  └
+
+↳ B-041 checkout with Content-Type text/plain
+  ┌
+  │ 'X-Student-Id:', '23120046', '->', 'POST', 'http://loc
+  │ alhost:3000/api/checkout'
+  │ 'skip', 'B-041', 'gate'
+  └
+
+↳ B-041 read-back orders
+  ┌
+  │ 'X-Student-Id:', '23120046', '->', 'GET', 'http://loca
+  │ lhost:3000/api/orders/my-orders'
+  │ 'skip', 'B-041', 'gate'
+  └
+
+↳ B-041 read-back cart
+  ┌
+  │ 'X-Student-Id:', '23120046', '->', 'GET', 'http://loca
+  │ lhost:3000/api/cart'
+  │ 'skip', 'B-041', 'gate'
+  └
+
+❏ Pool B – FR-08 Checkout / FR-08 Added cases
+↳ B-043 setup register buyer
+  ┌
+  │ 'X-Student-Id:', '23120046', '->', 'POST', 'http://loc
+  │ alhost:3000/api/register'
+  │ 'skip', 'B-043', 'gate'
+  └
+
+↳ B-043 setup login buyer
+  ┌
+  │ 'X-Student-Id:', '23120046', '->', 'POST', 'http://loc
+  │ alhost:3000/api/login'
+  │ 'skip', 'B-043', 'gate'
+  └
+
+↳ B-043 setup cart 2 x P1
+  ┌
+  │ 'X-Student-Id:', '23120046', '->', 'POST', 'http://loc
+  │ alhost:3000/api/cart'
+  │ 'skip', 'B-043', 'gate'
+  └
+
+↳ B-043 checkout with spaces around the address
+  ┌
+  │ 'X-Student-Id:', '23120046', '->', 'POST', 'http://loc
+  │ alhost:3000/api/checkout'
+  │ 'skip', 'B-043', 'gate'
+  └
+
+↳ B-043 read-back orders
+  ┌
+  │ 'X-Student-Id:', '23120046', '->', 'GET', 'http://loca
+  │ lhost:3000/api/orders/my-orders'
+  │ 'skip', 'B-043', 'gate'
+  └
+
+↳ B-043 read-back cart
+  ┌
+  │ 'X-Student-Id:', '23120046', '->', 'GET', 'http://loca
+  │ lhost:3000/api/cart'
+  │ 'skip', 'B-043', 'gate'
+  └
+
+↳ B-046 setup register buyer
+  ┌
+  │ 'X-Student-Id:', '23120046', '->', 'POST', 'http://loc
+  │ alhost:3000/api/register'
+  │ 'skip', 'B-046', 'gate'
+  └
+
+↳ B-046 setup login buyer
+  ┌
+  │ 'X-Student-Id:', '23120046', '->', 'POST', 'http://loc
+  │ alhost:3000/api/login'
+  │ 'skip', 'B-046', 'gate'
+  └
+
+↳ B-046 setup cart 2 x P1
+  ┌
+  │ 'X-Student-Id:', '23120046', '->', 'POST', 'http://loc
+  │ alhost:3000/api/cart'
+  │ 'skip', 'B-046', 'gate'
+  └
+
+↳ B-046 setup first checkout
+  ┌
+  │ 'X-Student-Id:', '23120046', '->', 'POST', 'http://loc
+  │ alhost:3000/api/checkout'
+  │ 'skip', 'B-046', 'gate'
+  └
+
+↳ B-046 setup cart after first checkout
+  ┌
+  │ 'X-Student-Id:', '23120046', '->', 'GET', 'http://loca
+  │ lhost:3000/api/cart'
+  │ 'skip', 'B-046', 'gate'
+  └
+
+↳ B-046 setup cart 1 x P1
+  ┌
+  │ 'X-Student-Id:', '23120046', '->', 'POST', 'http://loc
+  │ alhost:3000/api/cart'
+  │ 'skip', 'B-046', 'gate'
+  └
+
+↳ B-046 checkout without shipping_address after an order
+  ┌
+  │ 'X-Student-Id:', '23120046', '->', 'POST', 'http://loc
+  │ alhost:3000/api/checkout'
+  │ 'skip', 'B-046', 'gate'
+  └
+
+↳ B-046 read-back orders
+  ┌
+  │ 'X-Student-Id:', '23120046', '->', 'GET', 'http://loca
+  │ lhost:3000/api/orders/my-orders'
+  │ 'skip', 'B-046', 'gate'
+  └
+
+↳ B-046 read-back cart
+  ┌
+  │ 'X-Student-Id:', '23120046', '->', 'GET', 'http://loca
+  │ lhost:3000/api/cart'
+  │ 'skip', 'B-046', 'gate'
+  └
+
+↳ B-047 setup register buyer
+  ┌
+  │ 'X-Student-Id:', '23120046', '->', 'POST', 'http://loc
+  │ alhost:3000/api/register'
+  │ 'B-047 buyer e-mail', 'fr08.buyer.b047.1796767815154@e
+  │ xample.com'
+  └
+  POST http://localhost:3000/api/register [200 OK, 317B, 5ms]
+  ✓  B-047 precondition: P1 and P2 read by FR-08 Setup
+  ✓  B-047 precondition: register buyer status 200
+  ✓  B-047 precondition: register buyer body.id exists
+
+↳ B-047 setup login buyer
+  ┌
+  │ 'X-Student-Id:', '23120046', '->', 'POST', 'http://loc
+  │ alhost:3000/api/login'
+  └
+  POST http://localhost:3000/api/login [200 OK, 672B, 2ms]
+  ✓  B-047 precondition: login buyer status 200
+  ✓  B-047 precondition: login buyer body.token exists
+
+↳ B-047 setup cart 2 x P1
+  ┌
+  │ 'X-Student-Id:', '23120046', '->', 'POST', 'http://loc
+  │ alhost:3000/api/cart'
+  │ 'B-047 cart body', '{"id":1,"name":"iPhone 15 Pro Max"
+  │ ,"price":30000000,"quantity":2}'
+  └
+  POST http://localhost:3000/api/cart [200 OK, 294B, 3ms]
+  ✓  B-047 precondition: cart 2 x P1 status 2xx
+  ┌
+  │ 'B-047 bCartTotal =', 60000000
+  └
+
+↳ B-047 setup checkout
+  ┌
+  │ 'X-Student-Id:', '23120046', '->', 'POST', 'http://loc
+  │ alhost:3000/api/checkout'
+  └
+  POST http://localhost:3000/api/checkout [200 OK, 312B, 5ms]
+  ✓  B-047 precondition: checkout status 2xx
+
+↳ B-047 setup my-orders
+  ┌
+  │ 'X-Student-Id:', '23120046', '->', 'GET', 'http://loca
+  │ lhost:3000/api/orders/my-orders'
+  └
+  GET http://localhost:3000/api/orders/my-orders [200 OK, 409B, 3ms]
+  ✓  B-047 precondition: my-orders body length == 1
+  ┌
+  │ 'B-047 bOwnOrderId =', 1
+  └
+
+↳ B-047 buyer reads their own order
+  ┌
+  │ 'X-Student-Id:', '23120046', '->', 'GET', 'http://loca
+  │ lhost:3000/api/orders/1'
+  └
+  GET http://localhost:3000/api/orders/1 [200 OK, 407B, 3ms]
+  ┌
+  │ 'B-047: <cart total> used =', 60000000
+  └
+  ✓  B-047 status 2xx
+  ✓  B-047 body.total_amount == <cart total>
+  ✓  B-047 body.status == "pending"
+
+↳ B-048 setup register buyer
+  ┌
+  │ 'X-Student-Id:', '23120046', '->', 'POST', 'http://loc
+  │ alhost:3000/api/register'
+  │ 'skip', 'B-048', 'gate'
+  └
+
+↳ B-048 setup login buyer
+  ┌
+  │ 'X-Student-Id:', '23120046', '->', 'POST', 'http://loc
+  │ alhost:3000/api/login'
+  │ 'skip', 'B-048', 'gate'
+  └
+
+↳ B-048 setup cart 2 x P1
+  ┌
+  │ 'X-Student-Id:', '23120046', '->', 'POST', 'http://loc
+  │ alhost:3000/api/cart'
+  │ 'skip', 'B-048', 'gate'
+  └
+
+↳ B-048 checkout with a line break in the address
+  ┌
+  │ 'X-Student-Id:', '23120046', '->', 'POST', 'http://loc
+  │ alhost:3000/api/checkout'
+  │ 'skip', 'B-048', 'gate'
+  └
+
+↳ B-048 read-back orders
+  ┌
+  │ 'X-Student-Id:', '23120046', '->', 'GET', 'http://loca
+  │ lhost:3000/api/orders/my-orders'
+  │ 'skip', 'B-048', 'gate'
+  └
+
+↳ B-048 read-back cart
+  ┌
+  │ 'X-Student-Id:', '23120046', '->', 'GET', 'http://loca
+  │ lhost:3000/api/cart'
+  │ 'skip', 'B-048', 'gate'
+  └
+
+↳ B-049 setup register buyer
+  ┌
+  │ 'X-Student-Id:', '23120046', '->', 'POST', 'http://loc
+  │ alhost:3000/api/register'
+  │ 'skip', 'B-049', 'gate'
+  └
+
+↳ B-049 setup login buyer
+  ┌
+  │ 'X-Student-Id:', '23120046', '->', 'POST', 'http://loc
+  │ alhost:3000/api/login'
+  │ 'skip', 'B-049', 'gate'
+  └
+
+↳ B-049 setup checkout with an empty cart
+  ┌
+  │ 'X-Student-Id:', '23120046', '->', 'POST', 'http://loc
+  │ alhost:3000/api/checkout'
+  │ 'skip', 'B-049', 'gate'
+  └
+
+↳ B-049 setup orders after refused checkout
+  ┌
+  │ 'X-Student-Id:', '23120046', '->', 'GET', 'http://loca
+  │ lhost:3000/api/orders/my-orders'
+  │ 'skip', 'B-049', 'gate'
+  └
+
+↳ B-049 setup cart 2 x P1
+  ┌
+  │ 'X-Student-Id:', '23120046', '->', 'POST', 'http://loc
+  │ alhost:3000/api/cart'
+  │ 'skip', 'B-049', 'gate'
+  └
+
+↳ B-049 checkout after an empty-cart refusal
+  ┌
+  │ 'X-Student-Id:', '23120046', '->', 'POST', 'http://loc
+  │ alhost:3000/api/checkout'
+  │ 'skip', 'B-049', 'gate'
+  └
+
+↳ B-049 read-back orders
+  ┌
+  │ 'X-Student-Id:', '23120046', '->', 'GET', 'http://loca
+  │ lhost:3000/api/orders/my-orders'
+  │ 'skip', 'B-049', 'gate'
+  └
+
+↳ B-049 read-back cart
+  ┌
+  │ 'X-Student-Id:', '23120046', '->', 'GET', 'http://loca
+  │ lhost:3000/api/cart'
+  │ 'skip', 'B-049', 'gate'
+  └
+
+↳ B-050 setup register buyer
+  ┌
+  │ 'X-Student-Id:', '23120046', '->', 'POST', 'http://loc
+  │ alhost:3000/api/register'
+  │ 'skip', 'B-050', 'gate'
+  └
+
+↳ B-050 setup login buyer
+  ┌
+  │ 'X-Student-Id:', '23120046', '->', 'POST', 'http://loc
+  │ alhost:3000/api/login'
+  │ 'skip', 'B-050', 'gate'
+  └
+
+↳ B-050 setup register other
+  ┌
+  │ 'X-Student-Id:', '23120046', '->', 'POST', 'http://loc
+  │ alhost:3000/api/register'
+  │ 'skip', 'B-050', 'gate'
+  └
+
+↳ B-050 setup login other
+  ┌
+  │ 'X-Student-Id:', '23120046', '->', 'POST', 'http://loc
+  │ alhost:3000/api/login'
+  │ 'skip', 'B-050', 'gate'
+  └
+
+↳ B-050 setup cart 2 x P1
+  ┌
+  │ 'X-Student-Id:', '23120046', '->', 'POST', 'http://loc
+  │ alhost:3000/api/cart'
+  │ 'skip', 'B-050', 'gate'
+  └
+
+↳ B-050 checkout, order not in the other user's list
+  ┌
+  │ 'X-Student-Id:', '23120046', '->', 'POST', 'http://loc
+  │ alhost:3000/api/checkout'
+  │ 'skip', 'B-050', 'gate'
+  └
+
+↳ B-050 read-back orders
+  ┌
+  │ 'X-Student-Id:', '23120046', '->', 'GET', 'http://loca
+  │ lhost:3000/api/orders/my-orders'
+  │ 'skip', 'B-050', 'gate'
+  └
+
+↳ B-050 read-back cart
+  ┌
+  │ 'X-Student-Id:', '23120046', '->', 'GET', 'http://loca
+  │ lhost:3000/api/cart'
+  │ 'skip', 'B-050', 'gate'
+  └
+
+↳ B-050 read-back orders (other user's token)
+  ┌
+  │ 'X-Student-Id:', '23120046', '->', 'GET', 'http://loca
+  │ lhost:3000/api/orders/my-orders'
+  │ 'skip', 'B-050', 'gate'
+  └
+
+┌─────────────────────────┬─────────────────┬─────────────────┐
+│                         │        executed │          failed │
+├─────────────────────────┼─────────────────┼─────────────────┤
+│              iterations │               1 │               0 │
+├─────────────────────────┼─────────────────┼─────────────────┤
+│                requests │              27 │               0 │
+├─────────────────────────┼─────────────────┼─────────────────┤
+│            test-scripts │              27 │               0 │
+├─────────────────────────┼─────────────────┼─────────────────┤
+│      prerequest-scripts │             225 │               0 │
+├─────────────────────────┼─────────────────┼─────────────────┤
+│              assertions │              47 │               0 │
+├─────────────────────────┴─────────────────┴─────────────────┤
+│ total run duration: 2.4s                                    │
+├─────────────────────────────────────────────────────────────┤
+│ total data received: 3.89kB (approx)                        │
+├─────────────────────────────────────────────────────────────┤
+│ average response time: 4ms [min: 2ms, max: 27ms, s.d.: 4ms] │
+└─────────────────────────────────────────────────────────────┘

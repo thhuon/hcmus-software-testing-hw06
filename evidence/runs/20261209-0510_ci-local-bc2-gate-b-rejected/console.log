@@ -1,0 +1,624 @@
+newman
+
+HW06 EShop API
+
+Iteration 1/9
+
+❏ Pool B – FR-08 Checkout / FR-08 Setup
+↳ Pool B setup read products
+  ┌
+  │ 'X-Student-Id:', '23120046', '->', 'GET', 'http://loca
+  │ lhost:3000/api/products'
+  │ 'skip', 'B-008', 'gate'
+  └
+
+↳ Pool B setup read P1 price
+  ┌
+  │ 'X-Student-Id:', '23120046', '->', 'GET', 'http://loca
+  │ lhost:3000/api/products/'
+  │ 'skip', 'B-008', 'gate'
+  └
+
+↳ Pool B setup read P2 price
+  ┌
+  │ 'X-Student-Id:', '23120046', '->', 'GET', 'http://loca
+  │ lhost:3000/api/products/'
+  │ 'skip', 'B-008', 'gate'
+  └
+
+❏ Pool B – FR-08 Checkout / FR-08 Rejected bodies (data-driven)
+↳ FR-08 rejected bodies setup register buyer
+  ┌
+  │ 'X-Student-Id:', '23120046', '->', 'POST', 'http://loc
+  │ alhost:3000/api/register'
+  │ 'skip', 'B-008', 'gate'
+  └
+
+↳ FR-08 rejected bodies setup login buyer
+  ┌
+  │ 'X-Student-Id:', '23120046', '->', 'POST', 'http://loc
+  │ alhost:3000/api/login'
+  │ 'skip', 'B-008', 'gate'
+  └
+
+↳ FR-08 rejected bodies setup cart add P1
+  ┌
+  │ 'X-Student-Id:', '23120046', '->', 'POST', 'http://loc
+  │ alhost:3000/api/cart'
+  │ 'skip', 'B-008', 'gate'
+  └
+
+↳ FR-08 rejected bodies case request
+  ┌
+  │ 'X-Student-Id:', '23120046', '->', 'POST', 'http://loc
+  │ alhost:3000/api/checkout'
+  │ 'skip', 'B-008', 'gate'
+  └
+
+↳ FR-08 rejected bodies read-back orders
+  ┌
+  │ 'X-Student-Id:', '23120046', '->', 'GET', 'http://loca
+  │ lhost:3000/api/orders/my-orders'
+  │ 'skip', 'B-008', 'gate'
+  └
+
+↳ FR-08 rejected bodies read-back cart
+  ┌
+  │ 'X-Student-Id:', '23120046', '->', 'GET', 'http://loca
+  │ lhost:3000/api/cart'
+  │ 'skip', 'B-008', 'gate'
+  └
+
+Iteration 2/9
+
+❏ Pool B – FR-08 Checkout / FR-08 Setup
+↳ Pool B setup read products
+  ┌
+  │ 'X-Student-Id:', '23120046', '->', 'GET', 'http://loca
+  │ lhost:3000/api/products'
+  │ 'skip', 'B-009', 'gate'
+  └
+
+↳ Pool B setup read P1 price
+  ┌
+  │ 'X-Student-Id:', '23120046', '->', 'GET', 'http://loca
+  │ lhost:3000/api/products/'
+  │ 'skip', 'B-009', 'gate'
+  └
+
+↳ Pool B setup read P2 price
+  ┌
+  │ 'X-Student-Id:', '23120046', '->', 'GET', 'http://loca
+  │ lhost:3000/api/products/'
+  │ 'skip', 'B-009', 'gate'
+  └
+
+❏ Pool B – FR-08 Checkout / FR-08 Rejected bodies (data-driven)
+↳ FR-08 rejected bodies setup register buyer
+  ┌
+  │ 'X-Student-Id:', '23120046', '->', 'POST', 'http://loc
+  │ alhost:3000/api/register'
+  │ 'skip', 'B-009', 'gate'
+  └
+
+↳ FR-08 rejected bodies setup login buyer
+  ┌
+  │ 'X-Student-Id:', '23120046', '->', 'POST', 'http://loc
+  │ alhost:3000/api/login'
+  │ 'skip', 'B-009', 'gate'
+  └
+
+↳ FR-08 rejected bodies setup cart add P1
+  ┌
+  │ 'X-Student-Id:', '23120046', '->', 'POST', 'http://loc
+  │ alhost:3000/api/cart'
+  │ 'skip', 'B-009', 'gate'
+  └
+
+↳ FR-08 rejected bodies case request
+  ┌
+  │ 'X-Student-Id:', '23120046', '->', 'POST', 'http://loc
+  │ alhost:3000/api/checkout'
+  │ 'skip', 'B-009', 'gate'
+  └
+
+↳ FR-08 rejected bodies read-back orders
+  ┌
+  │ 'X-Student-Id:', '23120046', '->', 'GET', 'http://loca
+  │ lhost:3000/api/orders/my-orders'
+  │ 'skip', 'B-009', 'gate'
+  └
+
+↳ FR-08 rejected bodies read-back cart
+  ┌
+  │ 'X-Student-Id:', '23120046', '->', 'GET', 'http://loca
+  │ lhost:3000/api/cart'
+  │ 'skip', 'B-009', 'gate'
+  └
+
+Iteration 3/9
+
+❏ Pool B – FR-08 Checkout / FR-08 Setup
+↳ Pool B setup read products
+  ┌
+  │ 'X-Student-Id:', '23120046', '->', 'GET', 'http://loca
+  │ lhost:3000/api/products'
+  │ 'skip', 'B-010', 'gate'
+  └
+
+↳ Pool B setup read P1 price
+  ┌
+  │ 'X-Student-Id:', '23120046', '->', 'GET', 'http://loca
+  │ lhost:3000/api/products/'
+  │ 'skip', 'B-010', 'gate'
+  └
+
+↳ Pool B setup read P2 price
+  ┌
+  │ 'X-Student-Id:', '23120046', '->', 'GET', 'http://loca
+  │ lhost:3000/api/products/'
+  │ 'skip', 'B-010', 'gate'
+  └
+
+❏ Pool B – FR-08 Checkout / FR-08 Rejected bodies (data-driven)
+↳ FR-08 rejected bodies setup register buyer
+  ┌
+  │ 'X-Student-Id:', '23120046', '->', 'POST', 'http://loc
+  │ alhost:3000/api/register'
+  │ 'skip', 'B-010', 'gate'
+  └
+
+↳ FR-08 rejected bodies setup login buyer
+  ┌
+  │ 'X-Student-Id:', '23120046', '->', 'POST', 'http://loc
+  │ alhost:3000/api/login'
+  │ 'skip', 'B-010', 'gate'
+  └
+
+↳ FR-08 rejected bodies setup cart add P1
+  ┌
+  │ 'X-Student-Id:', '23120046', '->', 'POST', 'http://loc
+  │ alhost:3000/api/cart'
+  │ 'skip', 'B-010', 'gate'
+  └
+
+↳ FR-08 rejected bodies case request
+  ┌
+  │ 'X-Student-Id:', '23120046', '->', 'POST', 'http://loc
+  │ alhost:3000/api/checkout'
+  │ 'skip', 'B-010', 'gate'
+  └
+
+↳ FR-08 rejected bodies read-back orders
+  ┌
+  │ 'X-Student-Id:', '23120046', '->', 'GET', 'http://loca
+  │ lhost:3000/api/orders/my-orders'
+  │ 'skip', 'B-010', 'gate'
+  └
+
+↳ FR-08 rejected bodies read-back cart
+  ┌
+  │ 'X-Student-Id:', '23120046', '->', 'GET', 'http://loca
+  │ lhost:3000/api/cart'
+  │ 'skip', 'B-010', 'gate'
+  └
+
+Iteration 4/9
+
+❏ Pool B – FR-08 Checkout / FR-08 Setup
+↳ Pool B setup read products
+  ┌
+  │ 'X-Student-Id:', '23120046', '->', 'GET', 'http://loca
+  │ lhost:3000/api/products'
+  │ 'skip', 'B-011', 'gate'
+  └
+
+↳ Pool B setup read P1 price
+  ┌
+  │ 'X-Student-Id:', '23120046', '->', 'GET', 'http://loca
+  │ lhost:3000/api/products/'
+  │ 'skip', 'B-011', 'gate'
+  └
+
+↳ Pool B setup read P2 price
+  ┌
+  │ 'X-Student-Id:', '23120046', '->', 'GET', 'http://loca
+  │ lhost:3000/api/products/'
+  │ 'skip', 'B-011', 'gate'
+  └
+
+❏ Pool B – FR-08 Checkout / FR-08 Rejected bodies (data-driven)
+↳ FR-08 rejected bodies setup register buyer
+  ┌
+  │ 'X-Student-Id:', '23120046', '->', 'POST', 'http://loc
+  │ alhost:3000/api/register'
+  │ 'skip', 'B-011', 'gate'
+  └
+
+↳ FR-08 rejected bodies setup login buyer
+  ┌
+  │ 'X-Student-Id:', '23120046', '->', 'POST', 'http://loc
+  │ alhost:3000/api/login'
+  │ 'skip', 'B-011', 'gate'
+  └
+
+↳ FR-08 rejected bodies setup cart add P1
+  ┌
+  │ 'X-Student-Id:', '23120046', '->', 'POST', 'http://loc
+  │ alhost:3000/api/cart'
+  │ 'skip', 'B-011', 'gate'
+  └
+
+↳ FR-08 rejected bodies case request
+  ┌
+  │ 'X-Student-Id:', '23120046', '->', 'POST', 'http://loc
+  │ alhost:3000/api/checkout'
+  │ 'skip', 'B-011', 'gate'
+  └
+
+↳ FR-08 rejected bodies read-back orders
+  ┌
+  │ 'X-Student-Id:', '23120046', '->', 'GET', 'http://loca
+  │ lhost:3000/api/orders/my-orders'
+  │ 'skip', 'B-011', 'gate'
+  └
+
+↳ FR-08 rejected bodies read-back cart
+  ┌
+  │ 'X-Student-Id:', '23120046', '->', 'GET', 'http://loca
+  │ lhost:3000/api/cart'
+  │ 'skip', 'B-011', 'gate'
+  └
+
+Iteration 5/9
+
+❏ Pool B – FR-08 Checkout / FR-08 Setup
+↳ Pool B setup read products
+  ┌
+  │ 'X-Student-Id:', '23120046', '->', 'GET', 'http://loca
+  │ lhost:3000/api/products'
+  │ 'skip', 'B-012', 'gate'
+  └
+
+↳ Pool B setup read P1 price
+  ┌
+  │ 'X-Student-Id:', '23120046', '->', 'GET', 'http://loca
+  │ lhost:3000/api/products/'
+  │ 'skip', 'B-012', 'gate'
+  └
+
+↳ Pool B setup read P2 price
+  ┌
+  │ 'X-Student-Id:', '23120046', '->', 'GET', 'http://loca
+  │ lhost:3000/api/products/'
+  │ 'skip', 'B-012', 'gate'
+  └
+
+❏ Pool B – FR-08 Checkout / FR-08 Rejected bodies (data-driven)
+↳ FR-08 rejected bodies setup register buyer
+  ┌
+  │ 'X-Student-Id:', '23120046', '->', 'POST', 'http://loc
+  │ alhost:3000/api/register'
+  │ 'skip', 'B-012', 'gate'
+  └
+
+↳ FR-08 rejected bodies setup login buyer
+  ┌
+  │ 'X-Student-Id:', '23120046', '->', 'POST', 'http://loc
+  │ alhost:3000/api/login'
+  │ 'skip', 'B-012', 'gate'
+  └
+
+↳ FR-08 rejected bodies setup cart add P1
+  ┌
+  │ 'X-Student-Id:', '23120046', '->', 'POST', 'http://loc
+  │ alhost:3000/api/cart'
+  │ 'skip', 'B-012', 'gate'
+  └
+
+↳ FR-08 rejected bodies case request
+  ┌
+  │ 'X-Student-Id:', '23120046', '->', 'POST', 'http://loc
+  │ alhost:3000/api/checkout'
+  │ 'skip', 'B-012', 'gate'
+  └
+
+↳ FR-08 rejected bodies read-back orders
+  ┌
+  │ 'X-Student-Id:', '23120046', '->', 'GET', 'http://loca
+  │ lhost:3000/api/orders/my-orders'
+  │ 'skip', 'B-012', 'gate'
+  └
+
+↳ FR-08 rejected bodies read-back cart
+  ┌
+  │ 'X-Student-Id:', '23120046', '->', 'GET', 'http://loca
+  │ lhost:3000/api/cart'
+  │ 'skip', 'B-012', 'gate'
+  └
+
+Iteration 6/9
+
+❏ Pool B – FR-08 Checkout / FR-08 Setup
+↳ Pool B setup read products
+  ┌
+  │ 'X-Student-Id:', '23120046', '->', 'GET', 'http://loca
+  │ lhost:3000/api/products'
+  │ 'skip', 'B-013', 'gate'
+  └
+
+↳ Pool B setup read P1 price
+  ┌
+  │ 'X-Student-Id:', '23120046', '->', 'GET', 'http://loca
+  │ lhost:3000/api/products/'
+  │ 'skip', 'B-013', 'gate'
+  └
+
+↳ Pool B setup read P2 price
+  ┌
+  │ 'X-Student-Id:', '23120046', '->', 'GET', 'http://loca
+  │ lhost:3000/api/products/'
+  │ 'skip', 'B-013', 'gate'
+  └
+
+❏ Pool B – FR-08 Checkout / FR-08 Rejected bodies (data-driven)
+↳ FR-08 rejected bodies setup register buyer
+  ┌
+  │ 'X-Student-Id:', '23120046', '->', 'POST', 'http://loc
+  │ alhost:3000/api/register'
+  │ 'skip', 'B-013', 'gate'
+  └
+
+↳ FR-08 rejected bodies setup login buyer
+  ┌
+  │ 'X-Student-Id:', '23120046', '->', 'POST', 'http://loc
+  │ alhost:3000/api/login'
+  │ 'skip', 'B-013', 'gate'
+  └
+
+↳ FR-08 rejected bodies setup cart add P1
+  ┌
+  │ 'X-Student-Id:', '23120046', '->', 'POST', 'http://loc
+  │ alhost:3000/api/cart'
+  │ 'skip', 'B-013', 'gate'
+  └
+
+↳ FR-08 rejected bodies case request
+  ┌
+  │ 'X-Student-Id:', '23120046', '->', 'POST', 'http://loc
+  │ alhost:3000/api/checkout'
+  │ 'skip', 'B-013', 'gate'
+  └
+
+↳ FR-08 rejected bodies read-back orders
+  ┌
+  │ 'X-Student-Id:', '23120046', '->', 'GET', 'http://loca
+  │ lhost:3000/api/orders/my-orders'
+  │ 'skip', 'B-013', 'gate'
+  └
+
+↳ FR-08 rejected bodies read-back cart
+  ┌
+  │ 'X-Student-Id:', '23120046', '->', 'GET', 'http://loca
+  │ lhost:3000/api/cart'
+  │ 'skip', 'B-013', 'gate'
+  └
+
+Iteration 7/9
+
+❏ Pool B – FR-08 Checkout / FR-08 Setup
+↳ Pool B setup read products
+  ┌
+  │ 'X-Student-Id:', '23120046', '->', 'GET', 'http://loca
+  │ lhost:3000/api/products'
+  │ 'skip', 'B-038', 'gate'
+  └
+
+↳ Pool B setup read P1 price
+  ┌
+  │ 'X-Student-Id:', '23120046', '->', 'GET', 'http://loca
+  │ lhost:3000/api/products/'
+  │ 'skip', 'B-038', 'gate'
+  └
+
+↳ Pool B setup read P2 price
+  ┌
+  │ 'X-Student-Id:', '23120046', '->', 'GET', 'http://loca
+  │ lhost:3000/api/products/'
+  │ 'skip', 'B-038', 'gate'
+  └
+
+❏ Pool B – FR-08 Checkout / FR-08 Rejected bodies (data-driven)
+↳ FR-08 rejected bodies setup register buyer
+  ┌
+  │ 'X-Student-Id:', '23120046', '->', 'POST', 'http://loc
+  │ alhost:3000/api/register'
+  │ 'skip', 'B-038', 'gate'
+  └
+
+↳ FR-08 rejected bodies setup login buyer
+  ┌
+  │ 'X-Student-Id:', '23120046', '->', 'POST', 'http://loc
+  │ alhost:3000/api/login'
+  │ 'skip', 'B-038', 'gate'
+  └
+
+↳ FR-08 rejected bodies setup cart add P1
+  ┌
+  │ 'X-Student-Id:', '23120046', '->', 'POST', 'http://loc
+  │ alhost:3000/api/cart'
+  │ 'skip', 'B-038', 'gate'
+  └
+
+↳ FR-08 rejected bodies case request
+  ┌
+  │ 'X-Student-Id:', '23120046', '->', 'POST', 'http://loc
+  │ alhost:3000/api/checkout'
+  │ 'skip', 'B-038', 'gate'
+  └
+
+↳ FR-08 rejected bodies read-back orders
+  ┌
+  │ 'X-Student-Id:', '23120046', '->', 'GET', 'http://loca
+  │ lhost:3000/api/orders/my-orders'
+  │ 'skip', 'B-038', 'gate'
+  └
+
+↳ FR-08 rejected bodies read-back cart
+  ┌
+  │ 'X-Student-Id:', '23120046', '->', 'GET', 'http://loca
+  │ lhost:3000/api/cart'
+  │ 'skip', 'B-038', 'gate'
+  └
+
+Iteration 8/9
+
+❏ Pool B – FR-08 Checkout / FR-08 Setup
+↳ Pool B setup read products
+  ┌
+  │ 'X-Student-Id:', '23120046', '->', 'GET', 'http://loca
+  │ lhost:3000/api/products'
+  │ 'skip', 'B-039', 'gate'
+  └
+
+↳ Pool B setup read P1 price
+  ┌
+  │ 'X-Student-Id:', '23120046', '->', 'GET', 'http://loca
+  │ lhost:3000/api/products/'
+  │ 'skip', 'B-039', 'gate'
+  └
+
+↳ Pool B setup read P2 price
+  ┌
+  │ 'X-Student-Id:', '23120046', '->', 'GET', 'http://loca
+  │ lhost:3000/api/products/'
+  │ 'skip', 'B-039', 'gate'
+  └
+
+❏ Pool B – FR-08 Checkout / FR-08 Rejected bodies (data-driven)
+↳ FR-08 rejected bodies setup register buyer
+  ┌
+  │ 'X-Student-Id:', '23120046', '->', 'POST', 'http://loc
+  │ alhost:3000/api/register'
+  │ 'skip', 'B-039', 'gate'
+  └
+
+↳ FR-08 rejected bodies setup login buyer
+  ┌
+  │ 'X-Student-Id:', '23120046', '->', 'POST', 'http://loc
+  │ alhost:3000/api/login'
+  │ 'skip', 'B-039', 'gate'
+  └
+
+↳ FR-08 rejected bodies setup cart add P1
+  ┌
+  │ 'X-Student-Id:', '23120046', '->', 'POST', 'http://loc
+  │ alhost:3000/api/cart'
+  │ 'skip', 'B-039', 'gate'
+  └
+
+↳ FR-08 rejected bodies case request
+  ┌
+  │ 'X-Student-Id:', '23120046', '->', 'POST', 'http://loc
+  │ alhost:3000/api/checkout'
+  │ 'skip', 'B-039', 'gate'
+  └
+
+↳ FR-08 rejected bodies read-back orders
+  ┌
+  │ 'X-Student-Id:', '23120046', '->', 'GET', 'http://loca
+  │ lhost:3000/api/orders/my-orders'
+  │ 'skip', 'B-039', 'gate'
+  └
+
+↳ FR-08 rejected bodies read-back cart
+  ┌
+  │ 'X-Student-Id:', '23120046', '->', 'GET', 'http://loca
+  │ lhost:3000/api/cart'
+  │ 'skip', 'B-039', 'gate'
+  └
+
+Iteration 9/9
+
+❏ Pool B – FR-08 Checkout / FR-08 Setup
+↳ Pool B setup read products
+  ┌
+  │ 'X-Student-Id:', '23120046', '->', 'GET', 'http://loca
+  │ lhost:3000/api/products'
+  │ 'skip', 'B-040', 'gate'
+  └
+
+↳ Pool B setup read P1 price
+  ┌
+  │ 'X-Student-Id:', '23120046', '->', 'GET', 'http://loca
+  │ lhost:3000/api/products/'
+  │ 'skip', 'B-040', 'gate'
+  └
+
+↳ Pool B setup read P2 price
+  ┌
+  │ 'X-Student-Id:', '23120046', '->', 'GET', 'http://loca
+  │ lhost:3000/api/products/'
+  │ 'skip', 'B-040', 'gate'
+  └
+
+❏ Pool B – FR-08 Checkout / FR-08 Rejected bodies (data-driven)
+↳ FR-08 rejected bodies setup register buyer
+  ┌
+  │ 'X-Student-Id:', '23120046', '->', 'POST', 'http://loc
+  │ alhost:3000/api/register'
+  │ 'skip', 'B-040', 'gate'
+  └
+
+↳ FR-08 rejected bodies setup login buyer
+  ┌
+  │ 'X-Student-Id:', '23120046', '->', 'POST', 'http://loc
+  │ alhost:3000/api/login'
+  │ 'skip', 'B-040', 'gate'
+  └
+
+↳ FR-08 rejected bodies setup cart add P1
+  ┌
+  │ 'X-Student-Id:', '23120046', '->', 'POST', 'http://loc
+  │ alhost:3000/api/cart'
+  │ 'skip', 'B-040', 'gate'
+  └
+
+↳ FR-08 rejected bodies case request
+  ┌
+  │ 'X-Student-Id:', '23120046', '->', 'POST', 'http://loc
+  │ alhost:3000/api/checkout'
+  │ 'skip', 'B-040', 'gate'
+  └
+
+↳ FR-08 rejected bodies read-back orders
+  ┌
+  │ 'X-Student-Id:', '23120046', '->', 'GET', 'http://loca
+  │ lhost:3000/api/orders/my-orders'
+  │ 'skip', 'B-040', 'gate'
+  └
+
+↳ FR-08 rejected bodies read-back cart
+  ┌
+  │ 'X-Student-Id:', '23120046', '->', 'GET', 'http://loca
+  │ lhost:3000/api/cart'
+  │ 'skip', 'B-040', 'gate'
+  └
+
+┌─────────────────────────┬──────────┬──────────┐
+│                         │ executed │   failed │
+├─────────────────────────┼──────────┼──────────┤
+│              iterations │        9 │        0 │
+├─────────────────────────┼──────────┼──────────┤
+│                requests │        0 │        0 │
+├─────────────────────────┼──────────┼──────────┤
+│            test-scripts │        0 │        0 │
+├─────────────────────────┼──────────┼──────────┤
+│      prerequest-scripts │       81 │        0 │
+├─────────────────────────┼──────────┼──────────┤
+│              assertions │        0 │        0 │
+├─────────────────────────┴──────────┴──────────┤
+│ total run duration: 944ms                     │
+├───────────────────────────────────────────────┤
+│ total data received: 0B (approx)              │
+└───────────────────────────────────────────────┘
