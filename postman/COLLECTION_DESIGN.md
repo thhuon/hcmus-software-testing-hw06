@@ -895,6 +895,17 @@ Not verified:
 
 Orchestrator review (09/12/2026): exit codes 0, 0 and 0 re-read from `exit_code.txt`; re-opened `…-1/console.log` l. 114 (`"Bearer"` after Node parsing), `…-2/console.log` l. 146–159 (one raw line `Authorization: Bearer `, hex ending `20`) and l. 291–295 (`5c 6e`, no `0a`), and `…-3/console.log` l. 1–20 (all expectations met, `jsonwebtoken` 9.0.3); the probe targets `127.0.0.1:3998` only and no console line names port 3000; port 3998 was free after the runs. `raw_listener.js` read before it was copied: it binds to `127.0.0.1` only and answers with what it received. Every point passed, so the requests follow §9.5–§9.6 unchanged. For triage (not an expected result): the backend is a Node HTTP server, so B-029's header reaches it as `Bearer` without the space.
 
+### 9.11 Request batches: orchestrator review (09/12/2026)
+
+Batches: R1 `FR-08 Setup` + folder 1; R2 folders 2–3; R3 folders 4–6; R4 folder 7 (data); R5 folder 8 (data). Briefs and run records: `apis/pool-b/agent-runs/15_requests-R<n>_*`. Rules added while the requests were written:
+
+- **`no internal detail` patterns:** every pool uses the six patterns of the pool A requests, as widened in 3080726 (stack-frame line, `node_modules`, absolute file path, SQLite name, SQL statement, `Error:` followed by a stack, raw or as an HTML page with `<br>`). The R1 sub-agents wrote their own shorter lists from §6, because their brief kept them out of pool A's folder; batch R2 replaces those lists (orchestrator, 09/12/2026; the same check for every pool, decision 9).
+- **Setup request names:** a request that belongs to no case starts with `Pool <X> setup` (`Pool B setup read products`, `Pool C setup login admin`), never with `FR-08` / `FR-15`: `newman_results.py` reads `<letters>-<digits>` at the start of a name as a case ID and would count the setup folder as a case (dev runs R1 of both pools). The setup **folders** keep their names `FR-08 Setup` / `FR-15 Setup`.
+
+| Batch | Commit | Dev run | Result (from `results.md`) | Orchestrator review |
+| --- | --- | --- | --- | --- |
+| R1 | 85f6deb | `evidence/runs/20261209-0237_dev-pool-b-R1/` (round 1 fix of the setup names; first run `…-0235_…`) | 6 cases, 0 passed, 6 failed | Exit code 1 re-read; 45 `X-Student-Id` lines for 45 requests; `FR-08 Setup` ran first (P8 holds for sub-folders). Failures re-opened in `console.log`: B-015 200 and an order of total 0 (l. 73–83); cart not emptied B-016..B-019 (l. 164, 238, 303, 397); B-020 200 with `shipping_address: null` (l. 455–465). Request and assertions match the final cases: candidate product defects, for the triage step. Outside the cases: B-017's two adds of P1 give two cart rows (FR-07) |
+
 ## 10. Pool C – FR-15 product management
 
 **Status:** proposed by the agent on 09/12/2026; every item of §10.7 decided by the student on 09/12/2026 (the recommended answer each time, which the folders, variables and mappings below already assume; C-066..C-070 stay not automated). Pre-run results: §10.10 (every point passed).
@@ -1355,3 +1366,10 @@ No point failed, so no point needs another mechanism, and no case is recorded as
 
 Orchestrator review (09/12/2026): exit codes 0 and 0 re-read from `exit_code.txt`; the `ORDER` lines of `…-1/console.log` l. 9–92 show `F-Setup` first; no request to `localhost:3000` in `…-1/console.log`; the listener was stopped by its own PID. **Change to the design (P8):** the collection order, not the order of the `--folder` flags, decides which folder runs first, so `FR-15 Setup` is the first sub-folder of `Pool C – FR-15 Product management` (it already is in §10.1). Run record: `apis/pool-c/agent-runs/25_prerun_output.md`.
 
+### 10.11 Request batches: orchestrator review (09/12/2026)
+
+Batches: R1 `FR-15 Setup` + folder 2; R2 folder 3; R3 folders 4–5; R4 folders 6–8; R5 folder 9 and D3; R6 D1; R7 D2. Briefs and run records: `apis/pool-c/agent-runs/26_requests-R<n>_*`. Rules added while the requests were written: the two rules of §9.11 (pattern list, setup request names) hold for pool C too.
+
+| Batch | Commit | Dev run | Result (from `results.md`) | Orchestrator review |
+| --- | --- | --- | --- | --- |
+| R1 | b556725 | `evidence/runs/20261209-0236_dev-pool-c-R1/` | 16 cases, 15 passed, 1 failed (the `FR-15` row of `results.md` is the setup folder, not a case) | Exit code 1 re-read; 35 `X-Student-Id` lines for 35 requests; `FR-15 Setup` ran first. C-029 (`"description": 12345`) got `200` and the product was stored (`console.log` l. 247–258): request matches the final case, candidate product defect or specification-gap finding, for the triage step. One precondition test added by the sub-agent (admin token payload holds `id` and `role`) kept |
