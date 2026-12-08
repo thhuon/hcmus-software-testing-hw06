@@ -65,13 +65,17 @@ Step names start with the group and the pool (`Gate – pool B main folders`, `K
 
 | Commit | Run | Executed / passed / failed | Screenshot |
 | --- | --- | --- | --- |
-| | | | |
+| [`546507b`](https://github.com/thhuon/hcmus-software-testing-hw06/commit/546507b) "[ci] Run the pool B and C folders in the gate and known-defects groups" | [48174194085](https://github.com/thhuon/hcmus-software-testing-hw06/actions/runs/48174194085), 09/12/2026 05:14–05:16 (+07:00), **success** (job green) | **Gate: 74 / 74 / 0** (pool A 39 = main 20, forgot-data 1, reset-data 18; pool B 4 = main 4; pool C 31 = main 31). Known defects (`continue-on-error`): 178 executed / 8 passed / 170 failed (pool A 35 / 0 / 35; pool B 46 / 0 / 46; pool C 97 / 8 / 89: the 8 passes are the id-parity cases of §1 on odd ids) | `ci/screenshots/run-all-passing.png` (to be taken by the student) |
+
+Counts from the run's artifact `api-test-reports`, through `newman_results.py --id-from assertion` (one `results.md` per call); they equal the second local copy of the job (`evidence/runs/20261209-05*_ci-local-bc2-*`). The gate data-driven calls of pools B and C execute 0 cases: every row of these folders is a known defect, so the collection script skips the whole row (§1). The "all passing" job is the one whose gate cases all pass; the known-defects steps show their failed assertions in the reports without making the job red.
 
 ## 3. Run with one failing case
 
 | Commit | Run | Failing case | Executed / passed / failed | Screenshot |
 | --- | --- | --- | --- | --- |
-| | | | | |
+| [`7e9d14a`](https://github.com/thhuon/hcmus-software-testing-hw06/commit/7e9d14a) "[ci] Move B-032 into the gate as the sample run with one failing case": `B-032` removed from `knownDefectCases`, nothing else changed | [48174786774](https://github.com/thhuon/hcmus-software-testing-hw06/actions/runs/48174786774), 09/12/2026 05:17–05:20 (+07:00), **failure** at the step "Gate – pool B main folders" (every other step green) | **B-032** "buyer reads the other user's order": `B-032 status 403 (assumption)` got `200`, and the `absent` tests of `total_amount` and `shipping_address` fail ([BUG-11](https://github.com/thhuon/hcmus-software-testing-hw06/issues/11)) | **Gate: 75 / 74 / 1** (pool B main 5 / 4 / 1; every other gate call as in §2). Known defects: 177 executed (pool B main 24 / 0 / 24) | `ci/screenshots/run-one-failing.png` (to be taken by the student) |
+
+Afterwards [`12f1feb`](https://github.com/thhuon/hcmus-software-testing-hw06/commit/12f1feb) put B-032 back in the list (a revert of `7e9d14a`); its run [48175369218](https://github.com/thhuon/hcmus-software-testing-hw06/actions/runs/48175369218) (09/12/2026 05:20–05:23) is green again. B-032 was chosen because its failure does not depend on the run order or on any id (a confirmed product defect, BUG-11).
 
 ## 4. Check runs of the workflow (pool A only, not the sample runs)
 
