@@ -48,7 +48,11 @@ def merge(base, folder, variables, pool):
     items.sort(key=lambda i: order.index(i["name"]) if i.get("name") in order else len(order))
     base["item"] = items
     others = [v for v in base.get("variable", []) if not v.get("key", "").startswith(pool)]
-    base["variable"] = others + variables
+    # keep the variables grouped by pool, in A, B, C order, so stage and put give the same file
+    merged = others + variables
+    rank = {p: n for n, p in enumerate(POOLS)}
+    merged.sort(key=lambda v: rank.get(v.get("key", "")[:1], len(rank)))
+    base["variable"] = merged
     return base
 
 
