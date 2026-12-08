@@ -129,7 +129,7 @@ Generic skills: no homework, course or student names, no slide pages. Values com
 ## Bug reports
 
 - Report `bugs/BUG_REPORT.md`; screenshots `bugs/screenshots/`.
-- Issue tracker: **not decided yet** (HW04 and HW05 used the HW02 group repo `angquoc/software-testing-2026-HW02-group`, `gh` account `thhuon`; the brief says "your GitHub Issues page"). The student decides before the first bug.
+- Issue tracker (student 08/12/2026): **the Issues page of this repo, `thhuon/hcmus-software-testing-hw06`** (brief §6.5 "your GitHub Issues page"), `gh` account `thhuon`. HW04 and HW05 used the HW02 group repo; HW06 does not. Label: to be created in the bug-reporting phase.
 - Proof for the submission: screenshot of the Issues page filtered to HW06 plus each issue.
 - Reporter line: `HỒ THÙY HƯƠNG – 23120046`.
 
