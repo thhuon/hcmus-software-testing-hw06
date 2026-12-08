@@ -10,8 +10,8 @@
 | Test basis given to the AI | [API] `eshop-sut/api_specification.md` §1.2, §4 (header note), §4.1–4.5; [SRS] `eshop-sut/README.md` §1 (seed accounts), FR-07 (cart), FR-08, FR-09 (coupon at checkout), FR-10 (initial state `pending`), FR-11 (own orders), SEC-01–SEC-07; source-of-truth rules in `CLAUDE.md` › Source of truth; the student's decisions on the open questions |
 | Not given to the AI | Backend code (`eshop-sut/backend/`), `code-facts.md`, earlier bug reports (HW02–HW05 issues), `spec/eshop-openapi.yaml` and its audit |
 | AI tool | Claude Code (claude-opus-5-5): orchestrator + one sub-agent per sub-step or batch; briefs and outputs in `agent-runs/` |
-| Cases generated | 0 (target: ≥ 35, brief §6.1) |
-| Open markers | `[BLOCKED]` 0 · `[NEEDS_CONFIRMATION]` 0 open (12 raised in §1.1 and 3 in §1.2, all decided by the student on 08–09/12/2026: `02_audit.md` §2) · `[ASSUMPTION]` 0 open (6 raised in §1.1 and 2 in §1.2, all accepted: `02_audit.md` §2) |
+| Cases generated | 41: B-001..B-041 – §1.3 20, §2 4, §3 13, §4 4 (target: ≥ 35, brief §6.1; count from `checks/09_final_20261209-0028b.md`) |
+| Open markers | `[BLOCKED]` 0 · `[NEEDS_CONFIRMATION]` 3 open in cases (B-028 expired token, B-037 HTML in the address, B-041 `Content-Type: text/plain`) · `[ASSUMPTION]` in 20 cases (the status codes of `## 0`, B-035 [OWASP-API]), for the audit. Earlier markers of §1.1 and §1.2: all decided (`02_audit.md` §2) |
 
 ## 0. Conventions shared by the case batches (orchestrator, 09/12/2026)
 
@@ -366,8 +366,14 @@ Open questions:
 
 ## 4. Schema and error responses
 
+No schema case: [API] §4.3 l. 129–137 (`POST /api/checkout`) and §4.5 l. 142–143 (`GET /api/orders/:id`) document no response body, so success is asserted as the `2xx` class plus the read-backs (02_audit.md §2 (§1.1 Q8)) and no error body schema is invented: the negative cases assert `no internal detail` ([OWASP-API] API8).
+
 | ID | Endpoint | Category | Technique | Target | Preconditions | Auth | Request data | Expected status | Expected assertions | Source | Flag |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| B-038 | `POST /api/checkout` | Validation & bad input | Error handling | Body format: a JSON array holding the valid object, instead of a JSON object; the body has no top-level `shipping_address` (required, §1.1 Q7) | buyer (fresh for this case) registered with `POST /api/register` and logged in with `POST /api/login`; P1 = first product of `GET /api/products`, catalogue price read with `GET /api/products/:id` (the admin adds products if fewer than two exist); cart: 2 × P1 added with one `POST /api/cart` (1 row); `<cart total>` = 2 × the catalogue price of P1; changes shared data: a new user and its cart row (no order expected) | buyer token | body: [{"total_amount": <cart total>, "shipping_address": "123 Le Loi, TP.HCM"}] | 400 | no internal detail<br>read-back: GET /api/orders/my-orders → body length == 0<br>read-back: GET /api/cart → body length == 1 | [API] §4.3 l. 131–136; [SLIDE] p. 24; [OWASP-API] API8; 02_audit.md §2 (§1.1 Q7, Q16) | [ASSUMPTION] 400 – based on [SLIDE] p. 24 "malformed / invalid input" |
+| B-039 | `POST /api/checkout` | Validation & bad input | Error handling | Body format: a JSON string (`"123 Le Loi, TP.HCM"`) instead of a JSON object; no `shipping_address` member (required, §1.1 Q7) | buyer (fresh for this case) registered with `POST /api/register` and logged in with `POST /api/login`; P1 = first product of `GET /api/products`, catalogue price read with `GET /api/products/:id` (the admin adds products if fewer than two exist); cart: 2 × P1 added with one `POST /api/cart` (1 row); changes shared data: a new user and its cart row (no order expected) | buyer token | body: "123 Le Loi, TP.HCM" | 400 | no internal detail<br>read-back: GET /api/orders/my-orders → body length == 0<br>read-back: GET /api/cart → body length == 1 | [API] §4.3 l. 131–136; [SLIDE] p. 24; [OWASP-API] API8; 02_audit.md §2 (§1.1 Q7, Q16) | [ASSUMPTION] 400 – based on [SLIDE] p. 24 "malformed / invalid input" |
+| B-040 | `POST /api/checkout` | Validation & bad input | Error handling | Body format: no body at all (zero bytes); `shipping_address` therefore missing (required, §1.1 Q7) | buyer (fresh for this case) registered with `POST /api/register` and logged in with `POST /api/login`; P1 = first product of `GET /api/products`, catalogue price read with `GET /api/products/:id` (the admin adds products if fewer than two exist); cart: 2 × P1 added with one `POST /api/cart` (1 row); the checkout is sent with no body; changes shared data: a new user and its cart row (no order expected) | buyer token | none | 400 | no internal detail<br>read-back: GET /api/orders/my-orders → body length == 0<br>read-back: GET /api/cart → body length == 1 | [API] §4.3 l. 131–136; [SLIDE] p. 24; [OWASP-API] API8; 02_audit.md §2 (§1.1 Q7, Q16) | [ASSUMPTION] 400 – based on [SLIDE] p. 24 "malformed / invalid input" |
+| B-041 | `POST /api/checkout` | Validation & bad input | Error handling | Body media type: the valid JSON body sent with `Content-Type: text/plain` instead of `application/json` | buyer (fresh for this case) registered with `POST /api/register` and logged in with `POST /api/login`; P1 = first product of `GET /api/products`, catalogue price read with `GET /api/products/:id` (the admin adds products if fewer than two exist); cart: 2 × P1 added with one `POST /api/cart` (1 row); `<cart total>` = 2 × the catalogue price of P1; the header is sent as written in Request data, on purpose; changes shared data: a new user and its cart row (no order expected, recommended option) | buyer token | header: Content-Type=text/plain; body: {"total_amount": <cart total>, "shipping_address": "123 Le Loi, TP.HCM"} | 4xx | no internal detail<br>read-back: GET /api/orders/my-orders → body length == 0<br>read-back: GET /api/cart → body length == 1 | [API] §4.3 l. 131; [RFC9110] §8.3, §15.5.16; [OWASP-API] API8; 02_audit.md §2 (§1.1 Q7, Q16) | [NEEDS_CONFIRMATION] must `POST /api/checkout` refuse a valid JSON body sent as `Content-Type: text/plain`? [API] §4.3 l. 131 says only "Body (JSON)" and names no media-type header; [RFC9110] §8.3 lets the recipient process content by its declared type, and §15.5.16 gives 415 for an unsupported media type – options: a) refused with 4xx (the body is not read as JSON, so `shipping_address` is missing, §1.1 Q7), no order, cart kept / b) parsed as JSON anyway: 2xx and one `pending` order as in B-001 – recommended: a (exact code 400 or 415 then decided with the project rule) |
 
 ## 5. Coverage
 
@@ -377,10 +383,99 @@ Every endpoint × every checklist item of the skill: case IDs, `N/A – <reason 
 
 | Endpoint | Category | Checklist item | Cases | Not applicable / marker |
 | --- | --- | --- | --- | --- |
+| `POST /api/checkout` | Happy path | A valid request with every required input | B-001, B-016, B-017 | The same valid request with an admin token is the AuthN / AuthZ case B-031 (02_audit.md §2 (§1.1 Q12)) |
+| `POST /api/checkout` | Happy path | Each documented success response | B-001, B-035 | No response documented ([API] §4.3 l. 129–137): the `2xx` class plus read-backs, no schema case (02_audit.md §2 (§1.1 Q8)) |
+| `POST /api/checkout` | Happy path | The read-back of each side effect (state-changing endpoints) | B-001, B-002, B-016, B-018, B-033, B-034 | Order created, `pending`, recomputed total, cart emptied, other orders unchanged; the other user's cart unchanged is read back in the AuthN / AuthZ case B-019. The stored `shipping_address` has no documented read-back field (02_audit.md §2 (§1.1 Q9)) |
+| `POST /api/checkout` | Validation & bad input | A missing required field (each one) | B-009, B-020, B-040 | `shipping_address` only: `total_amount` is not required (02_audit.md §2 (§1.1 Q2)), its missing class is the Happy-path case B-003 |
+| `POST /api/checkout` | Validation & bad input | A wrong type | B-008, B-011, B-038, B-039, B-041 | Field `shipping_address` (B-011); the body itself (not JSON, an array, a string, not a JSON media type). The wrong type of `total_amount` is ignored (02_audit.md §2 (§1.1 Q2)): Happy-path case B-005 |
+| `POST /api/checkout` | Validation & bad input | Below and above each stated boundary |  | N/A – no boundary is stated: every `total_amount` is ignored (02_audit.md §2 (§1.1 Q2)) and `shipping_address` has no length limit (02_audit.md §2 (§1.1 Q7)); [API] §4.3 l. 133–136 |
+| `POST /api/checkout` | Validation & bad input | An empty string | B-012, B-013 |  |
+| `POST /api/checkout` | Validation & bad input | Special characters and injection strings |  | N/A as a rejection – both strings are valid input (02_audit.md §2 (§1.1 Q7; §1.2 Q5)), so their cases are in Happy path: SQL metacharacters B-036 ([SRS] SEC-05 l. 282), HTML / script B-037 (open `[NEEDS_CONFIRMATION]` of B-037) |
+| `POST /api/checkout` | Validation & bad input | `null` | B-010 | `total_amount` `null` is ignored (02_audit.md §2 (§1.1 Q2)): Happy-path case B-004 |
+| `POST /api/checkout` | Validation & bad input | An unknown or extra field |  | N/A as a rejection – an extra field is ignored (02_audit.md §2 (§1.2 Q2)), so its cases are in Happy path: B-014 (`status`), B-033 (`user_id`), B-034 (`id`); [API] §4.3 l. 133–136 |
+| `POST /api/checkout` | AuthN / AuthZ | No token | B-025 | The sequence "refused, then valid" is the state case B-024 |
+| `POST /api/checkout` | AuthN / AuthZ | An expired token | B-028 | Open `[NEEDS_CONFIRMATION]` of B-028: how to obtain the token (02_audit.md §2 (§1.1 Q11)) |
+| `POST /api/checkout` | AuthN / AuthZ | A malformed or forged token | B-026, B-027, B-029, B-030 |  |
+| `POST /api/checkout` | AuthN / AuthZ | A valid token of the wrong role (function level) |  | N/A – checkout refuses no role: any valid token may check out (02_audit.md §2 (§1.1 Q12); [SRS] FR-08 l. 104); the admin-token class is B-031 |
+| `POST /api/checkout` | AuthN / AuthZ | Another user's object (object level) | B-019 | Another user's cart. The client-sent `user_id` and order `id` are ignored, Happy-path cases B-033, B-034 (02_audit.md §2 (§1.2 Q2)); the other user's order by path id is B-032 on `GET /api/orders/:id` |
+| `POST /api/checkout` | AuthN / AuthZ | Fields the client must not set (property level) |  | N/A as a rejection – the fields are ignored, not refused (02_audit.md §2 (§1.1 Q1, Q2; §1.2 Q2)), so their cases are in Happy path: `total_amount` B-002..B-007, cart `price` B-018, `status` B-014, `user_id` B-033, `id` B-034; data exposure B-035 ([OWASP-API] API3) |
+| `POST /api/checkout` | State & data errors | Resource not found |  | N/A – checkout takes no id in the path or the body ([API] §4.3 l. 129–136); unknown product ids in the cart stay with FR-07 (02_audit.md §2 (§1.1 Q5)) |
+| `POST /api/checkout` | State & data errors | Conflict or duplicate |  | N/A – no source states a duplicate-order rule ([API] §4.3 l. 129–137; [SRS] FR-08 l. 102–108); a second checkout on the emptied cart is the invalid transition B-021 |
+| `POST /api/checkout` | State & data errors | A call in a state where it must be refused (invalid transition) | B-015, B-021 |  |
+| `POST /api/checkout` | State & data errors | A repeated call, only where the test basis states a rule |  | N/A – the test basis states no idempotency or no-duplicate rule for checkout ([API] §4.3 l. 129–137; [SRS] FR-08 l. 102–108); POST is not idempotent ([RFC9110] §9.2.2); the second checkout is the state case B-021 |
+| `POST /api/checkout` | State & data errors | Failure of a dependency, only where the test environment can cause it |  | N/A – [API] §4.3 l. 129–137 names no dependency of checkout, and the local test environment ([API] l. 5, Base URL) gives no documented way to make one fail |
+| `GET /api/orders/:id` | Happy path | A valid request with every required input |  | N/A – support endpoint, only the object-level case of §3 targets it |
+| `GET /api/orders/:id` | Happy path | Each documented success response |  | N/A – support endpoint, only the object-level case of §3 targets it |
+| `GET /api/orders/:id` | Happy path | The read-back of each side effect (state-changing endpoints) |  | N/A – support endpoint, only the object-level case of §3 targets it |
+| `GET /api/orders/:id` | Validation & bad input | A missing required field (each one) |  | N/A – support endpoint, only the object-level case of §3 targets it |
+| `GET /api/orders/:id` | Validation & bad input | A wrong type |  | N/A – support endpoint, only the object-level case of §3 targets it |
+| `GET /api/orders/:id` | Validation & bad input | Below and above each stated boundary |  | N/A – support endpoint, only the object-level case of §3 targets it |
+| `GET /api/orders/:id` | Validation & bad input | An empty string |  | N/A – support endpoint, only the object-level case of §3 targets it |
+| `GET /api/orders/:id` | Validation & bad input | Special characters and injection strings |  | N/A – support endpoint, only the object-level case of §3 targets it |
+| `GET /api/orders/:id` | Validation & bad input | `null` |  | N/A – support endpoint, only the object-level case of §3 targets it |
+| `GET /api/orders/:id` | Validation & bad input | An unknown or extra field |  | N/A – support endpoint, only the object-level case of §3 targets it |
+| `GET /api/orders/:id` | AuthN / AuthZ | No token |  | N/A – support endpoint, only the object-level case of §3 targets it |
+| `GET /api/orders/:id` | AuthN / AuthZ | An expired token |  | N/A – support endpoint, only the object-level case of §3 targets it |
+| `GET /api/orders/:id` | AuthN / AuthZ | A malformed or forged token |  | N/A – support endpoint, only the object-level case of §3 targets it |
+| `GET /api/orders/:id` | AuthN / AuthZ | A valid token of the wrong role (function level) |  | N/A – support endpoint, only the object-level case of §3 targets it |
+| `GET /api/orders/:id` | AuthN / AuthZ | Another user's object (object level) | B-032 |  |
+| `GET /api/orders/:id` | AuthN / AuthZ | Fields the client must not set (property level) |  | N/A – support endpoint, only the object-level case of §3 targets it |
+| `GET /api/orders/:id` | State & data errors | Resource not found |  | N/A – support endpoint, only the object-level case of §3 targets it |
+| `GET /api/orders/:id` | State & data errors | Conflict or duplicate |  | N/A – support endpoint, only the object-level case of §3 targets it |
+| `GET /api/orders/:id` | State & data errors | A call in a state where it must be refused (invalid transition) |  | N/A – support endpoint, only the object-level case of §3 targets it |
+| `GET /api/orders/:id` | State & data errors | A repeated call, only where the test basis states a rule |  | N/A – support endpoint, only the object-level case of §3 targets it |
+| `GET /api/orders/:id` | State & data errors | Failure of a dependency, only where the test environment can cause it |  | N/A – support endpoint, only the object-level case of §3 targets it |
 
 ### 5.2 Model coverage
 
 | Input / rule / transition / requirement | Cases |
 | --- | --- |
+| Input › credential (`Authorization` header), §1.1; classes of §1.2 | valid user token B-001 (and every 2xx case of §1.3, §2); admin token B-031; no header B-025; malformed B-026, B-029, B-030; forged B-027; expired B-028 |
+| Input › body format, §1.1; classes of §1.2 | JSON object B-001; not valid JSON B-008; JSON array B-038; JSON string B-039; no body B-040; JSON body as `text/plain` B-041 |
+| Input › `total_amount`, §1.1; classes of §1.2 | B-001..B-007 (class map: §1.3.a) |
+| Input › `shipping_address`, §1.1; classes of §1.2 | B-001, B-009..B-013 (class map: §1.3.a); no fallback B-020; SQL metacharacters B-036; HTML / script B-037 |
+| Input › other body fields, §1.1; classes of §1.2 | none B-001; `status` B-014; `user_id` B-033; `id` B-034 |
+| Input › cart empty or not, §1.1; classes of §1.2 | not empty B-001; empty B-015 |
+| Input › cart items, §1.1; classes of §1.2 | one item B-001; several items B-016; same product twice B-017; client `price` B-018 (class map: §1.3.b) |
+| Input › cart owner, §1.1; classes of §1.2 | only the token user B-001; another user also has a cart B-019 |
+| Input › default shipping address (profile), §1.1; classes of §1.2 | not set B-001; set, no fallback B-020 |
+| Input › coupon code, §1.1 | No case: no field in [API] §4.3 l. 133–136; no coupon in the checkout cases (02_audit.md §2 (§1.1 Q6)) |
+| Input › `POST /api/login` `email`, `password` (setup), §1.1 | No case: setup only (§1.2, support endpoints); every case logs in with the right password (§0) |
+| Input › `GET /api/orders/:id` path `id` (read-back), §1.1 | B-032 (another user's order). The own-order read is not used: the read-backs use `GET /api/orders/my-orders` (02_audit.md §2 (§1.1 Q9)) |
+| Response › checkout success, §1.1 | 2xx class in B-001 and every 2xx case; no shape documented, no schema case (02_audit.md §2 (§1.1 Q8)); B-035 checks no `password` or `token` in it |
+| Response › checkout rejection, no or invalid token, §1.1 | B-025..B-030 |
+| Response › checkout rejection, invalid request, §1.1 | B-008..B-013, B-015, B-020, B-021, B-038..B-041 |
+| Response › `POST /api/login`, `GET /api/cart`, `POST /api/cart`, `GET /api/orders/my-orders` success, §1.1 | No case: setup and read-back only (§1.2, support endpoints); used as read-backs in every case |
+| Response › `GET /api/orders/:id` own order, §1.1 | No case: not used as a read-back (02_audit.md §2 (§1.1 Q9)) |
+| Response › `GET /api/orders/:id` another user's order, §1.1 | B-032 |
+| Rule › checkout reads the token user's cart ([SRS] FR-08 l. 105, l. 107; 02_audit.md §2 (§1.1 Q15)) | B-019 |
+| Rule › only a logged-in user may check out ([SRS] FR-08 l. 104) | B-025..B-030; B-024 (sequence) |
+| Rule › the backend recomputes the total, the client value is not used ([SRS] FR-08 l. 107; 02_audit.md §2 (§1.1 Q1, Q2, Q4, Q14)) | B-001..B-007, B-016, B-017, B-018 |
+| Rule › the cart is emptied after success ([SRS] FR-08 l. 108) | B-001 and every 2xx case |
+| Rule › a new order belongs to the token user ([SRS] FR-11 l. 166; 02_audit.md §2 (§1.1 Q15)) | B-001, B-033, B-034 |
+| Rule › a new order starts in `pending` ([SRS] FR-10 l. 143–156; 02_audit.md §2 (§1.1 Q13)) | B-001, B-014 |
+| Rule › the stored shipping address ([API] §4.3 l. 135) | No case reads it back: no documented field (02_audit.md §2 (§1.1 Q9)); B-036, B-037 send special values |
+| Rule › a rejected checkout creates no order and keeps the cart (02_audit.md §2 (§1.1 Q16)) | B-008..B-013, B-015, B-020, B-025..B-030, B-038..B-041; sequences B-022, B-024 |
+| Rule › an empty cart is refused (02_audit.md §2 (§1.1 Q3)) | B-015, B-021 |
+| Rule › coupon use count ([SRS] FR-09 C5 l. 120) | No case: no coupon at checkout (02_audit.md §2 (§1.1 Q6)) |
+| Transition › cart empty → cart has items, `POST /api/cart` (setup) | B-001 (setup), B-023 (setup after a checkout) |
+| Transition › cart has items → same row, quantity increased (setup) | B-017 |
+| Transition › cart has items; no order → cart empty; 1 order `pending` | B-001, B-016, B-022, B-024 |
+| Transition › no order → `pending` (not `delivered`), extra field `status` | B-014 |
+| Transition › cart has items; 1 order `pending` → cart empty; 2 orders `pending` | B-023 |
+| Transition › cart empty; no order → unchanged, checkout refused | B-015 |
+| Transition › cart empty; 1 order `pending` → unchanged, checkout again refused | B-021 |
+| Transition › cart has items; no order → unchanged, refused for an invalid body | B-008..B-013, B-020, B-038..B-041; sequence B-022 |
+| Transition › cart has items; no order → unchanged, refused for a missing credential | B-025; B-024 (sequence) |
+| Transition › `pending` → `confirmed`; `confirmed` → `shipping`; `shipping` → `delivered` (admin) | No case: not exercised by this API – `PUT /api/admin/orders/:id/status` (§2; [API] §6.2 l. 181–182) |
+| Transition › `pending`, `confirmed` → `canceled`; `shipping` cancel refused; final states unchanged | No case: not exercised by this API – `PUT /api/orders/:id/cancel`, `PUT /api/admin/orders/:id/status` (§2; [API] §4.6 l. 145–147) |
+| SEC-01 (password not stored as plaintext) | No case: checkout stores no password ([SRS] SEC-01 l. 278); B-035 checks that none is returned |
+| SEC-02 (valid JWT required) | B-025, B-026, B-027, B-028, B-029, B-030; B-024 (sequence) |
+| SEC-03 (admin API checks `role`) | No case: checkout is not an admin API ([SRS] SEC-03 l. 280; FR-12 l. 176–179; 02_audit.md §2 (§1.1 Q12)) |
+| SEC-04 (escape user data on display) | B-037 (API side only; the escaping is a UI rule, [SRS] SEC-04 l. 281) |
+| SEC-05 (parameterized queries) | B-036 |
+| SEC-06 (profile update must not change `role`) | No case: rule of the profile update API ([SRS] SEC-06 l. 283) |
+| SEC-07 (OTP entropy, expiry, single use) | No case: rule of the password-reset OTP ([SRS] SEC-07 l. 284) |
+| Error handling: no internal detail in an error body ([OWASP-API] API8) | every negative case: B-008..B-013, B-015, B-020, B-021, B-025..B-030, B-032, B-038..B-041 |
 
-Total: 0 cases (target: ≥ 35, brief §6.1).
+Total: 41 cases, B-001..B-041 (target: ≥ 35, brief §6.1): §1.3 20, §2 4, §3 13, §4 4.
