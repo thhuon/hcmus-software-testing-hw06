@@ -6,12 +6,12 @@
 
 | Item | Value |
 | --- | --- |
-| Endpoint(s) | `POST /api/forgot-password`, `POST /api/reset-password` ([API] §1.3–1.4). Support for setup and read-back: `POST /api/login` ([API] §1.2) |
+| Endpoint(s) | `POST /api/forgot-password`, `POST /api/reset-password` ([API] §1.3–1.4). Support for setup and read-back: `POST /api/login` ([API] §1.2), `POST /api/register` ([API] §1.1, own test account; student 08/12/2026) |
 | Test basis given to the AI | [API] `eshop-sut/api_specification.md` §1.2–1.4; [SRS] `eshop-sut/README.md` §1 (seed accounts), FR-01 (password rules, referred to by FR-03), FR-02 (login, lockout), FR-03, SEC-01–SEC-07; source-of-truth rules in `CLAUDE.md` › Source of truth |
 | Not given to the AI | Backend code (`eshop-sut/backend/`), earlier bug reports (HW02–HW05 issues), `spec/eshop-openapi.yaml` |
 | AI tool | Claude Code (claude-opus-5-5): orchestrator + one sub-agent per sub-step or batch; briefs and outputs in `agent-runs/` |
 | Cases generated | 0 (target: ≥ 35, brief §6.1) |
-| Open markers | `[BLOCKED]` 0 · `[NEEDS_CONFIRMATION]` 12 (§1.1 open questions; the table cells marked `[NEEDS_CONFIRMATION]` point to them) · `[ASSUMPTION]` 2 (§1.1 open questions) |
+| Open markers | `[BLOCKED]` 0 · `[NEEDS_CONFIRMATION]` 0 open (12 raised in §1.1, all decided by the student on 08/12/2026: `02_audit.md` §2) · `[ASSUMPTION]` 0 open (2 raised in §1.1, both accepted: `02_audit.md` §2) |
 
 ## 1. Model and domain partitions
 
