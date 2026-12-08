@@ -11,7 +11,8 @@
 | Not given to the AI | Backend code (`eshop-sut/backend/`), earlier bug reports (HW02–HW05 issues), `spec/eshop-openapi.yaml` |
 | AI tool | Claude Code (claude-opus-5-5): orchestrator + one sub-agent per sub-step or batch; briefs and outputs in `agent-runs/` |
 | Cases generated | 0 (target: ≥ 35, brief §6.1) |
-| Open markers | `[BLOCKED]` 0 · `[NEEDS_CONFIRMATION]` 0 open (12 raised in §1.1, all decided by the student on 08/12/2026: `02_audit.md` §2) · `[ASSUMPTION]` 0 open (2 raised in §1.1, both accepted: `02_audit.md` §2) |
+| Open markers | §1.1: all 12 `[NEEDS_CONFIRMATION]` and 2 `[ASSUMPTION]` decided by the student on 08/12/2026 (`02_audit.md` §2). §1.2 (open): `[BLOCKED]` 1 (OTP past its lifetime, from decision Q3) · `[NEEDS_CONFIRMATION]` 2 · `[ASSUMPTION]` 1. Counted by the orchestrator |
+| Classes in §1.2 | 53: 14 for `POST /api/forgot-password`, 39 for `POST /api/reset-password`; 15 valid, 38 invalid (counted by the orchestrator) |
 
 ## 1. Model and domain partitions
 
@@ -94,6 +95,74 @@ Open questions (each with its marker):
 
 | Input | Class | Valid? | Representative | Source |
 | --- | --- | --- | --- | --- |
+| Body encoding (forgot-password) | JSON object with the documented field | Yes | `{"email": "fr03.user1@example.com"}` | [API] §1.3 l. 36–41 |
+| Body encoding (forgot-password) | No body | No | request sent with an empty body | [API] §1.3 l. 36 ("Body (JSON)") |
+| Body encoding (forgot-password) | Malformed JSON | No | `{"email": "fr03.user1@example.com"` (closing brace missing) | [API] §1.3 l. 36 |
+| Body encoding (forgot-password) | Valid JSON that is not an object | No | `["fr03.user1@example.com"]` | [API] §1.3 l. 37–41 (object in the example) |
+| `email` (forgot-password) | String in e-mail format, registered | Yes | `"fr03.user1@example.com"` (account created in setup with `POST /api/register`) | [API] §1.3 l. 39; [SRS] FR-03 l. 50; `02_audit.md` §2 Q12 |
+| `email` (forgot-password) | Missing | No | `{}` | `02_audit.md` §2 assumption 13 |
+| `email` (forgot-password) | `null` | No | `{"email": null}` | `02_audit.md` §2 assumption 13 |
+| `email` (forgot-password) | Wrong type (number) | No | `{"email": 12345}` | `02_audit.md` §2 assumption 13 |
+| `email` (forgot-password) | Empty string | No | `{"email": ""}` | `02_audit.md` §2 assumption 13; [SRS] FR-03 l. 50 |
+| `email` (forgot-password) | String not in the format `user@domain.com` | No | `"fr03.user1.example.com"` (no `@`) | [SRS] FR-03 l. 50 with FR-01 l. 33 (a registered e-mail has this format); `02_audit.md` §2 Q4 |
+| Account exists for `email` (forgot-password, state) | An account is registered with the e-mail | Yes | `fr03.user1@example.com`, registered in setup | [SRS] FR-03 l. 50 |
+| Account exists for `email` (forgot-password, state) | No account for a well-formed e-mail | No | `fr03.unregistered@example.com`, never registered | [SRS] FR-03 l. 50; `02_audit.md` §2 Q4 |
+| OTP already issued for `email` (forgot-password, state) | No OTP issued before for the e-mail | Yes | first request for `fr03.user1@example.com` after its registration | [SRS] FR-03 l. 50–51 |
+| OTP already issued for `email` (forgot-password, state) | An unused OTP was already issued for the e-mail (second request) | Yes | second request for `fr03.user1@example.com` while the OTP of the first is unused; only the new response is classed, not the earlier OTP | [SRS] FR-03 l. 50–51 (no rule against a new request); `02_audit.md` §2 Q5 |
+| Body encoding (reset-password) | JSON object with the documented fields | Yes | `{"email": "fr03.user1@example.com", "resetToken": <OTP returned by POST /api/forgot-password for fr03.user1@example.com>, "newPassword": "NewPass1!"}` | [API] §1.4 l. 46–53 |
+| Body encoding (reset-password) | No body | No | request sent with an empty body | [API] §1.4 l. 46 ("Body (JSON)") |
+| Body encoding (reset-password) | Malformed JSON | No | the valid body with its closing brace missing | [API] §1.4 l. 46 |
+| Body encoding (reset-password) | Valid JSON that is not an object | No | `["fr03.user1@example.com", "<OTP>", "NewPass1!"]` with the OTP returned by `POST /api/forgot-password` for `fr03.user1@example.com` | [API] §1.4 l. 47–53 (object in the example) |
+| `email` (reset-password) | String, the e-mail that requested the OTP | Yes | `"fr03.user1@example.com"` | [API] §1.4 l. 49; [SRS] FR-03 l. 60 |
+| `email` (reset-password) | Missing | No | body without `email` | `02_audit.md` §2 assumption 13 |
+| `email` (reset-password) | `null` | No | `"email": null` | `02_audit.md` §2 assumption 13 |
+| `email` (reset-password) | Wrong type (number) | No | `"email": 12345` | `02_audit.md` §2 assumption 13 |
+| `email` (reset-password) | Empty string | No | `"email": ""` | `02_audit.md` §2 assumption 13; [SRS] FR-03 l. 60 |
+| E-mail that requested the OTP (reset-password, state) | `email` is the e-mail the OTP was issued for | Yes | `email` = `fr03.user1@example.com`, `resetToken` = OTP returned by `POST /api/forgot-password` for `fr03.user1@example.com` | [SRS] FR-03 l. 60 |
+| E-mail that requested the OTP (reset-password, state) | `email` is another registered e-mail that has its own OTP | No | `email` = `fr03.user2@example.com` (registered in setup, its own OTP requested), `resetToken` = OTP returned by `POST /api/forgot-password` for `fr03.user1@example.com` (the two OTPs differ) | [SRS] FR-03 l. 60 ("không thể dùng cho email khác") |
+| `resetToken` | The issued OTP: string of exactly 6 digits (boundary value 6) | Yes | OTP returned by `POST /api/forgot-password` for `fr03.user1@example.com` | [API] §1.4 l. 50; [SRS] FR-03 l. 51 ("6 chữ số"), l. 60; [SRS] SEC-07 l. 284 |
+| `resetToken` | Missing | No | body without `resetToken` | `02_audit.md` §2 assumption 13 |
+| `resetToken` | `null` | No | `"resetToken": null` | `02_audit.md` §2 assumption 13 |
+| `resetToken` | Wrong type (number) | No | OTP returned by `POST /api/forgot-password` for `fr03.user1@example.com`, sent as a JSON number (for example `482915` instead of `"482915"`); request a new OTP if it starts with `0` | `02_audit.md` §2 assumption 13 |
+| `resetToken` | Empty string | No | `"resetToken": ""` | `02_audit.md` §2 assumption 13; [SRS] FR-03 l. 51 |
+| `resetToken` | 5 digits (boundary value 5); cannot equal the issued OTP | No | OTP returned by `POST /api/forgot-password` for `fr03.user1@example.com` with its last digit removed | [SRS] FR-03 l. 51 ("6 chữ số") |
+| `resetToken` | 7 digits (boundary value 7); cannot equal the issued OTP | No | OTP returned by `POST /api/forgot-password` for `fr03.user1@example.com` with `0` appended | [SRS] FR-03 l. 51 ("6 chữ số") |
+| `resetToken` | 6 characters, one of them not a digit | No | OTP returned by `POST /api/forgot-password` for `fr03.user1@example.com` with its last digit replaced by `a` | [SRS] FR-03 l. 51 ("chữ số") |
+| `resetToken` | 6 digits, not the OTP issued for the e-mail | No | OTP returned by `POST /api/forgot-password` for `fr03.user1@example.com` with its last digit changed (for example `482915` → `482916`) | [SRS] FR-03 l. 51, 60 |
+| `newPassword` | Meets every FR-01 rule | Yes | `"NewPass1!"` (9 characters) | [API] §1.4 l. 51; [SRS] FR-03 l. 58; [SRS] FR-01 l. 34 |
+| `newPassword` | Missing | No | body without `newPassword` | `02_audit.md` §2 assumption 13 |
+| `newPassword` | `null` | No | `"newPassword": null` | `02_audit.md` §2 assumption 13 |
+| `newPassword` | Wrong type (number) | No | `"newPassword": 12345678` | `02_audit.md` §2 assumption 13 |
+| `newPassword` | Empty string | No | `"newPassword": ""` | `02_audit.md` §2 assumption 13; [SRS] FR-01 l. 34 |
+| `newPassword` | 7 characters (boundary value 7), every other rule met | No | `"NewPa1!"` | [SRS] FR-01 l. 34 ("Tối thiểu 8 ký tự"); FR-03 l. 58 |
+| `newPassword` | 8 characters (boundary value 8), every other rule met | Yes | `"NewPas1!"` | [SRS] FR-01 l. 34; FR-03 l. 58 |
+| `newPassword` | No uppercase letter | No | `"newpass1!"` | [SRS] FR-01 l. 34 ("1 chữ hoa"); FR-03 l. 58 |
+| `newPassword` | No lowercase letter | No | `"NEWPASS1!"` | [SRS] FR-01 l. 34 ("1 chữ thường"); FR-03 l. 58 |
+| `newPassword` | No digit | No | `"NewPassw!"` | [SRS] FR-01 l. 34 ("1 chữ số"); FR-03 l. 58 |
+| `newPassword` | No symbol at all | No | `"NewPass12"` | [SRS] FR-01 l. 34 ("1 ký tự đặc biệt"); FR-03 l. 58 |
+| `newPassword` | Its only symbol is outside the FR-01 list (`@`, `$`, `!`, `%`, `*`, `?`, `&`) | No | `"NewPass1#"` | [SRS] FR-01 l. 34; `02_audit.md` §2 Q9 |
+| OTP issued for `email` (reset-password, state) | An OTP was issued for the e-mail | Yes | `POST /api/forgot-password` for `fr03.user1@example.com` called before the reset | [SRS] FR-03 l. 50–51, 60; [API] §1.3 l. 42 |
+| OTP issued for `email` (reset-password, state) | No OTP was ever issued for the e-mail | No | `email` = `fr03.user2@example.com` (registered in setup, no `POST /api/forgot-password` for it yet), `resetToken` = `"123456"` | [SRS] FR-03 l. 60; [API] §1.4 l. 50 (example value) |
+| OTP already used (reset-password, state) | Not used yet | Yes | OTP returned by `POST /api/forgot-password` for `fr03.user1@example.com`, not yet sent in a successful reset | [SRS] SEC-07 l. 284 |
+| OTP already used (reset-password, state) | Sent before only in rejected reset calls | Yes | OTP returned by `POST /api/forgot-password` for `fr03.user1@example.com`, after one reset rejected for `newPassword` = `"NewPa1!"` | [SRS] SEC-07 l. 284 ("vô hiệu hóa sau khi dùng"); `02_audit.md` §2 Q6 |
+| OTP already used (reset-password, state) | Already used in a successful reset | No | OTP returned by `POST /api/forgot-password` for `fr03.user1@example.com`, after a successful reset with `"NewPass1!"`, sent again with `newPassword` = `"NewPass2@"` | [SRS] SEC-07 l. 284 ("vô hiệu hóa sau khi dùng") |
+| OTP age (reset-password, state) | Within the lifetime | Yes | reset sent right after `POST /api/forgot-password` for `fr03.user1@example.com`, in the same run, with no deliberate wait – `[ASSUMPTION]`, see Open questions | [SRS] SEC-07 l. 284 ("có thời hạn") |
+| OTP age (reset-password, state) | Past the lifetime | No | `[BLOCKED] OTP lifetime – needed from: document` | [SRS] SEC-07 l. 284; `02_audit.md` §2 Q3 |
+
+Unless a row says otherwise, the other inputs of the request keep their valid class. Lengths are counted in characters; every representative is ASCII, so no class needs the multi-byte question. The support endpoints `POST /api/login` and `POST /api/register` are setup and read-back only (`02_audit.md` §2 Q12): no classes for them.
+
+Not classed:
+
+- Account lockout state (reset-password): no expected interaction with the reset flow; cases only avoid locking the account – `02_audit.md` §2 Q8.
+- Maximum length of `email` and `newPassword`: no upper boundary – `02_audit.md` §2 Q10.
+- Validity of the earlier OTP after a second `POST /api/forgot-password` for the same e-mail – `02_audit.md` §2 Q5.
+
+Open questions:
+
+- `[NEEDS_CONFIRMATION]` Normalisation of `email` and `resetToken`: whether `email` matches the account ignoring letter case (`"FR03.User1@Example.com"`) and whether surrounding spaces in `email` or `resetToken` (`" fr03.user1@example.com"`) are trimmed; [SRS] FR-01 l. 33, FR-03 l. 50, 60 do not say – options: a) no class, such values are not tested / b) the human states the rule and the classes are added – recommended: a).
+- `[NEEDS_CONFIRMATION]` `newPassword` equal to the account's current password: [SRS] FR-03 l. 58 refers only to the FR-01 rules – options: a) no class / b) the human states that the new password must differ, and it becomes an invalid class – recommended: a).
+- `[ASSUMPTION]` A reset sent right after its OTP request (same run, no deliberate wait) is within the OTP lifetime – reason: the lifetime is not stated ([SRS] SEC-07 l. 284; `02_audit.md` §2 Q3), and the two-step flow of FR-03 needs the OTP usable right after step 1 – based on: agent judgement (no duration is assumed; the orchestrator removed the sub-agent's "60 s", which had no source).
+- `[BLOCKED]` The class "OTP age › Past the lifetime" has no representative: OTP lifetime – needed from: document (as decided in `02_audit.md` §2 Q3).
 
 ### 1.3 Domain cases
 
