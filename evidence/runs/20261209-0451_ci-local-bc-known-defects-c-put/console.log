@@ -1,0 +1,2500 @@
+newman
+
+HW06 EShop API
+
+Iteration 1/27
+
+❏ Pool C – FR-15 Product management / FR-15 Setup
+↳ Pool C setup login admin
+  ┌
+  │ 'X-Student-Id:', '23120046', '->', 'POST', 'http://loc
+  │ alhost:3000/api/login'
+  └
+  POST http://localhost:3000/api/login [200 OK, 640B, 39ms]
+  ✓  Pool C setup precondition: admin login → body.token exists
+  ┌
+  │ `Using "CryptoJS" is deprecated. Use "require('crypto-
+  │ js')" instead.`
+  └
+  ✓  Pool C setup precondition: admin token payload holds id and role
+
+↳ Pool C setup login user
+  ┌
+  │ 'X-Student-Id:', '23120046', '->', 'POST', 'http://loc
+  │ alhost:3000/api/login'
+  └
+  POST http://localhost:3000/api/login [200 OK, 635B, 5ms]
+  ✓  Pool C setup precondition: user login → body.token exists
+  ┌
+  │ `Using "CryptoJS" is deprecated. Use "require('crypto-
+  │ js')" instead.`
+  └
+  ✓  Pool C setup precondition: decoded user payload role is not admin
+  ✓  Pool C setup precondition: forged header and signature == user token
+
+↳ Pool C setup categories
+  ┌
+  │ 'X-Student-Id:', '23120046', '->', 'GET', 'http://loca
+  │ lhost:3000/api/categories'
+  └
+  GET http://localhost:3000/api/categories [200 OK, 358B, 3ms]
+  ✓  Pool C setup precondition: GET /api/categories → non-empty array of objects with a numeric id
+
+❏ Pool C – FR-15 Product management / FR-15 PUT rejections (data-driven)
+↳ FR-15 PUT rejections setup create
+  ┌
+  │ 'X-Student-Id:', '23120046', '->', 'POST', 'http://loc
+  │ alhost:3000/api/products'
+  └
+  POST http://localhost:3000/api/products [200 OK, 305B, 6ms]
+  ✓  C-037 precondition: setup create status 2xx
+
+↳ FR-15 PUT rejections setup find id
+  ┌
+  │ 'X-Student-Id:', '23120046', '->', 'GET', 'http://loca
+  │ lhost:3000/api/products?search=HW06-C C-037 setup 1796
+  │ 766718346'
+  └
+  GET http://localhost:3000/api/products?search=HW06-C C-037 setup 1796766718346 [200 OK, 444B, 3ms]
+  ✓  C-037 precondition: setup find id → body length == 1
+
+↳ FR-15 PUT rejections case request
+  ┌
+  │ 'X-Student-Id:', '23120046', '->', 'PUT', 'http://loca
+  │ lhost:3000/api/products/108'
+  └
+  ✓  C-037 precondition: body markers resolved (<RUN_ID>, <CATEGORY_ID>), <NAME_256> rule gives 256 characters
+  ┌
+  │ 'C-037', 'PUT name null', '| auth:', 'admin', '| body:
+  │ ', '{"name": null, "price": 100000, "description": "HW
+  │ 06-C C-037 desc 1796766718346", "imageUrl": "http://ex
+  │ ample.com/hw06-c.png", "category_id": 1}'
+  └
+  PUT http://localhost:3000/api/products/108 [200 OK, 296B, 5ms]
+  ✓  C-037 precondition: Authorization sent as the auth column says (admin)
+  1. C-037 status 400 (assumption)
+  ✓  C-037 no internal detail
+
+↳ FR-15 PUT rejections read-back
+  ┌
+  │ 'X-Student-Id:', '23120046', '->', 'GET', 'http://loca
+  │ lhost:3000/api/products/108'
+  └
+  GET http://localhost:3000/api/products/108 [200 OK, 414B, 4ms]
+  2. C-037 read-back: GET /api/products/:id → body.name == "HW06-C C-037 setup <run id>" (assumption)
+
+Iteration 2/27
+
+❏ Pool C – FR-15 Product management / FR-15 Setup
+↳ Pool C setup login admin
+  ┌
+  │ 'X-Student-Id:', '23120046', '->', 'POST', 'http://loc
+  │ alhost:3000/api/login'
+  └
+  POST http://localhost:3000/api/login [200 OK, 640B, 4ms]
+  ✓  Pool C setup precondition: admin login → body.token exists
+  ┌
+  │ `Using "CryptoJS" is deprecated. Use "require('crypto-
+  │ js')" instead.`
+  └
+  ✓  Pool C setup precondition: admin token payload holds id and role
+
+↳ Pool C setup login user
+  ┌
+  │ 'X-Student-Id:', '23120046', '->', 'POST', 'http://loc
+  │ alhost:3000/api/login'
+  └
+  POST http://localhost:3000/api/login [200 OK, 635B, 6ms]
+  ✓  Pool C setup precondition: user login → body.token exists
+  ┌
+  │ `Using "CryptoJS" is deprecated. Use "require('crypto-
+  │ js')" instead.`
+  └
+  ✓  Pool C setup precondition: decoded user payload role is not admin
+  ✓  Pool C setup precondition: forged header and signature == user token
+
+↳ Pool C setup categories
+  ┌
+  │ 'X-Student-Id:', '23120046', '->', 'GET', 'http://loca
+  │ lhost:3000/api/categories'
+  └
+  GET http://localhost:3000/api/categories [200 OK, 358B, 4ms]
+  ✓  Pool C setup precondition: GET /api/categories → non-empty array of objects with a numeric id
+
+❏ Pool C – FR-15 Product management / FR-15 PUT rejections (data-driven)
+↳ FR-15 PUT rejections setup create
+  ┌
+  │ 'X-Student-Id:', '23120046', '->', 'POST', 'http://loc
+  │ alhost:3000/api/products'
+  └
+  POST http://localhost:3000/api/products [200 OK, 305B, 6ms]
+  ✓  C-038 precondition: setup create status 2xx
+
+↳ FR-15 PUT rejections setup find id
+  ┌
+  │ 'X-Student-Id:', '23120046', '->', 'GET', 'http://loca
+  │ lhost:3000/api/products?search=HW06-C C-038 setup 1796
+  │ 766718681'
+  └
+  GET http://localhost:3000/api/products?search=HW06-C C-038 setup 1796766718681 [200 OK, 444B, 3ms]
+  ✓  C-038 precondition: setup find id → body length == 1
+
+↳ FR-15 PUT rejections case request
+  ┌
+  │ 'X-Student-Id:', '23120046', '->', 'PUT', 'http://loca
+  │ lhost:3000/api/products/109'
+  └
+  ✓  C-038 precondition: body markers resolved (<RUN_ID>, <CATEGORY_ID>), <NAME_256> rule gives 256 characters
+  ┌
+  │ 'C-038', 'PUT name wrong type (number)', '| auth:', 'a
+  │ dmin', '| body:', '{"name": 12345, "price": 100000, "d
+  │ escription": "HW06-C C-038 desc 1796766718681", "image
+  │ Url": "http://example.com/hw06-c.png", "category_id": 
+  │ 1}'
+  └
+  PUT http://localhost:3000/api/products/109 [200 OK, 296B, 10ms]
+  ✓  C-038 precondition: Authorization sent as the auth column says (admin)
+  3. C-038 status 400 (assumption)
+  ✓  C-038 no internal detail
+
+↳ FR-15 PUT rejections read-back
+  ┌
+  │ 'X-Student-Id:', '23120046', '->', 'GET', 'http://loca
+  │ lhost:3000/api/products/109'
+  └
+  GET http://localhost:3000/api/products/109 [200 OK, 415B, 2ms]
+  4. C-038 read-back: GET /api/products/:id → body.name == "HW06-C C-038 setup <run id>" (assumption)
+
+Iteration 3/27
+
+❏ Pool C – FR-15 Product management / FR-15 Setup
+↳ Pool C setup login admin
+  ┌
+  │ 'X-Student-Id:', '23120046', '->', 'POST', 'http://loc
+  │ alhost:3000/api/login'
+  └
+  POST http://localhost:3000/api/login [200 OK, 640B, 4ms]
+  ✓  Pool C setup precondition: admin login → body.token exists
+  ┌
+  │ `Using "CryptoJS" is deprecated. Use "require('crypto-
+  │ js')" instead.`
+  └
+  ✓  Pool C setup precondition: admin token payload holds id and role
+
+↳ Pool C setup login user
+  ┌
+  │ 'X-Student-Id:', '23120046', '->', 'POST', 'http://loc
+  │ alhost:3000/api/login'
+  └
+  POST http://localhost:3000/api/login [200 OK, 635B, 3ms]
+  ✓  Pool C setup precondition: user login → body.token exists
+  ┌
+  │ `Using "CryptoJS" is deprecated. Use "require('crypto-
+  │ js')" instead.`
+  └
+  ✓  Pool C setup precondition: decoded user payload role is not admin
+  ✓  Pool C setup precondition: forged header and signature == user token
+
+↳ Pool C setup categories
+  ┌
+  │ 'X-Student-Id:', '23120046', '->', 'GET', 'http://loca
+  │ lhost:3000/api/categories'
+  └
+  GET http://localhost:3000/api/categories [200 OK, 358B, 2ms]
+  ✓  Pool C setup precondition: GET /api/categories → non-empty array of objects with a numeric id
+
+❏ Pool C – FR-15 Product management / FR-15 PUT rejections (data-driven)
+↳ FR-15 PUT rejections setup create
+  ┌
+  │ 'X-Student-Id:', '23120046', '->', 'POST', 'http://loc
+  │ alhost:3000/api/products'
+  └
+  POST http://localhost:3000/api/products [200 OK, 305B, 5ms]
+  ✓  C-039 precondition: setup create status 2xx
+
+↳ FR-15 PUT rejections setup find id
+  ┌
+  │ 'X-Student-Id:', '23120046', '->', 'GET', 'http://loca
+  │ lhost:3000/api/products?search=HW06-C C-039 setup 1796
+  │ 766718916'
+  └
+  GET http://localhost:3000/api/products?search=HW06-C C-039 setup 1796766718916 [200 OK, 444B, 2ms]
+  ✓  C-039 precondition: setup find id → body length == 1
+
+↳ FR-15 PUT rejections case request
+  ┌
+  │ 'X-Student-Id:', '23120046', '->', 'PUT', 'http://loca
+  │ lhost:3000/api/products/110'
+  └
+  ✓  C-039 precondition: body markers resolved (<RUN_ID>, <CATEGORY_ID>), <NAME_256> rule gives 256 characters
+  ┌
+  │ 'C-039', 'PUT name empty string (length 0, min - 1)', 
+  │ '| auth:', 'admin', '| body:', '{"name": "", "price": 
+  │ 100000, "description": "HW06-C C-039 desc 179676671891
+  │ 6", "imageUrl": "http://example.com/hw06-c.png", "cate
+  │ gory_id": 1}'
+  └
+  PUT http://localhost:3000/api/products/110 [200 OK, 296B, 4ms]
+  ✓  C-039 precondition: Authorization sent as the auth column says (admin)
+  5. C-039 status 400 (assumption)
+  ✓  C-039 no internal detail
+
+↳ FR-15 PUT rejections read-back
+  ┌
+  │ 'X-Student-Id:', '23120046', '->', 'GET', 'http://loca
+  │ lhost:3000/api/products/110'
+  └
+  GET http://localhost:3000/api/products/110 [200 OK, 412B, 3ms]
+  6. C-039 read-back: GET /api/products/:id → body.name == "HW06-C C-039 setup <run id>" (assumption)
+
+Iteration 4/27
+
+❏ Pool C – FR-15 Product management / FR-15 Setup
+↳ Pool C setup login admin
+  ┌
+  │ 'X-Student-Id:', '23120046', '->', 'POST', 'http://loc
+  │ alhost:3000/api/login'
+  └
+  POST http://localhost:3000/api/login [200 OK, 640B, 3ms]
+  ✓  Pool C setup precondition: admin login → body.token exists
+  ┌
+  │ `Using "CryptoJS" is deprecated. Use "require('crypto-
+  │ js')" instead.`
+  └
+  ✓  Pool C setup precondition: admin token payload holds id and role
+
+↳ Pool C setup login user
+  ┌
+  │ 'X-Student-Id:', '23120046', '->', 'POST', 'http://loc
+  │ alhost:3000/api/login'
+  └
+  POST http://localhost:3000/api/login [200 OK, 635B, 2ms]
+  ✓  Pool C setup precondition: user login → body.token exists
+  ┌
+  │ `Using "CryptoJS" is deprecated. Use "require('crypto-
+  │ js')" instead.`
+  └
+  ✓  Pool C setup precondition: decoded user payload role is not admin
+  ✓  Pool C setup precondition: forged header and signature == user token
+
+↳ Pool C setup categories
+  ┌
+  │ 'X-Student-Id:', '23120046', '->', 'GET', 'http://loca
+  │ lhost:3000/api/categories'
+  └
+  GET http://localhost:3000/api/categories [200 OK, 358B, 2ms]
+  ✓  Pool C setup precondition: GET /api/categories → non-empty array of objects with a numeric id
+
+❏ Pool C – FR-15 Product management / FR-15 PUT rejections (data-driven)
+↳ FR-15 PUT rejections setup create
+  ┌
+  │ 'X-Student-Id:', '23120046', '->', 'POST', 'http://loc
+  │ alhost:3000/api/products'
+  └
+  POST http://localhost:3000/api/products [200 OK, 305B, 4ms]
+  ✓  C-040 precondition: setup create status 2xx
+
+↳ FR-15 PUT rejections setup find id
+  ┌
+  │ 'X-Student-Id:', '23120046', '->', 'GET', 'http://loca
+  │ lhost:3000/api/products?search=HW06-C C-040 setup 1796
+  │ 766719102'
+  └
+  GET http://localhost:3000/api/products?search=HW06-C C-040 setup 1796766719102 [200 OK, 444B, 2ms]
+  ✓  C-040 precondition: setup find id → body length == 1
+
+↳ FR-15 PUT rejections case request
+  ┌
+  │ 'X-Student-Id:', '23120046', '->', 'PUT', 'http://loca
+  │ lhost:3000/api/products/111'
+  └
+  ✓  C-040 precondition: body markers resolved (<RUN_ID>, <CATEGORY_ID>), <NAME_256> rule gives 256 characters
+  ┌
+  │ 'C-040', 'PUT name whitespace only (3 spaces)', '| aut
+  │ h:', 'admin', '| body:', '{"name": "   ", "price": 100
+  │ 000, "description": "HW06-C C-040 desc 1796766719102",
+  │  "imageUrl": "http://example.com/hw06-c.png", "categor
+  │ y_id": 1}'
+  └
+  PUT http://localhost:3000/api/products/111 [200 OK, 296B, 4ms]
+  ✓  C-040 precondition: Authorization sent as the auth column says (admin)
+  7. C-040 status 400 (assumption)
+  ✓  C-040 no internal detail
+
+↳ FR-15 PUT rejections read-back
+  ┌
+  │ 'X-Student-Id:', '23120046', '->', 'GET', 'http://loca
+  │ lhost:3000/api/products/111'
+  └
+  GET http://localhost:3000/api/products/111 [200 OK, 413B, 2ms]
+  8. C-040 read-back: GET /api/products/:id → body.name == "HW06-C C-040 setup <run id>" (assumption)
+
+Iteration 5/27
+
+❏ Pool C – FR-15 Product management / FR-15 Setup
+↳ Pool C setup login admin
+  ┌
+  │ 'X-Student-Id:', '23120046', '->', 'POST', 'http://loc
+  │ alhost:3000/api/login'
+  └
+  POST http://localhost:3000/api/login [200 OK, 640B, 2ms]
+  ✓  Pool C setup precondition: admin login → body.token exists
+  ┌
+  │ `Using "CryptoJS" is deprecated. Use "require('crypto-
+  │ js')" instead.`
+  └
+  ✓  Pool C setup precondition: admin token payload holds id and role
+
+↳ Pool C setup login user
+  ┌
+  │ 'X-Student-Id:', '23120046', '->', 'POST', 'http://loc
+  │ alhost:3000/api/login'
+  └
+  POST http://localhost:3000/api/login [200 OK, 635B, 3ms]
+  ✓  Pool C setup precondition: user login → body.token exists
+  ┌
+  │ `Using "CryptoJS" is deprecated. Use "require('crypto-
+  │ js')" instead.`
+  └
+  ✓  Pool C setup precondition: decoded user payload role is not admin
+  ✓  Pool C setup precondition: forged header and signature == user token
+
+↳ Pool C setup categories
+  ┌
+  │ 'X-Student-Id:', '23120046', '->', 'GET', 'http://loca
+  │ lhost:3000/api/categories'
+  └
+  GET http://localhost:3000/api/categories [200 OK, 358B, 2ms]
+  ✓  Pool C setup precondition: GET /api/categories → non-empty array of objects with a numeric id
+
+❏ Pool C – FR-15 Product management / FR-15 PUT rejections (data-driven)
+↳ FR-15 PUT rejections setup create
+  ┌
+  │ 'X-Student-Id:', '23120046', '->', 'POST', 'http://loc
+  │ alhost:3000/api/products'
+  └
+  POST http://localhost:3000/api/products [200 OK, 305B, 4ms]
+  ✓  C-043 precondition: setup create status 2xx
+
+↳ FR-15 PUT rejections setup find id
+  ┌
+  │ 'X-Student-Id:', '23120046', '->', 'GET', 'http://loca
+  │ lhost:3000/api/products?search=HW06-C C-043 setup 1796
+  │ 766719278'
+  └
+  GET http://localhost:3000/api/products?search=HW06-C C-043 setup 1796766719278 [200 OK, 444B, 3ms]
+  ✓  C-043 precondition: setup find id → body length == 1
+
+↳ FR-15 PUT rejections case request
+  ┌
+  │ 'X-Student-Id:', '23120046', '->', 'PUT', 'http://loca
+  │ lhost:3000/api/products/112'
+  └
+  ✓  C-043 precondition: body markers resolved (<RUN_ID>, <CATEGORY_ID>, <NAME_256>), <NAME_256> rule gives 256 characters
+  ┌
+  │ 'C-043', 'PUT name length 256 (max + 1)', '| auth:', '
+  │ admin', '| body:', '{"name": "HW06-C C-043 17967667192
+  │ 78 xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx
+  │ xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx
+  │ xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx
+  │ xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx
+  │ xxxxxxxxxxxxxxxx", "price": 100000, "description": "HW
+  │ 06-C C-043 desc 1796766719278", "imageUrl": "http://ex
+  │ ample.com/hw06-c.png", "category_id": 1}'
+  └
+  PUT http://localhost:3000/api/products/112 [200 OK, 296B, 5ms]
+  ✓  C-043 precondition: Authorization sent as the auth column says (admin)
+  9. C-043 status 400 (assumption)
+  ✓  C-043 no internal detail
+
+↳ FR-15 PUT rejections read-back
+  ┌
+  │ 'X-Student-Id:', '23120046', '->', 'GET', 'http://loca
+  │ lhost:3000/api/products/112'
+  └
+  GET http://localhost:3000/api/products/112 [200 OK, 669B, 3ms]
+ 10. C-043 read-back: GET /api/products/:id → body.name == "HW06-C C-043 setup <run id>" (assumption)
+
+Iteration 6/27
+
+❏ Pool C – FR-15 Product management / FR-15 Setup
+↳ Pool C setup login admin
+  ┌
+  │ 'X-Student-Id:', '23120046', '->', 'POST', 'http://loc
+  │ alhost:3000/api/login'
+  └
+  POST http://localhost:3000/api/login [200 OK, 640B, 3ms]
+  ✓  Pool C setup precondition: admin login → body.token exists
+  ┌
+  │ `Using "CryptoJS" is deprecated. Use "require('crypto-
+  │ js')" instead.`
+  └
+  ✓  Pool C setup precondition: admin token payload holds id and role
+
+↳ Pool C setup login user
+  ┌
+  │ 'X-Student-Id:', '23120046', '->', 'POST', 'http://loc
+  │ alhost:3000/api/login'
+  └
+  POST http://localhost:3000/api/login [200 OK, 635B, 3ms]
+  ✓  Pool C setup precondition: user login → body.token exists
+  ┌
+  │ `Using "CryptoJS" is deprecated. Use "require('crypto-
+  │ js')" instead.`
+  └
+  ✓  Pool C setup precondition: decoded user payload role is not admin
+  ✓  Pool C setup precondition: forged header and signature == user token
+
+↳ Pool C setup categories
+  ┌
+  │ 'X-Student-Id:', '23120046', '->', 'GET', 'http://loca
+  │ lhost:3000/api/categories'
+  └
+  GET http://localhost:3000/api/categories [200 OK, 358B, 3ms]
+  ✓  Pool C setup precondition: GET /api/categories → non-empty array of objects with a numeric id
+
+❏ Pool C – FR-15 Product management / FR-15 PUT rejections (data-driven)
+↳ FR-15 PUT rejections setup create
+  ┌
+  │ 'X-Student-Id:', '23120046', '->', 'POST', 'http://loc
+  │ alhost:3000/api/products'
+  └
+  POST http://localhost:3000/api/products [200 OK, 305B, 4ms]
+  ✓  C-047 precondition: setup create status 2xx
+
+↳ FR-15 PUT rejections setup find id
+  ┌
+  │ 'X-Student-Id:', '23120046', '->', 'GET', 'http://loca
+  │ lhost:3000/api/products?search=HW06-C C-047 setup 1796
+  │ 766719455'
+  └
+  GET http://localhost:3000/api/products?search=HW06-C C-047 setup 1796766719455 [200 OK, 444B, 1ms]
+  ✓  C-047 precondition: setup find id → body length == 1
+
+↳ FR-15 PUT rejections case request
+  ┌
+  │ 'X-Student-Id:', '23120046', '->', 'PUT', 'http://loca
+  │ lhost:3000/api/products/113'
+  └
+  ✓  C-047 precondition: body markers resolved (<RUN_ID>, <CATEGORY_ID>), <NAME_256> rule gives 256 characters
+  ┌
+  │ 'C-047', 'PUT price 0 (invalid side of 0 / 1)', '| aut
+  │ h:', 'admin', '| body:', '{"name": "HW06-C C-047 17967
+  │ 66719455", "price": 0, "description": "HW06-C C-047 de
+  │ sc 1796766719455", "imageUrl": "http://example.com/hw0
+  │ 6-c.png", "category_id": 1}'
+  └
+  PUT http://localhost:3000/api/products/113 [200 OK, 296B, 4ms]
+  ✓  C-047 precondition: Authorization sent as the auth column says (admin)
+ 11. C-047 status 400 (assumption)
+  ✓  C-047 no internal detail
+
+↳ FR-15 PUT rejections read-back
+  ┌
+  │ 'X-Student-Id:', '23120046', '->', 'GET', 'http://loca
+  │ lhost:3000/api/products/113'
+  └
+  GET http://localhost:3000/api/products/113 [200 OK, 431B, 2ms]
+ 12. C-047 read-back: GET /api/products/:id → body.name == "HW06-C C-047 setup <run id>" (assumption)
+
+Iteration 7/27
+
+❏ Pool C – FR-15 Product management / FR-15 Setup
+↳ Pool C setup login admin
+  ┌
+  │ 'X-Student-Id:', '23120046', '->', 'POST', 'http://loc
+  │ alhost:3000/api/login'
+  └
+  POST http://localhost:3000/api/login [200 OK, 640B, 3ms]
+  ✓  Pool C setup precondition: admin login → body.token exists
+  ┌
+  │ `Using "CryptoJS" is deprecated. Use "require('crypto-
+  │ js')" instead.`
+  └
+  ✓  Pool C setup precondition: admin token payload holds id and role
+
+↳ Pool C setup login user
+  ┌
+  │ 'X-Student-Id:', '23120046', '->', 'POST', 'http://loc
+  │ alhost:3000/api/login'
+  └
+  POST http://localhost:3000/api/login [200 OK, 635B, 3ms]
+  ✓  Pool C setup precondition: user login → body.token exists
+  ┌
+  │ `Using "CryptoJS" is deprecated. Use "require('crypto-
+  │ js')" instead.`
+  └
+  ✓  Pool C setup precondition: decoded user payload role is not admin
+  ✓  Pool C setup precondition: forged header and signature == user token
+
+↳ Pool C setup categories
+  ┌
+  │ 'X-Student-Id:', '23120046', '->', 'GET', 'http://loca
+  │ lhost:3000/api/categories'
+  └
+  GET http://localhost:3000/api/categories [200 OK, 358B, 2ms]
+  ✓  Pool C setup precondition: GET /api/categories → non-empty array of objects with a numeric id
+
+❏ Pool C – FR-15 Product management / FR-15 PUT rejections (data-driven)
+↳ FR-15 PUT rejections setup create
+  ┌
+  │ 'X-Student-Id:', '23120046', '->', 'POST', 'http://loc
+  │ alhost:3000/api/products'
+  └
+  POST http://localhost:3000/api/products [200 OK, 305B, 4ms]
+  ✓  C-048 precondition: setup create status 2xx
+
+↳ FR-15 PUT rejections setup find id
+  ┌
+  │ 'X-Student-Id:', '23120046', '->', 'GET', 'http://loca
+  │ lhost:3000/api/products?search=HW06-C C-048 setup 1796
+  │ 766719627'
+  └
+  GET http://localhost:3000/api/products?search=HW06-C C-048 setup 1796766719627 [200 OK, 444B, 2ms]
+  ✓  C-048 precondition: setup find id → body length == 1
+
+↳ FR-15 PUT rejections case request
+  ┌
+  │ 'X-Student-Id:', '23120046', '->', 'PUT', 'http://loca
+  │ lhost:3000/api/products/114'
+  └
+  ✓  C-048 precondition: body markers resolved (<RUN_ID>, <CATEGORY_ID>), <NAME_256> rule gives 256 characters
+  ┌
+  │ 'C-048', 'PUT price negative', '| auth:', 'admin', '| 
+  │ body:', '{"name": "HW06-C C-048 1796766719627", "price
+  │ ": -100000, "description": "HW06-C C-048 desc 17967667
+  │ 19627", "imageUrl": "http://example.com/hw06-c.png", "
+  │ category_id": 1}'
+  └
+  PUT http://localhost:3000/api/products/114 [200 OK, 296B, 4ms]
+  ✓  C-048 precondition: Authorization sent as the auth column says (admin)
+ 13. C-048 status 400 (assumption)
+  ✓  C-048 no internal detail
+
+↳ FR-15 PUT rejections read-back
+  ┌
+  │ 'X-Student-Id:', '23120046', '->', 'GET', 'http://loca
+  │ lhost:3000/api/products/114'
+  └
+  GET http://localhost:3000/api/products/114 [200 OK, 439B, 2ms]
+ 14. C-048 read-back: GET /api/products/:id → body.name == "HW06-C C-048 setup <run id>" (assumption)
+
+Iteration 8/27
+
+❏ Pool C – FR-15 Product management / FR-15 Setup
+↳ Pool C setup login admin
+  ┌
+  │ 'X-Student-Id:', '23120046', '->', 'POST', 'http://loc
+  │ alhost:3000/api/login'
+  └
+  POST http://localhost:3000/api/login [200 OK, 640B, 3ms]
+  ✓  Pool C setup precondition: admin login → body.token exists
+  ┌
+  │ `Using "CryptoJS" is deprecated. Use "require('crypto-
+  │ js')" instead.`
+  └
+  ✓  Pool C setup precondition: admin token payload holds id and role
+
+↳ Pool C setup login user
+  ┌
+  │ 'X-Student-Id:', '23120046', '->', 'POST', 'http://loc
+  │ alhost:3000/api/login'
+  └
+  POST http://localhost:3000/api/login [200 OK, 635B, 3ms]
+  ✓  Pool C setup precondition: user login → body.token exists
+  ┌
+  │ `Using "CryptoJS" is deprecated. Use "require('crypto-
+  │ js')" instead.`
+  └
+  ✓  Pool C setup precondition: decoded user payload role is not admin
+  ✓  Pool C setup precondition: forged header and signature == user token
+
+↳ Pool C setup categories
+  ┌
+  │ 'X-Student-Id:', '23120046', '->', 'GET', 'http://loca
+  │ lhost:3000/api/categories'
+  └
+  GET http://localhost:3000/api/categories [200 OK, 358B, 3ms]
+  ✓  Pool C setup precondition: GET /api/categories → non-empty array of objects with a numeric id
+
+❏ Pool C – FR-15 Product management / FR-15 PUT rejections (data-driven)
+↳ FR-15 PUT rejections setup create
+  ┌
+  │ 'X-Student-Id:', '23120046', '->', 'POST', 'http://loc
+  │ alhost:3000/api/products'
+  └
+  POST http://localhost:3000/api/products [200 OK, 305B, 4ms]
+  ✓  C-050 precondition: setup create status 2xx
+
+↳ FR-15 PUT rejections setup find id
+  ┌
+  │ 'X-Student-Id:', '23120046', '->', 'GET', 'http://loca
+  │ lhost:3000/api/products?search=HW06-C C-050 setup 1796
+  │ 766719801'
+  └
+  GET http://localhost:3000/api/products?search=HW06-C C-050 setup 1796766719801 [200 OK, 444B, 2ms]
+  ✓  C-050 precondition: setup find id → body length == 1
+
+↳ FR-15 PUT rejections case request
+  ┌
+  │ 'X-Student-Id:', '23120046', '->', 'PUT', 'http://loca
+  │ lhost:3000/api/products/115'
+  └
+  ✓  C-050 precondition: body markers resolved (<RUN_ID>, <CATEGORY_ID>), <NAME_256> rule gives 256 characters
+  ┌
+  │ 'C-050', 'PUT price null', '| auth:', 'admin', '| body
+  │ :', '{"name": "HW06-C C-050 1796766719801", "price": n
+  │ ull, "description": "HW06-C C-050 desc 1796766719801",
+  │  "imageUrl": "http://example.com/hw06-c.png", "categor
+  │ y_id": 1}'
+  └
+  PUT http://localhost:3000/api/products/115 [200 OK, 296B, 4ms]
+  ✓  C-050 precondition: Authorization sent as the auth column says (admin)
+ 15. C-050 status 400 (assumption)
+  ✓  C-050 no internal detail
+
+↳ FR-15 PUT rejections read-back
+  ┌
+  │ 'X-Student-Id:', '23120046', '->', 'GET', 'http://loca
+  │ lhost:3000/api/products/115'
+  └
+  GET http://localhost:3000/api/products/115 [200 OK, 434B, 2ms]
+ 16. C-050 read-back: GET /api/products/:id → body.name == "HW06-C C-050 setup <run id>" (assumption)
+
+Iteration 9/27
+
+❏ Pool C – FR-15 Product management / FR-15 Setup
+↳ Pool C setup login admin
+  ┌
+  │ 'X-Student-Id:', '23120046', '->', 'POST', 'http://loc
+  │ alhost:3000/api/login'
+  └
+  POST http://localhost:3000/api/login [200 OK, 640B, 3ms]
+  ✓  Pool C setup precondition: admin login → body.token exists
+  ┌
+  │ `Using "CryptoJS" is deprecated. Use "require('crypto-
+  │ js')" instead.`
+  └
+  ✓  Pool C setup precondition: admin token payload holds id and role
+
+↳ Pool C setup login user
+  ┌
+  │ 'X-Student-Id:', '23120046', '->', 'POST', 'http://loc
+  │ alhost:3000/api/login'
+  └
+  POST http://localhost:3000/api/login [200 OK, 635B, 3ms]
+  ✓  Pool C setup precondition: user login → body.token exists
+  ┌
+  │ `Using "CryptoJS" is deprecated. Use "require('crypto-
+  │ js')" instead.`
+  └
+  ✓  Pool C setup precondition: decoded user payload role is not admin
+  ✓  Pool C setup precondition: forged header and signature == user token
+
+↳ Pool C setup categories
+  ┌
+  │ 'X-Student-Id:', '23120046', '->', 'GET', 'http://loca
+  │ lhost:3000/api/categories'
+  └
+  GET http://localhost:3000/api/categories [200 OK, 358B, 2ms]
+  ✓  Pool C setup precondition: GET /api/categories → non-empty array of objects with a numeric id
+
+❏ Pool C – FR-15 Product management / FR-15 PUT rejections (data-driven)
+↳ FR-15 PUT rejections setup create
+  ┌
+  │ 'X-Student-Id:', '23120046', '->', 'POST', 'http://loc
+  │ alhost:3000/api/products'
+  └
+  POST http://localhost:3000/api/products [200 OK, 305B, 5ms]
+  ✓  C-051 precondition: setup create status 2xx
+
+↳ FR-15 PUT rejections setup find id
+  ┌
+  │ 'X-Student-Id:', '23120046', '->', 'GET', 'http://loca
+  │ lhost:3000/api/products?search=HW06-C C-051 setup 1796
+  │ 766719979'
+  └
+  GET http://localhost:3000/api/products?search=HW06-C C-051 setup 1796766719979 [200 OK, 444B, 2ms]
+  ✓  C-051 precondition: setup find id → body length == 1
+
+↳ FR-15 PUT rejections case request
+  ┌
+  │ 'X-Student-Id:', '23120046', '->', 'PUT', 'http://loca
+  │ lhost:3000/api/products/116'
+  └
+  ✓  C-051 precondition: body markers resolved (<RUN_ID>, <CATEGORY_ID>), <NAME_256> rule gives 256 characters
+  ┌
+  │ 'C-051', 'PUT price empty string', '| auth:', 'admin',
+  │  '| body:', '{"name": "HW06-C C-051 1796766719979", "p
+  │ rice": "", "description": "HW06-C C-051 desc 179676671
+  │ 9979", "imageUrl": "http://example.com/hw06-c.png", "c
+  │ ategory_id": 1}'
+  └
+  PUT http://localhost:3000/api/products/116 [200 OK, 296B, 4ms]
+  ✓  C-051 precondition: Authorization sent as the auth column says (admin)
+ 17. C-051 status 400 (assumption)
+  ✓  C-051 no internal detail
+
+↳ FR-15 PUT rejections read-back
+  ┌
+  │ 'X-Student-Id:', '23120046', '->', 'GET', 'http://loca
+  │ lhost:3000/api/products/116'
+  └
+  GET http://localhost:3000/api/products/116 [200 OK, 432B, 1ms]
+ 18. C-051 read-back: GET /api/products/:id → body.name == "HW06-C C-051 setup <run id>" (assumption)
+
+Iteration 10/27
+
+❏ Pool C – FR-15 Product management / FR-15 Setup
+↳ Pool C setup login admin
+  ┌
+  │ 'X-Student-Id:', '23120046', '->', 'POST', 'http://loc
+  │ alhost:3000/api/login'
+  └
+  POST http://localhost:3000/api/login [200 OK, 640B, 3ms]
+  ✓  Pool C setup precondition: admin login → body.token exists
+  ┌
+  │ `Using "CryptoJS" is deprecated. Use "require('crypto-
+  │ js')" instead.`
+  └
+  ✓  Pool C setup precondition: admin token payload holds id and role
+
+↳ Pool C setup login user
+  ┌
+  │ 'X-Student-Id:', '23120046', '->', 'POST', 'http://loc
+  │ alhost:3000/api/login'
+  └
+  POST http://localhost:3000/api/login [200 OK, 635B, 2ms]
+  ✓  Pool C setup precondition: user login → body.token exists
+  ┌
+  │ `Using "CryptoJS" is deprecated. Use "require('crypto-
+  │ js')" instead.`
+  └
+  ✓  Pool C setup precondition: decoded user payload role is not admin
+  ✓  Pool C setup precondition: forged header and signature == user token
+
+↳ Pool C setup categories
+  ┌
+  │ 'X-Student-Id:', '23120046', '->', 'GET', 'http://loca
+  │ lhost:3000/api/categories'
+  └
+  GET http://localhost:3000/api/categories [200 OK, 358B, 1ms]
+  ✓  Pool C setup precondition: GET /api/categories → non-empty array of objects with a numeric id
+
+❏ Pool C – FR-15 Product management / FR-15 PUT rejections (data-driven)
+↳ FR-15 PUT rejections setup create
+  ┌
+  │ 'X-Student-Id:', '23120046', '->', 'POST', 'http://loc
+  │ alhost:3000/api/products'
+  └
+  POST http://localhost:3000/api/products [200 OK, 305B, 5ms]
+  ✓  C-052 precondition: setup create status 2xx
+
+↳ FR-15 PUT rejections setup find id
+  ┌
+  │ 'X-Student-Id:', '23120046', '->', 'GET', 'http://loca
+  │ lhost:3000/api/products?search=HW06-C C-052 setup 1796
+  │ 766720153'
+  └
+  GET http://localhost:3000/api/products?search=HW06-C C-052 setup 1796766720153 [200 OK, 444B, 2ms]
+  ✓  C-052 precondition: setup find id → body length == 1
+
+↳ FR-15 PUT rejections case request
+  ┌
+  │ 'X-Student-Id:', '23120046', '->', 'PUT', 'http://loca
+  │ lhost:3000/api/products/117'
+  └
+  ✓  C-052 precondition: body markers resolved (<RUN_ID>, <CATEGORY_ID>), <NAME_256> rule gives 256 characters
+  ┌
+  │ 'C-052', 'PUT price non-numeric string', '| auth:', 'a
+  │ dmin', '| body:', '{"name": "HW06-C C-052 179676672015
+  │ 3", "price": "abc", "description": "HW06-C C-052 desc 
+  │ 1796766720153", "imageUrl": "http://example.com/hw06-c
+  │ .png", "category_id": 1}'
+  └
+  PUT http://localhost:3000/api/products/117 [200 OK, 296B, 5ms]
+  ✓  C-052 precondition: Authorization sent as the auth column says (admin)
+ 19. C-052 status 400 (assumption)
+  ✓  C-052 no internal detail
+
+↳ FR-15 PUT rejections read-back
+  ┌
+  │ 'X-Student-Id:', '23120046', '->', 'GET', 'http://loca
+  │ lhost:3000/api/products/117'
+  └
+  GET http://localhost:3000/api/products/117 [200 OK, 435B, 3ms]
+ 20. C-052 read-back: GET /api/products/:id → body.name == "HW06-C C-052 setup <run id>" (assumption)
+
+Iteration 11/27
+
+❏ Pool C – FR-15 Product management / FR-15 Setup
+↳ Pool C setup login admin
+  ┌
+  │ 'X-Student-Id:', '23120046', '->', 'POST', 'http://loc
+  │ alhost:3000/api/login'
+  └
+  POST http://localhost:3000/api/login [200 OK, 640B, 2ms]
+  ✓  Pool C setup precondition: admin login → body.token exists
+  ┌
+  │ `Using "CryptoJS" is deprecated. Use "require('crypto-
+  │ js')" instead.`
+  └
+  ✓  Pool C setup precondition: admin token payload holds id and role
+
+↳ Pool C setup login user
+  ┌
+  │ 'X-Student-Id:', '23120046', '->', 'POST', 'http://loc
+  │ alhost:3000/api/login'
+  └
+  POST http://localhost:3000/api/login [200 OK, 635B, 2ms]
+  ✓  Pool C setup precondition: user login → body.token exists
+  ┌
+  │ `Using "CryptoJS" is deprecated. Use "require('crypto-
+  │ js')" instead.`
+  └
+  ✓  Pool C setup precondition: decoded user payload role is not admin
+  ✓  Pool C setup precondition: forged header and signature == user token
+
+↳ Pool C setup categories
+  ┌
+  │ 'X-Student-Id:', '23120046', '->', 'GET', 'http://loca
+  │ lhost:3000/api/categories'
+  └
+  GET http://localhost:3000/api/categories [200 OK, 358B, 2ms]
+  ✓  Pool C setup precondition: GET /api/categories → non-empty array of objects with a numeric id
+
+❏ Pool C – FR-15 Product management / FR-15 PUT rejections (data-driven)
+↳ FR-15 PUT rejections setup create
+  ┌
+  │ 'X-Student-Id:', '23120046', '->', 'POST', 'http://loc
+  │ alhost:3000/api/products'
+  └
+  POST http://localhost:3000/api/products [200 OK, 305B, 5ms]
+  ✓  C-053 precondition: setup create status 2xx
+
+↳ FR-15 PUT rejections setup find id
+  ┌
+  │ 'X-Student-Id:', '23120046', '->', 'GET', 'http://loca
+  │ lhost:3000/api/products?search=HW06-C C-053 setup 1796
+  │ 766720321'
+  └
+  GET http://localhost:3000/api/products?search=HW06-C C-053 setup 1796766720321 [200 OK, 444B, 2ms]
+  ✓  C-053 precondition: setup find id → body length == 1
+
+↳ FR-15 PUT rejections case request
+  ┌
+  │ 'X-Student-Id:', '23120046', '->', 'PUT', 'http://loca
+  │ lhost:3000/api/products/118'
+  └
+  ✓  C-053 precondition: body markers resolved (<RUN_ID>, <CATEGORY_ID>), <NAME_256> rule gives 256 characters
+  ┌
+  │ 'C-053', 'PUT price numeric string', '| auth:', 'admin
+  │ ', '| body:', '{"name": "HW06-C C-053 1796766720321", 
+  │ "price": "100000", "description": "HW06-C C-053 desc 1
+  │ 796766720321", "imageUrl": "http://example.com/hw06-c.
+  │ png", "category_id": 1}'
+  └
+  PUT http://localhost:3000/api/products/118 [200 OK, 296B, 4ms]
+  ✓  C-053 precondition: Authorization sent as the auth column says (admin)
+ 21. C-053 status 400 (assumption)
+  ✓  C-053 no internal detail
+
+↳ FR-15 PUT rejections read-back
+  ┌
+  │ 'X-Student-Id:', '23120046', '->', 'GET', 'http://loca
+  │ lhost:3000/api/products/118'
+  └
+  GET http://localhost:3000/api/products/118 [200 OK, 438B, 2ms]
+ 22. C-053 read-back: GET /api/products/:id → body.name == "HW06-C C-053 setup <run id>" (assumption)
+
+Iteration 12/27
+
+❏ Pool C – FR-15 Product management / FR-15 Setup
+↳ Pool C setup login admin
+  ┌
+  │ 'X-Student-Id:', '23120046', '->', 'POST', 'http://loc
+  │ alhost:3000/api/login'
+  └
+  POST http://localhost:3000/api/login [200 OK, 640B, 3ms]
+  ✓  Pool C setup precondition: admin login → body.token exists
+  ┌
+  │ `Using "CryptoJS" is deprecated. Use "require('crypto-
+  │ js')" instead.`
+  └
+  ✓  Pool C setup precondition: admin token payload holds id and role
+
+↳ Pool C setup login user
+  ┌
+  │ 'X-Student-Id:', '23120046', '->', 'POST', 'http://loc
+  │ alhost:3000/api/login'
+  └
+  POST http://localhost:3000/api/login [200 OK, 635B, 3ms]
+  ✓  Pool C setup precondition: user login → body.token exists
+  ┌
+  │ `Using "CryptoJS" is deprecated. Use "require('crypto-
+  │ js')" instead.`
+  └
+  ✓  Pool C setup precondition: decoded user payload role is not admin
+  ✓  Pool C setup precondition: forged header and signature == user token
+
+↳ Pool C setup categories
+  ┌
+  │ 'X-Student-Id:', '23120046', '->', 'GET', 'http://loca
+  │ lhost:3000/api/categories'
+  └
+  GET http://localhost:3000/api/categories [200 OK, 358B, 2ms]
+  ✓  Pool C setup precondition: GET /api/categories → non-empty array of objects with a numeric id
+
+❏ Pool C – FR-15 Product management / FR-15 PUT rejections (data-driven)
+↳ FR-15 PUT rejections setup create
+  ┌
+  │ 'X-Student-Id:', '23120046', '->', 'POST', 'http://loc
+  │ alhost:3000/api/products'
+  └
+  POST http://localhost:3000/api/products [200 OK, 305B, 3ms]
+  ✓  C-054 precondition: setup create status 2xx
+
+↳ FR-15 PUT rejections setup find id
+  ┌
+  │ 'X-Student-Id:', '23120046', '->', 'GET', 'http://loca
+  │ lhost:3000/api/products?search=HW06-C C-054 setup 1796
+  │ 766720487'
+  └
+  GET http://localhost:3000/api/products?search=HW06-C C-054 setup 1796766720487 [200 OK, 444B, 3ms]
+  ✓  C-054 precondition: setup find id → body length == 1
+
+↳ FR-15 PUT rejections case request
+  ┌
+  │ 'X-Student-Id:', '23120046', '->', 'PUT', 'http://loca
+  │ lhost:3000/api/products/119'
+  └
+  ✓  C-054 precondition: body markers resolved (<RUN_ID>, <CATEGORY_NOT_IN_LIST>), <NAME_256> rule gives 256 characters
+  ┌
+  │ 'C-054', 'PUT category_id not in the category list', '
+  │ | auth:', 'admin', '| body:', '{"name": "HW06-C C-054 
+  │ 1796766720487", "price": 100000, "description": "HW06-
+  │ C C-054 desc 1796766720487", "imageUrl": "http://examp
+  │ le.com/hw06-c.png", "category_id": 1003}'
+  └
+  PUT http://localhost:3000/api/products/119 [200 OK, 296B, 4ms]
+  ✓  C-054 precondition: Authorization sent as the auth column says (admin)
+ 23. C-054 status 400 (assumption)
+  ✓  C-054 no internal detail
+
+↳ FR-15 PUT rejections read-back
+  ┌
+  │ 'X-Student-Id:', '23120046', '->', 'GET', 'http://loca
+  │ lhost:3000/api/products/119'
+  └
+  GET http://localhost:3000/api/products/119 [200 OK, 439B, 2ms]
+ 24. C-054 read-back: GET /api/products/:id → body.name == "HW06-C C-054 setup <run id>" (assumption)
+
+Iteration 13/27
+
+❏ Pool C – FR-15 Product management / FR-15 Setup
+↳ Pool C setup login admin
+  ┌
+  │ 'X-Student-Id:', '23120046', '->', 'POST', 'http://loc
+  │ alhost:3000/api/login'
+  └
+  POST http://localhost:3000/api/login [200 OK, 640B, 2ms]
+  ✓  Pool C setup precondition: admin login → body.token exists
+  ┌
+  │ `Using "CryptoJS" is deprecated. Use "require('crypto-
+  │ js')" instead.`
+  └
+  ✓  Pool C setup precondition: admin token payload holds id and role
+
+↳ Pool C setup login user
+  ┌
+  │ 'X-Student-Id:', '23120046', '->', 'POST', 'http://loc
+  │ alhost:3000/api/login'
+  └
+  POST http://localhost:3000/api/login [200 OK, 635B, 3ms]
+  ✓  Pool C setup precondition: user login → body.token exists
+  ┌
+  │ `Using "CryptoJS" is deprecated. Use "require('crypto-
+  │ js')" instead.`
+  └
+  ✓  Pool C setup precondition: decoded user payload role is not admin
+  ✓  Pool C setup precondition: forged header and signature == user token
+
+↳ Pool C setup categories
+  ┌
+  │ 'X-Student-Id:', '23120046', '->', 'GET', 'http://loca
+  │ lhost:3000/api/categories'
+  └
+  GET http://localhost:3000/api/categories [200 OK, 358B, 3ms]
+  ✓  Pool C setup precondition: GET /api/categories → non-empty array of objects with a numeric id
+
+❏ Pool C – FR-15 Product management / FR-15 PUT rejections (data-driven)
+↳ FR-15 PUT rejections setup create
+  ┌
+  │ 'X-Student-Id:', '23120046', '->', 'POST', 'http://loc
+  │ alhost:3000/api/products'
+  └
+  POST http://localhost:3000/api/products [200 OK, 305B, 4ms]
+  ✓  C-055 precondition: setup create status 2xx
+
+↳ FR-15 PUT rejections setup find id
+  ┌
+  │ 'X-Student-Id:', '23120046', '->', 'GET', 'http://loca
+  │ lhost:3000/api/products?search=HW06-C C-055 setup 1796
+  │ 766720659'
+  └
+  GET http://localhost:3000/api/products?search=HW06-C C-055 setup 1796766720659 [200 OK, 444B, 3ms]
+  ✓  C-055 precondition: setup find id → body length == 1
+
+↳ FR-15 PUT rejections case request
+  ┌
+  │ 'X-Student-Id:', '23120046', '->', 'PUT', 'http://loca
+  │ lhost:3000/api/products/120'
+  └
+  ✓  C-055 precondition: body markers resolved (<RUN_ID>), <NAME_256> rule gives 256 characters
+  ┌
+  │ 'C-055', 'PUT category_id null', '| auth:', 'admin', '
+  │ | body:', '{"name": "HW06-C C-055 1796766720659", "pri
+  │ ce": 100000, "description": "HW06-C C-055 desc 1796766
+  │ 720659", "imageUrl": "http://example.com/hw06-c.png", 
+  │ "category_id": null}'
+  └
+  PUT http://localhost:3000/api/products/120 [200 OK, 296B, 4ms]
+  ✓  C-055 precondition: Authorization sent as the auth column says (admin)
+ 25. C-055 status 400 (assumption)
+  ✓  C-055 no internal detail
+
+↳ FR-15 PUT rejections read-back
+  ┌
+  │ 'X-Student-Id:', '23120046', '->', 'GET', 'http://loca
+  │ lhost:3000/api/products/120'
+  └
+  GET http://localhost:3000/api/products/120 [200 OK, 441B, 2ms]
+ 26. C-055 read-back: GET /api/products/:id → body.name == "HW06-C C-055 setup <run id>" (assumption)
+
+Iteration 14/27
+
+❏ Pool C – FR-15 Product management / FR-15 Setup
+↳ Pool C setup login admin
+  ┌
+  │ 'X-Student-Id:', '23120046', '->', 'POST', 'http://loc
+  │ alhost:3000/api/login'
+  └
+  POST http://localhost:3000/api/login [200 OK, 640B, 3ms]
+  ✓  Pool C setup precondition: admin login → body.token exists
+  ┌
+  │ `Using "CryptoJS" is deprecated. Use "require('crypto-
+  │ js')" instead.`
+  └
+  ✓  Pool C setup precondition: admin token payload holds id and role
+
+↳ Pool C setup login user
+  ┌
+  │ 'X-Student-Id:', '23120046', '->', 'POST', 'http://loc
+  │ alhost:3000/api/login'
+  └
+  POST http://localhost:3000/api/login [200 OK, 635B, 2ms]
+  ✓  Pool C setup precondition: user login → body.token exists
+  ┌
+  │ `Using "CryptoJS" is deprecated. Use "require('crypto-
+  │ js')" instead.`
+  └
+  ✓  Pool C setup precondition: decoded user payload role is not admin
+  ✓  Pool C setup precondition: forged header and signature == user token
+
+↳ Pool C setup categories
+  ┌
+  │ 'X-Student-Id:', '23120046', '->', 'GET', 'http://loca
+  │ lhost:3000/api/categories'
+  └
+  GET http://localhost:3000/api/categories [200 OK, 358B, 2ms]
+  ✓  Pool C setup precondition: GET /api/categories → non-empty array of objects with a numeric id
+
+❏ Pool C – FR-15 Product management / FR-15 PUT rejections (data-driven)
+↳ FR-15 PUT rejections setup create
+  ┌
+  │ 'X-Student-Id:', '23120046', '->', 'POST', 'http://loc
+  │ alhost:3000/api/products'
+  └
+  POST http://localhost:3000/api/products [200 OK, 305B, 10ms]
+  ✓  C-056 precondition: setup create status 2xx
+
+↳ FR-15 PUT rejections setup find id
+  ┌
+  │ 'X-Student-Id:', '23120046', '->', 'GET', 'http://loca
+  │ lhost:3000/api/products?search=HW06-C C-056 setup 1796
+  │ 766720832'
+  └
+  GET http://localhost:3000/api/products?search=HW06-C C-056 setup 1796766720832 [200 OK, 444B, 2ms]
+  ✓  C-056 precondition: setup find id → body length == 1
+
+↳ FR-15 PUT rejections case request
+  ┌
+  │ 'X-Student-Id:', '23120046', '->', 'PUT', 'http://loca
+  │ lhost:3000/api/products/121'
+  └
+  ✓  C-056 precondition: body markers resolved (<RUN_ID>), <NAME_256> rule gives 256 characters
+  ┌
+  │ 'C-056', 'PUT category_id empty string', '| auth:', 'a
+  │ dmin', '| body:', '{"name": "HW06-C C-056 179676672083
+  │ 2", "price": 100000, "description": "HW06-C C-056 desc
+  │  1796766720832", "imageUrl": "http://example.com/hw06-
+  │ c.png", "category_id": ""}'
+  └
+  PUT http://localhost:3000/api/products/121 [200 OK, 296B, 5ms]
+  ✓  C-056 precondition: Authorization sent as the auth column says (admin)
+ 27. C-056 status 400 (assumption)
+  ✓  C-056 no internal detail
+
+↳ FR-15 PUT rejections read-back
+  ┌
+  │ 'X-Student-Id:', '23120046', '->', 'GET', 'http://loca
+  │ lhost:3000/api/products/121'
+  └
+  GET http://localhost:3000/api/products/121 [200 OK, 437B, 2ms]
+ 28. C-056 read-back: GET /api/products/:id → body.name == "HW06-C C-056 setup <run id>" (assumption)
+
+Iteration 15/27
+
+❏ Pool C – FR-15 Product management / FR-15 Setup
+↳ Pool C setup login admin
+  ┌
+  │ 'X-Student-Id:', '23120046', '->', 'POST', 'http://loc
+  │ alhost:3000/api/login'
+  └
+  POST http://localhost:3000/api/login [200 OK, 640B, 3ms]
+  ✓  Pool C setup precondition: admin login → body.token exists
+  ┌
+  │ `Using "CryptoJS" is deprecated. Use "require('crypto-
+  │ js')" instead.`
+  └
+  ✓  Pool C setup precondition: admin token payload holds id and role
+
+↳ Pool C setup login user
+  ┌
+  │ 'X-Student-Id:', '23120046', '->', 'POST', 'http://loc
+  │ alhost:3000/api/login'
+  └
+  POST http://localhost:3000/api/login [200 OK, 635B, 3ms]
+  ✓  Pool C setup precondition: user login → body.token exists
+  ┌
+  │ `Using "CryptoJS" is deprecated. Use "require('crypto-
+  │ js')" instead.`
+  └
+  ✓  Pool C setup precondition: decoded user payload role is not admin
+  ✓  Pool C setup precondition: forged header and signature == user token
+
+↳ Pool C setup categories
+  ┌
+  │ 'X-Student-Id:', '23120046', '->', 'GET', 'http://loca
+  │ lhost:3000/api/categories'
+  └
+  GET http://localhost:3000/api/categories [200 OK, 358B, 2ms]
+  ✓  Pool C setup precondition: GET /api/categories → non-empty array of objects with a numeric id
+
+❏ Pool C – FR-15 Product management / FR-15 PUT rejections (data-driven)
+↳ FR-15 PUT rejections setup create
+  ┌
+  │ 'X-Student-Id:', '23120046', '->', 'POST', 'http://loc
+  │ alhost:3000/api/products'
+  └
+  POST http://localhost:3000/api/products [200 OK, 305B, 4ms]
+  ✓  C-057 precondition: setup create status 2xx
+
+↳ FR-15 PUT rejections setup find id
+  ┌
+  │ 'X-Student-Id:', '23120046', '->', 'GET', 'http://loca
+  │ lhost:3000/api/products?search=HW06-C C-057 setup 1796
+  │ 766721006'
+  └
+  GET http://localhost:3000/api/products?search=HW06-C C-057 setup 1796766721006 [200 OK, 444B, 1ms]
+  ✓  C-057 precondition: setup find id → body length == 1
+
+↳ FR-15 PUT rejections case request
+  ┌
+  │ 'X-Student-Id:', '23120046', '->', 'PUT', 'http://loca
+  │ lhost:3000/api/products/122'
+  └
+  ✓  C-057 precondition: body markers resolved (<RUN_ID>, <CATEGORY_ID>), <NAME_256> rule gives 256 characters
+  ┌
+  │ 'C-057', 'PUT category_id numeric string', '| auth:', 
+  │ 'admin', '| body:', '{"name": "HW06-C C-057 1796766721
+  │ 006", "price": 100000, "description": "HW06-C C-057 de
+  │ sc 1796766721006", "imageUrl": "http://example.com/hw0
+  │ 6-c.png", "category_id": "1"}'
+  └
+  PUT http://localhost:3000/api/products/122 [200 OK, 296B, 5ms]
+  ✓  C-057 precondition: Authorization sent as the auth column says (admin)
+ 29. C-057 status 400 (assumption)
+  ✓  C-057 no internal detail
+
+↳ FR-15 PUT rejections read-back
+  ┌
+  │ 'X-Student-Id:', '23120046', '->', 'GET', 'http://loca
+  │ lhost:3000/api/products/122'
+  └
+  GET http://localhost:3000/api/products/122 [200 OK, 438B, 2ms]
+ 30. C-057 read-back: GET /api/products/:id → body.name == "HW06-C C-057 setup <run id>" (assumption)
+
+Iteration 16/27
+
+❏ Pool C – FR-15 Product management / FR-15 Setup
+↳ Pool C setup login admin
+  ┌
+  │ 'X-Student-Id:', '23120046', '->', 'POST', 'http://loc
+  │ alhost:3000/api/login'
+  └
+  POST http://localhost:3000/api/login [200 OK, 640B, 2ms]
+  ✓  Pool C setup precondition: admin login → body.token exists
+  ┌
+  │ `Using "CryptoJS" is deprecated. Use "require('crypto-
+  │ js')" instead.`
+  └
+  ✓  Pool C setup precondition: admin token payload holds id and role
+
+↳ Pool C setup login user
+  ┌
+  │ 'X-Student-Id:', '23120046', '->', 'POST', 'http://loc
+  │ alhost:3000/api/login'
+  └
+  POST http://localhost:3000/api/login [200 OK, 635B, 2ms]
+  ✓  Pool C setup precondition: user login → body.token exists
+  ┌
+  │ `Using "CryptoJS" is deprecated. Use "require('crypto-
+  │ js')" instead.`
+  └
+  ✓  Pool C setup precondition: decoded user payload role is not admin
+  ✓  Pool C setup precondition: forged header and signature == user token
+
+↳ Pool C setup categories
+  ┌
+  │ 'X-Student-Id:', '23120046', '->', 'GET', 'http://loca
+  │ lhost:3000/api/categories'
+  └
+  GET http://localhost:3000/api/categories [200 OK, 358B, 3ms]
+  ✓  Pool C setup precondition: GET /api/categories → non-empty array of objects with a numeric id
+
+❏ Pool C – FR-15 Product management / FR-15 PUT rejections (data-driven)
+↳ FR-15 PUT rejections setup create
+  ┌
+  │ 'X-Student-Id:', '23120046', '->', 'POST', 'http://loc
+  │ alhost:3000/api/products'
+  └
+  POST http://localhost:3000/api/products [200 OK, 305B, 4ms]
+  ✓  C-060 precondition: setup create status 2xx
+
+↳ FR-15 PUT rejections setup find id
+  ┌
+  │ 'X-Student-Id:', '23120046', '->', 'GET', 'http://loca
+  │ lhost:3000/api/products?search=HW06-C C-060 setup 1796
+  │ 766721177'
+  └
+  GET http://localhost:3000/api/products?search=HW06-C C-060 setup 1796766721177 [200 OK, 444B, 2ms]
+  ✓  C-060 precondition: setup find id → body length == 1
+
+↳ FR-15 PUT rejections case request
+  ┌
+  │ 'X-Student-Id:', '23120046', '->', 'PUT', 'http://loca
+  │ lhost:3000/api/products/123'
+  └
+  ✓  C-060 precondition: body markers resolved (<RUN_ID>, <CATEGORY_ID>), <NAME_256> rule gives 256 characters
+  ┌
+  │ 'C-060', 'PUT description wrong type (number)', '| aut
+  │ h:', 'admin', '| body:', '{"name": "HW06-C C-060 17967
+  │ 66721177", "price": 100000, "description": 12345, "ima
+  │ geUrl": "http://example.com/hw06-c.png", "category_id"
+  │ : 1}'
+  └
+  PUT http://localhost:3000/api/products/123 [200 OK, 296B, 5ms]
+  ✓  C-060 precondition: Authorization sent as the auth column says (admin)
+ 31. C-060 status 400 (assumption)
+  ✓  C-060 no internal detail
+
+↳ FR-15 PUT rejections read-back
+  ┌
+  │ 'X-Student-Id:', '23120046', '->', 'GET', 'http://loca
+  │ lhost:3000/api/products/123'
+  └
+  GET http://localhost:3000/api/products/123 [200 OK, 410B, 2ms]
+ 32. C-060 read-back: GET /api/products/:id → body.name == "HW06-C C-060 setup <run id>" (assumption)
+
+Iteration 17/27
+
+❏ Pool C – FR-15 Product management / FR-15 Setup
+↳ Pool C setup login admin
+  ┌
+  │ 'X-Student-Id:', '23120046', '->', 'POST', 'http://loc
+  │ alhost:3000/api/login'
+  └
+  POST http://localhost:3000/api/login [200 OK, 640B, 3ms]
+  ✓  Pool C setup precondition: admin login → body.token exists
+  ┌
+  │ `Using "CryptoJS" is deprecated. Use "require('crypto-
+  │ js')" instead.`
+  └
+  ✓  Pool C setup precondition: admin token payload holds id and role
+
+↳ Pool C setup login user
+  ┌
+  │ 'X-Student-Id:', '23120046', '->', 'POST', 'http://loc
+  │ alhost:3000/api/login'
+  └
+  POST http://localhost:3000/api/login [200 OK, 635B, 3ms]
+  ✓  Pool C setup precondition: user login → body.token exists
+  ┌
+  │ `Using "CryptoJS" is deprecated. Use "require('crypto-
+  │ js')" instead.`
+  └
+  ✓  Pool C setup precondition: decoded user payload role is not admin
+  ✓  Pool C setup precondition: forged header and signature == user token
+
+↳ Pool C setup categories
+  ┌
+  │ 'X-Student-Id:', '23120046', '->', 'GET', 'http://loca
+  │ lhost:3000/api/categories'
+  └
+  GET http://localhost:3000/api/categories [200 OK, 358B, 2ms]
+  ✓  Pool C setup precondition: GET /api/categories → non-empty array of objects with a numeric id
+
+❏ Pool C – FR-15 Product management / FR-15 PUT rejections (data-driven)
+↳ FR-15 PUT rejections setup create
+  ┌
+  │ 'X-Student-Id:', '23120046', '->', 'POST', 'http://loc
+  │ alhost:3000/api/products'
+  └
+  POST http://localhost:3000/api/products [200 OK, 305B, 5ms]
+  ✓  C-064 precondition: setup create status 2xx
+
+↳ FR-15 PUT rejections setup find id
+  ┌
+  │ 'X-Student-Id:', '23120046', '->', 'GET', 'http://loca
+  │ lhost:3000/api/products?search=HW06-C C-064 setup 1796
+  │ 766721345'
+  └
+  GET http://localhost:3000/api/products?search=HW06-C C-064 setup 1796766721345 [200 OK, 444B, 2ms]
+  ✓  C-064 precondition: setup find id → body length == 1
+
+↳ FR-15 PUT rejections case request
+  ┌
+  │ 'X-Student-Id:', '23120046', '->', 'PUT', 'http://loca
+  │ lhost:3000/api/products/124'
+  └
+  ✓  C-064 precondition: body markers resolved (<RUN_ID>, <CATEGORY_ID>), <NAME_256> rule gives 256 characters
+  ┌
+  │ 'C-064', 'PUT imageUrl wrong type (number)', '| auth:'
+  │ , 'admin', '| body:', '{"name": "HW06-C C-064 17967667
+  │ 21345", "price": 100000, "description": "HW06-C C-064 
+  │ desc 1796766721345", "imageUrl": 12345, "category_id":
+  │  1}'
+  └
+  PUT http://localhost:3000/api/products/124 [200 OK, 296B, 4ms]
+  ✓  C-064 precondition: Authorization sent as the auth column says (admin)
+ 33. C-064 status 400 (assumption)
+  ✓  C-064 no internal detail
+
+↳ FR-15 PUT rejections read-back
+  ┌
+  │ 'X-Student-Id:', '23120046', '->', 'GET', 'http://loca
+  │ lhost:3000/api/products/124'
+  └
+  GET http://localhost:3000/api/products/124 [200 OK, 414B, 1ms]
+ 34. C-064 read-back: GET /api/products/:id → body.name == "HW06-C C-064 setup <run id>" (assumption)
+
+Iteration 18/27
+
+❏ Pool C – FR-15 Product management / FR-15 Setup
+↳ Pool C setup login admin
+  ┌
+  │ 'X-Student-Id:', '23120046', '->', 'POST', 'http://loc
+  │ alhost:3000/api/login'
+  └
+  POST http://localhost:3000/api/login [200 OK, 640B, 2ms]
+  ✓  Pool C setup precondition: admin login → body.token exists
+  ┌
+  │ `Using "CryptoJS" is deprecated. Use "require('crypto-
+  │ js')" instead.`
+  └
+  ✓  Pool C setup precondition: admin token payload holds id and role
+
+↳ Pool C setup login user
+  ┌
+  │ 'X-Student-Id:', '23120046', '->', 'POST', 'http://loc
+  │ alhost:3000/api/login'
+  └
+  POST http://localhost:3000/api/login [200 OK, 635B, 3ms]
+  ✓  Pool C setup precondition: user login → body.token exists
+  ┌
+  │ `Using "CryptoJS" is deprecated. Use "require('crypto-
+  │ js')" instead.`
+  └
+  ✓  Pool C setup precondition: decoded user payload role is not admin
+  ✓  Pool C setup precondition: forged header and signature == user token
+
+↳ Pool C setup categories
+  ┌
+  │ 'X-Student-Id:', '23120046', '->', 'GET', 'http://loca
+  │ lhost:3000/api/categories'
+  └
+  GET http://localhost:3000/api/categories [200 OK, 358B, 2ms]
+  ✓  Pool C setup precondition: GET /api/categories → non-empty array of objects with a numeric id
+
+❏ Pool C – FR-15 Product management / FR-15 PUT rejections (data-driven)
+↳ FR-15 PUT rejections setup create
+  ┌
+  │ 'X-Student-Id:', '23120046', '->', 'POST', 'http://loc
+  │ alhost:3000/api/products'
+  └
+  POST http://localhost:3000/api/products [200 OK, 305B, 5ms]
+  ✓  C-093 precondition: setup create status 2xx
+
+↳ FR-15 PUT rejections setup find id
+  ┌
+  │ 'X-Student-Id:', '23120046', '->', 'GET', 'http://loca
+  │ lhost:3000/api/products?search=HW06-C C-093 setup 1796
+  │ 766721536'
+  └
+  GET http://localhost:3000/api/products?search=HW06-C C-093 setup 1796766721536 [200 OK, 444B, 2ms]
+  ✓  C-093 precondition: setup find id → body length == 1
+
+↳ FR-15 PUT rejections case request
+  ┌
+  │ 'X-Student-Id:', '23120046', '->', 'PUT', 'http://loca
+  │ lhost:3000/api/products/125'
+  └
+  ✓  C-093 precondition: body markers resolved (<RUN_ID>, <CATEGORY_ID>), <NAME_256> rule gives 256 characters
+  ┌
+  │ 'C-093', 'PUT no token', '| auth:', 'none', '| body:',
+  │  '{"name": "HW06-C C-093 1796766721536", "price": 1000
+  │ 00, "description": "HW06-C C-093 desc 1796766721536", 
+  │ "imageUrl": "http://example.com/hw06-c.png", "category
+  │ _id": 1}'
+  └
+  PUT http://localhost:3000/api/products/125 [200 OK, 296B, 4ms]
+  ✓  C-093 precondition: Authorization sent as the auth column says (none)
+ 35. C-093 status 401 (assumption)
+  ✓  C-093 no internal detail
+
+↳ FR-15 PUT rejections read-back
+  ┌
+  │ 'X-Student-Id:', '23120046', '->', 'GET', 'http://loca
+  │ lhost:3000/api/products/125'
+  └
+  GET http://localhost:3000/api/products/125 [200 OK, 436B, 2ms]
+ 36. C-093 read-back: GET /api/products/:id → body.name == "HW06-C C-093 setup <run id>" (assumption)
+
+Iteration 19/27
+
+❏ Pool C – FR-15 Product management / FR-15 Setup
+↳ Pool C setup login admin
+  ┌
+  │ 'X-Student-Id:', '23120046', '->', 'POST', 'http://loc
+  │ alhost:3000/api/login'
+  └
+  POST http://localhost:3000/api/login [200 OK, 640B, 3ms]
+  ✓  Pool C setup precondition: admin login → body.token exists
+  ┌
+  │ `Using "CryptoJS" is deprecated. Use "require('crypto-
+  │ js')" instead.`
+  └
+  ✓  Pool C setup precondition: admin token payload holds id and role
+
+↳ Pool C setup login user
+  ┌
+  │ 'X-Student-Id:', '23120046', '->', 'POST', 'http://loc
+  │ alhost:3000/api/login'
+  └
+  POST http://localhost:3000/api/login [200 OK, 635B, 3ms]
+  ✓  Pool C setup precondition: user login → body.token exists
+  ┌
+  │ `Using "CryptoJS" is deprecated. Use "require('crypto-
+  │ js')" instead.`
+  └
+  ✓  Pool C setup precondition: decoded user payload role is not admin
+  ✓  Pool C setup precondition: forged header and signature == user token
+
+↳ Pool C setup categories
+  ┌
+  │ 'X-Student-Id:', '23120046', '->', 'GET', 'http://loca
+  │ lhost:3000/api/categories'
+  └
+  GET http://localhost:3000/api/categories [200 OK, 358B, 2ms]
+  ✓  Pool C setup precondition: GET /api/categories → non-empty array of objects with a numeric id
+
+❏ Pool C – FR-15 Product management / FR-15 PUT rejections (data-driven)
+↳ FR-15 PUT rejections setup create
+  ┌
+  │ 'X-Student-Id:', '23120046', '->', 'POST', 'http://loc
+  │ alhost:3000/api/products'
+  └
+  POST http://localhost:3000/api/products [200 OK, 305B, 4ms]
+  ✓  C-094 precondition: setup create status 2xx
+
+↳ FR-15 PUT rejections setup find id
+  ┌
+  │ 'X-Student-Id:', '23120046', '->', 'GET', 'http://loca
+  │ lhost:3000/api/products?search=HW06-C C-094 setup 1796
+  │ 766721698'
+  └
+  GET http://localhost:3000/api/products?search=HW06-C C-094 setup 1796766721698 [200 OK, 444B, 2ms]
+  ✓  C-094 precondition: setup find id → body length == 1
+
+↳ FR-15 PUT rejections case request
+  ┌
+  │ 'X-Student-Id:', '23120046', '->', 'PUT', 'http://loca
+  │ lhost:3000/api/products/126'
+  └
+  ✓  C-094 precondition: body markers resolved (<RUN_ID>, <CATEGORY_ID>), <NAME_256> rule gives 256 characters
+  ┌
+  │ 'C-094', 'PUT malformed token', '| auth:', 'malformed'
+  │ , '| body:', '{"name": "HW06-C C-094 1796766721698", "
+  │ price": 100000, "description": "HW06-C C-094 desc 1796
+  │ 766721698", "imageUrl": "http://example.com/hw06-c.png
+  │ ", "category_id": 1}'
+  └
+  PUT http://localhost:3000/api/products/126 [200 OK, 296B, 4ms]
+  ✓  C-094 precondition: Authorization sent as the auth column says (malformed)
+ 37. C-094 status 401 (assumption)
+  ✓  C-094 no internal detail
+
+↳ FR-15 PUT rejections read-back
+  ┌
+  │ 'X-Student-Id:', '23120046', '->', 'GET', 'http://loca
+  │ lhost:3000/api/products/126'
+  └
+  GET http://localhost:3000/api/products/126 [200 OK, 438B, 1ms]
+ 38. C-094 read-back: GET /api/products/:id → body.name == "HW06-C C-094 setup <run id>" (assumption)
+
+Iteration 20/27
+
+❏ Pool C – FR-15 Product management / FR-15 Setup
+↳ Pool C setup login admin
+  ┌
+  │ 'X-Student-Id:', '23120046', '->', 'POST', 'http://loc
+  │ alhost:3000/api/login'
+  └
+  POST http://localhost:3000/api/login [200 OK, 640B, 2ms]
+  ✓  Pool C setup precondition: admin login → body.token exists
+  ┌
+  │ `Using "CryptoJS" is deprecated. Use "require('crypto-
+  │ js')" instead.`
+  └
+  ✓  Pool C setup precondition: admin token payload holds id and role
+
+↳ Pool C setup login user
+  ┌
+  │ 'X-Student-Id:', '23120046', '->', 'POST', 'http://loc
+  │ alhost:3000/api/login'
+  └
+  POST http://localhost:3000/api/login [200 OK, 635B, 2ms]
+  ✓  Pool C setup precondition: user login → body.token exists
+  ┌
+  │ `Using "CryptoJS" is deprecated. Use "require('crypto-
+  │ js')" instead.`
+  └
+  ✓  Pool C setup precondition: decoded user payload role is not admin
+  ✓  Pool C setup precondition: forged header and signature == user token
+
+↳ Pool C setup categories
+  ┌
+  │ 'X-Student-Id:', '23120046', '->', 'GET', 'http://loca
+  │ lhost:3000/api/categories'
+  └
+  GET http://localhost:3000/api/categories [200 OK, 358B, 2ms]
+  ✓  Pool C setup precondition: GET /api/categories → non-empty array of objects with a numeric id
+
+❏ Pool C – FR-15 Product management / FR-15 PUT rejections (data-driven)
+↳ FR-15 PUT rejections setup create
+  ┌
+  │ 'X-Student-Id:', '23120046', '->', 'POST', 'http://loc
+  │ alhost:3000/api/products'
+  └
+  POST http://localhost:3000/api/products [200 OK, 305B, 5ms]
+  ✓  C-095 precondition: setup create status 2xx
+
+↳ FR-15 PUT rejections setup find id
+  ┌
+  │ 'X-Student-Id:', '23120046', '->', 'GET', 'http://loca
+  │ lhost:3000/api/products?search=HW06-C C-095 setup 1796
+  │ 766721865'
+  └
+  GET http://localhost:3000/api/products?search=HW06-C C-095 setup 1796766721865 [200 OK, 444B, 2ms]
+  ✓  C-095 precondition: setup find id → body length == 1
+
+↳ FR-15 PUT rejections case request
+  ┌
+  │ 'X-Student-Id:', '23120046', '->', 'PUT', 'http://loca
+  │ lhost:3000/api/products/127'
+  └
+  ✓  C-095 precondition: body markers resolved (<RUN_ID>, <CATEGORY_ID>), <NAME_256> rule gives 256 characters
+  ┌
+  │ 'C-095', 'PUT forged token (role admin, signature kept
+  │ )', '| auth:', 'forged', '| body:', '{"name": "HW06-C 
+  │ C-095 1796766721865", "price": 100000, "description": 
+  │ "HW06-C C-095 desc 1796766721865", "imageUrl": "http:/
+  │ /example.com/hw06-c.png", "category_id": 1}'
+  └
+  PUT http://localhost:3000/api/products/127 [200 OK, 296B, 5ms]
+  ✓  C-095 precondition: Authorization sent as the auth column says (forged)
+ 39. C-095 status 401 (assumption)
+  ✓  C-095 no internal detail
+
+↳ FR-15 PUT rejections read-back
+  ┌
+  │ 'X-Student-Id:', '23120046', '->', 'GET', 'http://loca
+  │ lhost:3000/api/products/127'
+  └
+  GET http://localhost:3000/api/products/127 [200 OK, 436B, 2ms]
+ 40. C-095 read-back: GET /api/products/:id → body.name == "HW06-C C-095 setup <run id>" (assumption)
+
+Iteration 21/27
+
+❏ Pool C – FR-15 Product management / FR-15 Setup
+↳ Pool C setup login admin
+  ┌
+  │ 'X-Student-Id:', '23120046', '->', 'POST', 'http://loc
+  │ alhost:3000/api/login'
+  └
+  POST http://localhost:3000/api/login [200 OK, 640B, 3ms]
+  ✓  Pool C setup precondition: admin login → body.token exists
+  ┌
+  │ `Using "CryptoJS" is deprecated. Use "require('crypto-
+  │ js')" instead.`
+  └
+  ✓  Pool C setup precondition: admin token payload holds id and role
+
+↳ Pool C setup login user
+  ┌
+  │ 'X-Student-Id:', '23120046', '->', 'POST', 'http://loc
+  │ alhost:3000/api/login'
+  └
+  POST http://localhost:3000/api/login [200 OK, 635B, 3ms]
+  ✓  Pool C setup precondition: user login → body.token exists
+  ┌
+  │ `Using "CryptoJS" is deprecated. Use "require('crypto-
+  │ js')" instead.`
+  └
+  ✓  Pool C setup precondition: decoded user payload role is not admin
+  ✓  Pool C setup precondition: forged header and signature == user token
+
+↳ Pool C setup categories
+  ┌
+  │ 'X-Student-Id:', '23120046', '->', 'GET', 'http://loca
+  │ lhost:3000/api/categories'
+  └
+  GET http://localhost:3000/api/categories [200 OK, 358B, 2ms]
+  ✓  Pool C setup precondition: GET /api/categories → non-empty array of objects with a numeric id
+
+❏ Pool C – FR-15 Product management / FR-15 PUT rejections (data-driven)
+↳ FR-15 PUT rejections setup create
+  ┌
+  │ 'X-Student-Id:', '23120046', '->', 'POST', 'http://loc
+  │ alhost:3000/api/products'
+  └
+  POST http://localhost:3000/api/products [200 OK, 305B, 5ms]
+  ✓  C-096 precondition: setup create status 2xx
+
+↳ FR-15 PUT rejections setup find id
+  ┌
+  │ 'X-Student-Id:', '23120046', '->', 'GET', 'http://loca
+  │ lhost:3000/api/products?search=HW06-C C-096 setup 1796
+  │ 766722047'
+  └
+  GET http://localhost:3000/api/products?search=HW06-C C-096 setup 1796766722047 [200 OK, 444B, 2ms]
+  ✓  C-096 precondition: setup find id → body length == 1
+
+↳ FR-15 PUT rejections case request
+  ┌
+  │ 'X-Student-Id:', '23120046', '->', 'PUT', 'http://loca
+  │ lhost:3000/api/products/128'
+  └
+  ✓  C-096 precondition: body markers resolved (<RUN_ID>, <CATEGORY_ID>), <NAME_256> rule gives 256 characters
+  ┌
+  │ 'C-096', 'PUT expired admin token', '| auth:', 'expire
+  │ d', '| body:', '{"name": "HW06-C C-096 1796766722047",
+  │  "price": 100000, "description": "HW06-C C-096 desc 17
+  │ 96766722047", "imageUrl": "http://example.com/hw06-c.p
+  │ ng", "category_id": 1}'
+  └
+  PUT http://localhost:3000/api/products/128 [200 OK, 296B, 4ms]
+  ✓  C-096 precondition: Authorization sent as the auth column says (expired)
+ 41. C-096 status 401 (assumption)
+  ✓  C-096 no internal detail
+
+↳ FR-15 PUT rejections read-back
+  ┌
+  │ 'X-Student-Id:', '23120046', '->', 'GET', 'http://loca
+  │ lhost:3000/api/products/128'
+  └
+  GET http://localhost:3000/api/products/128 [200 OK, 438B, 2ms]
+ 42. C-096 read-back: GET /api/products/:id → body.name == "HW06-C C-096 setup <run id>" (assumption)
+
+Iteration 22/27
+
+❏ Pool C – FR-15 Product management / FR-15 Setup
+↳ Pool C setup login admin
+  ┌
+  │ 'X-Student-Id:', '23120046', '->', 'POST', 'http://loc
+  │ alhost:3000/api/login'
+  └
+  POST http://localhost:3000/api/login [200 OK, 640B, 3ms]
+  ✓  Pool C setup precondition: admin login → body.token exists
+  ┌
+  │ `Using "CryptoJS" is deprecated. Use "require('crypto-
+  │ js')" instead.`
+  └
+  ✓  Pool C setup precondition: admin token payload holds id and role
+
+↳ Pool C setup login user
+  ┌
+  │ 'X-Student-Id:', '23120046', '->', 'POST', 'http://loc
+  │ alhost:3000/api/login'
+  └
+  POST http://localhost:3000/api/login [200 OK, 635B, 3ms]
+  ✓  Pool C setup precondition: user login → body.token exists
+  ┌
+  │ `Using "CryptoJS" is deprecated. Use "require('crypto-
+  │ js')" instead.`
+  └
+  ✓  Pool C setup precondition: decoded user payload role is not admin
+  ✓  Pool C setup precondition: forged header and signature == user token
+
+↳ Pool C setup categories
+  ┌
+  │ 'X-Student-Id:', '23120046', '->', 'GET', 'http://loca
+  │ lhost:3000/api/categories'
+  └
+  GET http://localhost:3000/api/categories [200 OK, 358B, 2ms]
+  ✓  Pool C setup precondition: GET /api/categories → non-empty array of objects with a numeric id
+
+❏ Pool C – FR-15 Product management / FR-15 PUT rejections (data-driven)
+↳ FR-15 PUT rejections setup create
+  ┌
+  │ 'X-Student-Id:', '23120046', '->', 'POST', 'http://loc
+  │ alhost:3000/api/products'
+  └
+  POST http://localhost:3000/api/products [200 OK, 305B, 6ms]
+  ✓  C-097 precondition: setup create status 2xx
+
+↳ FR-15 PUT rejections setup find id
+  ┌
+  │ 'X-Student-Id:', '23120046', '->', 'GET', 'http://loca
+  │ lhost:3000/api/products?search=HW06-C C-097 setup 1796
+  │ 766722221'
+  └
+  GET http://localhost:3000/api/products?search=HW06-C C-097 setup 1796766722221 [200 OK, 444B, 2ms]
+  ✓  C-097 precondition: setup find id → body length == 1
+
+↳ FR-15 PUT rejections case request
+  ┌
+  │ 'X-Student-Id:', '23120046', '->', 'PUT', 'http://loca
+  │ lhost:3000/api/products/129'
+  └
+  ✓  C-097 precondition: body markers resolved (<RUN_ID>, <CATEGORY_ID>), <NAME_256> rule gives 256 characters
+  ┌
+  │ 'C-097', 'PUT valid token without role admin', '| auth
+  │ :', 'user', '| body:', '{"name": "HW06-C C-097 1796766
+  │ 722221", "price": 100000, "description": "HW06-C C-097
+  │  desc 1796766722221", "imageUrl": "http://example.com/
+  │ hw06-c.png", "category_id": 1}'
+  └
+  PUT http://localhost:3000/api/products/129 [200 OK, 296B, 4ms]
+  ✓  C-097 precondition: Authorization sent as the auth column says (user)
+ 43. C-097 status 403 (assumption)
+  ✓  C-097 no internal detail
+
+↳ FR-15 PUT rejections read-back
+  ┌
+  │ 'X-Student-Id:', '23120046', '->', 'GET', 'http://loca
+  │ lhost:3000/api/products/129'
+  └
+  GET http://localhost:3000/api/products/129 [200 OK, 436B, 3ms]
+ 44. C-097 read-back: GET /api/products/:id → body.name == "HW06-C C-097 setup <run id>" (assumption)
+
+Iteration 23/27
+
+❏ Pool C – FR-15 Product management / FR-15 Setup
+↳ Pool C setup login admin
+  ┌
+  │ 'X-Student-Id:', '23120046', '->', 'POST', 'http://loc
+  │ alhost:3000/api/login'
+  └
+  POST http://localhost:3000/api/login [200 OK, 640B, 3ms]
+  ✓  Pool C setup precondition: admin login → body.token exists
+  ┌
+  │ `Using "CryptoJS" is deprecated. Use "require('crypto-
+  │ js')" instead.`
+  └
+  ✓  Pool C setup precondition: admin token payload holds id and role
+
+↳ Pool C setup login user
+  ┌
+  │ 'X-Student-Id:', '23120046', '->', 'POST', 'http://loc
+  │ alhost:3000/api/login'
+  └
+  POST http://localhost:3000/api/login [200 OK, 635B, 3ms]
+  ✓  Pool C setup precondition: user login → body.token exists
+  ┌
+  │ `Using "CryptoJS" is deprecated. Use "require('crypto-
+  │ js')" instead.`
+  └
+  ✓  Pool C setup precondition: decoded user payload role is not admin
+  ✓  Pool C setup precondition: forged header and signature == user token
+
+↳ Pool C setup categories
+  ┌
+  │ 'X-Student-Id:', '23120046', '->', 'GET', 'http://loca
+  │ lhost:3000/api/categories'
+  └
+  GET http://localhost:3000/api/categories [200 OK, 358B, 2ms]
+  ✓  Pool C setup precondition: GET /api/categories → non-empty array of objects with a numeric id
+
+❏ Pool C – FR-15 Product management / FR-15 PUT rejections (data-driven)
+↳ FR-15 PUT rejections setup create
+  ┌
+  │ 'X-Student-Id:', '23120046', '->', 'POST', 'http://loc
+  │ alhost:3000/api/products'
+  └
+  POST http://localhost:3000/api/products [200 OK, 305B, 11ms]
+  ✓  C-120 precondition: setup create status 2xx
+
+↳ FR-15 PUT rejections setup find id
+  ┌
+  │ 'X-Student-Id:', '23120046', '->', 'GET', 'http://loca
+  │ lhost:3000/api/products?search=HW06-C C-120 setup 1796
+  │ 766722390'
+  └
+  GET http://localhost:3000/api/products?search=HW06-C C-120 setup 1796766722390 [200 OK, 444B, 2ms]
+  ✓  C-120 precondition: setup find id → body length == 1
+
+↳ FR-15 PUT rejections case request
+  ┌
+  │ 'X-Student-Id:', '23120046', '->', 'PUT', 'http://loca
+  │ lhost:3000/api/products/130'
+  └
+  ✓  C-120 precondition: body markers resolved (<RUN_ID>, <CATEGORY_ID>), <NAME_256> rule gives 256 characters
+  ┌
+  │ 'C-120', 'PUT body not valid JSON (closing brace left 
+  │ out)', '| auth:', 'admin', '| body:', '{"name": "HW06-
+  │ C C-120 1796766722390", "price": 100000, "description"
+  │ : "HW06-C C-120 desc 1796766722390", "imageUrl": "http
+  │ ://example.com/hw06-c.png", "category_id": 1'
+  └
+  PUT http://localhost:3000/api/products/130 [400 Bad Request, 1.56kB, 2ms]
+  ✓  C-120 precondition: Authorization sent as the auth column says (admin)
+  ✓  C-120 status 400 (assumption)
+ 45. C-120 no internal detail
+
+↳ FR-15 PUT rejections read-back
+  ┌
+  │ 'X-Student-Id:', '23120046', '->', 'GET', 'http://loca
+  │ lhost:3000/api/products/130'
+  └
+  GET http://localhost:3000/api/products/130 [200 OK, 444B, 2ms]
+  ✓  C-120 read-back: GET /api/products/:id → body.name == "HW06-C C-120 setup <run id>" (assumption)
+
+Iteration 24/27
+
+❏ Pool C – FR-15 Product management / FR-15 Setup
+↳ Pool C setup login admin
+  ┌
+  │ 'X-Student-Id:', '23120046', '->', 'POST', 'http://loc
+  │ alhost:3000/api/login'
+  └
+  POST http://localhost:3000/api/login [200 OK, 640B, 3ms]
+  ✓  Pool C setup precondition: admin login → body.token exists
+  ┌
+  │ `Using "CryptoJS" is deprecated. Use "require('crypto-
+  │ js')" instead.`
+  └
+  ✓  Pool C setup precondition: admin token payload holds id and role
+
+↳ Pool C setup login user
+  ┌
+  │ 'X-Student-Id:', '23120046', '->', 'POST', 'http://loc
+  │ alhost:3000/api/login'
+  └
+  POST http://localhost:3000/api/login [200 OK, 635B, 2ms]
+  ✓  Pool C setup precondition: user login → body.token exists
+  ┌
+  │ `Using "CryptoJS" is deprecated. Use "require('crypto-
+  │ js')" instead.`
+  └
+  ✓  Pool C setup precondition: decoded user payload role is not admin
+  ✓  Pool C setup precondition: forged header and signature == user token
+
+↳ Pool C setup categories
+  ┌
+  │ 'X-Student-Id:', '23120046', '->', 'GET', 'http://loca
+  │ lhost:3000/api/categories'
+  └
+  GET http://localhost:3000/api/categories [200 OK, 358B, 2ms]
+  ✓  Pool C setup precondition: GET /api/categories → non-empty array of objects with a numeric id
+
+❏ Pool C – FR-15 Product management / FR-15 PUT rejections (data-driven)
+↳ FR-15 PUT rejections setup create
+  ┌
+  │ 'X-Student-Id:', '23120046', '->', 'POST', 'http://loc
+  │ alhost:3000/api/products'
+  └
+  POST http://localhost:3000/api/products [200 OK, 305B, 5ms]
+  ✓  C-121 precondition: setup create status 2xx
+
+↳ FR-15 PUT rejections setup find id
+  ┌
+  │ 'X-Student-Id:', '23120046', '->', 'GET', 'http://loca
+  │ lhost:3000/api/products?search=HW06-C C-121 setup 1796
+  │ 766722570'
+  └
+  GET http://localhost:3000/api/products?search=HW06-C C-121 setup 1796766722570 [200 OK, 444B, 2ms]
+  ✓  C-121 precondition: setup find id → body length == 1
+
+↳ FR-15 PUT rejections case request
+  ┌
+  │ 'X-Student-Id:', '23120046', '->', 'PUT', 'http://loca
+  │ lhost:3000/api/products/131'
+  └
+  ✓  C-121 precondition: body markers resolved (<RUN_ID>, <CATEGORY_ID>), <NAME_256> rule gives 256 characters
+  ┌
+  │ 'C-121', 'PUT body a JSON array', '| auth:', 'admin', 
+  │ '| body:', '[{"name": "HW06-C C-121 1796766722570", "p
+  │ rice": 100000, "description": "HW06-C C-121 desc 17967
+  │ 66722570", "imageUrl": "http://example.com/hw06-c.png"
+  │ , "category_id": 1}]'
+  └
+  PUT http://localhost:3000/api/products/131 [200 OK, 296B, 4ms]
+  ✓  C-121 precondition: Authorization sent as the auth column says (admin)
+ 46. C-121 status 400 (assumption)
+  ✓  C-121 no internal detail
+
+↳ FR-15 PUT rejections read-back
+  ┌
+  │ 'X-Student-Id:', '23120046', '->', 'GET', 'http://loca
+  │ lhost:3000/api/products/131'
+  └
+  GET http://localhost:3000/api/products/131 [200 OK, 356B, 2ms]
+ 47. C-121 read-back: GET /api/products/:id → body.name == "HW06-C C-121 setup <run id>" (assumption)
+
+Iteration 25/27
+
+❏ Pool C – FR-15 Product management / FR-15 Setup
+↳ Pool C setup login admin
+  ┌
+  │ 'X-Student-Id:', '23120046', '->', 'POST', 'http://loc
+  │ alhost:3000/api/login'
+  └
+  POST http://localhost:3000/api/login [200 OK, 640B, 3ms]
+  ✓  Pool C setup precondition: admin login → body.token exists
+  ┌
+  │ `Using "CryptoJS" is deprecated. Use "require('crypto-
+  │ js')" instead.`
+  └
+  ✓  Pool C setup precondition: admin token payload holds id and role
+
+↳ Pool C setup login user
+  ┌
+  │ 'X-Student-Id:', '23120046', '->', 'POST', 'http://loc
+  │ alhost:3000/api/login'
+  └
+  POST http://localhost:3000/api/login [200 OK, 635B, 4ms]
+  ✓  Pool C setup precondition: user login → body.token exists
+  ┌
+  │ `Using "CryptoJS" is deprecated. Use "require('crypto-
+  │ js')" instead.`
+  └
+  ✓  Pool C setup precondition: decoded user payload role is not admin
+  ✓  Pool C setup precondition: forged header and signature == user token
+
+↳ Pool C setup categories
+  ┌
+  │ 'X-Student-Id:', '23120046', '->', 'GET', 'http://loca
+  │ lhost:3000/api/categories'
+  └
+  GET http://localhost:3000/api/categories [200 OK, 358B, 2ms]
+  ✓  Pool C setup precondition: GET /api/categories → non-empty array of objects with a numeric id
+
+❏ Pool C – FR-15 Product management / FR-15 PUT rejections (data-driven)
+↳ FR-15 PUT rejections setup create
+  ┌
+  │ 'X-Student-Id:', '23120046', '->', 'POST', 'http://loc
+  │ alhost:3000/api/products'
+  └
+  POST http://localhost:3000/api/products [200 OK, 305B, 5ms]
+  ✓  C-122 precondition: setup create status 2xx
+
+↳ FR-15 PUT rejections setup find id
+  ┌
+  │ 'X-Student-Id:', '23120046', '->', 'GET', 'http://loca
+  │ lhost:3000/api/products?search=HW06-C C-122 setup 1796
+  │ 766722756'
+  └
+  GET http://localhost:3000/api/products?search=HW06-C C-122 setup 1796766722756 [200 OK, 444B, 2ms]
+  ✓  C-122 precondition: setup find id → body length == 1
+
+↳ FR-15 PUT rejections case request
+  ┌
+  │ 'X-Student-Id:', '23120046', '->', 'PUT', 'http://loca
+  │ lhost:3000/api/products/132'
+  └
+  ✓  C-122 precondition: body markers resolved (<RUN_ID>, <CATEGORY_ID>), <NAME_256> rule gives 256 characters
+  ┌
+  │ 'C-122', 'PUT body a JSON string (double-encoded)', '|
+  │  auth:', 'admin', '| body:', '"{\\"name\\": \\"HW06-C 
+  │ C-122 1796766722756\\", \\"price\\": 100000, \\"descri
+  │ ption\\": \\"HW06-C C-122 desc 1796766722756\\", \\"im
+  │ ageUrl\\": \\"http://example.com/hw06-c.png\\", \\"cat
+  │ egory_id\\": 1}"'
+  └
+  PUT http://localhost:3000/api/products/132 [400 Bad Request, 1.61kB, 2ms]
+  ✓  C-122 precondition: Authorization sent as the auth column says (admin)
+  ✓  C-122 status 400 (assumption)
+ 48. C-122 no internal detail
+
+↳ FR-15 PUT rejections read-back
+  ┌
+  │ 'X-Student-Id:', '23120046', '->', 'GET', 'http://loca
+  │ lhost:3000/api/products/132'
+  └
+  GET http://localhost:3000/api/products/132 [200 OK, 444B, 2ms]
+  ✓  C-122 read-back: GET /api/products/:id → body.name == "HW06-C C-122 setup <run id>" (assumption)
+
+Iteration 26/27
+
+❏ Pool C – FR-15 Product management / FR-15 Setup
+↳ Pool C setup login admin
+  ┌
+  │ 'X-Student-Id:', '23120046', '->', 'POST', 'http://loc
+  │ alhost:3000/api/login'
+  └
+  POST http://localhost:3000/api/login [200 OK, 640B, 3ms]
+  ✓  Pool C setup precondition: admin login → body.token exists
+  ┌
+  │ `Using "CryptoJS" is deprecated. Use "require('crypto-
+  │ js')" instead.`
+  └
+  ✓  Pool C setup precondition: admin token payload holds id and role
+
+↳ Pool C setup login user
+  ┌
+  │ 'X-Student-Id:', '23120046', '->', 'POST', 'http://loc
+  │ alhost:3000/api/login'
+  └
+  POST http://localhost:3000/api/login [200 OK, 635B, 3ms]
+  ✓  Pool C setup precondition: user login → body.token exists
+  ┌
+  │ `Using "CryptoJS" is deprecated. Use "require('crypto-
+  │ js')" instead.`
+  └
+  ✓  Pool C setup precondition: decoded user payload role is not admin
+  ✓  Pool C setup precondition: forged header and signature == user token
+
+↳ Pool C setup categories
+  ┌
+  │ 'X-Student-Id:', '23120046', '->', 'GET', 'http://loca
+  │ lhost:3000/api/categories'
+  └
+  GET http://localhost:3000/api/categories [200 OK, 358B, 2ms]
+  ✓  Pool C setup precondition: GET /api/categories → non-empty array of objects with a numeric id
+
+❏ Pool C – FR-15 Product management / FR-15 PUT rejections (data-driven)
+↳ FR-15 PUT rejections setup create
+  ┌
+  │ 'X-Student-Id:', '23120046', '->', 'POST', 'http://loc
+  │ alhost:3000/api/products'
+  └
+  POST http://localhost:3000/api/products [200 OK, 305B, 5ms]
+  ✓  C-123 precondition: setup create status 2xx
+
+↳ FR-15 PUT rejections setup find id
+  ┌
+  │ 'X-Student-Id:', '23120046', '->', 'GET', 'http://loca
+  │ lhost:3000/api/products?search=HW06-C C-123 setup 1796
+  │ 766722955'
+  └
+  GET http://localhost:3000/api/products?search=HW06-C C-123 setup 1796766722955 [200 OK, 444B, 2ms]
+  ✓  C-123 precondition: setup find id → body length == 1
+
+↳ FR-15 PUT rejections case request
+  ┌
+  │ 'X-Student-Id:', '23120046', '->', 'PUT', 'http://loca
+  │ lhost:3000/api/products/133'
+  └
+  ✓  C-123 precondition: body markers resolved (none), <NAME_256> rule gives 256 characters
+  ┌
+  │ 'C-123', 'PUT no body, Content-Type application/json',
+  │  '| auth:', 'admin', '| body:', ''
+  └
+  PUT http://localhost:3000/api/products/133 [200 OK, 296B, 5ms]
+  ✓  C-123 precondition: Authorization sent as the auth column says (admin)
+ 49. C-123 status 400 (assumption)
+  ✓  C-123 no internal detail
+
+↳ FR-15 PUT rejections read-back
+  ┌
+  │ 'X-Student-Id:', '23120046', '->', 'GET', 'http://loca
+  │ lhost:3000/api/products/133'
+  └
+  GET http://localhost:3000/api/products/133 [200 OK, 356B, 2ms]
+ 50. C-123 read-back: GET /api/products/:id → body.name == "HW06-C C-123 setup <run id>" (assumption)
+
+Iteration 27/27
+
+❏ Pool C – FR-15 Product management / FR-15 Setup
+↳ Pool C setup login admin
+  ┌
+  │ 'X-Student-Id:', '23120046', '->', 'POST', 'http://loc
+  │ alhost:3000/api/login'
+  └
+  POST http://localhost:3000/api/login [200 OK, 640B, 4ms]
+  ✓  Pool C setup precondition: admin login → body.token exists
+  ┌
+  │ `Using "CryptoJS" is deprecated. Use "require('crypto-
+  │ js')" instead.`
+  └
+  ✓  Pool C setup precondition: admin token payload holds id and role
+
+↳ Pool C setup login user
+  ┌
+  │ 'X-Student-Id:', '23120046', '->', 'POST', 'http://loc
+  │ alhost:3000/api/login'
+  └
+  POST http://localhost:3000/api/login [200 OK, 635B, 2ms]
+  ✓  Pool C setup precondition: user login → body.token exists
+  ┌
+  │ `Using "CryptoJS" is deprecated. Use "require('crypto-
+  │ js')" instead.`
+  └
+  ✓  Pool C setup precondition: decoded user payload role is not admin
+  ✓  Pool C setup precondition: forged header and signature == user token
+
+↳ Pool C setup categories
+  ┌
+  │ 'X-Student-Id:', '23120046', '->', 'GET', 'http://loca
+  │ lhost:3000/api/categories'
+  └
+  GET http://localhost:3000/api/categories [200 OK, 358B, 2ms]
+  ✓  Pool C setup precondition: GET /api/categories → non-empty array of objects with a numeric id
+
+❏ Pool C – FR-15 Product management / FR-15 PUT rejections (data-driven)
+↳ FR-15 PUT rejections setup create
+  ┌
+  │ 'X-Student-Id:', '23120046', '->', 'POST', 'http://loc
+  │ alhost:3000/api/products'
+  └
+  POST http://localhost:3000/api/products [200 OK, 305B, 5ms]
+  ✓  C-128 precondition: setup create status 2xx
+
+↳ FR-15 PUT rejections setup find id
+  ┌
+  │ 'X-Student-Id:', '23120046', '->', 'GET', 'http://loca
+  │ lhost:3000/api/products?search=HW06-C C-128 setup 1796
+  │ 766723140'
+  └
+  GET http://localhost:3000/api/products?search=HW06-C C-128 setup 1796766723140 [200 OK, 444B, 2ms]
+  ✓  C-128 precondition: setup find id → body length == 1
+
+↳ FR-15 PUT rejections case request
+  ┌
+  │ 'X-Student-Id:', '23120046', '->', 'PUT', 'http://loca
+  │ lhost:3000/api/products/134'
+  └
+  ✓  C-128 precondition: body markers resolved (<RUN_ID>), <NAME_256> rule gives 256 characters
+  ┌
+  │ 'C-128', 'PUT category_id wrong type (boolean)', '| au
+  │ th:', 'admin', '| body:', '{"name": "HW06-C C-128 1796
+  │ 766723140", "price": 100000, "description": "HW06-C C-
+  │ 128 desc 1796766723140", "imageUrl": "http://example.c
+  │ om/hw06-c.png", "category_id": true}'
+  └
+  PUT http://localhost:3000/api/products/134 [200 OK, 296B, 5ms]
+  ✓  C-128 precondition: Authorization sent as the auth column says (admin)
+ 51. C-128 status 400 (assumption)
+  ✓  C-128 no internal detail
+
+↳ FR-15 PUT rejections read-back
+  ┌
+  │ 'X-Student-Id:', '23120046', '->', 'GET', 'http://loca
+  │ lhost:3000/api/products/134'
+  └
+  GET http://localhost:3000/api/products/134 [200 OK, 438B, 2ms]
+ 52. C-128 read-back: GET /api/products/:id → body.name == "HW06-C C-128 setup <run id>" (assumption)
+
+┌─────────────────────────┬─────────────────┬─────────────────┐
+│                         │        executed │          failed │
+├─────────────────────────┼─────────────────┼─────────────────┤
+│              iterations │              27 │               0 │
+├─────────────────────────┼─────────────────┼─────────────────┤
+│                requests │             189 │               0 │
+├─────────────────────────┼─────────────────┼─────────────────┤
+│            test-scripts │             189 │               0 │
+├─────────────────────────┼─────────────────┼─────────────────┤
+│      prerequest-scripts │             270 │               0 │
+├─────────────────────────┼─────────────────┼─────────────────┤
+│              assertions │             351 │              52 │
+├─────────────────────────┴─────────────────┴─────────────────┤
+│ total run duration: 5s                                      │
+├─────────────────────────────────────────────────────────────┤
+│ total data received: 35.91kB (approx)                       │
+├─────────────────────────────────────────────────────────────┤
+│ average response time: 3ms [min: 1ms, max: 39ms, s.d.: 2ms] │
+└─────────────────────────────────────────────────────────────┘
+
+   #  failure         detail                                                                                                              
+                                                                                                                                          
+ 01.  AssertionError  C-037 status 400 (assumption)                                                                                       
+      iteration: 1    expected response to have status code 400 but got 200                                                               
+                      at assertion:1 in test-script                                                                                       
+                      inside "Pool C – FR-15 Product management / FR-15 PUT rejections (data-driven) / FR-15 PUT rejections case request" 
+                                                                                                                                          
+ 02.  AssertionError  C-037 read-back: GET /api/products/:id → body.name == "HW06-C C-037 setup <run id>" (assumption)                    
+      iteration: 1    expected null to deeply equal 'HW06-C C-037 setup 1796766718346'                                                    
+                      at assertion:0 in test-script                                                                                       
+                      inside "Pool C – FR-15 Product management / FR-15 PUT rejections (data-driven) / FR-15 PUT rejections read-back"    
+                                                                                                                                          
+ 03.  AssertionError  C-038 status 400 (assumption)                                                                                       
+      iteration: 2    expected response to have status code 400 but got 200                                                               
+                      at assertion:1 in test-script                                                                                       
+                      inside "Pool C – FR-15 Product management / FR-15 PUT rejections (data-driven) / FR-15 PUT rejections case request" 
+                                                                                                                                          
+ 04.  AssertionError  C-038 read-back: GET /api/products/:id → body.name == "HW06-C C-038 setup <run id>" (assumption)                    
+      iteration: 2    expected '12345' to deeply equal 'HW06-C C-038 setup 1796766718681'                                                 
+                      at assertion:0 in test-script                                                                                       
+                      inside "Pool C – FR-15 Product management / FR-15 PUT rejections (data-driven) / FR-15 PUT rejections read-back"    
+                                                                                                                                          
+ 05.  AssertionError  C-039 status 400 (assumption)                                                                                       
+      iteration: 3    expected response to have status code 400 but got 200                                                               
+                      at assertion:1 in test-script                                                                                       
+                      inside "Pool C – FR-15 Product management / FR-15 PUT rejections (data-driven) / FR-15 PUT rejections case request" 
+                                                                                                                                          
+ 06.  AssertionError  C-039 read-back: GET /api/products/:id → body.name == "HW06-C C-039 setup <run id>" (assumption)                    
+      iteration: 3    expected '' to deeply equal 'HW06-C C-039 setup 1796766718916'                                                      
+                      at assertion:0 in test-script                                                                                       
+                      inside "Pool C – FR-15 Product management / FR-15 PUT rejections (data-driven) / FR-15 PUT rejections read-back"    
+                                                                                                                                          
+ 07.  AssertionError  C-040 status 400 (assumption)                                                                                       
+      iteration: 4    expected response to have status code 400 but got 200                                                               
+                      at assertion:1 in test-script                                                                                       
+                      inside "Pool C – FR-15 Product management / FR-15 PUT rejections (data-driven) / FR-15 PUT rejections case request" 
+                                                                                                                                          
+ 08.  AssertionError  C-040 read-back: GET /api/products/:id → body.name == "HW06-C C-040 setup <run id>" (assumption)                    
+      iteration: 4    expected '   ' to deeply equal 'HW06-C C-040 setup 1796766719102'                                                   
+                      at assertion:0 in test-script                                                                                       
+                      inside "Pool C – FR-15 Product management / FR-15 PUT rejections (data-driven) / FR-15 PUT rejections read-back"    
+                                                                                                                                          
+ 09.  AssertionError  C-043 status 400 (assumption)                                                                                       
+      iteration: 5    expected response to have status code 400 but got 200                                                               
+                      at assertion:1 in test-script                                                                                       
+                      inside "Pool C – FR-15 Product management / FR-15 PUT rejections (data-driven) / FR-15 PUT rejections case request" 
+                                                                                                                                          
+ 10.  AssertionError  C-043 read-back: GET /api/products/:id → body.name == "HW06-C C-043 setup <run id>" (assumption)                    
+      iteration: 5    expected 'HW06-C C-043 1796766719278 xxxxxxxxxx…' to deeply equal 'HW06-C C-043 setup 1796766719278'                
+                      at assertion:0 in test-script                                                                                       
+                      inside "Pool C – FR-15 Product management / FR-15 PUT rejections (data-driven) / FR-15 PUT rejections read-back"    
+                                                                                                                                          
+ 11.  AssertionError  C-047 status 400 (assumption)                                                                                       
+      iteration: 6    expected response to have status code 400 but got 200                                                               
+                      at assertion:1 in test-script                                                                                       
+                      inside "Pool C – FR-15 Product management / FR-15 PUT rejections (data-driven) / FR-15 PUT rejections case request" 
+                                                                                                                                          
+ 12.  AssertionError  C-047 read-back: GET /api/products/:id → body.name == "HW06-C C-047 setup <run id>" (assumption)                    
+      iteration: 6    expected 'HW06-C C-047 1796766719455' to deeply equal 'HW06-C C-047 setup 1796766719455'                            
+                      at assertion:0 in test-script                                                                                       
+                      inside "Pool C – FR-15 Product management / FR-15 PUT rejections (data-driven) / FR-15 PUT rejections read-back"    
+                                                                                                                                          
+ 13.  AssertionError  C-048 status 400 (assumption)                                                                                       
+      iteration: 7    expected response to have status code 400 but got 200                                                               
+                      at assertion:1 in test-script                                                                                       
+                      inside "Pool C – FR-15 Product management / FR-15 PUT rejections (data-driven) / FR-15 PUT rejections case request" 
+                                                                                                                                          
+ 14.  AssertionError  C-048 read-back: GET /api/products/:id → body.name == "HW06-C C-048 setup <run id>" (assumption)                    
+      iteration: 7    expected 'HW06-C C-048 1796766719627' to deeply equal 'HW06-C C-048 setup 1796766719627'                            
+                      at assertion:0 in test-script                                                                                       
+                      inside "Pool C – FR-15 Product management / FR-15 PUT rejections (data-driven) / FR-15 PUT rejections read-back"    
+                                                                                                                                          
+ 15.  AssertionError  C-050 status 400 (assumption)                                                                                       
+      iteration: 8    expected response to have status code 400 but got 200                                                               
+                      at assertion:1 in test-script                                                                                       
+                      inside "Pool C – FR-15 Product management / FR-15 PUT rejections (data-driven) / FR-15 PUT rejections case request" 
+                                                                                                                                          
+ 16.  AssertionError  C-050 read-back: GET /api/products/:id → body.name == "HW06-C C-050 setup <run id>" (assumption)                    
+      iteration: 8    expected 'HW06-C C-050 1796766719801' to deeply equal 'HW06-C C-050 setup 1796766719801'                            
+                      at assertion:0 in test-script                                                                                       
+                      inside "Pool C – FR-15 Product management / FR-15 PUT rejections (data-driven) / FR-15 PUT rejections read-back"    
+                                                                                                                                          
+ 17.  AssertionError  C-051 status 400 (assumption)                                                                                       
+      iteration: 9    expected response to have status code 400 but got 200                                                               
+                      at assertion:1 in test-script                                                                                       
+                      inside "Pool C – FR-15 Product management / FR-15 PUT rejections (data-driven) / FR-15 PUT rejections case request" 
+                                                                                                                                          
+ 18.  AssertionError  C-051 read-back: GET /api/products/:id → body.name == "HW06-C C-051 setup <run id>" (assumption)                    
+      iteration: 9    expected 'HW06-C C-051 1796766719979' to deeply equal 'HW06-C C-051 setup 1796766719979'                            
+                      at assertion:0 in test-script                                                                                       
+                      inside "Pool C – FR-15 Product management / FR-15 PUT rejections (data-driven) / FR-15 PUT rejections read-back"    
+                                                                                                                                          
+ 19.  AssertionError  C-052 status 400 (assumption)                                                                                       
+      iteration: 10   expected response to have status code 400 but got 200                                                               
+                      at assertion:1 in test-script                                                                                       
+                      inside "Pool C – FR-15 Product management / FR-15 PUT rejections (data-driven) / FR-15 PUT rejections case request" 
+                                                                                                                                          
+ 20.  AssertionError  C-052 read-back: GET /api/products/:id → body.name == "HW06-C C-052 setup <run id>" (assumption)                    
+      iteration: 10   expected 'HW06-C C-052 1796766720153' to deeply equal 'HW06-C C-052 setup 1796766720153'                            
+                      at assertion:0 in test-script                                                                                       
+                      inside "Pool C – FR-15 Product management / FR-15 PUT rejections (data-driven) / FR-15 PUT rejections read-back"    
+                                                                                                                                          
+ 21.  AssertionError  C-053 status 400 (assumption)                                                                                       
+      iteration: 11   expected response to have status code 400 but got 200                                                               
+                      at assertion:1 in test-script                                                                                       
+                      inside "Pool C – FR-15 Product management / FR-15 PUT rejections (data-driven) / FR-15 PUT rejections case request" 
+                                                                                                                                          
+ 22.  AssertionError  C-053 read-back: GET /api/products/:id → body.name == "HW06-C C-053 setup <run id>" (assumption)                    
+      iteration: 11   expected 'HW06-C C-053 1796766720321' to deeply equal 'HW06-C C-053 setup 1796766720321'                            
+                      at assertion:0 in test-script                                                                                       
+                      inside "Pool C – FR-15 Product management / FR-15 PUT rejections (data-driven) / FR-15 PUT rejections read-back"    
+                                                                                                                                          
+ 23.  AssertionError  C-054 status 400 (assumption)                                                                                       
+      iteration: 12   expected response to have status code 400 but got 200                                                               
+                      at assertion:1 in test-script                                                                                       
+                      inside "Pool C – FR-15 Product management / FR-15 PUT rejections (data-driven) / FR-15 PUT rejections case request" 
+                                                                                                                                          
+ 24.  AssertionError  C-054 read-back: GET /api/products/:id → body.name == "HW06-C C-054 setup <run id>" (assumption)                    
+      iteration: 12   expected 'HW06-C C-054 1796766720487' to deeply equal 'HW06-C C-054 setup 1796766720487'                            
+                      at assertion:0 in test-script                                                                                       
+                      inside "Pool C – FR-15 Product management / FR-15 PUT rejections (data-driven) / FR-15 PUT rejections read-back"    
+                                                                                                                                          
+ 25.  AssertionError  C-055 status 400 (assumption)                                                                                       
+      iteration: 13   expected response to have status code 400 but got 200                                                               
+                      at assertion:1 in test-script                                                                                       
+                      inside "Pool C – FR-15 Product management / FR-15 PUT rejections (data-driven) / FR-15 PUT rejections case request" 
+                                                                                                                                          
+ 26.  AssertionError  C-055 read-back: GET /api/products/:id → body.name == "HW06-C C-055 setup <run id>" (assumption)                    
+      iteration: 13   expected 'HW06-C C-055 1796766720659' to deeply equal 'HW06-C C-055 setup 1796766720659'                            
+                      at assertion:0 in test-script                                                                                       
+                      inside "Pool C – FR-15 Product management / FR-15 PUT rejections (data-driven) / FR-15 PUT rejections read-back"    
+                                                                                                                                          
+ 27.  AssertionError  C-056 status 400 (assumption)                                                                                       
+      iteration: 14   expected response to have status code 400 but got 200                                                               
+                      at assertion:1 in test-script                                                                                       
+                      inside "Pool C – FR-15 Product management / FR-15 PUT rejections (data-driven) / FR-15 PUT rejections case request" 
+                                                                                                                                          
+ 28.  AssertionError  C-056 read-back: GET /api/products/:id → body.name == "HW06-C C-056 setup <run id>" (assumption)                    
+      iteration: 14   expected 'HW06-C C-056 1796766720832' to deeply equal 'HW06-C C-056 setup 1796766720832'                            
+                      at assertion:0 in test-script                                                                                       
+                      inside "Pool C – FR-15 Product management / FR-15 PUT rejections (data-driven) / FR-15 PUT rejections read-back"    
+                                                                                                                                          
+ 29.  AssertionError  C-057 status 400 (assumption)                                                                                       
+      iteration: 15   expected response to have status code 400 but got 200                                                               
+                      at assertion:1 in test-script                                                                                       
+                      inside "Pool C – FR-15 Product management / FR-15 PUT rejections (data-driven) / FR-15 PUT rejections case request" 
+                                                                                                                                          
+ 30.  AssertionError  C-057 read-back: GET /api/products/:id → body.name == "HW06-C C-057 setup <run id>" (assumption)                    
+      iteration: 15   expected 'HW06-C C-057 1796766721006' to deeply equal 'HW06-C C-057 setup 1796766721006'                            
+                      at assertion:0 in test-script                                                                                       
+                      inside "Pool C – FR-15 Product management / FR-15 PUT rejections (data-driven) / FR-15 PUT rejections read-back"    
+                                                                                                                                          
+ 31.  AssertionError  C-060 status 400 (assumption)                                                                                       
+      iteration: 16   expected response to have status code 400 but got 200                                                               
+                      at assertion:1 in test-script                                                                                       
+                      inside "Pool C – FR-15 Product management / FR-15 PUT rejections (data-driven) / FR-15 PUT rejections case request" 
+                                                                                                                                          
+ 32.  AssertionError  C-060 read-back: GET /api/products/:id → body.name == "HW06-C C-060 setup <run id>" (assumption)                    
+      iteration: 16   expected 'HW06-C C-060 1796766721177' to deeply equal 'HW06-C C-060 setup 1796766721177'                            
+                      at assertion:0 in test-script                                                                                       
+                      inside "Pool C – FR-15 Product management / FR-15 PUT rejections (data-driven) / FR-15 PUT rejections read-back"    
+                                                                                                                                          
+ 33.  AssertionError  C-064 status 400 (assumption)                                                                                       
+      iteration: 17   expected response to have status code 400 but got 200                                                               
+                      at assertion:1 in test-script                                                                                       
+                      inside "Pool C – FR-15 Product management / FR-15 PUT rejections (data-driven) / FR-15 PUT rejections case request" 
+                                                                                                                                          
+ 34.  AssertionError  C-064 read-back: GET /api/products/:id → body.name == "HW06-C C-064 setup <run id>" (assumption)                    
+      iteration: 17   expected 'HW06-C C-064 1796766721345' to deeply equal 'HW06-C C-064 setup 1796766721345'                            
+                      at assertion:0 in test-script                                                                                       
+                      inside "Pool C – FR-15 Product management / FR-15 PUT rejections (data-driven) / FR-15 PUT rejections read-back"    
+                                                                                                                                          
+ 35.  AssertionError  C-093 status 401 (assumption)                                                                                       
+      iteration: 18   expected response to have status code 401 but got 200                                                               
+                      at assertion:1 in test-script                                                                                       
+                      inside "Pool C – FR-15 Product management / FR-15 PUT rejections (data-driven) / FR-15 PUT rejections case request" 
+                                                                                                                                          
+ 36.  AssertionError  C-093 read-back: GET /api/products/:id → body.name == "HW06-C C-093 setup <run id>" (assumption)                    
+      iteration: 18   expected 'HW06-C C-093 1796766721536' to deeply equal 'HW06-C C-093 setup 1796766721536'                            
+                      at assertion:0 in test-script                                                                                       
+                      inside "Pool C – FR-15 Product management / FR-15 PUT rejections (data-driven) / FR-15 PUT rejections read-back"    
+                                                                                                                                          
+ 37.  AssertionError  C-094 status 401 (assumption)                                                                                       
+      iteration: 19   expected response to have status code 401 but got 200                                                               
+                      at assertion:1 in test-script                                                                                       
+                      inside "Pool C – FR-15 Product management / FR-15 PUT rejections (data-driven) / FR-15 PUT rejections case request" 
+                                                                                                                                          
+ 38.  AssertionError  C-094 read-back: GET /api/products/:id → body.name == "HW06-C C-094 setup <run id>" (assumption)                    
+      iteration: 19   expected 'HW06-C C-094 1796766721698' to deeply equal 'HW06-C C-094 setup 1796766721698'                            
+                      at assertion:0 in test-script                                                                                       
+                      inside "Pool C – FR-15 Product management / FR-15 PUT rejections (data-driven) / FR-15 PUT rejections read-back"    
+                                                                                                                                          
+ 39.  AssertionError  C-095 status 401 (assumption)                                                                                       
+      iteration: 20   expected response to have status code 401 but got 200                                                               
+                      at assertion:1 in test-script                                                                                       
+                      inside "Pool C – FR-15 Product management / FR-15 PUT rejections (data-driven) / FR-15 PUT rejections case request" 
+                                                                                                                                          
+ 40.  AssertionError  C-095 read-back: GET /api/products/:id → body.name == "HW06-C C-095 setup <run id>" (assumption)                    
+      iteration: 20   expected 'HW06-C C-095 1796766721865' to deeply equal 'HW06-C C-095 setup 1796766721865'                            
+                      at assertion:0 in test-script                                                                                       
+                      inside "Pool C – FR-15 Product management / FR-15 PUT rejections (data-driven) / FR-15 PUT rejections read-back"    
+                                                                                                                                          
+ 41.  AssertionError  C-096 status 401 (assumption)                                                                                       
+      iteration: 21   expected response to have status code 401 but got 200                                                               
+                      at assertion:1 in test-script                                                                                       
+                      inside "Pool C – FR-15 Product management / FR-15 PUT rejections (data-driven) / FR-15 PUT rejections case request" 
+                                                                                                                                          
+ 42.  AssertionError  C-096 read-back: GET /api/products/:id → body.name == "HW06-C C-096 setup <run id>" (assumption)                    
+      iteration: 21   expected 'HW06-C C-096 1796766722047' to deeply equal 'HW06-C C-096 setup 1796766722047'                            
+                      at assertion:0 in test-script                                                                                       
+                      inside "Pool C – FR-15 Product management / FR-15 PUT rejections (data-driven) / FR-15 PUT rejections read-back"    
+                                                                                                                                          
+ 43.  AssertionError  C-097 status 403 (assumption)                                                                                       
+      iteration: 22   expected response to have status code 403 but got 200                                                               
+                      at assertion:1 in test-script                                                                                       
+                      inside "Pool C – FR-15 Product management / FR-15 PUT rejections (data-driven) / FR-15 PUT rejections case request" 
+                                                                                                                                          
+ 44.  AssertionError  C-097 read-back: GET /api/products/:id → body.name == "HW06-C C-097 setup <run id>" (assumption)                    
+      iteration: 22   expected 'HW06-C C-097 1796766722221' to deeply equal 'HW06-C C-097 setup 1796766722221'                            
+                      at assertion:0 in test-script                                                                                       
+                      inside "Pool C – FR-15 Product management / FR-15 PUT rejections (data-driven) / FR-15 PUT rejections read-back"    
+                                                                                                                                          
+ 45.  AssertionError  C-120 no internal detail                                                                                            
+      iteration: 23   internal detail patterns found: expected [ 'stack-frame line', …(3) ] to deeply equal []                            
+                      at assertion:2 in test-script                                                                                       
+                      inside "Pool C – FR-15 Product management / FR-15 PUT rejections (data-driven) / FR-15 PUT rejections case request" 
+                                                                                                                                          
+ 46.  AssertionError  C-121 status 400 (assumption)                                                                                       
+      iteration: 24   expected response to have status code 400 but got 200                                                               
+                      at assertion:1 in test-script                                                                                       
+                      inside "Pool C – FR-15 Product management / FR-15 PUT rejections (data-driven) / FR-15 PUT rejections case request" 
+                                                                                                                                          
+ 47.  AssertionError  C-121 read-back: GET /api/products/:id → body.name == "HW06-C C-121 setup <run id>" (assumption)                    
+      iteration: 24   expected null to deeply equal 'HW06-C C-121 setup 1796766722570'                                                    
+                      at assertion:0 in test-script                                                                                       
+                      inside "Pool C – FR-15 Product management / FR-15 PUT rejections (data-driven) / FR-15 PUT rejections read-back"    
+                                                                                                                                          
+ 48.  AssertionError  C-122 no internal detail                                                                                            
+      iteration: 25   internal detail patterns found: expected [ 'stack-frame line', …(3) ] to deeply equal []                            
+                      at assertion:2 in test-script                                                                                       
+                      inside "Pool C – FR-15 Product management / FR-15 PUT rejections (data-driven) / FR-15 PUT rejections case request" 
+                                                                                                                                          
+ 49.  AssertionError  C-123 status 400 (assumption)                                                                                       
+      iteration: 26   expected response to have status code 400 but got 200                                                               
+                      at assertion:1 in test-script                                                                                       
+                      inside "Pool C – FR-15 Product management / FR-15 PUT rejections (data-driven) / FR-15 PUT rejections case request" 
+                                                                                                                                          
+ 50.  AssertionError  C-123 read-back: GET /api/products/:id → body.name == "HW06-C C-123 setup <run id>" (assumption)                    
+      iteration: 26   expected null to deeply equal 'HW06-C C-123 setup 1796766722955'                                                    
+                      at assertion:0 in test-script                                                                                       
+                      inside "Pool C – FR-15 Product management / FR-15 PUT rejections (data-driven) / FR-15 PUT rejections read-back"    
+                                                                                                                                          
+ 51.  AssertionError  C-128 status 400 (assumption)                                                                                       
+      iteration: 27   expected response to have status code 400 but got 200                                                               
+                      at assertion:1 in test-script                                                                                       
+                      inside "Pool C – FR-15 Product management / FR-15 PUT rejections (data-driven) / FR-15 PUT rejections case request" 
+                                                                                                                                          
+ 52.  AssertionError  C-128 read-back: GET /api/products/:id → body.name == "HW06-C C-128 setup <run id>" (assumption)                    
+      iteration: 27   expected 'HW06-C C-128 1796766723140' to deeply equal 'HW06-C C-128 setup 1796766723140'                            
+                      at assertion:0 in test-script                                                                                       
+                      inside "Pool C – FR-15 Product management / FR-15 PUT rejections (data-driven) / FR-15 PUT rejections read-back"    

@@ -1,0 +1,2 @@
+npx newman run postman/HW06_EShop_API.postman_collection.json -e postman/environments/ci.postman_environment.json --env-var ciGroup=known-defects --folder FR-15\ Setup --folder FR-15\ POST\ rejections\ \(data-driven\) -d postman/data/fr15_post_rejections.json -r cli\,json\,htmlextra --reporter-json-export evidence/runs/20261209-0451_ci-local-bc-known-defects-c-post/report.json --reporter-htmlextra-export evidence/runs/20261209-0451_ci-local-bc-known-defects-c-post/report.html 
+working directory: /home/hg/source/software-testing/week06

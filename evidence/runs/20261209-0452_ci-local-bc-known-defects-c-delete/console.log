@@ -1,0 +1,788 @@
+newman
+
+HW06 EShop API
+
+Iteration 1/9
+
+❏ Pool C – FR-15 Product management / FR-15 Setup
+↳ Pool C setup login admin
+  ┌
+  │ 'X-Student-Id:', '23120046', '->', 'POST', 'http://loc
+  │ alhost:3000/api/login'
+  └
+  POST http://localhost:3000/api/login [200 OK, 640B, 28ms]
+  ✓  Pool C setup precondition: admin login → body.token exists
+  ┌
+  │ `Using "CryptoJS" is deprecated. Use "require('crypto-
+  │ js')" instead.`
+  └
+  ✓  Pool C setup precondition: admin token payload holds id and role
+
+↳ Pool C setup login user
+  ┌
+  │ 'X-Student-Id:', '23120046', '->', 'POST', 'http://loc
+  │ alhost:3000/api/login'
+  └
+  POST http://localhost:3000/api/login [200 OK, 635B, 5ms]
+  ✓  Pool C setup precondition: user login → body.token exists
+  ┌
+  │ `Using "CryptoJS" is deprecated. Use "require('crypto-
+  │ js')" instead.`
+  └
+  ✓  Pool C setup precondition: decoded user payload role is not admin
+  ✓  Pool C setup precondition: forged header and signature == user token
+
+↳ Pool C setup categories
+  ┌
+  │ 'X-Student-Id:', '23120046', '->', 'GET', 'http://loca
+  │ lhost:3000/api/categories'
+  └
+  GET http://localhost:3000/api/categories [200 OK, 358B, 3ms]
+  ✓  Pool C setup precondition: GET /api/categories → non-empty array of objects with a numeric id
+
+❏ Pool C – FR-15 Product management / FR-15 DELETE rejections (data-driven)
+↳ FR-15 DELETE rejections setup create
+  ┌
+  │ 'X-Student-Id:', '23120046', '->', 'POST', 'http://loc
+  │ alhost:3000/api/products'
+  └
+  POST http://localhost:3000/api/products [200 OK, 305B, 6ms]
+  ✓  C-077 precondition: setup create status 2xx
+
+↳ FR-15 DELETE rejections setup find id
+  ┌
+  │ 'X-Student-Id:', '23120046', '->', 'GET', 'http://loca
+  │ lhost:3000/api/products?search=HW06-C C-077 setup 1796
+  │ 766727500'
+  └
+  GET http://localhost:3000/api/products?search=HW06-C C-077 setup 1796766727500 [200 OK, 444B, 3ms]
+  ✓  C-077 precondition: setup find id → body length == 1
+
+↳ FR-15 DELETE rejections case request
+  ┌
+  │ 'X-Student-Id:', '23120046', '->', 'DELETE', 'http://l
+  │ ocalhost:3000/api/products/{{cPathId}}'
+  │ 'C-077', 'DELETE path id 0 (integer ≤ 0)', '| auth:', 
+  │ 'admin', '| path id:', '0'
+  └
+  DELETE http://localhost:3000/api/products/0 [200 OK, 296B, 2ms]
+  ✓  C-077 precondition: Authorization sent as the auth column says (admin)
+  1. C-077 status 400 (assumption)
+  ✓  C-077 no internal detail
+
+↳ FR-15 DELETE rejections read-back
+  ┌
+  │ 'X-Student-Id:', '23120046', '->', 'GET', 'http://loca
+  │ lhost:3000/api/products?search=HW06-C C-077 setup 1796
+  │ 766727500'
+  └
+  GET http://localhost:3000/api/products?search=HW06-C C-077 setup 1796766727500 [200 OK, 444B, 2ms]
+  ✓  C-077 read-back: GET /api/products?search=<name> → some body[*].name == "HW06-C C-077 setup <run id>" (assumption)
+
+Iteration 2/9
+
+❏ Pool C – FR-15 Product management / FR-15 Setup
+↳ Pool C setup login admin
+  ┌
+  │ 'X-Student-Id:', '23120046', '->', 'POST', 'http://loc
+  │ alhost:3000/api/login'
+  └
+  POST http://localhost:3000/api/login [200 OK, 640B, 4ms]
+  ✓  Pool C setup precondition: admin login → body.token exists
+  ┌
+  │ `Using "CryptoJS" is deprecated. Use "require('crypto-
+  │ js')" instead.`
+  └
+  ✓  Pool C setup precondition: admin token payload holds id and role
+
+↳ Pool C setup login user
+  ┌
+  │ 'X-Student-Id:', '23120046', '->', 'POST', 'http://loc
+  │ alhost:3000/api/login'
+  └
+  POST http://localhost:3000/api/login [200 OK, 635B, 4ms]
+  ✓  Pool C setup precondition: user login → body.token exists
+  ┌
+  │ `Using "CryptoJS" is deprecated. Use "require('crypto-
+  │ js')" instead.`
+  └
+  ✓  Pool C setup precondition: decoded user payload role is not admin
+  ✓  Pool C setup precondition: forged header and signature == user token
+
+↳ Pool C setup categories
+  ┌
+  │ 'X-Student-Id:', '23120046', '->', 'GET', 'http://loca
+  │ lhost:3000/api/categories'
+  └
+  GET http://localhost:3000/api/categories [200 OK, 358B, 3ms]
+  ✓  Pool C setup precondition: GET /api/categories → non-empty array of objects with a numeric id
+
+❏ Pool C – FR-15 Product management / FR-15 DELETE rejections (data-driven)
+↳ FR-15 DELETE rejections setup create
+  ┌
+  │ 'X-Student-Id:', '23120046', '->', 'POST', 'http://loc
+  │ alhost:3000/api/products'
+  └
+  POST http://localhost:3000/api/products [200 OK, 305B, 4ms]
+  ✓  C-078 precondition: setup create status 2xx
+
+↳ FR-15 DELETE rejections setup find id
+  ┌
+  │ 'X-Student-Id:', '23120046', '->', 'GET', 'http://loca
+  │ lhost:3000/api/products?search=HW06-C C-078 setup 1796
+  │ 766727768'
+  └
+  GET http://localhost:3000/api/products?search=HW06-C C-078 setup 1796766727768 [200 OK, 444B, 3ms]
+  ✓  C-078 precondition: setup find id → body length == 1
+
+↳ FR-15 DELETE rejections case request
+  ┌
+  │ 'X-Student-Id:', '23120046', '->', 'DELETE', 'http://l
+  │ ocalhost:3000/api/products/0'
+  │ 'C-078', 'DELETE path id 1.5 (fractional)', '| auth:',
+  │  'admin', '| path id:', '1.5'
+  └
+  DELETE http://localhost:3000/api/products/1.5 [200 OK, 296B, 2ms]
+  ✓  C-078 precondition: Authorization sent as the auth column says (admin)
+  2. C-078 status 400 (assumption)
+  ✓  C-078 no internal detail
+
+↳ FR-15 DELETE rejections read-back
+  ┌
+  │ 'X-Student-Id:', '23120046', '->', 'GET', 'http://loca
+  │ lhost:3000/api/products?search=HW06-C C-078 setup 1796
+  │ 766727768'
+  └
+  GET http://localhost:3000/api/products?search=HW06-C C-078 setup 1796766727768 [200 OK, 444B, 2ms]
+  ✓  C-078 read-back: GET /api/products?search=<name> → some body[*].name == "HW06-C C-078 setup <run id>" (assumption)
+
+Iteration 3/9
+
+❏ Pool C – FR-15 Product management / FR-15 Setup
+↳ Pool C setup login admin
+  ┌
+  │ 'X-Student-Id:', '23120046', '->', 'POST', 'http://loc
+  │ alhost:3000/api/login'
+  └
+  POST http://localhost:3000/api/login [200 OK, 640B, 3ms]
+  ✓  Pool C setup precondition: admin login → body.token exists
+  ┌
+  │ `Using "CryptoJS" is deprecated. Use "require('crypto-
+  │ js')" instead.`
+  └
+  ✓  Pool C setup precondition: admin token payload holds id and role
+
+↳ Pool C setup login user
+  ┌
+  │ 'X-Student-Id:', '23120046', '->', 'POST', 'http://loc
+  │ alhost:3000/api/login'
+  └
+  POST http://localhost:3000/api/login [200 OK, 635B, 3ms]
+  ✓  Pool C setup precondition: user login → body.token exists
+  ┌
+  │ `Using "CryptoJS" is deprecated. Use "require('crypto-
+  │ js')" instead.`
+  └
+  ✓  Pool C setup precondition: decoded user payload role is not admin
+  ✓  Pool C setup precondition: forged header and signature == user token
+
+↳ Pool C setup categories
+  ┌
+  │ 'X-Student-Id:', '23120046', '->', 'GET', 'http://loca
+  │ lhost:3000/api/categories'
+  └
+  GET http://localhost:3000/api/categories [200 OK, 358B, 2ms]
+  ✓  Pool C setup precondition: GET /api/categories → non-empty array of objects with a numeric id
+
+❏ Pool C – FR-15 Product management / FR-15 DELETE rejections (data-driven)
+↳ FR-15 DELETE rejections setup create
+  ┌
+  │ 'X-Student-Id:', '23120046', '->', 'POST', 'http://loc
+  │ alhost:3000/api/products'
+  └
+  POST http://localhost:3000/api/products [200 OK, 305B, 4ms]
+  ✓  C-079 precondition: setup create status 2xx
+
+↳ FR-15 DELETE rejections setup find id
+  ┌
+  │ 'X-Student-Id:', '23120046', '->', 'GET', 'http://loca
+  │ lhost:3000/api/products?search=HW06-C C-079 setup 1796
+  │ 766727976'
+  └
+  GET http://localhost:3000/api/products?search=HW06-C C-079 setup 1796766727976 [200 OK, 444B, 2ms]
+  ✓  C-079 precondition: setup find id → body length == 1
+
+↳ FR-15 DELETE rejections case request
+  ┌
+  │ 'X-Student-Id:', '23120046', '->', 'DELETE', 'http://l
+  │ ocalhost:3000/api/products/1.5'
+  │ 'C-079', 'DELETE path id abc (non-numeric)', '| auth:'
+  │ , 'admin', '| path id:', 'abc'
+  └
+  DELETE http://localhost:3000/api/products/abc [200 OK, 296B, 3ms]
+  ✓  C-079 precondition: Authorization sent as the auth column says (admin)
+  3. C-079 status 400 (assumption)
+  ✓  C-079 no internal detail
+
+↳ FR-15 DELETE rejections read-back
+  ┌
+  │ 'X-Student-Id:', '23120046', '->', 'GET', 'http://loca
+  │ lhost:3000/api/products?search=HW06-C C-079 setup 1796
+  │ 766727976'
+  └
+  GET http://localhost:3000/api/products?search=HW06-C C-079 setup 1796766727976 [200 OK, 444B, 3ms]
+  ✓  C-079 read-back: GET /api/products?search=<name> → some body[*].name == "HW06-C C-079 setup <run id>" (assumption)
+
+Iteration 4/9
+
+❏ Pool C – FR-15 Product management / FR-15 Setup
+↳ Pool C setup login admin
+  ┌
+  │ 'X-Student-Id:', '23120046', '->', 'POST', 'http://loc
+  │ alhost:3000/api/login'
+  └
+  POST http://localhost:3000/api/login [200 OK, 640B, 3ms]
+  ✓  Pool C setup precondition: admin login → body.token exists
+  ┌
+  │ `Using "CryptoJS" is deprecated. Use "require('crypto-
+  │ js')" instead.`
+  └
+  ✓  Pool C setup precondition: admin token payload holds id and role
+
+↳ Pool C setup login user
+  ┌
+  │ 'X-Student-Id:', '23120046', '->', 'POST', 'http://loc
+  │ alhost:3000/api/login'
+  └
+  POST http://localhost:3000/api/login [200 OK, 635B, 3ms]
+  ✓  Pool C setup precondition: user login → body.token exists
+  ┌
+  │ `Using "CryptoJS" is deprecated. Use "require('crypto-
+  │ js')" instead.`
+  └
+  ✓  Pool C setup precondition: decoded user payload role is not admin
+  ✓  Pool C setup precondition: forged header and signature == user token
+
+↳ Pool C setup categories
+  ┌
+  │ 'X-Student-Id:', '23120046', '->', 'GET', 'http://loca
+  │ lhost:3000/api/categories'
+  └
+  GET http://localhost:3000/api/categories [200 OK, 358B, 2ms]
+  ✓  Pool C setup precondition: GET /api/categories → non-empty array of objects with a numeric id
+
+❏ Pool C – FR-15 Product management / FR-15 DELETE rejections (data-driven)
+↳ FR-15 DELETE rejections setup create
+  ┌
+  │ 'X-Student-Id:', '23120046', '->', 'POST', 'http://loc
+  │ alhost:3000/api/products'
+  └
+  POST http://localhost:3000/api/products [200 OK, 305B, 4ms]
+  ✓  C-080 precondition: setup create status 2xx
+
+↳ FR-15 DELETE rejections setup find id
+  ┌
+  │ 'X-Student-Id:', '23120046', '->', 'GET', 'http://loca
+  │ lhost:3000/api/products?search=HW06-C C-080 setup 1796
+  │ 766728157'
+  └
+  GET http://localhost:3000/api/products?search=HW06-C C-080 setup 1796766728157 [200 OK, 444B, 2ms]
+  ✓  C-080 precondition: setup find id → body length == 1
+
+↳ FR-15 DELETE rejections case request
+  ┌
+  │ 'X-Student-Id:', '23120046', '->', 'DELETE', 'http://l
+  │ ocalhost:3000/api/products/abc'
+  │ 'C-080', 'DELETE product that never existed', '| auth:
+  │ ', 'admin', '| path id:', '999999999'
+  └
+  DELETE http://localhost:3000/api/products/999999999 [200 OK, 296B, 2ms]
+  ✓  C-080 precondition: Authorization sent as the auth column says (admin)
+  4. C-080 status 404 (assumption)
+  ✓  C-080 no internal detail
+
+↳ FR-15 DELETE rejections read-back
+  ┌
+  │ 'X-Student-Id:', '23120046', '->', 'GET', 'http://loca
+  │ lhost:3000/api/products?search=HW06-C C-080 setup 1796
+  │ 766728157'
+  └
+  GET http://localhost:3000/api/products?search=HW06-C C-080 setup 1796766728157 [200 OK, 444B, 2ms]
+  ✓  C-080 read-back: GET /api/products?search=<name> → some body[*].name == "HW06-C C-080 setup <run id>" (assumption)
+
+Iteration 5/9
+
+❏ Pool C – FR-15 Product management / FR-15 Setup
+↳ Pool C setup login admin
+  ┌
+  │ 'X-Student-Id:', '23120046', '->', 'POST', 'http://loc
+  │ alhost:3000/api/login'
+  └
+  POST http://localhost:3000/api/login [200 OK, 640B, 2ms]
+  ✓  Pool C setup precondition: admin login → body.token exists
+  ┌
+  │ `Using "CryptoJS" is deprecated. Use "require('crypto-
+  │ js')" instead.`
+  └
+  ✓  Pool C setup precondition: admin token payload holds id and role
+
+↳ Pool C setup login user
+  ┌
+  │ 'X-Student-Id:', '23120046', '->', 'POST', 'http://loc
+  │ alhost:3000/api/login'
+  └
+  POST http://localhost:3000/api/login [200 OK, 635B, 3ms]
+  ✓  Pool C setup precondition: user login → body.token exists
+  ┌
+  │ `Using "CryptoJS" is deprecated. Use "require('crypto-
+  │ js')" instead.`
+  └
+  ✓  Pool C setup precondition: decoded user payload role is not admin
+  ✓  Pool C setup precondition: forged header and signature == user token
+
+↳ Pool C setup categories
+  ┌
+  │ 'X-Student-Id:', '23120046', '->', 'GET', 'http://loca
+  │ lhost:3000/api/categories'
+  └
+  GET http://localhost:3000/api/categories [200 OK, 358B, 2ms]
+  ✓  Pool C setup precondition: GET /api/categories → non-empty array of objects with a numeric id
+
+❏ Pool C – FR-15 Product management / FR-15 DELETE rejections (data-driven)
+↳ FR-15 DELETE rejections setup create
+  ┌
+  │ 'X-Student-Id:', '23120046', '->', 'POST', 'http://loc
+  │ alhost:3000/api/products'
+  └
+  POST http://localhost:3000/api/products [200 OK, 305B, 4ms]
+  ✓  C-098 precondition: setup create status 2xx
+
+↳ FR-15 DELETE rejections setup find id
+  ┌
+  │ 'X-Student-Id:', '23120046', '->', 'GET', 'http://loca
+  │ lhost:3000/api/products?search=HW06-C C-098 setup 1796
+  │ 766728328'
+  └
+  GET http://localhost:3000/api/products?search=HW06-C C-098 setup 1796766728328 [200 OK, 444B, 2ms]
+  ✓  C-098 precondition: setup find id → body length == 1
+
+↳ FR-15 DELETE rejections case request
+  ┌
+  │ 'X-Student-Id:', '23120046', '->', 'DELETE', 'http://l
+  │ ocalhost:3000/api/products/999999999'
+  │ 'C-098', 'DELETE with no token', '| auth:', 'none', '|
+  │  path id:', '139'
+  └
+  DELETE http://localhost:3000/api/products/139 [200 OK, 296B, 4ms]
+  ✓  C-098 precondition: Authorization sent as the auth column says (none)
+  5. C-098 status 401 (assumption)
+  ✓  C-098 no internal detail
+
+↳ FR-15 DELETE rejections read-back
+  ┌
+  │ 'X-Student-Id:', '23120046', '->', 'GET', 'http://loca
+  │ lhost:3000/api/products?search=HW06-C C-098 setup 1796
+  │ 766728328'
+  └
+  GET http://localhost:3000/api/products?search=HW06-C C-098 setup 1796766728328 [200 OK, 267B, 2ms]
+  6. C-098 read-back: GET /api/products?search=<name> → some body[*].name == "HW06-C C-098 setup <run id>" (assumption)
+
+Iteration 6/9
+
+❏ Pool C – FR-15 Product management / FR-15 Setup
+↳ Pool C setup login admin
+  ┌
+  │ 'X-Student-Id:', '23120046', '->', 'POST', 'http://loc
+  │ alhost:3000/api/login'
+  └
+  POST http://localhost:3000/api/login [200 OK, 640B, 2ms]
+  ✓  Pool C setup precondition: admin login → body.token exists
+  ┌
+  │ `Using "CryptoJS" is deprecated. Use "require('crypto-
+  │ js')" instead.`
+  └
+  ✓  Pool C setup precondition: admin token payload holds id and role
+
+↳ Pool C setup login user
+  ┌
+  │ 'X-Student-Id:', '23120046', '->', 'POST', 'http://loc
+  │ alhost:3000/api/login'
+  └
+  POST http://localhost:3000/api/login [200 OK, 635B, 2ms]
+  ✓  Pool C setup precondition: user login → body.token exists
+  ┌
+  │ `Using "CryptoJS" is deprecated. Use "require('crypto-
+  │ js')" instead.`
+  └
+  ✓  Pool C setup precondition: decoded user payload role is not admin
+  ✓  Pool C setup precondition: forged header and signature == user token
+
+↳ Pool C setup categories
+  ┌
+  │ 'X-Student-Id:', '23120046', '->', 'GET', 'http://loca
+  │ lhost:3000/api/categories'
+  └
+  GET http://localhost:3000/api/categories [200 OK, 358B, 2ms]
+  ✓  Pool C setup precondition: GET /api/categories → non-empty array of objects with a numeric id
+
+❏ Pool C – FR-15 Product management / FR-15 DELETE rejections (data-driven)
+↳ FR-15 DELETE rejections setup create
+  ┌
+  │ 'X-Student-Id:', '23120046', '->', 'POST', 'http://loc
+  │ alhost:3000/api/products'
+  └
+  POST http://localhost:3000/api/products [200 OK, 305B, 4ms]
+  ✓  C-099 precondition: setup create status 2xx
+
+↳ FR-15 DELETE rejections setup find id
+  ┌
+  │ 'X-Student-Id:', '23120046', '->', 'GET', 'http://loca
+  │ lhost:3000/api/products?search=HW06-C C-099 setup 1796
+  │ 766728495'
+  └
+  GET http://localhost:3000/api/products?search=HW06-C C-099 setup 1796766728495 [200 OK, 444B, 2ms]
+  ✓  C-099 precondition: setup find id → body length == 1
+
+↳ FR-15 DELETE rejections case request
+  ┌
+  │ 'X-Student-Id:', '23120046', '->', 'DELETE', 'http://l
+  │ ocalhost:3000/api/products/139'
+  │ 'C-099', 'DELETE with a malformed token', '| auth:', '
+  │ malformed', '| path id:', '140'
+  └
+  DELETE http://localhost:3000/api/products/140 [200 OK, 296B, 4ms]
+  ✓  C-099 precondition: Authorization sent as the auth column says (malformed)
+  7. C-099 status 401 (assumption)
+  ✓  C-099 no internal detail
+
+↳ FR-15 DELETE rejections read-back
+  ┌
+  │ 'X-Student-Id:', '23120046', '->', 'GET', 'http://loca
+  │ lhost:3000/api/products?search=HW06-C C-099 setup 1796
+  │ 766728495'
+  └
+  GET http://localhost:3000/api/products?search=HW06-C C-099 setup 1796766728495 [200 OK, 267B, 2ms]
+  8. C-099 read-back: GET /api/products?search=<name> → some body[*].name == "HW06-C C-099 setup <run id>" (assumption)
+
+Iteration 7/9
+
+❏ Pool C – FR-15 Product management / FR-15 Setup
+↳ Pool C setup login admin
+  ┌
+  │ 'X-Student-Id:', '23120046', '->', 'POST', 'http://loc
+  │ alhost:3000/api/login'
+  └
+  POST http://localhost:3000/api/login [200 OK, 640B, 3ms]
+  ✓  Pool C setup precondition: admin login → body.token exists
+  ┌
+  │ `Using "CryptoJS" is deprecated. Use "require('crypto-
+  │ js')" instead.`
+  └
+  ✓  Pool C setup precondition: admin token payload holds id and role
+
+↳ Pool C setup login user
+  ┌
+  │ 'X-Student-Id:', '23120046', '->', 'POST', 'http://loc
+  │ alhost:3000/api/login'
+  └
+  POST http://localhost:3000/api/login [200 OK, 635B, 3ms]
+  ✓  Pool C setup precondition: user login → body.token exists
+  ┌
+  │ `Using "CryptoJS" is deprecated. Use "require('crypto-
+  │ js')" instead.`
+  └
+  ✓  Pool C setup precondition: decoded user payload role is not admin
+  ✓  Pool C setup precondition: forged header and signature == user token
+
+↳ Pool C setup categories
+  ┌
+  │ 'X-Student-Id:', '23120046', '->', 'GET', 'http://loca
+  │ lhost:3000/api/categories'
+  └
+  GET http://localhost:3000/api/categories [200 OK, 358B, 2ms]
+  ✓  Pool C setup precondition: GET /api/categories → non-empty array of objects with a numeric id
+
+❏ Pool C – FR-15 Product management / FR-15 DELETE rejections (data-driven)
+↳ FR-15 DELETE rejections setup create
+  ┌
+  │ 'X-Student-Id:', '23120046', '->', 'POST', 'http://loc
+  │ alhost:3000/api/products'
+  └
+  POST http://localhost:3000/api/products [200 OK, 305B, 5ms]
+  ✓  C-100 precondition: setup create status 2xx
+
+↳ FR-15 DELETE rejections setup find id
+  ┌
+  │ 'X-Student-Id:', '23120046', '->', 'GET', 'http://loca
+  │ lhost:3000/api/products?search=HW06-C C-100 setup 1796
+  │ 766728666'
+  └
+  GET http://localhost:3000/api/products?search=HW06-C C-100 setup 1796766728666 [200 OK, 444B, 2ms]
+  ✓  C-100 precondition: setup find id → body length == 1
+
+↳ FR-15 DELETE rejections case request
+  ┌
+  │ 'X-Student-Id:', '23120046', '->', 'DELETE', 'http://l
+  │ ocalhost:3000/api/products/140'
+  │ 'C-100', 'DELETE with a forged token (role admin, sign
+  │ ature kept)', '| auth:', 'forged', '| path id:', '141'
+  └
+  DELETE http://localhost:3000/api/products/141 [200 OK, 296B, 4ms]
+  ✓  C-100 precondition: Authorization sent as the auth column says (forged)
+  9. C-100 status 401 (assumption)
+  ✓  C-100 no internal detail
+
+↳ FR-15 DELETE rejections read-back
+  ┌
+  │ 'X-Student-Id:', '23120046', '->', 'GET', 'http://loca
+  │ lhost:3000/api/products?search=HW06-C C-100 setup 1796
+  │ 766728666'
+  └
+  GET http://localhost:3000/api/products?search=HW06-C C-100 setup 1796766728666 [200 OK, 267B, 2ms]
+ 10. C-100 read-back: GET /api/products?search=<name> → some body[*].name == "HW06-C C-100 setup <run id>" (assumption)
+
+Iteration 8/9
+
+❏ Pool C – FR-15 Product management / FR-15 Setup
+↳ Pool C setup login admin
+  ┌
+  │ 'X-Student-Id:', '23120046', '->', 'POST', 'http://loc
+  │ alhost:3000/api/login'
+  └
+  POST http://localhost:3000/api/login [200 OK, 640B, 3ms]
+  ✓  Pool C setup precondition: admin login → body.token exists
+  ┌
+  │ `Using "CryptoJS" is deprecated. Use "require('crypto-
+  │ js')" instead.`
+  └
+  ✓  Pool C setup precondition: admin token payload holds id and role
+
+↳ Pool C setup login user
+  ┌
+  │ 'X-Student-Id:', '23120046', '->', 'POST', 'http://loc
+  │ alhost:3000/api/login'
+  └
+  POST http://localhost:3000/api/login [200 OK, 635B, 3ms]
+  ✓  Pool C setup precondition: user login → body.token exists
+  ┌
+  │ `Using "CryptoJS" is deprecated. Use "require('crypto-
+  │ js')" instead.`
+  └
+  ✓  Pool C setup precondition: decoded user payload role is not admin
+  ✓  Pool C setup precondition: forged header and signature == user token
+
+↳ Pool C setup categories
+  ┌
+  │ 'X-Student-Id:', '23120046', '->', 'GET', 'http://loca
+  │ lhost:3000/api/categories'
+  └
+  GET http://localhost:3000/api/categories [200 OK, 358B, 2ms]
+  ✓  Pool C setup precondition: GET /api/categories → non-empty array of objects with a numeric id
+
+❏ Pool C – FR-15 Product management / FR-15 DELETE rejections (data-driven)
+↳ FR-15 DELETE rejections setup create
+  ┌
+  │ 'X-Student-Id:', '23120046', '->', 'POST', 'http://loc
+  │ alhost:3000/api/products'
+  └
+  POST http://localhost:3000/api/products [200 OK, 305B, 4ms]
+  ✓  C-101 precondition: setup create status 2xx
+
+↳ FR-15 DELETE rejections setup find id
+  ┌
+  │ 'X-Student-Id:', '23120046', '->', 'GET', 'http://loca
+  │ lhost:3000/api/products?search=HW06-C C-101 setup 1796
+  │ 766728837'
+  └
+  GET http://localhost:3000/api/products?search=HW06-C C-101 setup 1796766728837 [200 OK, 444B, 2ms]
+  ✓  C-101 precondition: setup find id → body length == 1
+
+↳ FR-15 DELETE rejections case request
+  ┌
+  │ 'X-Student-Id:', '23120046', '->', 'DELETE', 'http://l
+  │ ocalhost:3000/api/products/141'
+  │ 'C-101', 'DELETE with an expired admin token', '| auth
+  │ :', 'expired', '| path id:', '142'
+  └
+  DELETE http://localhost:3000/api/products/142 [200 OK, 296B, 3ms]
+  ✓  C-101 precondition: Authorization sent as the auth column says (expired)
+ 11. C-101 status 401 (assumption)
+  ✓  C-101 no internal detail
+
+↳ FR-15 DELETE rejections read-back
+  ┌
+  │ 'X-Student-Id:', '23120046', '->', 'GET', 'http://loca
+  │ lhost:3000/api/products?search=HW06-C C-101 setup 1796
+  │ 766728837'
+  └
+  GET http://localhost:3000/api/products?search=HW06-C C-101 setup 1796766728837 [200 OK, 267B, 2ms]
+ 12. C-101 read-back: GET /api/products?search=<name> → some body[*].name == "HW06-C C-101 setup <run id>" (assumption)
+
+Iteration 9/9
+
+❏ Pool C – FR-15 Product management / FR-15 Setup
+↳ Pool C setup login admin
+  ┌
+  │ 'X-Student-Id:', '23120046', '->', 'POST', 'http://loc
+  │ alhost:3000/api/login'
+  └
+  POST http://localhost:3000/api/login [200 OK, 640B, 3ms]
+  ✓  Pool C setup precondition: admin login → body.token exists
+  ┌
+  │ `Using "CryptoJS" is deprecated. Use "require('crypto-
+  │ js')" instead.`
+  └
+  ✓  Pool C setup precondition: admin token payload holds id and role
+
+↳ Pool C setup login user
+  ┌
+  │ 'X-Student-Id:', '23120046', '->', 'POST', 'http://loc
+  │ alhost:3000/api/login'
+  └
+  POST http://localhost:3000/api/login [200 OK, 635B, 3ms]
+  ✓  Pool C setup precondition: user login → body.token exists
+  ┌
+  │ `Using "CryptoJS" is deprecated. Use "require('crypto-
+  │ js')" instead.`
+  └
+  ✓  Pool C setup precondition: decoded user payload role is not admin
+  ✓  Pool C setup precondition: forged header and signature == user token
+
+↳ Pool C setup categories
+  ┌
+  │ 'X-Student-Id:', '23120046', '->', 'GET', 'http://loca
+  │ lhost:3000/api/categories'
+  └
+  GET http://localhost:3000/api/categories [200 OK, 358B, 2ms]
+  ✓  Pool C setup precondition: GET /api/categories → non-empty array of objects with a numeric id
+
+❏ Pool C – FR-15 Product management / FR-15 DELETE rejections (data-driven)
+↳ FR-15 DELETE rejections setup create
+  ┌
+  │ 'X-Student-Id:', '23120046', '->', 'POST', 'http://loc
+  │ alhost:3000/api/products'
+  └
+  POST http://localhost:3000/api/products [200 OK, 305B, 4ms]
+  ✓  C-102 precondition: setup create status 2xx
+
+↳ FR-15 DELETE rejections setup find id
+  ┌
+  │ 'X-Student-Id:', '23120046', '->', 'GET', 'http://loca
+  │ lhost:3000/api/products?search=HW06-C C-102 setup 1796
+  │ 766729005'
+  └
+  GET http://localhost:3000/api/products?search=HW06-C C-102 setup 1796766729005 [200 OK, 444B, 2ms]
+  ✓  C-102 precondition: setup find id → body length == 1
+
+↳ FR-15 DELETE rejections case request
+  ┌
+  │ 'X-Student-Id:', '23120046', '->', 'DELETE', 'http://l
+  │ ocalhost:3000/api/products/142'
+  │ 'C-102', 'DELETE with a valid non-admin token', '| aut
+  │ h:', 'user', '| path id:', '143'
+  └
+  DELETE http://localhost:3000/api/products/143 [200 OK, 296B, 5ms]
+  ✓  C-102 precondition: Authorization sent as the auth column says (user)
+ 13. C-102 status 403 (assumption)
+  ✓  C-102 no internal detail
+
+↳ FR-15 DELETE rejections read-back
+  ┌
+  │ 'X-Student-Id:', '23120046', '->', 'GET', 'http://loca
+  │ lhost:3000/api/products?search=HW06-C C-102 setup 1796
+  │ 766729005'
+  └
+  GET http://localhost:3000/api/products?search=HW06-C C-102 setup 1796766729005 [200 OK, 267B, 2ms]
+ 14. C-102 read-back: GET /api/products?search=<name> → some body[*].name == "HW06-C C-102 setup <run id>" (assumption)
+
+┌─────────────────────────┬─────────────────┬─────────────────┐
+│                         │        executed │          failed │
+├─────────────────────────┼─────────────────┼─────────────────┤
+│              iterations │               9 │               0 │
+├─────────────────────────┼─────────────────┼─────────────────┤
+│                requests │              63 │               0 │
+├─────────────────────────┼─────────────────┼─────────────────┤
+│            test-scripts │              63 │               0 │
+├─────────────────────────┼─────────────────┼─────────────────┤
+│      prerequest-scripts │              90 │               0 │
+├─────────────────────────┼─────────────────┼─────────────────┤
+│              assertions │             108 │              14 │
+├─────────────────────────┴─────────────────┴─────────────────┤
+│ total run duration: 1705ms                                  │
+├─────────────────────────────────────────────────────────────┤
+│ total data received: 10.35kB (approx)                       │
+├─────────────────────────────────────────────────────────────┤
+│ average response time: 3ms [min: 2ms, max: 28ms, s.d.: 3ms] │
+└─────────────────────────────────────────────────────────────┘
+
+   #  failure         detail                                                                                                                    
+                                                                                                                                                
+ 01.  AssertionError  C-077 status 400 (assumption)                                                                                             
+      iteration: 1    expected response to have status code 400 but got 200                                                                     
+                      at assertion:1 in test-script                                                                                             
+                      inside "Pool C – FR-15 Product management / FR-15 DELETE rejections (data-driven) / FR-15 DELETE rejections case request" 
+                                                                                                                                                
+ 02.  AssertionError  C-078 status 400 (assumption)                                                                                             
+      iteration: 2    expected response to have status code 400 but got 200                                                                     
+                      at assertion:1 in test-script                                                                                             
+                      inside "Pool C – FR-15 Product management / FR-15 DELETE rejections (data-driven) / FR-15 DELETE rejections case request" 
+                                                                                                                                                
+ 03.  AssertionError  C-079 status 400 (assumption)                                                                                             
+      iteration: 3    expected response to have status code 400 but got 200                                                                     
+                      at assertion:1 in test-script                                                                                             
+                      inside "Pool C – FR-15 Product management / FR-15 DELETE rejections (data-driven) / FR-15 DELETE rejections case request" 
+                                                                                                                                                
+ 04.  AssertionError  C-080 status 404 (assumption)                                                                                             
+      iteration: 4    expected response to have status code 404 but got 200                                                                     
+                      at assertion:1 in test-script                                                                                             
+                      inside "Pool C – FR-15 Product management / FR-15 DELETE rejections (data-driven) / FR-15 DELETE rejections case request" 
+                                                                                                                                                
+ 05.  AssertionError  C-098 status 401 (assumption)                                                                                             
+      iteration: 5    expected response to have status code 401 but got 200                                                                     
+                      at assertion:1 in test-script                                                                                             
+                      inside "Pool C – FR-15 Product management / FR-15 DELETE rejections (data-driven) / FR-15 DELETE rejections case request" 
+                                                                                                                                                
+ 06.  AssertionError  C-098 read-back: GET /api/products?search=<name> → some body[*].name == "HW06-C C-098 setup <run id>" (assumption)        
+      iteration: 5    some item has name === expected: expected false to deeply equal true                                                      
+                      at assertion:0 in test-script                                                                                             
+                      inside "Pool C – FR-15 Product management / FR-15 DELETE rejections (data-driven) / FR-15 DELETE rejections read-back"    
+                                                                                                                                                
+ 07.  AssertionError  C-099 status 401 (assumption)                                                                                             
+      iteration: 6    expected response to have status code 401 but got 200                                                                     
+                      at assertion:1 in test-script                                                                                             
+                      inside "Pool C – FR-15 Product management / FR-15 DELETE rejections (data-driven) / FR-15 DELETE rejections case request" 
+                                                                                                                                                
+ 08.  AssertionError  C-099 read-back: GET /api/products?search=<name> → some body[*].name == "HW06-C C-099 setup <run id>" (assumption)        
+      iteration: 6    some item has name === expected: expected false to deeply equal true                                                      
+                      at assertion:0 in test-script                                                                                             
+                      inside "Pool C – FR-15 Product management / FR-15 DELETE rejections (data-driven) / FR-15 DELETE rejections read-back"    
+                                                                                                                                                
+ 09.  AssertionError  C-100 status 401 (assumption)                                                                                             
+      iteration: 7    expected response to have status code 401 but got 200                                                                     
+                      at assertion:1 in test-script                                                                                             
+                      inside "Pool C – FR-15 Product management / FR-15 DELETE rejections (data-driven) / FR-15 DELETE rejections case request" 
+                                                                                                                                                
+ 10.  AssertionError  C-100 read-back: GET /api/products?search=<name> → some body[*].name == "HW06-C C-100 setup <run id>" (assumption)        
+      iteration: 7    some item has name === expected: expected false to deeply equal true                                                      
+                      at assertion:0 in test-script                                                                                             
+                      inside "Pool C – FR-15 Product management / FR-15 DELETE rejections (data-driven) / FR-15 DELETE rejections read-back"    
+                                                                                                                                                
+ 11.  AssertionError  C-101 status 401 (assumption)                                                                                             
+      iteration: 8    expected response to have status code 401 but got 200                                                                     
+                      at assertion:1 in test-script                                                                                             
+                      inside "Pool C – FR-15 Product management / FR-15 DELETE rejections (data-driven) / FR-15 DELETE rejections case request" 
+                                                                                                                                                
+ 12.  AssertionError  C-101 read-back: GET /api/products?search=<name> → some body[*].name == "HW06-C C-101 setup <run id>" (assumption)        
+      iteration: 8    some item has name === expected: expected false to deeply equal true                                                      
+                      at assertion:0 in test-script                                                                                             
+                      inside "Pool C – FR-15 Product management / FR-15 DELETE rejections (data-driven) / FR-15 DELETE rejections read-back"    
+                                                                                                                                                
+ 13.  AssertionError  C-102 status 403 (assumption)                                                                                             
+      iteration: 9    expected response to have status code 403 but got 200                                                                     
+                      at assertion:1 in test-script                                                                                             
+                      inside "Pool C – FR-15 Product management / FR-15 DELETE rejections (data-driven) / FR-15 DELETE rejections case request" 
+                                                                                                                                                
+ 14.  AssertionError  C-102 read-back: GET /api/products?search=<name> → some body[*].name == "HW06-C C-102 setup <run id>" (assumption)        
+      iteration: 9    some item has name === expected: expected false to deeply equal true                                                      
+                      at assertion:0 in test-script                                                                                             
+                      inside "Pool C – FR-15 Product management / FR-15 DELETE rejections (data-driven) / FR-15 DELETE rejections read-back"    

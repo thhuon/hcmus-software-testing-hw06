@@ -1,0 +1,2 @@
+npx newman run postman/HW06_EShop_API.postman_collection.json -e postman/environments/ci.postman_environment.json --env-var ciGroup=gate --folder FR-03\ Reset-password\ rejections\ \(data-driven\) -d postman/data/fr03_reset_rejections.json -r cli\,json\,htmlextra --reporter-json-export evidence/runs/20261209-0449_ci-local-bc-gate-a-reset-data/report.json --reporter-htmlextra-export evidence/runs/20261209-0449_ci-local-bc-gate-a-reset-data/report.html 
+working directory: /home/hg/source/software-testing/week06

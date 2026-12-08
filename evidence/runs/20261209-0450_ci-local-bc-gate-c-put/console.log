@@ -1,0 +1,1452 @@
+newman
+
+HW06 EShop API
+
+Iteration 1/27
+
+❏ Pool C – FR-15 Product management / FR-15 Setup
+↳ Pool C setup login admin
+  ┌
+  │ 'X-Student-Id:', '23120046', '->', 'POST', 'http://loc
+  │ alhost:3000/api/login'
+  │ 'skip', 'C-037', 'gate'
+  └
+
+↳ Pool C setup login user
+  ┌
+  │ 'X-Student-Id:', '23120046', '->', 'POST', 'http://loc
+  │ alhost:3000/api/login'
+  │ 'skip', 'C-037', 'gate'
+  └
+
+↳ Pool C setup categories
+  ┌
+  │ 'X-Student-Id:', '23120046', '->', 'GET', 'http://loca
+  │ lhost:3000/api/categories'
+  │ 'skip', 'C-037', 'gate'
+  └
+
+❏ Pool C – FR-15 Product management / FR-15 PUT rejections (data-driven)
+↳ FR-15 PUT rejections setup create
+  ┌
+  │ 'X-Student-Id:', '23120046', '->', 'POST', 'http://loc
+  │ alhost:3000/api/products'
+  │ 'skip', 'C-037', 'gate'
+  └
+
+↳ FR-15 PUT rejections setup find id
+  ┌
+  │ 'X-Student-Id:', '23120046', '->', 'GET', 'http://loca
+  │ lhost:3000/api/products?search=HW06-C C-037 setup '
+  │ 'skip', 'C-037', 'gate'
+  └
+
+↳ FR-15 PUT rejections case request
+  ┌
+  │ 'X-Student-Id:', '23120046', '->', 'PUT', 'http://loca
+  │ lhost:3000/api/products/'
+  │ 'skip', 'C-037', 'gate'
+  └
+
+↳ FR-15 PUT rejections read-back
+  ┌
+  │ 'X-Student-Id:', '23120046', '->', 'GET', 'http://loca
+  │ lhost:3000/api/products/'
+  │ 'skip', 'C-037', 'gate'
+  └
+
+Iteration 2/27
+
+❏ Pool C – FR-15 Product management / FR-15 Setup
+↳ Pool C setup login admin
+  ┌
+  │ 'X-Student-Id:', '23120046', '->', 'POST', 'http://loc
+  │ alhost:3000/api/login'
+  │ 'skip', 'C-038', 'gate'
+  └
+
+↳ Pool C setup login user
+  ┌
+  │ 'X-Student-Id:', '23120046', '->', 'POST', 'http://loc
+  │ alhost:3000/api/login'
+  │ 'skip', 'C-038', 'gate'
+  └
+
+↳ Pool C setup categories
+  ┌
+  │ 'X-Student-Id:', '23120046', '->', 'GET', 'http://loca
+  │ lhost:3000/api/categories'
+  │ 'skip', 'C-038', 'gate'
+  └
+
+❏ Pool C – FR-15 Product management / FR-15 PUT rejections (data-driven)
+↳ FR-15 PUT rejections setup create
+  ┌
+  │ 'X-Student-Id:', '23120046', '->', 'POST', 'http://loc
+  │ alhost:3000/api/products'
+  │ 'skip', 'C-038', 'gate'
+  └
+
+↳ FR-15 PUT rejections setup find id
+  ┌
+  │ 'X-Student-Id:', '23120046', '->', 'GET', 'http://loca
+  │ lhost:3000/api/products?search=HW06-C C-038 setup '
+  │ 'skip', 'C-038', 'gate'
+  └
+
+↳ FR-15 PUT rejections case request
+  ┌
+  │ 'X-Student-Id:', '23120046', '->', 'PUT', 'http://loca
+  │ lhost:3000/api/products/'
+  │ 'skip', 'C-038', 'gate'
+  └
+
+↳ FR-15 PUT rejections read-back
+  ┌
+  │ 'X-Student-Id:', '23120046', '->', 'GET', 'http://loca
+  │ lhost:3000/api/products/'
+  │ 'skip', 'C-038', 'gate'
+  └
+
+Iteration 3/27
+
+❏ Pool C – FR-15 Product management / FR-15 Setup
+↳ Pool C setup login admin
+  ┌
+  │ 'X-Student-Id:', '23120046', '->', 'POST', 'http://loc
+  │ alhost:3000/api/login'
+  │ 'skip', 'C-039', 'gate'
+  └
+
+↳ Pool C setup login user
+  ┌
+  │ 'X-Student-Id:', '23120046', '->', 'POST', 'http://loc
+  │ alhost:3000/api/login'
+  │ 'skip', 'C-039', 'gate'
+  └
+
+↳ Pool C setup categories
+  ┌
+  │ 'X-Student-Id:', '23120046', '->', 'GET', 'http://loca
+  │ lhost:3000/api/categories'
+  │ 'skip', 'C-039', 'gate'
+  └
+
+❏ Pool C – FR-15 Product management / FR-15 PUT rejections (data-driven)
+↳ FR-15 PUT rejections setup create
+  ┌
+  │ 'X-Student-Id:', '23120046', '->', 'POST', 'http://loc
+  │ alhost:3000/api/products'
+  │ 'skip', 'C-039', 'gate'
+  └
+
+↳ FR-15 PUT rejections setup find id
+  ┌
+  │ 'X-Student-Id:', '23120046', '->', 'GET', 'http://loca
+  │ lhost:3000/api/products?search=HW06-C C-039 setup '
+  │ 'skip', 'C-039', 'gate'
+  └
+
+↳ FR-15 PUT rejections case request
+  ┌
+  │ 'X-Student-Id:', '23120046', '->', 'PUT', 'http://loca
+  │ lhost:3000/api/products/'
+  │ 'skip', 'C-039', 'gate'
+  └
+
+↳ FR-15 PUT rejections read-back
+  ┌
+  │ 'X-Student-Id:', '23120046', '->', 'GET', 'http://loca
+  │ lhost:3000/api/products/'
+  │ 'skip', 'C-039', 'gate'
+  └
+
+Iteration 4/27
+
+❏ Pool C – FR-15 Product management / FR-15 Setup
+↳ Pool C setup login admin
+  ┌
+  │ 'X-Student-Id:', '23120046', '->', 'POST', 'http://loc
+  │ alhost:3000/api/login'
+  │ 'skip', 'C-040', 'gate'
+  └
+
+↳ Pool C setup login user
+  ┌
+  │ 'X-Student-Id:', '23120046', '->', 'POST', 'http://loc
+  │ alhost:3000/api/login'
+  │ 'skip', 'C-040', 'gate'
+  └
+
+↳ Pool C setup categories
+  ┌
+  │ 'X-Student-Id:', '23120046', '->', 'GET', 'http://loca
+  │ lhost:3000/api/categories'
+  │ 'skip', 'C-040', 'gate'
+  └
+
+❏ Pool C – FR-15 Product management / FR-15 PUT rejections (data-driven)
+↳ FR-15 PUT rejections setup create
+  ┌
+  │ 'X-Student-Id:', '23120046', '->', 'POST', 'http://loc
+  │ alhost:3000/api/products'
+  │ 'skip', 'C-040', 'gate'
+  └
+
+↳ FR-15 PUT rejections setup find id
+  ┌
+  │ 'X-Student-Id:', '23120046', '->', 'GET', 'http://loca
+  │ lhost:3000/api/products?search=HW06-C C-040 setup '
+  │ 'skip', 'C-040', 'gate'
+  └
+
+↳ FR-15 PUT rejections case request
+  ┌
+  │ 'X-Student-Id:', '23120046', '->', 'PUT', 'http://loca
+  │ lhost:3000/api/products/'
+  │ 'skip', 'C-040', 'gate'
+  └
+
+↳ FR-15 PUT rejections read-back
+  ┌
+  │ 'X-Student-Id:', '23120046', '->', 'GET', 'http://loca
+  │ lhost:3000/api/products/'
+  │ 'skip', 'C-040', 'gate'
+  └
+
+Iteration 5/27
+
+❏ Pool C – FR-15 Product management / FR-15 Setup
+↳ Pool C setup login admin
+  ┌
+  │ 'X-Student-Id:', '23120046', '->', 'POST', 'http://loc
+  │ alhost:3000/api/login'
+  │ 'skip', 'C-043', 'gate'
+  └
+
+↳ Pool C setup login user
+  ┌
+  │ 'X-Student-Id:', '23120046', '->', 'POST', 'http://loc
+  │ alhost:3000/api/login'
+  │ 'skip', 'C-043', 'gate'
+  └
+
+↳ Pool C setup categories
+  ┌
+  │ 'X-Student-Id:', '23120046', '->', 'GET', 'http://loca
+  │ lhost:3000/api/categories'
+  │ 'skip', 'C-043', 'gate'
+  └
+
+❏ Pool C – FR-15 Product management / FR-15 PUT rejections (data-driven)
+↳ FR-15 PUT rejections setup create
+  ┌
+  │ 'X-Student-Id:', '23120046', '->', 'POST', 'http://loc
+  │ alhost:3000/api/products'
+  │ 'skip', 'C-043', 'gate'
+  └
+
+↳ FR-15 PUT rejections setup find id
+  ┌
+  │ 'X-Student-Id:', '23120046', '->', 'GET', 'http://loca
+  │ lhost:3000/api/products?search=HW06-C C-043 setup '
+  │ 'skip', 'C-043', 'gate'
+  └
+
+↳ FR-15 PUT rejections case request
+  ┌
+  │ 'X-Student-Id:', '23120046', '->', 'PUT', 'http://loca
+  │ lhost:3000/api/products/'
+  │ 'skip', 'C-043', 'gate'
+  └
+
+↳ FR-15 PUT rejections read-back
+  ┌
+  │ 'X-Student-Id:', '23120046', '->', 'GET', 'http://loca
+  │ lhost:3000/api/products/'
+  │ 'skip', 'C-043', 'gate'
+  └
+
+Iteration 6/27
+
+❏ Pool C – FR-15 Product management / FR-15 Setup
+↳ Pool C setup login admin
+  ┌
+  │ 'X-Student-Id:', '23120046', '->', 'POST', 'http://loc
+  │ alhost:3000/api/login'
+  │ 'skip', 'C-047', 'gate'
+  └
+
+↳ Pool C setup login user
+  ┌
+  │ 'X-Student-Id:', '23120046', '->', 'POST', 'http://loc
+  │ alhost:3000/api/login'
+  │ 'skip', 'C-047', 'gate'
+  └
+
+↳ Pool C setup categories
+  ┌
+  │ 'X-Student-Id:', '23120046', '->', 'GET', 'http://loca
+  │ lhost:3000/api/categories'
+  │ 'skip', 'C-047', 'gate'
+  └
+
+❏ Pool C – FR-15 Product management / FR-15 PUT rejections (data-driven)
+↳ FR-15 PUT rejections setup create
+  ┌
+  │ 'X-Student-Id:', '23120046', '->', 'POST', 'http://loc
+  │ alhost:3000/api/products'
+  │ 'skip', 'C-047', 'gate'
+  └
+
+↳ FR-15 PUT rejections setup find id
+  ┌
+  │ 'X-Student-Id:', '23120046', '->', 'GET', 'http://loca
+  │ lhost:3000/api/products?search=HW06-C C-047 setup '
+  │ 'skip', 'C-047', 'gate'
+  └
+
+↳ FR-15 PUT rejections case request
+  ┌
+  │ 'X-Student-Id:', '23120046', '->', 'PUT', 'http://loca
+  │ lhost:3000/api/products/'
+  │ 'skip', 'C-047', 'gate'
+  └
+
+↳ FR-15 PUT rejections read-back
+  ┌
+  │ 'X-Student-Id:', '23120046', '->', 'GET', 'http://loca
+  │ lhost:3000/api/products/'
+  │ 'skip', 'C-047', 'gate'
+  └
+
+Iteration 7/27
+
+❏ Pool C – FR-15 Product management / FR-15 Setup
+↳ Pool C setup login admin
+  ┌
+  │ 'X-Student-Id:', '23120046', '->', 'POST', 'http://loc
+  │ alhost:3000/api/login'
+  │ 'skip', 'C-048', 'gate'
+  └
+
+↳ Pool C setup login user
+  ┌
+  │ 'X-Student-Id:', '23120046', '->', 'POST', 'http://loc
+  │ alhost:3000/api/login'
+  │ 'skip', 'C-048', 'gate'
+  └
+
+↳ Pool C setup categories
+  ┌
+  │ 'X-Student-Id:', '23120046', '->', 'GET', 'http://loca
+  │ lhost:3000/api/categories'
+  │ 'skip', 'C-048', 'gate'
+  └
+
+❏ Pool C – FR-15 Product management / FR-15 PUT rejections (data-driven)
+↳ FR-15 PUT rejections setup create
+  ┌
+  │ 'X-Student-Id:', '23120046', '->', 'POST', 'http://loc
+  │ alhost:3000/api/products'
+  │ 'skip', 'C-048', 'gate'
+  └
+
+↳ FR-15 PUT rejections setup find id
+  ┌
+  │ 'X-Student-Id:', '23120046', '->', 'GET', 'http://loca
+  │ lhost:3000/api/products?search=HW06-C C-048 setup '
+  │ 'skip', 'C-048', 'gate'
+  └
+
+↳ FR-15 PUT rejections case request
+  ┌
+  │ 'X-Student-Id:', '23120046', '->', 'PUT', 'http://loca
+  │ lhost:3000/api/products/'
+  │ 'skip', 'C-048', 'gate'
+  └
+
+↳ FR-15 PUT rejections read-back
+  ┌
+  │ 'X-Student-Id:', '23120046', '->', 'GET', 'http://loca
+  │ lhost:3000/api/products/'
+  │ 'skip', 'C-048', 'gate'
+  └
+
+Iteration 8/27
+
+❏ Pool C – FR-15 Product management / FR-15 Setup
+↳ Pool C setup login admin
+  ┌
+  │ 'X-Student-Id:', '23120046', '->', 'POST', 'http://loc
+  │ alhost:3000/api/login'
+  │ 'skip', 'C-050', 'gate'
+  └
+
+↳ Pool C setup login user
+  ┌
+  │ 'X-Student-Id:', '23120046', '->', 'POST', 'http://loc
+  │ alhost:3000/api/login'
+  │ 'skip', 'C-050', 'gate'
+  └
+
+↳ Pool C setup categories
+  ┌
+  │ 'X-Student-Id:', '23120046', '->', 'GET', 'http://loca
+  │ lhost:3000/api/categories'
+  │ 'skip', 'C-050', 'gate'
+  └
+
+❏ Pool C – FR-15 Product management / FR-15 PUT rejections (data-driven)
+↳ FR-15 PUT rejections setup create
+  ┌
+  │ 'X-Student-Id:', '23120046', '->', 'POST', 'http://loc
+  │ alhost:3000/api/products'
+  │ 'skip', 'C-050', 'gate'
+  └
+
+↳ FR-15 PUT rejections setup find id
+  ┌
+  │ 'X-Student-Id:', '23120046', '->', 'GET', 'http://loca
+  │ lhost:3000/api/products?search=HW06-C C-050 setup '
+  │ 'skip', 'C-050', 'gate'
+  └
+
+↳ FR-15 PUT rejections case request
+  ┌
+  │ 'X-Student-Id:', '23120046', '->', 'PUT', 'http://loca
+  │ lhost:3000/api/products/'
+  │ 'skip', 'C-050', 'gate'
+  └
+
+↳ FR-15 PUT rejections read-back
+  ┌
+  │ 'X-Student-Id:', '23120046', '->', 'GET', 'http://loca
+  │ lhost:3000/api/products/'
+  │ 'skip', 'C-050', 'gate'
+  └
+
+Iteration 9/27
+
+❏ Pool C – FR-15 Product management / FR-15 Setup
+↳ Pool C setup login admin
+  ┌
+  │ 'X-Student-Id:', '23120046', '->', 'POST', 'http://loc
+  │ alhost:3000/api/login'
+  │ 'skip', 'C-051', 'gate'
+  └
+
+↳ Pool C setup login user
+  ┌
+  │ 'X-Student-Id:', '23120046', '->', 'POST', 'http://loc
+  │ alhost:3000/api/login'
+  │ 'skip', 'C-051', 'gate'
+  └
+
+↳ Pool C setup categories
+  ┌
+  │ 'X-Student-Id:', '23120046', '->', 'GET', 'http://loca
+  │ lhost:3000/api/categories'
+  │ 'skip', 'C-051', 'gate'
+  └
+
+❏ Pool C – FR-15 Product management / FR-15 PUT rejections (data-driven)
+↳ FR-15 PUT rejections setup create
+  ┌
+  │ 'X-Student-Id:', '23120046', '->', 'POST', 'http://loc
+  │ alhost:3000/api/products'
+  │ 'skip', 'C-051', 'gate'
+  └
+
+↳ FR-15 PUT rejections setup find id
+  ┌
+  │ 'X-Student-Id:', '23120046', '->', 'GET', 'http://loca
+  │ lhost:3000/api/products?search=HW06-C C-051 setup '
+  │ 'skip', 'C-051', 'gate'
+  └
+
+↳ FR-15 PUT rejections case request
+  ┌
+  │ 'X-Student-Id:', '23120046', '->', 'PUT', 'http://loca
+  │ lhost:3000/api/products/'
+  │ 'skip', 'C-051', 'gate'
+  └
+
+↳ FR-15 PUT rejections read-back
+  ┌
+  │ 'X-Student-Id:', '23120046', '->', 'GET', 'http://loca
+  │ lhost:3000/api/products/'
+  │ 'skip', 'C-051', 'gate'
+  └
+
+Iteration 10/27
+
+❏ Pool C – FR-15 Product management / FR-15 Setup
+↳ Pool C setup login admin
+  ┌
+  │ 'X-Student-Id:', '23120046', '->', 'POST', 'http://loc
+  │ alhost:3000/api/login'
+  │ 'skip', 'C-052', 'gate'
+  └
+
+↳ Pool C setup login user
+  ┌
+  │ 'X-Student-Id:', '23120046', '->', 'POST', 'http://loc
+  │ alhost:3000/api/login'
+  │ 'skip', 'C-052', 'gate'
+  └
+
+↳ Pool C setup categories
+  ┌
+  │ 'X-Student-Id:', '23120046', '->', 'GET', 'http://loca
+  │ lhost:3000/api/categories'
+  │ 'skip', 'C-052', 'gate'
+  └
+
+❏ Pool C – FR-15 Product management / FR-15 PUT rejections (data-driven)
+↳ FR-15 PUT rejections setup create
+  ┌
+  │ 'X-Student-Id:', '23120046', '->', 'POST', 'http://loc
+  │ alhost:3000/api/products'
+  │ 'skip', 'C-052', 'gate'
+  └
+
+↳ FR-15 PUT rejections setup find id
+  ┌
+  │ 'X-Student-Id:', '23120046', '->', 'GET', 'http://loca
+  │ lhost:3000/api/products?search=HW06-C C-052 setup '
+  │ 'skip', 'C-052', 'gate'
+  └
+
+↳ FR-15 PUT rejections case request
+  ┌
+  │ 'X-Student-Id:', '23120046', '->', 'PUT', 'http://loca
+  │ lhost:3000/api/products/'
+  │ 'skip', 'C-052', 'gate'
+  └
+
+↳ FR-15 PUT rejections read-back
+  ┌
+  │ 'X-Student-Id:', '23120046', '->', 'GET', 'http://loca
+  │ lhost:3000/api/products/'
+  │ 'skip', 'C-052', 'gate'
+  └
+
+Iteration 11/27
+
+❏ Pool C – FR-15 Product management / FR-15 Setup
+↳ Pool C setup login admin
+  ┌
+  │ 'X-Student-Id:', '23120046', '->', 'POST', 'http://loc
+  │ alhost:3000/api/login'
+  │ 'skip', 'C-053', 'gate'
+  └
+
+↳ Pool C setup login user
+  ┌
+  │ 'X-Student-Id:', '23120046', '->', 'POST', 'http://loc
+  │ alhost:3000/api/login'
+  │ 'skip', 'C-053', 'gate'
+  └
+
+↳ Pool C setup categories
+  ┌
+  │ 'X-Student-Id:', '23120046', '->', 'GET', 'http://loca
+  │ lhost:3000/api/categories'
+  │ 'skip', 'C-053', 'gate'
+  └
+
+❏ Pool C – FR-15 Product management / FR-15 PUT rejections (data-driven)
+↳ FR-15 PUT rejections setup create
+  ┌
+  │ 'X-Student-Id:', '23120046', '->', 'POST', 'http://loc
+  │ alhost:3000/api/products'
+  │ 'skip', 'C-053', 'gate'
+  └
+
+↳ FR-15 PUT rejections setup find id
+  ┌
+  │ 'X-Student-Id:', '23120046', '->', 'GET', 'http://loca
+  │ lhost:3000/api/products?search=HW06-C C-053 setup '
+  │ 'skip', 'C-053', 'gate'
+  └
+
+↳ FR-15 PUT rejections case request
+  ┌
+  │ 'X-Student-Id:', '23120046', '->', 'PUT', 'http://loca
+  │ lhost:3000/api/products/'
+  │ 'skip', 'C-053', 'gate'
+  └
+
+↳ FR-15 PUT rejections read-back
+  ┌
+  │ 'X-Student-Id:', '23120046', '->', 'GET', 'http://loca
+  │ lhost:3000/api/products/'
+  │ 'skip', 'C-053', 'gate'
+  └
+
+Iteration 12/27
+
+❏ Pool C – FR-15 Product management / FR-15 Setup
+↳ Pool C setup login admin
+  ┌
+  │ 'X-Student-Id:', '23120046', '->', 'POST', 'http://loc
+  │ alhost:3000/api/login'
+  │ 'skip', 'C-054', 'gate'
+  └
+
+↳ Pool C setup login user
+  ┌
+  │ 'X-Student-Id:', '23120046', '->', 'POST', 'http://loc
+  │ alhost:3000/api/login'
+  │ 'skip', 'C-054', 'gate'
+  └
+
+↳ Pool C setup categories
+  ┌
+  │ 'X-Student-Id:', '23120046', '->', 'GET', 'http://loca
+  │ lhost:3000/api/categories'
+  │ 'skip', 'C-054', 'gate'
+  └
+
+❏ Pool C – FR-15 Product management / FR-15 PUT rejections (data-driven)
+↳ FR-15 PUT rejections setup create
+  ┌
+  │ 'X-Student-Id:', '23120046', '->', 'POST', 'http://loc
+  │ alhost:3000/api/products'
+  │ 'skip', 'C-054', 'gate'
+  └
+
+↳ FR-15 PUT rejections setup find id
+  ┌
+  │ 'X-Student-Id:', '23120046', '->', 'GET', 'http://loca
+  │ lhost:3000/api/products?search=HW06-C C-054 setup '
+  │ 'skip', 'C-054', 'gate'
+  └
+
+↳ FR-15 PUT rejections case request
+  ┌
+  │ 'X-Student-Id:', '23120046', '->', 'PUT', 'http://loca
+  │ lhost:3000/api/products/'
+  │ 'skip', 'C-054', 'gate'
+  └
+
+↳ FR-15 PUT rejections read-back
+  ┌
+  │ 'X-Student-Id:', '23120046', '->', 'GET', 'http://loca
+  │ lhost:3000/api/products/'
+  │ 'skip', 'C-054', 'gate'
+  └
+
+Iteration 13/27
+
+❏ Pool C – FR-15 Product management / FR-15 Setup
+↳ Pool C setup login admin
+  ┌
+  │ 'X-Student-Id:', '23120046', '->', 'POST', 'http://loc
+  │ alhost:3000/api/login'
+  │ 'skip', 'C-055', 'gate'
+  └
+
+↳ Pool C setup login user
+  ┌
+  │ 'X-Student-Id:', '23120046', '->', 'POST', 'http://loc
+  │ alhost:3000/api/login'
+  │ 'skip', 'C-055', 'gate'
+  └
+
+↳ Pool C setup categories
+  ┌
+  │ 'X-Student-Id:', '23120046', '->', 'GET', 'http://loca
+  │ lhost:3000/api/categories'
+  │ 'skip', 'C-055', 'gate'
+  └
+
+❏ Pool C – FR-15 Product management / FR-15 PUT rejections (data-driven)
+↳ FR-15 PUT rejections setup create
+  ┌
+  │ 'X-Student-Id:', '23120046', '->', 'POST', 'http://loc
+  │ alhost:3000/api/products'
+  │ 'skip', 'C-055', 'gate'
+  └
+
+↳ FR-15 PUT rejections setup find id
+  ┌
+  │ 'X-Student-Id:', '23120046', '->', 'GET', 'http://loca
+  │ lhost:3000/api/products?search=HW06-C C-055 setup '
+  │ 'skip', 'C-055', 'gate'
+  └
+
+↳ FR-15 PUT rejections case request
+  ┌
+  │ 'X-Student-Id:', '23120046', '->', 'PUT', 'http://loca
+  │ lhost:3000/api/products/'
+  │ 'skip', 'C-055', 'gate'
+  └
+
+↳ FR-15 PUT rejections read-back
+  ┌
+  │ 'X-Student-Id:', '23120046', '->', 'GET', 'http://loca
+  │ lhost:3000/api/products/'
+  │ 'skip', 'C-055', 'gate'
+  └
+
+Iteration 14/27
+
+❏ Pool C – FR-15 Product management / FR-15 Setup
+↳ Pool C setup login admin
+  ┌
+  │ 'X-Student-Id:', '23120046', '->', 'POST', 'http://loc
+  │ alhost:3000/api/login'
+  │ 'skip', 'C-056', 'gate'
+  └
+
+↳ Pool C setup login user
+  ┌
+  │ 'X-Student-Id:', '23120046', '->', 'POST', 'http://loc
+  │ alhost:3000/api/login'
+  │ 'skip', 'C-056', 'gate'
+  └
+
+↳ Pool C setup categories
+  ┌
+  │ 'X-Student-Id:', '23120046', '->', 'GET', 'http://loca
+  │ lhost:3000/api/categories'
+  │ 'skip', 'C-056', 'gate'
+  └
+
+❏ Pool C – FR-15 Product management / FR-15 PUT rejections (data-driven)
+↳ FR-15 PUT rejections setup create
+  ┌
+  │ 'X-Student-Id:', '23120046', '->', 'POST', 'http://loc
+  │ alhost:3000/api/products'
+  │ 'skip', 'C-056', 'gate'
+  └
+
+↳ FR-15 PUT rejections setup find id
+  ┌
+  │ 'X-Student-Id:', '23120046', '->', 'GET', 'http://loca
+  │ lhost:3000/api/products?search=HW06-C C-056 setup '
+  │ 'skip', 'C-056', 'gate'
+  └
+
+↳ FR-15 PUT rejections case request
+  ┌
+  │ 'X-Student-Id:', '23120046', '->', 'PUT', 'http://loca
+  │ lhost:3000/api/products/'
+  │ 'skip', 'C-056', 'gate'
+  └
+
+↳ FR-15 PUT rejections read-back
+  ┌
+  │ 'X-Student-Id:', '23120046', '->', 'GET', 'http://loca
+  │ lhost:3000/api/products/'
+  │ 'skip', 'C-056', 'gate'
+  └
+
+Iteration 15/27
+
+❏ Pool C – FR-15 Product management / FR-15 Setup
+↳ Pool C setup login admin
+  ┌
+  │ 'X-Student-Id:', '23120046', '->', 'POST', 'http://loc
+  │ alhost:3000/api/login'
+  │ 'skip', 'C-057', 'gate'
+  └
+
+↳ Pool C setup login user
+  ┌
+  │ 'X-Student-Id:', '23120046', '->', 'POST', 'http://loc
+  │ alhost:3000/api/login'
+  │ 'skip', 'C-057', 'gate'
+  └
+
+↳ Pool C setup categories
+  ┌
+  │ 'X-Student-Id:', '23120046', '->', 'GET', 'http://loca
+  │ lhost:3000/api/categories'
+  │ 'skip', 'C-057', 'gate'
+  └
+
+❏ Pool C – FR-15 Product management / FR-15 PUT rejections (data-driven)
+↳ FR-15 PUT rejections setup create
+  ┌
+  │ 'X-Student-Id:', '23120046', '->', 'POST', 'http://loc
+  │ alhost:3000/api/products'
+  │ 'skip', 'C-057', 'gate'
+  └
+
+↳ FR-15 PUT rejections setup find id
+  ┌
+  │ 'X-Student-Id:', '23120046', '->', 'GET', 'http://loca
+  │ lhost:3000/api/products?search=HW06-C C-057 setup '
+  │ 'skip', 'C-057', 'gate'
+  └
+
+↳ FR-15 PUT rejections case request
+  ┌
+  │ 'X-Student-Id:', '23120046', '->', 'PUT', 'http://loca
+  │ lhost:3000/api/products/'
+  │ 'skip', 'C-057', 'gate'
+  └
+
+↳ FR-15 PUT rejections read-back
+  ┌
+  │ 'X-Student-Id:', '23120046', '->', 'GET', 'http://loca
+  │ lhost:3000/api/products/'
+  │ 'skip', 'C-057', 'gate'
+  └
+
+Iteration 16/27
+
+❏ Pool C – FR-15 Product management / FR-15 Setup
+↳ Pool C setup login admin
+  ┌
+  │ 'X-Student-Id:', '23120046', '->', 'POST', 'http://loc
+  │ alhost:3000/api/login'
+  │ 'skip', 'C-060', 'gate'
+  └
+
+↳ Pool C setup login user
+  ┌
+  │ 'X-Student-Id:', '23120046', '->', 'POST', 'http://loc
+  │ alhost:3000/api/login'
+  │ 'skip', 'C-060', 'gate'
+  └
+
+↳ Pool C setup categories
+  ┌
+  │ 'X-Student-Id:', '23120046', '->', 'GET', 'http://loca
+  │ lhost:3000/api/categories'
+  │ 'skip', 'C-060', 'gate'
+  └
+
+❏ Pool C – FR-15 Product management / FR-15 PUT rejections (data-driven)
+↳ FR-15 PUT rejections setup create
+  ┌
+  │ 'X-Student-Id:', '23120046', '->', 'POST', 'http://loc
+  │ alhost:3000/api/products'
+  │ 'skip', 'C-060', 'gate'
+  └
+
+↳ FR-15 PUT rejections setup find id
+  ┌
+  │ 'X-Student-Id:', '23120046', '->', 'GET', 'http://loca
+  │ lhost:3000/api/products?search=HW06-C C-060 setup '
+  │ 'skip', 'C-060', 'gate'
+  └
+
+↳ FR-15 PUT rejections case request
+  ┌
+  │ 'X-Student-Id:', '23120046', '->', 'PUT', 'http://loca
+  │ lhost:3000/api/products/'
+  │ 'skip', 'C-060', 'gate'
+  └
+
+↳ FR-15 PUT rejections read-back
+  ┌
+  │ 'X-Student-Id:', '23120046', '->', 'GET', 'http://loca
+  │ lhost:3000/api/products/'
+  │ 'skip', 'C-060', 'gate'
+  └
+
+Iteration 17/27
+
+❏ Pool C – FR-15 Product management / FR-15 Setup
+↳ Pool C setup login admin
+  ┌
+  │ 'X-Student-Id:', '23120046', '->', 'POST', 'http://loc
+  │ alhost:3000/api/login'
+  │ 'skip', 'C-064', 'gate'
+  └
+
+↳ Pool C setup login user
+  ┌
+  │ 'X-Student-Id:', '23120046', '->', 'POST', 'http://loc
+  │ alhost:3000/api/login'
+  │ 'skip', 'C-064', 'gate'
+  └
+
+↳ Pool C setup categories
+  ┌
+  │ 'X-Student-Id:', '23120046', '->', 'GET', 'http://loca
+  │ lhost:3000/api/categories'
+  │ 'skip', 'C-064', 'gate'
+  └
+
+❏ Pool C – FR-15 Product management / FR-15 PUT rejections (data-driven)
+↳ FR-15 PUT rejections setup create
+  ┌
+  │ 'X-Student-Id:', '23120046', '->', 'POST', 'http://loc
+  │ alhost:3000/api/products'
+  │ 'skip', 'C-064', 'gate'
+  └
+
+↳ FR-15 PUT rejections setup find id
+  ┌
+  │ 'X-Student-Id:', '23120046', '->', 'GET', 'http://loca
+  │ lhost:3000/api/products?search=HW06-C C-064 setup '
+  │ 'skip', 'C-064', 'gate'
+  └
+
+↳ FR-15 PUT rejections case request
+  ┌
+  │ 'X-Student-Id:', '23120046', '->', 'PUT', 'http://loca
+  │ lhost:3000/api/products/'
+  │ 'skip', 'C-064', 'gate'
+  └
+
+↳ FR-15 PUT rejections read-back
+  ┌
+  │ 'X-Student-Id:', '23120046', '->', 'GET', 'http://loca
+  │ lhost:3000/api/products/'
+  │ 'skip', 'C-064', 'gate'
+  └
+
+Iteration 18/27
+
+❏ Pool C – FR-15 Product management / FR-15 Setup
+↳ Pool C setup login admin
+  ┌
+  │ 'X-Student-Id:', '23120046', '->', 'POST', 'http://loc
+  │ alhost:3000/api/login'
+  │ 'skip', 'C-093', 'gate'
+  └
+
+↳ Pool C setup login user
+  ┌
+  │ 'X-Student-Id:', '23120046', '->', 'POST', 'http://loc
+  │ alhost:3000/api/login'
+  │ 'skip', 'C-093', 'gate'
+  └
+
+↳ Pool C setup categories
+  ┌
+  │ 'X-Student-Id:', '23120046', '->', 'GET', 'http://loca
+  │ lhost:3000/api/categories'
+  │ 'skip', 'C-093', 'gate'
+  └
+
+❏ Pool C – FR-15 Product management / FR-15 PUT rejections (data-driven)
+↳ FR-15 PUT rejections setup create
+  ┌
+  │ 'X-Student-Id:', '23120046', '->', 'POST', 'http://loc
+  │ alhost:3000/api/products'
+  │ 'skip', 'C-093', 'gate'
+  └
+
+↳ FR-15 PUT rejections setup find id
+  ┌
+  │ 'X-Student-Id:', '23120046', '->', 'GET', 'http://loca
+  │ lhost:3000/api/products?search=HW06-C C-093 setup '
+  │ 'skip', 'C-093', 'gate'
+  └
+
+↳ FR-15 PUT rejections case request
+  ┌
+  │ 'X-Student-Id:', '23120046', '->', 'PUT', 'http://loca
+  │ lhost:3000/api/products/'
+  │ 'skip', 'C-093', 'gate'
+  └
+
+↳ FR-15 PUT rejections read-back
+  ┌
+  │ 'X-Student-Id:', '23120046', '->', 'GET', 'http://loca
+  │ lhost:3000/api/products/'
+  │ 'skip', 'C-093', 'gate'
+  └
+
+Iteration 19/27
+
+❏ Pool C – FR-15 Product management / FR-15 Setup
+↳ Pool C setup login admin
+  ┌
+  │ 'X-Student-Id:', '23120046', '->', 'POST', 'http://loc
+  │ alhost:3000/api/login'
+  │ 'skip', 'C-094', 'gate'
+  └
+
+↳ Pool C setup login user
+  ┌
+  │ 'X-Student-Id:', '23120046', '->', 'POST', 'http://loc
+  │ alhost:3000/api/login'
+  │ 'skip', 'C-094', 'gate'
+  └
+
+↳ Pool C setup categories
+  ┌
+  │ 'X-Student-Id:', '23120046', '->', 'GET', 'http://loca
+  │ lhost:3000/api/categories'
+  │ 'skip', 'C-094', 'gate'
+  └
+
+❏ Pool C – FR-15 Product management / FR-15 PUT rejections (data-driven)
+↳ FR-15 PUT rejections setup create
+  ┌
+  │ 'X-Student-Id:', '23120046', '->', 'POST', 'http://loc
+  │ alhost:3000/api/products'
+  │ 'skip', 'C-094', 'gate'
+  └
+
+↳ FR-15 PUT rejections setup find id
+  ┌
+  │ 'X-Student-Id:', '23120046', '->', 'GET', 'http://loca
+  │ lhost:3000/api/products?search=HW06-C C-094 setup '
+  │ 'skip', 'C-094', 'gate'
+  └
+
+↳ FR-15 PUT rejections case request
+  ┌
+  │ 'X-Student-Id:', '23120046', '->', 'PUT', 'http://loca
+  │ lhost:3000/api/products/'
+  │ 'skip', 'C-094', 'gate'
+  └
+
+↳ FR-15 PUT rejections read-back
+  ┌
+  │ 'X-Student-Id:', '23120046', '->', 'GET', 'http://loca
+  │ lhost:3000/api/products/'
+  │ 'skip', 'C-094', 'gate'
+  └
+
+Iteration 20/27
+
+❏ Pool C – FR-15 Product management / FR-15 Setup
+↳ Pool C setup login admin
+  ┌
+  │ 'X-Student-Id:', '23120046', '->', 'POST', 'http://loc
+  │ alhost:3000/api/login'
+  │ 'skip', 'C-095', 'gate'
+  └
+
+↳ Pool C setup login user
+  ┌
+  │ 'X-Student-Id:', '23120046', '->', 'POST', 'http://loc
+  │ alhost:3000/api/login'
+  │ 'skip', 'C-095', 'gate'
+  └
+
+↳ Pool C setup categories
+  ┌
+  │ 'X-Student-Id:', '23120046', '->', 'GET', 'http://loca
+  │ lhost:3000/api/categories'
+  │ 'skip', 'C-095', 'gate'
+  └
+
+❏ Pool C – FR-15 Product management / FR-15 PUT rejections (data-driven)
+↳ FR-15 PUT rejections setup create
+  ┌
+  │ 'X-Student-Id:', '23120046', '->', 'POST', 'http://loc
+  │ alhost:3000/api/products'
+  │ 'skip', 'C-095', 'gate'
+  └
+
+↳ FR-15 PUT rejections setup find id
+  ┌
+  │ 'X-Student-Id:', '23120046', '->', 'GET', 'http://loca
+  │ lhost:3000/api/products?search=HW06-C C-095 setup '
+  │ 'skip', 'C-095', 'gate'
+  └
+
+↳ FR-15 PUT rejections case request
+  ┌
+  │ 'X-Student-Id:', '23120046', '->', 'PUT', 'http://loca
+  │ lhost:3000/api/products/'
+  │ 'skip', 'C-095', 'gate'
+  └
+
+↳ FR-15 PUT rejections read-back
+  ┌
+  │ 'X-Student-Id:', '23120046', '->', 'GET', 'http://loca
+  │ lhost:3000/api/products/'
+  │ 'skip', 'C-095', 'gate'
+  └
+
+Iteration 21/27
+
+❏ Pool C – FR-15 Product management / FR-15 Setup
+↳ Pool C setup login admin
+  ┌
+  │ 'X-Student-Id:', '23120046', '->', 'POST', 'http://loc
+  │ alhost:3000/api/login'
+  │ 'skip', 'C-096', 'gate'
+  └
+
+↳ Pool C setup login user
+  ┌
+  │ 'X-Student-Id:', '23120046', '->', 'POST', 'http://loc
+  │ alhost:3000/api/login'
+  │ 'skip', 'C-096', 'gate'
+  └
+
+↳ Pool C setup categories
+  ┌
+  │ 'X-Student-Id:', '23120046', '->', 'GET', 'http://loca
+  │ lhost:3000/api/categories'
+  │ 'skip', 'C-096', 'gate'
+  └
+
+❏ Pool C – FR-15 Product management / FR-15 PUT rejections (data-driven)
+↳ FR-15 PUT rejections setup create
+  ┌
+  │ 'X-Student-Id:', '23120046', '->', 'POST', 'http://loc
+  │ alhost:3000/api/products'
+  │ 'skip', 'C-096', 'gate'
+  └
+
+↳ FR-15 PUT rejections setup find id
+  ┌
+  │ 'X-Student-Id:', '23120046', '->', 'GET', 'http://loca
+  │ lhost:3000/api/products?search=HW06-C C-096 setup '
+  │ 'skip', 'C-096', 'gate'
+  └
+
+↳ FR-15 PUT rejections case request
+  ┌
+  │ 'X-Student-Id:', '23120046', '->', 'PUT', 'http://loca
+  │ lhost:3000/api/products/'
+  │ 'skip', 'C-096', 'gate'
+  └
+
+↳ FR-15 PUT rejections read-back
+  ┌
+  │ 'X-Student-Id:', '23120046', '->', 'GET', 'http://loca
+  │ lhost:3000/api/products/'
+  │ 'skip', 'C-096', 'gate'
+  └
+
+Iteration 22/27
+
+❏ Pool C – FR-15 Product management / FR-15 Setup
+↳ Pool C setup login admin
+  ┌
+  │ 'X-Student-Id:', '23120046', '->', 'POST', 'http://loc
+  │ alhost:3000/api/login'
+  │ 'skip', 'C-097', 'gate'
+  └
+
+↳ Pool C setup login user
+  ┌
+  │ 'X-Student-Id:', '23120046', '->', 'POST', 'http://loc
+  │ alhost:3000/api/login'
+  │ 'skip', 'C-097', 'gate'
+  └
+
+↳ Pool C setup categories
+  ┌
+  │ 'X-Student-Id:', '23120046', '->', 'GET', 'http://loca
+  │ lhost:3000/api/categories'
+  │ 'skip', 'C-097', 'gate'
+  └
+
+❏ Pool C – FR-15 Product management / FR-15 PUT rejections (data-driven)
+↳ FR-15 PUT rejections setup create
+  ┌
+  │ 'X-Student-Id:', '23120046', '->', 'POST', 'http://loc
+  │ alhost:3000/api/products'
+  │ 'skip', 'C-097', 'gate'
+  └
+
+↳ FR-15 PUT rejections setup find id
+  ┌
+  │ 'X-Student-Id:', '23120046', '->', 'GET', 'http://loca
+  │ lhost:3000/api/products?search=HW06-C C-097 setup '
+  │ 'skip', 'C-097', 'gate'
+  └
+
+↳ FR-15 PUT rejections case request
+  ┌
+  │ 'X-Student-Id:', '23120046', '->', 'PUT', 'http://loca
+  │ lhost:3000/api/products/'
+  │ 'skip', 'C-097', 'gate'
+  └
+
+↳ FR-15 PUT rejections read-back
+  ┌
+  │ 'X-Student-Id:', '23120046', '->', 'GET', 'http://loca
+  │ lhost:3000/api/products/'
+  │ 'skip', 'C-097', 'gate'
+  └
+
+Iteration 23/27
+
+❏ Pool C – FR-15 Product management / FR-15 Setup
+↳ Pool C setup login admin
+  ┌
+  │ 'X-Student-Id:', '23120046', '->', 'POST', 'http://loc
+  │ alhost:3000/api/login'
+  │ 'skip', 'C-120', 'gate'
+  └
+
+↳ Pool C setup login user
+  ┌
+  │ 'X-Student-Id:', '23120046', '->', 'POST', 'http://loc
+  │ alhost:3000/api/login'
+  │ 'skip', 'C-120', 'gate'
+  └
+
+↳ Pool C setup categories
+  ┌
+  │ 'X-Student-Id:', '23120046', '->', 'GET', 'http://loca
+  │ lhost:3000/api/categories'
+  │ 'skip', 'C-120', 'gate'
+  └
+
+❏ Pool C – FR-15 Product management / FR-15 PUT rejections (data-driven)
+↳ FR-15 PUT rejections setup create
+  ┌
+  │ 'X-Student-Id:', '23120046', '->', 'POST', 'http://loc
+  │ alhost:3000/api/products'
+  │ 'skip', 'C-120', 'gate'
+  └
+
+↳ FR-15 PUT rejections setup find id
+  ┌
+  │ 'X-Student-Id:', '23120046', '->', 'GET', 'http://loca
+  │ lhost:3000/api/products?search=HW06-C C-120 setup '
+  │ 'skip', 'C-120', 'gate'
+  └
+
+↳ FR-15 PUT rejections case request
+  ┌
+  │ 'X-Student-Id:', '23120046', '->', 'PUT', 'http://loca
+  │ lhost:3000/api/products/'
+  │ 'skip', 'C-120', 'gate'
+  └
+
+↳ FR-15 PUT rejections read-back
+  ┌
+  │ 'X-Student-Id:', '23120046', '->', 'GET', 'http://loca
+  │ lhost:3000/api/products/'
+  │ 'skip', 'C-120', 'gate'
+  └
+
+Iteration 24/27
+
+❏ Pool C – FR-15 Product management / FR-15 Setup
+↳ Pool C setup login admin
+  ┌
+  │ 'X-Student-Id:', '23120046', '->', 'POST', 'http://loc
+  │ alhost:3000/api/login'
+  │ 'skip', 'C-121', 'gate'
+  └
+
+↳ Pool C setup login user
+  ┌
+  │ 'X-Student-Id:', '23120046', '->', 'POST', 'http://loc
+  │ alhost:3000/api/login'
+  │ 'skip', 'C-121', 'gate'
+  └
+
+↳ Pool C setup categories
+  ┌
+  │ 'X-Student-Id:', '23120046', '->', 'GET', 'http://loca
+  │ lhost:3000/api/categories'
+  │ 'skip', 'C-121', 'gate'
+  └
+
+❏ Pool C – FR-15 Product management / FR-15 PUT rejections (data-driven)
+↳ FR-15 PUT rejections setup create
+  ┌
+  │ 'X-Student-Id:', '23120046', '->', 'POST', 'http://loc
+  │ alhost:3000/api/products'
+  │ 'skip', 'C-121', 'gate'
+  └
+
+↳ FR-15 PUT rejections setup find id
+  ┌
+  │ 'X-Student-Id:', '23120046', '->', 'GET', 'http://loca
+  │ lhost:3000/api/products?search=HW06-C C-121 setup '
+  │ 'skip', 'C-121', 'gate'
+  └
+
+↳ FR-15 PUT rejections case request
+  ┌
+  │ 'X-Student-Id:', '23120046', '->', 'PUT', 'http://loca
+  │ lhost:3000/api/products/'
+  │ 'skip', 'C-121', 'gate'
+  └
+
+↳ FR-15 PUT rejections read-back
+  ┌
+  │ 'X-Student-Id:', '23120046', '->', 'GET', 'http://loca
+  │ lhost:3000/api/products/'
+  │ 'skip', 'C-121', 'gate'
+  └
+
+Iteration 25/27
+
+❏ Pool C – FR-15 Product management / FR-15 Setup
+↳ Pool C setup login admin
+  ┌
+  │ 'X-Student-Id:', '23120046', '->', 'POST', 'http://loc
+  │ alhost:3000/api/login'
+  │ 'skip', 'C-122', 'gate'
+  └
+
+↳ Pool C setup login user
+  ┌
+  │ 'X-Student-Id:', '23120046', '->', 'POST', 'http://loc
+  │ alhost:3000/api/login'
+  │ 'skip', 'C-122', 'gate'
+  └
+
+↳ Pool C setup categories
+  ┌
+  │ 'X-Student-Id:', '23120046', '->', 'GET', 'http://loca
+  │ lhost:3000/api/categories'
+  │ 'skip', 'C-122', 'gate'
+  └
+
+❏ Pool C – FR-15 Product management / FR-15 PUT rejections (data-driven)
+↳ FR-15 PUT rejections setup create
+  ┌
+  │ 'X-Student-Id:', '23120046', '->', 'POST', 'http://loc
+  │ alhost:3000/api/products'
+  │ 'skip', 'C-122', 'gate'
+  └
+
+↳ FR-15 PUT rejections setup find id
+  ┌
+  │ 'X-Student-Id:', '23120046', '->', 'GET', 'http://loca
+  │ lhost:3000/api/products?search=HW06-C C-122 setup '
+  │ 'skip', 'C-122', 'gate'
+  └
+
+↳ FR-15 PUT rejections case request
+  ┌
+  │ 'X-Student-Id:', '23120046', '->', 'PUT', 'http://loca
+  │ lhost:3000/api/products/'
+  │ 'skip', 'C-122', 'gate'
+  └
+
+↳ FR-15 PUT rejections read-back
+  ┌
+  │ 'X-Student-Id:', '23120046', '->', 'GET', 'http://loca
+  │ lhost:3000/api/products/'
+  │ 'skip', 'C-122', 'gate'
+  └
+
+Iteration 26/27
+
+❏ Pool C – FR-15 Product management / FR-15 Setup
+↳ Pool C setup login admin
+  ┌
+  │ 'X-Student-Id:', '23120046', '->', 'POST', 'http://loc
+  │ alhost:3000/api/login'
+  │ 'skip', 'C-123', 'gate'
+  └
+
+↳ Pool C setup login user
+  ┌
+  │ 'X-Student-Id:', '23120046', '->', 'POST', 'http://loc
+  │ alhost:3000/api/login'
+  │ 'skip', 'C-123', 'gate'
+  └
+
+↳ Pool C setup categories
+  ┌
+  │ 'X-Student-Id:', '23120046', '->', 'GET', 'http://loca
+  │ lhost:3000/api/categories'
+  │ 'skip', 'C-123', 'gate'
+  └
+
+❏ Pool C – FR-15 Product management / FR-15 PUT rejections (data-driven)
+↳ FR-15 PUT rejections setup create
+  ┌
+  │ 'X-Student-Id:', '23120046', '->', 'POST', 'http://loc
+  │ alhost:3000/api/products'
+  │ 'skip', 'C-123', 'gate'
+  └
+
+↳ FR-15 PUT rejections setup find id
+  ┌
+  │ 'X-Student-Id:', '23120046', '->', 'GET', 'http://loca
+  │ lhost:3000/api/products?search=HW06-C C-123 setup '
+  │ 'skip', 'C-123', 'gate'
+  └
+
+↳ FR-15 PUT rejections case request
+  ┌
+  │ 'X-Student-Id:', '23120046', '->', 'PUT', 'http://loca
+  │ lhost:3000/api/products/'
+  │ 'skip', 'C-123', 'gate'
+  └
+
+↳ FR-15 PUT rejections read-back
+  ┌
+  │ 'X-Student-Id:', '23120046', '->', 'GET', 'http://loca
+  │ lhost:3000/api/products/'
+  │ 'skip', 'C-123', 'gate'
+  └
+
+Iteration 27/27
+
+❏ Pool C – FR-15 Product management / FR-15 Setup
+↳ Pool C setup login admin
+  ┌
+  │ 'X-Student-Id:', '23120046', '->', 'POST', 'http://loc
+  │ alhost:3000/api/login'
+  │ 'skip', 'C-128', 'gate'
+  └
+
+↳ Pool C setup login user
+  ┌
+  │ 'X-Student-Id:', '23120046', '->', 'POST', 'http://loc
+  │ alhost:3000/api/login'
+  │ 'skip', 'C-128', 'gate'
+  └
+
+↳ Pool C setup categories
+  ┌
+  │ 'X-Student-Id:', '23120046', '->', 'GET', 'http://loca
+  │ lhost:3000/api/categories'
+  │ 'skip', 'C-128', 'gate'
+  └
+
+❏ Pool C – FR-15 Product management / FR-15 PUT rejections (data-driven)
+↳ FR-15 PUT rejections setup create
+  ┌
+  │ 'X-Student-Id:', '23120046', '->', 'POST', 'http://loc
+  │ alhost:3000/api/products'
+  │ 'skip', 'C-128', 'gate'
+  └
+
+↳ FR-15 PUT rejections setup find id
+  ┌
+  │ 'X-Student-Id:', '23120046', '->', 'GET', 'http://loca
+  │ lhost:3000/api/products?search=HW06-C C-128 setup '
+  │ 'skip', 'C-128', 'gate'
+  └
+
+↳ FR-15 PUT rejections case request
+  ┌
+  │ 'X-Student-Id:', '23120046', '->', 'PUT', 'http://loca
+  │ lhost:3000/api/products/'
+  │ 'skip', 'C-128', 'gate'
+  └
+
+↳ FR-15 PUT rejections read-back
+  ┌
+  │ 'X-Student-Id:', '23120046', '->', 'GET', 'http://loca
+  │ lhost:3000/api/products/'
+  │ 'skip', 'C-128', 'gate'
+  └
+
+┌─────────────────────────┬──────────┬──────────┐
+│                         │ executed │   failed │
+├─────────────────────────┼──────────┼──────────┤
+│              iterations │       27 │        0 │
+├─────────────────────────┼──────────┼──────────┤
+│                requests │        0 │        0 │
+├─────────────────────────┼──────────┼──────────┤
+│            test-scripts │        0 │        0 │
+├─────────────────────────┼──────────┼──────────┤
+│      prerequest-scripts │      189 │        0 │
+├─────────────────────────┼──────────┼──────────┤
+│              assertions │        0 │        0 │
+├─────────────────────────┴──────────┴──────────┤
+│ total run duration: 1828ms                    │
+├───────────────────────────────────────────────┤
+│ total data received: 0B (approx)              │
+└───────────────────────────────────────────────┘

@@ -1,0 +1,31 @@
+Run of `HW06 EShop API` started 2026-12-09T04:51:42+07:00: 1 iteration(s), 115 request(s), 166 assertion(s), 28 failed.
+
+| Case ID | Requests | Status codes | Assertions failed / total | Result | First failure | Console line |
+| --- | --- | --- | ---: | --- | --- | ---: |
+| C-029 | C-029 POST description wrong type (number)<br>C-029 read-back | 200 | 2 / 3 | Fail | C-029 status 400 (assumption): expected response to have status code 400 but got 200 | 195 |
+| C-042 | C-042 setup create<br>C-042 setup find id<br>C-042 PUT name length 255 (max)<br>C-042 read-back | 200 | 1 / 9 | Fail | C-042 read-back: GET /api/products/:id → body.price == 100000 (assumption): expected '100000' to deeply equal 100000 | 369 |
+| C-045 | C-045 setup create<br>C-045 setup find id<br>C-045 setup create 2<br>C-045 PUT name same as an existing product<br>C-045 read-back | 200 | 0 / 9 | Pass |  | 436 |
+| C-046 | C-046 setup create<br>C-046 setup find id<br>C-046 PUT price 1 (smallest valid)<br>C-046 read-back | 200 | 0 / 8 | Pass |  | 481 |
+| C-058 | C-058 setup create<br>C-058 setup find id<br>C-058 PUT description empty string<br>C-058 read-back | 200 | 1 / 8 | Fail | C-058 read-back: GET /api/products/:id → body.price == 100000 (assumption): expected '100000' to deeply equal 100000 | 547 |
+| C-061 | C-061 setup create<br>C-061 setup find id<br>C-061 PUT imageUrl empty string<br>C-061 read-back | 200 | 0 / 8 | Pass |  | 613 |
+| C-063 | C-063 setup create<br>C-063 setup find id<br>C-063 PUT imageUrl null<br>C-063 read-back | 200 | 1 / 7 | Fail | C-063 read-back: GET /api/products/:id → body.price == 100000 (assumption): expected '100000' to deeply equal 100000 | 679 |
+| C-071 | C-071 setup create<br>C-071 setup find id<br>C-071 PUT path id 0 (integer ≤ 0)<br>C-071 read-back 1<br>C-071 read-back 2 | 200 | 1 / 6 | Fail | C-071 status 400 (assumption): expected response to have status code 400 but got 200 | 753 |
+| C-072 | C-072 setup create<br>C-072 setup find id<br>C-072 PUT path id 1.5 (fractional)<br>C-072 read-back 1<br>C-072 read-back 2 | 200 | 1 / 6 | Fail | C-072 status 400 (assumption): expected response to have status code 400 but got 200 | 795 |
+| C-073 | C-073 setup create<br>C-073 setup find id<br>C-073 PUT path id abc (non-numeric)<br>C-073 read-back 1<br>C-073 read-back 2 | 200 | 1 / 6 | Fail | C-073 status 400 (assumption): expected response to have status code 400 but got 200 | 837 |
+| C-074 | C-074 setup create<br>C-074 setup find id<br>C-074 PUT product that never existed<br>C-074 read-back 1<br>C-074 read-back 2 | 200 | 1 / 6 | Fail | C-074 status 404 (assumption): expected response to have status code 404 but got 200 | 879 |
+| C-075 | C-075 setup create<br>C-075 setup find id<br>C-075 setup delete<br>C-075 PUT product deleted earlier<br>C-075 read-back 1<br>C-075 read-back 2 | 200 | 1 / 7 | Fail | C-075 status 404 (assumption): expected response to have status code 404 but got 200 | 921 |
+| C-081 | C-081 setup create<br>C-081 setup find id<br>C-081 setup create 2<br>C-081 setup delete<br>C-081 DELETE product deleted earlier (second delete)<br>C-081 read-back 1<br>C-081 read-back 2 | 200 | 1 / 8 | Fail | C-081 status 404 (assumption): expected response to have status code 404 but got 200 | 1017 |
+| C-083 | C-083 setup create<br>C-083 setup find id<br>C-083 setup update<br>C-083 PUT refused (price 0) after an update keeps the updated values<br>C-083 read-back | 200 | 4 / 8 | Fail | C-083 status 400 (assumption): expected response to have status code 400 but got 200 | 1114 |
+| C-086 | C-086 setup create<br>C-086 setup find id<br>C-086 setup delete<br>C-086 setup re-create<br>C-086 PUT deleted id while a new product has its name<br>C-086 read-back 1<br>C-086 read-back 2 | 200 | 1 / 9 | Fail | C-086 status 404 (assumption): expected response to have status code 404 but got 200 | 1255 |
+| C-087 | C-087 setup create<br>C-087 setup find id<br>C-087 setup delete<br>C-087 setup re-create<br>C-087 DELETE deleted id while a new product has its name<br>C-087 read-back | 200 | 1 / 8 | Fail | C-087 status 404 (assumption): expected response to have status code 404 but got 200 | 1316 |
+| C-118 | C-118 POST no body with Content-Type application/json | 200 | 1 / 2 | Fail | C-118 status 400 (assumption): expected response to have status code 400 but got 200 | 1494 |
+| C-119 | C-119 POST JSON body sent as text/plain<br>C-119 read-back | 500, 200 | 2 / 3 | Fail | C-119 status 400 (assumption): expected response to have status code 400 but got 500 | 1503 |
+| C-124 | C-124 setup create<br>C-124 setup find id<br>C-124 PUT JSON body sent as text/plain<br>C-124 read-back | 200, 500 | 2 / 5 | Fail | C-124 status 400 (assumption): expected response to have status code 400 but got 500 | 1520 |
+| C-129 | C-129 POST description wrong type (boolean)<br>C-129 read-back | 200 | 2 / 3 | Fail | C-129 status 400 (assumption): expected response to have status code 400 but got 200 | 1593 |
+| C-133 | C-133 setup create<br>C-133 setup find id<br>C-133 setup delete<br>C-133 GET product deleted earlier | 200 | 1 / 6 | Fail | C-133 status 404 (assumption): expected response to have status code 404 but got 200 | 1639 |
+| C-105 | C-105 setup create<br>C-105 setup find id<br>C-105 setup create 2<br>C-105 setup find id 2<br>C-105 PUT SQL metacharacters in name, other product unchanged<br>C-105 read-back 1<br>C-105 read-back 2 | 200 | 1 / 9 | Fail | C-105 read-back: GET /api/products/:id → body.price == 100000 (assumption): expected '100000' to deeply equal 100000 | 1734 |
+| C-113 | C-113 setup create<br>C-113 setup find id<br>C-113 setup create 2<br>C-113 setup find id 2<br>C-113 PUT path id <setup id> OR 1=1<br>C-113 read-back 1<br>C-113 read-back 2<br>C-113 read-back 3 | 200 | 1 / 9 | Fail | C-113 status 400 (assumption): expected response to have status code 400 but got 200 | 1823 |
+| C-114 | C-114 setup create<br>C-114 setup find id<br>C-114 setup create 2<br>C-114 DELETE path id <setup id> OR 1=1<br>C-114 read-back 1<br>C-114 read-back 2 | 200 | 1 / 7 | Fail | C-114 status 400 (assumption): expected response to have status code 400 but got 200 | 1890 |
+
+Cases: 24 executed, 3 passed, 21 failed, 0 without assertions.
+Requests without a case ID (setup, helpers): 3, 0 failed.

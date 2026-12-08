@@ -1,0 +1,2052 @@
+newman
+
+HW06 EShop API
+
+❏ Pool C – FR-15 Product management / FR-15 Setup
+↳ Pool C setup login admin
+  ┌
+  │ 'X-Student-Id:', '23120046', '->', 'POST', 'http://loc
+  │ alhost:3000/api/login'
+  └
+  POST http://localhost:3000/api/login [200 OK, 640B, 28ms]
+  ✓  Pool C setup precondition: admin login → body.token exists
+  ┌
+  │ `Using "CryptoJS" is deprecated. Use "require('crypto-
+  │ js')" instead.`
+  └
+  ✓  Pool C setup precondition: admin token payload holds id and role
+
+↳ Pool C setup login user
+  ┌
+  │ 'X-Student-Id:', '23120046', '->', 'POST', 'http://loc
+  │ alhost:3000/api/login'
+  └
+  POST http://localhost:3000/api/login [200 OK, 635B, 5ms]
+  ✓  Pool C setup precondition: user login → body.token exists
+  ┌
+  │ `Using "CryptoJS" is deprecated. Use "require('crypto-
+  │ js')" instead.`
+  └
+  ✓  Pool C setup precondition: decoded user payload role is not admin
+  ✓  Pool C setup precondition: forged header and signature == user token
+
+↳ Pool C setup categories
+  ┌
+  │ 'X-Student-Id:', '23120046', '->', 'GET', 'http://loca
+  │ lhost:3000/api/categories'
+  └
+  GET http://localhost:3000/api/categories [200 OK, 358B, 3ms]
+  ✓  Pool C setup precondition: GET /api/categories → non-empty array of objects with a numeric id
+
+❏ Pool C – FR-15 Product management / FR-15 Main / FR-15 Domain – POST
+↳ C-001 POST valid product (name 2–254 characters, every field)
+  ┌
+  │ 'X-Student-Id:', '23120046', '->', 'POST', 'http://loc
+  │ alhost:3000/api/products'
+  └
+  POST http://localhost:3000/api/products [200 OK, 303B, 5ms]
+  ✓  C-001 status 2xx
+
+↳ C-001 read-back
+  ┌
+  │ 'X-Student-Id:', '23120046', '->', 'GET', 'http://loca
+  │ lhost:3000/api/products?search=HW06-C C-001 1796766612
+  │ 177'
+  └
+  GET http://localhost:3000/api/products?search=HW06-C C-001 1796766612177 [200 OK, 436B, 4ms]
+  ✓  C-001 read-back: GET /api/products?search=<name> → some body[*].name == "HW06-C C-001 <run id>" (assumption)
+  ✓  C-001 read-back: GET /api/products?search=<name> → some body[*].price == 100000 (assumption)
+  ✓  C-001 read-back: GET /api/products?search=<name> → some body[*].category_id == <category id> (assumption)
+  ✓  C-001 read-back: GET /api/products?search=<name> → some body[*].description == "HW06-C C-001 desc <run id>" (assumption)
+  ✓  C-001 read-back: GET /api/products?search=<name> → some body[*].imageUrl == "http://example.com/hw06-c.png" (assumption)
+
+↳ C-007 POST name length 1 (min)
+  ┌
+  │ 'X-Student-Id:', '23120046', '->', 'POST', 'http://loc
+  │ alhost:3000/api/products'
+  └
+  POST http://localhost:3000/api/products [200 OK, 303B, 5ms]
+  ✓  C-007 status 2xx
+  ✓  C-007 no internal detail
+
+↳ C-008 POST name length 255 (max)
+  ┌
+  │ 'X-Student-Id:', '23120046', '->', 'POST', 'http://loc
+  │ alhost:3000/api/products'
+  └
+  ✓  C-008 precondition: name has exactly 255 characters
+  POST http://localhost:3000/api/products [200 OK, 303B, 6ms]
+  ✓  C-008 status 2xx
+
+↳ C-008 read-back
+  ┌
+  │ 'X-Student-Id:', '23120046', '->', 'GET', 'http://loca
+  │ lhost:3000/api/products?search=HW06-C C-008 1796766612
+  │ 177 xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx
+  │ xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx
+  │ xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx
+  │ xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx
+  │ xxxxxxxxxxxxxxxx'
+  └
+  GET http://localhost:3000/api/products?search=HW06-C C-008 1796766612177 xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx [200 OK, 666B, 3ms]
+  ✓  C-008 read-back: GET /api/products?search=<name> → some body[*].name == "<name>" (assumption)
+  ✓  C-008 read-back: GET /api/products?search=<name> → some body[*].price == 100000 (assumption)
+  ✓  C-008 read-back: GET /api/products?search=<name> → some body[*].category_id == <category id> (assumption)
+
+↳ C-010 POST name 255 multi-byte characters (max)
+  ┌
+  │ 'X-Student-Id:', '23120046', '->', 'POST', 'http://loc
+  │ alhost:3000/api/products'
+  └
+  ✓  C-010 precondition: name has exactly 255 characters
+  POST http://localhost:3000/api/products [200 OK, 303B, 7ms]
+  ✓  C-010 status 2xx
+
+↳ C-010 read-back
+  ┌
+  │ 'X-Student-Id:', '23120046', '->', 'GET', 'http://loca
+  │ lhost:3000/api/products?search=HW06-C C-010 1796766612
+  │ 177 ệệệệệệệệệệệệệệệệệệệệệệệệệệệệệệệệệệệệệệệệệệệệệệệệệệ
+  │ ệệệệệệệệệệệệệệệệệệệệệệệệệệệệệệệệệệệệệệệệệệệệệệệệệệệệệệ
+  │ ệệệệệệệệệệệệệệệệệệệệệệệệệệệệệệệệệệệệệệệệệệệệệệệệệệệệệệ
+  │ ệệệệệệệệệệệệệệệệệệệệệệệệệệệệệệệệệệệệệệệệệệệệệệệệệệệệệệ
+  │ ệệệệệệệệệệệệệệệệ'
+  └
+  GET http://localhost:3000/api/products?search=HW06-C C-010 1796766612177 ệệệệệệệệệệệệệệệệệệệệệệệệệệệệệệệệệệệệệệệệệệệệệệệệệệệệệệệệệệệệệệệệệệệệệệệệệệệệệệệệệệệệệệệệệệệệệệệệệệệệệệệệệệệệệệệệệệệệệệệệệệệệệệệệệệệệệệệệệệệệệệệệệệệệệệệệệệệệệệệệệệệệệệệệệệệệệệệệệệệệệệệệệệệệệệệệệệệệệệệệệệệệệệệệệệệệệệệệệệệệệệệệệệệệ [200 OK, 1.12kB, 4ms]
+  ✓  C-010 read-back: GET /api/products?search=<name> → some body[*].name == "<name>" (assumption)
+  ✓  C-010 read-back: GET /api/products?search=<name> → some body[*].price == 100000 (assumption)
+  ✓  C-010 read-back: GET /api/products?search=<name> → some body[*].category_id == <category id> (assumption)
+
+↳ C-011 setup create
+  ┌
+  │ 'X-Student-Id:', '23120046', '->', 'POST', 'http://loc
+  │ alhost:3000/api/products'
+  └
+  POST http://localhost:3000/api/products [200 OK, 304B, 6ms]
+  ✓  C-011 precondition: setup create status 2xx
+
+↳ C-011 POST name same as an existing product
+  ┌
+  │ 'X-Student-Id:', '23120046', '->', 'POST', 'http://loc
+  │ alhost:3000/api/products'
+  └
+  POST http://localhost:3000/api/products [200 OK, 304B, 5ms]
+  ✓  C-011 status 2xx
+
+↳ C-011 read-back
+  ┌
+  │ 'X-Student-Id:', '23120046', '->', 'GET', 'http://loca
+  │ lhost:3000/api/products?search=HW06-C C-011 setup 1796
+  │ 766612177'
+  └
+  GET http://localhost:3000/api/products?search=HW06-C C-011 setup 1796766612177 [200 OK, 618B, 3ms]
+  ✓  C-011 read-back: GET /api/products?search=<name> → body length == 2
+  ✓  C-011 read-back: GET /api/products?search=<name> → every body[*].name == "<name>" (assumption)
+
+↳ C-012 POST price 1 (smallest valid)
+  ┌
+  │ 'X-Student-Id:', '23120046', '->', 'POST', 'http://loc
+  │ alhost:3000/api/products'
+  └
+  POST http://localhost:3000/api/products [200 OK, 304B, 5ms]
+  ✓  C-012 status 2xx
+
+↳ C-012 read-back
+  ┌
+  │ 'X-Student-Id:', '23120046', '->', 'GET', 'http://loca
+  │ lhost:3000/api/products?search=HW06-C C-012 1796766612
+  │ 177'
+  └
+  GET http://localhost:3000/api/products?search=HW06-C C-012 1796766612177 [200 OK, 432B, 2ms]
+  ✓  C-012 read-back: GET /api/products?search=<name> → some body[*].name == "HW06-C C-012 <run id>" (assumption)
+  ✓  C-012 read-back: GET /api/products?search=<name> → some body[*].price == 1 (assumption)
+  ✓  C-012 read-back: GET /api/products?search=<name> → some body[*].category_id == <category id> (assumption)
+
+↳ C-015 POST price 0.5 (fractional)
+  ┌
+  │ 'X-Student-Id:', '23120046', '->', 'POST', 'http://loc
+  │ alhost:3000/api/products'
+  └
+  POST http://localhost:3000/api/products [200 OK, 304B, 4ms]
+  ✓  C-015 status 2xx
+
+↳ C-015 read-back
+  ┌
+  │ 'X-Student-Id:', '23120046', '->', 'GET', 'http://loca
+  │ lhost:3000/api/products?search=HW06-C C-015 1796766612
+  │ 177'
+  └
+  GET http://localhost:3000/api/products?search=HW06-C C-015 1796766612177 [200 OK, 434B, 3ms]
+  ✓  C-015 read-back: GET /api/products?search=<name> → some body[*].name == "HW06-C C-015 <run id>" (assumption)
+  ✓  C-015 read-back: GET /api/products?search=<name> → some body[*].price == 0.5 (assumption)
+  ✓  C-015 read-back: GET /api/products?search=<name> → some body[*].category_id == <category id> (assumption)
+
+↳ C-026 POST description missing
+  ┌
+  │ 'X-Student-Id:', '23120046', '->', 'POST', 'http://loc
+  │ alhost:3000/api/products'
+  └
+  POST http://localhost:3000/api/products [200 OK, 304B, 4ms]
+  ✓  C-026 status 2xx
+
+↳ C-026 read-back
+  ┌
+  │ 'X-Student-Id:', '23120046', '->', 'GET', 'http://loca
+  │ lhost:3000/api/products?search=HW06-C C-026 1796766612
+  │ 177'
+  └
+  GET http://localhost:3000/api/products?search=HW06-C C-026 1796766612177 [200 OK, 408B, 2ms]
+  ✓  C-026 read-back: GET /api/products?search=<name> → some body[*].name == "HW06-C C-026 <run id>" (assumption)
+  ✓  C-026 read-back: GET /api/products?search=<name> → some body[*].price == 100000 (assumption)
+  ✓  C-026 read-back: GET /api/products?search=<name> → some body[*].category_id == <category id> (assumption)
+
+↳ C-027 POST description empty string
+  ┌
+  │ 'X-Student-Id:', '23120046', '->', 'POST', 'http://loc
+  │ alhost:3000/api/products'
+  └
+  POST http://localhost:3000/api/products [200 OK, 304B, 4ms]
+  ✓  C-027 status 2xx
+
+↳ C-027 read-back
+  ┌
+  │ 'X-Student-Id:', '23120046', '->', 'GET', 'http://loca
+  │ lhost:3000/api/products?search=HW06-C C-027 1796766612
+  │ 177'
+  └
+  GET http://localhost:3000/api/products?search=HW06-C C-027 1796766612177 [200 OK, 406B, 2ms]
+  ✓  C-027 read-back: GET /api/products?search=<name> → some body[*].name == "HW06-C C-027 <run id>" (assumption)
+  ✓  C-027 read-back: GET /api/products?search=<name> → some body[*].price == 100000 (assumption)
+  ✓  C-027 read-back: GET /api/products?search=<name> → some body[*].category_id == <category id> (assumption)
+  ✓  C-027 read-back: GET /api/products?search=<name> → some body[*].description == "" (assumption)
+
+↳ C-028 POST description null
+  ┌
+  │ 'X-Student-Id:', '23120046', '->', 'POST', 'http://loc
+  │ alhost:3000/api/products'
+  └
+  POST http://localhost:3000/api/products [200 OK, 304B, 4ms]
+  ✓  C-028 status 2xx
+
+↳ C-028 read-back
+  ┌
+  │ 'X-Student-Id:', '23120046', '->', 'GET', 'http://loca
+  │ lhost:3000/api/products?search=HW06-C C-028 1796766612
+  │ 177'
+  └
+  GET http://localhost:3000/api/products?search=HW06-C C-028 1796766612177 [200 OK, 408B, 2ms]
+  ✓  C-028 read-back: GET /api/products?search=<name> → some body[*].name == "HW06-C C-028 <run id>" (assumption)
+  ✓  C-028 read-back: GET /api/products?search=<name> → some body[*].price == 100000 (assumption)
+  ✓  C-028 read-back: GET /api/products?search=<name> → some body[*].category_id == <category id> (assumption)
+
+↳ C-029 POST description wrong type (number)
+  ┌
+  │ 'X-Student-Id:', '23120046', '->', 'POST', 'http://loc
+  │ alhost:3000/api/products'
+  │ 'skip', 'C-029', 'gate'
+  └
+
+↳ C-029 read-back
+  ┌
+  │ 'X-Student-Id:', '23120046', '->', 'GET', 'http://loca
+  │ lhost:3000/api/products?search=HW06-C C-029 1796766612
+  │ 177'
+  │ 'skip', 'C-029', 'gate'
+  └
+
+↳ C-030 POST imageUrl missing
+  ┌
+  │ 'X-Student-Id:', '23120046', '->', 'POST', 'http://loc
+  │ alhost:3000/api/products'
+  └
+  POST http://localhost:3000/api/products [200 OK, 304B, 4ms]
+  ✓  C-030 status 2xx
+
+↳ C-030 read-back
+  ┌
+  │ 'X-Student-Id:', '23120046', '->', 'GET', 'http://loca
+  │ lhost:3000/api/products?search=HW06-C C-030 1796766612
+  │ 177'
+  └
+  GET http://localhost:3000/api/products?search=HW06-C C-030 1796766612177 [200 OK, 410B, 2ms]
+  ✓  C-030 read-back: GET /api/products?search=<name> → some body[*].name == "HW06-C C-030 <run id>" (assumption)
+  ✓  C-030 read-back: GET /api/products?search=<name> → some body[*].price == 100000 (assumption)
+  ✓  C-030 read-back: GET /api/products?search=<name> → some body[*].category_id == <category id> (assumption)
+
+↳ C-031 POST imageUrl empty string
+  ┌
+  │ 'X-Student-Id:', '23120046', '->', 'POST', 'http://loc
+  │ alhost:3000/api/products'
+  └
+  POST http://localhost:3000/api/products [200 OK, 304B, 5ms]
+  ✓  C-031 status 2xx
+
+↳ C-031 read-back
+  ┌
+  │ 'X-Student-Id:', '23120046', '->', 'GET', 'http://loca
+  │ lhost:3000/api/products?search=HW06-C C-031 1796766612
+  │ 177'
+  └
+  GET http://localhost:3000/api/products?search=HW06-C C-031 1796766612177 [200 OK, 408B, 2ms]
+  ✓  C-031 read-back: GET /api/products?search=<name> → some body[*].name == "HW06-C C-031 <run id>" (assumption)
+  ✓  C-031 read-back: GET /api/products?search=<name> → some body[*].price == 100000 (assumption)
+  ✓  C-031 read-back: GET /api/products?search=<name> → some body[*].category_id == <category id> (assumption)
+  ✓  C-031 read-back: GET /api/products?search=<name> → some body[*].imageUrl == "" (assumption)
+
+↳ C-032 POST imageUrl not a URL
+  ┌
+  │ 'X-Student-Id:', '23120046', '->', 'POST', 'http://loc
+  │ alhost:3000/api/products'
+  └
+  POST http://localhost:3000/api/products [200 OK, 304B, 5ms]
+  ✓  C-032 status 2xx
+
+↳ C-032 read-back
+  ┌
+  │ 'X-Student-Id:', '23120046', '->', 'GET', 'http://loca
+  │ lhost:3000/api/products?search=HW06-C C-032 1796766612
+  │ 177'
+  └
+  GET http://localhost:3000/api/products?search=HW06-C C-032 1796766612177 [200 OK, 417B, 2ms]
+  ✓  C-032 read-back: GET /api/products?search=<name> → some body[*].name == "HW06-C C-032 <run id>" (assumption)
+  ✓  C-032 read-back: GET /api/products?search=<name> → some body[*].price == 100000 (assumption)
+  ✓  C-032 read-back: GET /api/products?search=<name> → some body[*].category_id == <category id> (assumption)
+  ✓  C-032 read-back: GET /api/products?search=<name> → some body[*].imageUrl == "not a url" (assumption)
+
+↳ C-033 POST imageUrl null
+  ┌
+  │ 'X-Student-Id:', '23120046', '->', 'POST', 'http://loc
+  │ alhost:3000/api/products'
+  └
+  POST http://localhost:3000/api/products [200 OK, 304B, 4ms]
+  ✓  C-033 status 2xx
+
+↳ C-033 read-back
+  ┌
+  │ 'X-Student-Id:', '23120046', '->', 'GET', 'http://loca
+  │ lhost:3000/api/products?search=HW06-C C-033 1796766612
+  │ 177'
+  └
+  GET http://localhost:3000/api/products?search=HW06-C C-033 1796766612177 [200 OK, 410B, 2ms]
+  ✓  C-033 read-back: GET /api/products?search=<name> → some body[*].name == "HW06-C C-033 <run id>" (assumption)
+  ✓  C-033 read-back: GET /api/products?search=<name> → some body[*].price == 100000 (assumption)
+  ✓  C-033 read-back: GET /api/products?search=<name> → some body[*].category_id == <category id> (assumption)
+
+↳ C-035 POST extra field id ignored (mass assignment)
+  ┌
+  │ 'X-Student-Id:', '23120046', '->', 'POST', 'http://loc
+  │ alhost:3000/api/products'
+  └
+  POST http://localhost:3000/api/products [200 OK, 304B, 5ms]
+  ✓  C-035 status 2xx
+
+↳ C-035 read-back
+  ┌
+  │ 'X-Student-Id:', '23120046', '->', 'GET', 'http://loca
+  │ lhost:3000/api/products?search=HW06-C C-035 1796766612
+  │ 177'
+  └
+  GET http://localhost:3000/api/products?search=HW06-C C-035 1796766612177 [200 OK, 437B, 2ms]
+  ✓  C-035 read-back: GET /api/products?search=<name> → some body[*].name == "HW06-C C-035 <run id>" (assumption)
+  ✓  C-035 read-back: GET /api/products?search=<name> → some body[*].price == 100000 (assumption)
+  ✓  C-035 read-back: GET /api/products?search=<name> → some body[*].category_id == <category id> (assumption)
+  ✓  C-035 read-back: GET /api/products?search=<name> → none body[*].id == 999999 (assumption)
+
+❏ Pool C – FR-15 Product management / FR-15 Main / FR-15 Domain – PUT
+↳ C-036 setup create
+  ┌
+  │ 'X-Student-Id:', '23120046', '->', 'POST', 'http://loc
+  │ alhost:3000/api/products'
+  └
+  POST http://localhost:3000/api/products [200 OK, 304B, 4ms]
+  ✓  C-036 precondition: setup create status 2xx
+
+↳ C-036 setup find id
+  ┌
+  │ 'X-Student-Id:', '23120046', '->', 'GET', 'http://loca
+  │ lhost:3000/api/products?search=HW06-C C-036 setup 1796
+  │ 766612177'
+  └
+  GET http://localhost:3000/api/products?search=HW06-C C-036 setup 1796766612177 [200 OK, 443B, 2ms]
+  ✓  C-036 precondition: setup find id → body length == 1
+
+↳ C-036 setup create 2
+  ┌
+  │ 'X-Student-Id:', '23120046', '->', 'POST', 'http://loc
+  │ alhost:3000/api/products'
+  └
+  POST http://localhost:3000/api/products [200 OK, 304B, 4ms]
+  ✓  C-036 precondition: setup create 2 status 2xx
+
+↳ C-036 setup find id 2
+  ┌
+  │ 'X-Student-Id:', '23120046', '->', 'GET', 'http://loca
+  │ lhost:3000/api/products?search=HW06-C C-036 setup2 179
+  │ 6766612177'
+  └
+  GET http://localhost:3000/api/products?search=HW06-C C-036 setup2 1796766612177 [200 OK, 444B, 3ms]
+  ✓  C-036 precondition: setup find id 2 → body length == 1
+
+↳ C-036 PUT valid name (2–254 characters), other product unchanged
+  ┌
+  │ 'X-Student-Id:', '23120046', '->', 'PUT', 'http://loca
+  │ lhost:3000/api/products/22'
+  └
+  PUT http://localhost:3000/api/products/22 [200 OK, 296B, 5ms]
+  ✓  C-036 status 2xx
+
+↳ C-036 read-back 1
+  ┌
+  │ 'X-Student-Id:', '23120046', '->', 'GET', 'http://loca
+  │ lhost:3000/api/products/22'
+  └
+  GET http://localhost:3000/api/products/22 [200 OK, 437B, 2ms]
+  ✓  C-036 read-back: GET /api/products/:id → body.name == "HW06-C C-036 <run id>" (assumption)
+  1. C-036 read-back: GET /api/products/:id → body.price == 100000 (assumption)
+  ✓  C-036 read-back: GET /api/products/:id → body.description == "HW06-C C-036 desc <run id>" (assumption)
+  ✓  C-036 read-back: GET /api/products/:id → body.imageUrl == "http://example.com/hw06-c.png" (assumption)
+  ✓  C-036 read-back: GET /api/products/:id → body.category_id == <category id> (assumption)
+
+↳ C-036 read-back 2
+  ┌
+  │ 'X-Student-Id:', '23120046', '->', 'GET', 'http://loca
+  │ lhost:3000/api/products/23'
+  └
+  GET http://localhost:3000/api/products/23 [200 OK, 442B, 2ms]
+  ✓  C-036 read-back: GET /api/products/:id → body.name == "HW06-C C-036 setup2 <run id>" (assumption)
+
+↳ C-041 setup create
+  ┌
+  │ 'X-Student-Id:', '23120046', '->', 'POST', 'http://loc
+  │ alhost:3000/api/products'
+  └
+  POST http://localhost:3000/api/products [200 OK, 304B, 4ms]
+  ✓  C-041 precondition: setup create status 2xx
+
+↳ C-041 setup find id
+  ┌
+  │ 'X-Student-Id:', '23120046', '->', 'GET', 'http://loca
+  │ lhost:3000/api/products?search=HW06-C C-041 setup 1796
+  │ 766612177'
+  └
+  GET http://localhost:3000/api/products?search=HW06-C C-041 setup 1796766612177 [200 OK, 443B, 2ms]
+  ✓  C-041 precondition: setup find id → body length == 1
+
+↳ C-041 PUT name length 1 (min)
+  ┌
+  │ 'X-Student-Id:', '23120046', '->', 'PUT', 'http://loca
+  │ lhost:3000/api/products/24'
+  └
+  PUT http://localhost:3000/api/products/24 [200 OK, 296B, 4ms]
+  ✓  C-041 status 2xx
+
+↳ C-041 read-back
+  ┌
+  │ 'X-Student-Id:', '23120046', '->', 'GET', 'http://loca
+  │ lhost:3000/api/products/24'
+  └
+  GET http://localhost:3000/api/products/24 [200 OK, 412B, 2ms]
+  ✓  C-041 read-back: GET /api/products/:id → body.name == "X" (assumption)
+  2. C-041 read-back: GET /api/products/:id → body.price == 100000 (assumption)
+  ✓  C-041 read-back: GET /api/products/:id → body.description == "HW06-C C-041 desc <run id>" (assumption)
+  ✓  C-041 read-back: GET /api/products/:id → body.imageUrl == "http://example.com/hw06-c.png" (assumption)
+  ✓  C-041 read-back: GET /api/products/:id → body.category_id == <category id> (assumption)
+
+↳ C-042 setup create
+  ┌
+  │ 'X-Student-Id:', '23120046', '->', 'POST', 'http://loc
+  │ alhost:3000/api/products'
+  │ 'skip', 'C-042', 'gate'
+  └
+
+↳ C-042 setup find id
+  ┌
+  │ 'X-Student-Id:', '23120046', '->', 'GET', 'http://loca
+  │ lhost:3000/api/products?search=HW06-C C-042 setup 1796
+  │ 766612177'
+  │ 'skip', 'C-042', 'gate'
+  └
+
+↳ C-042 PUT name length 255 (max)
+  ┌
+  │ 'X-Student-Id:', '23120046', '->', 'PUT', 'http://loca
+  │ lhost:3000/api/products/24'
+  │ 'skip', 'C-042', 'gate'
+  └
+
+↳ C-042 read-back
+  ┌
+  │ 'X-Student-Id:', '23120046', '->', 'GET', 'http://loca
+  │ lhost:3000/api/products/24'
+  │ 'skip', 'C-042', 'gate'
+  └
+
+↳ C-044 setup create
+  ┌
+  │ 'X-Student-Id:', '23120046', '->', 'POST', 'http://loc
+  │ alhost:3000/api/products'
+  └
+  POST http://localhost:3000/api/products [200 OK, 304B, 5ms]
+  ✓  C-044 precondition: setup create status 2xx
+
+↳ C-044 setup find id
+  ┌
+  │ 'X-Student-Id:', '23120046', '->', 'GET', 'http://loca
+  │ lhost:3000/api/products?search=HW06-C C-044 setup 1796
+  │ 766612177'
+  └
+  GET http://localhost:3000/api/products?search=HW06-C C-044 setup 1796766612177 [200 OK, 443B, 2ms]
+  ✓  C-044 precondition: setup find id → body length == 1
+
+↳ C-044 PUT name 255 multi-byte characters (max)
+  ┌
+  │ 'X-Student-Id:', '23120046', '->', 'PUT', 'http://loca
+  │ lhost:3000/api/products/25'
+  └
+  ✓  C-044 precondition: name has exactly 255 characters
+  PUT http://localhost:3000/api/products/25 [200 OK, 296B, 5ms]
+  ✓  C-044 status 2xx
+
+↳ C-044 read-back
+  ┌
+  │ 'X-Student-Id:', '23120046', '->', 'GET', 'http://loca
+  │ lhost:3000/api/products/25'
+  └
+  GET http://localhost:3000/api/products/25 [200 OK, 1.12kB, 2ms]
+  ✓  C-044 read-back: GET /api/products/:id → body.name == "<name>" (assumption)
+  ✓  C-044 read-back: GET /api/products/:id → body.price == 100000 (assumption)
+  ✓  C-044 read-back: GET /api/products/:id → body.description == "HW06-C C-044 desc <run id>" (assumption)
+  ✓  C-044 read-back: GET /api/products/:id → body.imageUrl == "http://example.com/hw06-c.png" (assumption)
+  ✓  C-044 read-back: GET /api/products/:id → body.category_id == <category id> (assumption)
+
+↳ C-045 setup create
+  ┌
+  │ 'X-Student-Id:', '23120046', '->', 'POST', 'http://loc
+  │ alhost:3000/api/products'
+  │ 'skip', 'C-045', 'gate'
+  └
+
+↳ C-045 setup find id
+  ┌
+  │ 'X-Student-Id:', '23120046', '->', 'GET', 'http://loca
+  │ lhost:3000/api/products?search=HW06-C C-045 setup 1796
+  │ 766612177'
+  │ 'skip', 'C-045', 'gate'
+  └
+
+↳ C-045 setup create 2
+  ┌
+  │ 'X-Student-Id:', '23120046', '->', 'POST', 'http://loc
+  │ alhost:3000/api/products'
+  │ 'skip', 'C-045', 'gate'
+  └
+
+↳ C-045 PUT name same as an existing product
+  ┌
+  │ 'X-Student-Id:', '23120046', '->', 'PUT', 'http://loca
+  │ lhost:3000/api/products/25'
+  │ 'skip', 'C-045', 'gate'
+  └
+
+↳ C-045 read-back
+  ┌
+  │ 'X-Student-Id:', '23120046', '->', 'GET', 'http://loca
+  │ lhost:3000/api/products/25'
+  │ 'skip', 'C-045', 'gate'
+  └
+
+↳ C-046 setup create
+  ┌
+  │ 'X-Student-Id:', '23120046', '->', 'POST', 'http://loc
+  │ alhost:3000/api/products'
+  │ 'skip', 'C-046', 'gate'
+  └
+
+↳ C-046 setup find id
+  ┌
+  │ 'X-Student-Id:', '23120046', '->', 'GET', 'http://loca
+  │ lhost:3000/api/products?search=HW06-C C-046 setup 1796
+  │ 766612177'
+  │ 'skip', 'C-046', 'gate'
+  └
+
+↳ C-046 PUT price 1 (smallest valid)
+  ┌
+  │ 'X-Student-Id:', '23120046', '->', 'PUT', 'http://loca
+  │ lhost:3000/api/products/25'
+  │ 'skip', 'C-046', 'gate'
+  └
+
+↳ C-046 read-back
+  ┌
+  │ 'X-Student-Id:', '23120046', '->', 'GET', 'http://loca
+  │ lhost:3000/api/products/25'
+  │ 'skip', 'C-046', 'gate'
+  └
+
+↳ C-049 setup create
+  ┌
+  │ 'X-Student-Id:', '23120046', '->', 'POST', 'http://loc
+  │ alhost:3000/api/products'
+  └
+  POST http://localhost:3000/api/products [200 OK, 304B, 4ms]
+  ✓  C-049 precondition: setup create status 2xx
+
+↳ C-049 setup find id
+  ┌
+  │ 'X-Student-Id:', '23120046', '->', 'GET', 'http://loca
+  │ lhost:3000/api/products?search=HW06-C C-049 setup 1796
+  │ 766612177'
+  └
+  GET http://localhost:3000/api/products?search=HW06-C C-049 setup 1796766612177 [200 OK, 443B, 3ms]
+  ✓  C-049 precondition: setup find id → body length == 1
+
+↳ C-049 PUT price 0.5 (fractional)
+  ┌
+  │ 'X-Student-Id:', '23120046', '->', 'PUT', 'http://loca
+  │ lhost:3000/api/products/26'
+  └
+  PUT http://localhost:3000/api/products/26 [200 OK, 296B, 4ms]
+  ✓  C-049 status 2xx
+
+↳ C-049 read-back
+  ┌
+  │ 'X-Student-Id:', '23120046', '->', 'GET', 'http://loca
+  │ lhost:3000/api/products/26'
+  └
+  GET http://localhost:3000/api/products/26 [200 OK, 434B, 2ms]
+  ✓  C-049 read-back: GET /api/products/:id → body.name == "HW06-C C-049 <run id>" (assumption)
+  3. C-049 read-back: GET /api/products/:id → body.price == 0.5 (assumption)
+  ✓  C-049 read-back: GET /api/products/:id → body.description == "HW06-C C-049 desc <run id>" (assumption)
+  ✓  C-049 read-back: GET /api/products/:id → body.imageUrl == "http://example.com/hw06-c.png" (assumption)
+  ✓  C-049 read-back: GET /api/products/:id → body.category_id == <category id> (assumption)
+
+↳ C-058 setup create
+  ┌
+  │ 'X-Student-Id:', '23120046', '->', 'POST', 'http://loc
+  │ alhost:3000/api/products'
+  │ 'skip', 'C-058', 'gate'
+  └
+
+↳ C-058 setup find id
+  ┌
+  │ 'X-Student-Id:', '23120046', '->', 'GET', 'http://loca
+  │ lhost:3000/api/products?search=HW06-C C-058 setup 1796
+  │ 766612177'
+  │ 'skip', 'C-058', 'gate'
+  └
+
+↳ C-058 PUT description empty string
+  ┌
+  │ 'X-Student-Id:', '23120046', '->', 'PUT', 'http://loca
+  │ lhost:3000/api/products/26'
+  │ 'skip', 'C-058', 'gate'
+  └
+
+↳ C-058 read-back
+  ┌
+  │ 'X-Student-Id:', '23120046', '->', 'GET', 'http://loca
+  │ lhost:3000/api/products/26'
+  │ 'skip', 'C-058', 'gate'
+  └
+
+↳ C-059 setup create
+  ┌
+  │ 'X-Student-Id:', '23120046', '->', 'POST', 'http://loc
+  │ alhost:3000/api/products'
+  └
+  POST http://localhost:3000/api/products [200 OK, 304B, 5ms]
+  ✓  C-059 precondition: setup create status 2xx
+
+↳ C-059 setup find id
+  ┌
+  │ 'X-Student-Id:', '23120046', '->', 'GET', 'http://loca
+  │ lhost:3000/api/products?search=HW06-C C-059 setup 1796
+  │ 766612177'
+  └
+  GET http://localhost:3000/api/products?search=HW06-C C-059 setup 1796766612177 [200 OK, 443B, 2ms]
+  ✓  C-059 precondition: setup find id → body length == 1
+
+↳ C-059 PUT description null
+  ┌
+  │ 'X-Student-Id:', '23120046', '->', 'PUT', 'http://loca
+  │ lhost:3000/api/products/27'
+  └
+  PUT http://localhost:3000/api/products/27 [200 OK, 296B, 5ms]
+  ✓  C-059 status 2xx
+
+↳ C-059 read-back
+  ┌
+  │ 'X-Student-Id:', '23120046', '->', 'GET', 'http://loca
+  │ lhost:3000/api/products/27'
+  └
+  GET http://localhost:3000/api/products/27 [200 OK, 406B, 2ms]
+  ✓  C-059 read-back: GET /api/products/:id → body.name == "HW06-C C-059 <run id>" (assumption)
+  ✓  C-059 read-back: GET /api/products/:id → body.price == 100000 (assumption)
+  ✓  C-059 read-back: GET /api/products/:id → body.imageUrl == "http://example.com/hw06-c.png" (assumption)
+  ✓  C-059 read-back: GET /api/products/:id → body.category_id == <category id> (assumption)
+
+↳ C-061 setup create
+  ┌
+  │ 'X-Student-Id:', '23120046', '->', 'POST', 'http://loc
+  │ alhost:3000/api/products'
+  │ 'skip', 'C-061', 'gate'
+  └
+
+↳ C-061 setup find id
+  ┌
+  │ 'X-Student-Id:', '23120046', '->', 'GET', 'http://loca
+  │ lhost:3000/api/products?search=HW06-C C-061 setup 1796
+  │ 766612177'
+  │ 'skip', 'C-061', 'gate'
+  └
+
+↳ C-061 PUT imageUrl empty string
+  ┌
+  │ 'X-Student-Id:', '23120046', '->', 'PUT', 'http://loca
+  │ lhost:3000/api/products/27'
+  │ 'skip', 'C-061', 'gate'
+  └
+
+↳ C-061 read-back
+  ┌
+  │ 'X-Student-Id:', '23120046', '->', 'GET', 'http://loca
+  │ lhost:3000/api/products/27'
+  │ 'skip', 'C-061', 'gate'
+  └
+
+↳ C-062 setup create
+  ┌
+  │ 'X-Student-Id:', '23120046', '->', 'POST', 'http://loc
+  │ alhost:3000/api/products'
+  └
+  POST http://localhost:3000/api/products [200 OK, 304B, 4ms]
+  ✓  C-062 precondition: setup create status 2xx
+
+↳ C-062 setup find id
+  ┌
+  │ 'X-Student-Id:', '23120046', '->', 'GET', 'http://loca
+  │ lhost:3000/api/products?search=HW06-C C-062 setup 1796
+  │ 766612177'
+  └
+  GET http://localhost:3000/api/products?search=HW06-C C-062 setup 1796766612177 [200 OK, 443B, 2ms]
+  ✓  C-062 precondition: setup find id → body length == 1
+
+↳ C-062 PUT imageUrl not a URL
+  ┌
+  │ 'X-Student-Id:', '23120046', '->', 'PUT', 'http://loca
+  │ lhost:3000/api/products/28'
+  └
+  PUT http://localhost:3000/api/products/28 [200 OK, 296B, 4ms]
+  ✓  C-062 status 2xx
+
+↳ C-062 read-back
+  ┌
+  │ 'X-Student-Id:', '23120046', '->', 'GET', 'http://loca
+  │ lhost:3000/api/products/28'
+  └
+  GET http://localhost:3000/api/products/28 [200 OK, 417B, 2ms]
+  ✓  C-062 read-back: GET /api/products/:id → body.name == "HW06-C C-062 <run id>" (assumption)
+  4. C-062 read-back: GET /api/products/:id → body.price == 100000 (assumption)
+  ✓  C-062 read-back: GET /api/products/:id → body.description == "HW06-C C-062 desc <run id>" (assumption)
+  ✓  C-062 read-back: GET /api/products/:id → body.imageUrl == "not a url" (assumption)
+  ✓  C-062 read-back: GET /api/products/:id → body.category_id == <category id> (assumption)
+
+↳ C-063 setup create
+  ┌
+  │ 'X-Student-Id:', '23120046', '->', 'POST', 'http://loc
+  │ alhost:3000/api/products'
+  │ 'skip', 'C-063', 'gate'
+  └
+
+↳ C-063 setup find id
+  ┌
+  │ 'X-Student-Id:', '23120046', '->', 'GET', 'http://loca
+  │ lhost:3000/api/products?search=HW06-C C-063 setup 1796
+  │ 766612177'
+  │ 'skip', 'C-063', 'gate'
+  └
+
+↳ C-063 PUT imageUrl null
+  ┌
+  │ 'X-Student-Id:', '23120046', '->', 'PUT', 'http://loca
+  │ lhost:3000/api/products/28'
+  │ 'skip', 'C-063', 'gate'
+  └
+
+↳ C-063 read-back
+  ┌
+  │ 'X-Student-Id:', '23120046', '->', 'GET', 'http://loca
+  │ lhost:3000/api/products/28'
+  │ 'skip', 'C-063', 'gate'
+  └
+
+↳ C-065 setup create
+  ┌
+  │ 'X-Student-Id:', '23120046', '->', 'POST', 'http://loc
+  │ alhost:3000/api/products'
+  └
+  POST http://localhost:3000/api/products [200 OK, 304B, 5ms]
+  ✓  C-065 precondition: setup create status 2xx
+
+↳ C-065 setup find id
+  ┌
+  │ 'X-Student-Id:', '23120046', '->', 'GET', 'http://loca
+  │ lhost:3000/api/products?search=HW06-C C-065 setup 1796
+  │ 766612177'
+  └
+  GET http://localhost:3000/api/products?search=HW06-C C-065 setup 1796766612177 [200 OK, 443B, 3ms]
+  ✓  C-065 precondition: setup find id → body length == 1
+
+↳ C-065 PUT extra field id ignored (mass assignment)
+  ┌
+  │ 'X-Student-Id:', '23120046', '->', 'PUT', 'http://loca
+  │ lhost:3000/api/products/29'
+  └
+  PUT http://localhost:3000/api/products/29 [200 OK, 296B, 4ms]
+  ✓  C-065 status 2xx
+
+↳ C-065 read-back 1
+  ┌
+  │ 'X-Student-Id:', '23120046', '->', 'GET', 'http://loca
+  │ lhost:3000/api/products/29'
+  └
+  GET http://localhost:3000/api/products/29 [200 OK, 435B, 2ms]
+  ✓  C-065 read-back: GET /api/products/:id → body.name == "HW06-C C-065 <run id>" (assumption)
+  ✓  C-065 read-back: GET /api/products/:id → body.price == 100000 (assumption)
+  ✓  C-065 read-back: GET /api/products/:id → body.description == "HW06-C C-065 desc <run id>" (assumption)
+  ✓  C-065 read-back: GET /api/products/:id → body.imageUrl == "http://example.com/hw06-c.png" (assumption)
+  ✓  C-065 read-back: GET /api/products/:id → body.category_id == <category id> (assumption)
+
+↳ C-065 read-back 2
+  ┌
+  │ 'X-Student-Id:', '23120046', '->', 'GET', 'http://loca
+  │ lhost:3000/api/products?search=HW06-C C-065 1796766612
+  │ 177'
+  └
+  GET http://localhost:3000/api/products?search=HW06-C C-065 1796766612177 [200 OK, 437B, 3ms]
+  ✓  C-065 read-back: GET /api/products?search=<name> → none body[*].id == 999999 (assumption)
+
+❏ Pool C – FR-15 Product management / FR-15 Main / FR-15 Domain – path id and product state
+↳ C-071 setup create
+  ┌
+  │ 'X-Student-Id:', '23120046', '->', 'POST', 'http://loc
+  │ alhost:3000/api/products'
+  │ 'skip', 'C-071', 'gate'
+  └
+
+↳ C-071 setup find id
+  ┌
+  │ 'X-Student-Id:', '23120046', '->', 'GET', 'http://loca
+  │ lhost:3000/api/products?search=HW06-C C-071 setup 1796
+  │ 766612177'
+  │ 'skip', 'C-071', 'gate'
+  └
+
+↳ C-071 PUT path id 0 (integer ≤ 0)
+  ┌
+  │ 'X-Student-Id:', '23120046', '->', 'PUT', 'http://loca
+  │ lhost:3000/api/products/0'
+  │ 'skip', 'C-071', 'gate'
+  └
+
+↳ C-071 read-back 1
+  ┌
+  │ 'X-Student-Id:', '23120046', '->', 'GET', 'http://loca
+  │ lhost:3000/api/products/29'
+  │ 'skip', 'C-071', 'gate'
+  └
+
+↳ C-071 read-back 2
+  ┌
+  │ 'X-Student-Id:', '23120046', '->', 'GET', 'http://loca
+  │ lhost:3000/api/products'
+  │ 'skip', 'C-071', 'gate'
+  └
+
+↳ C-072 setup create
+  ┌
+  │ 'X-Student-Id:', '23120046', '->', 'POST', 'http://loc
+  │ alhost:3000/api/products'
+  │ 'skip', 'C-072', 'gate'
+  └
+
+↳ C-072 setup find id
+  ┌
+  │ 'X-Student-Id:', '23120046', '->', 'GET', 'http://loca
+  │ lhost:3000/api/products?search=HW06-C C-072 setup 1796
+  │ 766612177'
+  │ 'skip', 'C-072', 'gate'
+  └
+
+↳ C-072 PUT path id 1.5 (fractional)
+  ┌
+  │ 'X-Student-Id:', '23120046', '->', 'PUT', 'http://loca
+  │ lhost:3000/api/products/1.5'
+  │ 'skip', 'C-072', 'gate'
+  └
+
+↳ C-072 read-back 1
+  ┌
+  │ 'X-Student-Id:', '23120046', '->', 'GET', 'http://loca
+  │ lhost:3000/api/products/29'
+  │ 'skip', 'C-072', 'gate'
+  └
+
+↳ C-072 read-back 2
+  ┌
+  │ 'X-Student-Id:', '23120046', '->', 'GET', 'http://loca
+  │ lhost:3000/api/products'
+  │ 'skip', 'C-072', 'gate'
+  └
+
+↳ C-073 setup create
+  ┌
+  │ 'X-Student-Id:', '23120046', '->', 'POST', 'http://loc
+  │ alhost:3000/api/products'
+  │ 'skip', 'C-073', 'gate'
+  └
+
+↳ C-073 setup find id
+  ┌
+  │ 'X-Student-Id:', '23120046', '->', 'GET', 'http://loca
+  │ lhost:3000/api/products?search=HW06-C C-073 setup 1796
+  │ 766612177'
+  │ 'skip', 'C-073', 'gate'
+  └
+
+↳ C-073 PUT path id abc (non-numeric)
+  ┌
+  │ 'X-Student-Id:', '23120046', '->', 'PUT', 'http://loca
+  │ lhost:3000/api/products/abc'
+  │ 'skip', 'C-073', 'gate'
+  └
+
+↳ C-073 read-back 1
+  ┌
+  │ 'X-Student-Id:', '23120046', '->', 'GET', 'http://loca
+  │ lhost:3000/api/products/29'
+  │ 'skip', 'C-073', 'gate'
+  └
+
+↳ C-073 read-back 2
+  ┌
+  │ 'X-Student-Id:', '23120046', '->', 'GET', 'http://loca
+  │ lhost:3000/api/products'
+  │ 'skip', 'C-073', 'gate'
+  └
+
+↳ C-074 setup create
+  ┌
+  │ 'X-Student-Id:', '23120046', '->', 'POST', 'http://loc
+  │ alhost:3000/api/products'
+  │ 'skip', 'C-074', 'gate'
+  └
+
+↳ C-074 setup find id
+  ┌
+  │ 'X-Student-Id:', '23120046', '->', 'GET', 'http://loca
+  │ lhost:3000/api/products?search=HW06-C C-074 setup 1796
+  │ 766612177'
+  │ 'skip', 'C-074', 'gate'
+  └
+
+↳ C-074 PUT product that never existed
+  ┌
+  │ 'X-Student-Id:', '23120046', '->', 'PUT', 'http://loca
+  │ lhost:3000/api/products/999999999'
+  │ 'skip', 'C-074', 'gate'
+  └
+
+↳ C-074 read-back 1
+  ┌
+  │ 'X-Student-Id:', '23120046', '->', 'GET', 'http://loca
+  │ lhost:3000/api/products/29'
+  │ 'skip', 'C-074', 'gate'
+  └
+
+↳ C-074 read-back 2
+  ┌
+  │ 'X-Student-Id:', '23120046', '->', 'GET', 'http://loca
+  │ lhost:3000/api/products'
+  │ 'skip', 'C-074', 'gate'
+  └
+
+↳ C-075 setup create
+  ┌
+  │ 'X-Student-Id:', '23120046', '->', 'POST', 'http://loc
+  │ alhost:3000/api/products'
+  │ 'skip', 'C-075', 'gate'
+  └
+
+↳ C-075 setup find id
+  ┌
+  │ 'X-Student-Id:', '23120046', '->', 'GET', 'http://loca
+  │ lhost:3000/api/products?search=HW06-C C-075 setup 1796
+  │ 766612177'
+  │ 'skip', 'C-075', 'gate'
+  └
+
+↳ C-075 setup delete
+  ┌
+  │ 'X-Student-Id:', '23120046', '->', 'DELETE', 'http://l
+  │ ocalhost:3000/api/products/29'
+  │ 'skip', 'C-075', 'gate'
+  └
+
+↳ C-075 PUT product deleted earlier
+  ┌
+  │ 'X-Student-Id:', '23120046', '->', 'PUT', 'http://loca
+  │ lhost:3000/api/products/29'
+  │ 'skip', 'C-075', 'gate'
+  └
+
+↳ C-075 read-back 1
+  ┌
+  │ 'X-Student-Id:', '23120046', '->', 'GET', 'http://loca
+  │ lhost:3000/api/products'
+  │ 'skip', 'C-075', 'gate'
+  └
+
+↳ C-075 read-back 2
+  ┌
+  │ 'X-Student-Id:', '23120046', '->', 'GET', 'http://loca
+  │ lhost:3000/api/products?search=HW06-C C-075 setup 1796
+  │ 766612177'
+  │ 'skip', 'C-075', 'gate'
+  └
+
+↳ C-076 setup create
+  ┌
+  │ 'X-Student-Id:', '23120046', '->', 'POST', 'http://loc
+  │ alhost:3000/api/products'
+  └
+  POST http://localhost:3000/api/products [200 OK, 304B, 5ms]
+  ✓  C-076 precondition: setup create status 2xx
+
+↳ C-076 setup find id
+  ┌
+  │ 'X-Student-Id:', '23120046', '->', 'GET', 'http://loca
+  │ lhost:3000/api/products?search=HW06-C C-076 setup 1796
+  │ 766612177'
+  └
+  GET http://localhost:3000/api/products?search=HW06-C C-076 setup 1796766612177 [200 OK, 443B, 3ms]
+  ✓  C-076 precondition: setup find id → body length == 1
+
+↳ C-076 setup create 2
+  ┌
+  │ 'X-Student-Id:', '23120046', '->', 'POST', 'http://loc
+  │ alhost:3000/api/products'
+  └
+  POST http://localhost:3000/api/products [200 OK, 304B, 4ms]
+  ✓  C-076 precondition: setup create 2 status 2xx
+
+↳ C-076 DELETE existing product, other product stays
+  ┌
+  │ 'X-Student-Id:', '23120046', '->', 'DELETE', 'http://l
+  │ ocalhost:3000/api/products/30'
+  └
+  DELETE http://localhost:3000/api/products/30 [200 OK, 296B, 4ms]
+  ✓  C-076 status 2xx
+
+↳ C-076 read-back 1
+  ┌
+  │ 'X-Student-Id:', '23120046', '->', 'GET', 'http://loca
+  │ lhost:3000/api/products?search=HW06-C C-076 setup 1796
+  │ 766612177'
+  └
+  GET http://localhost:3000/api/products?search=HW06-C C-076 setup 1796766612177 [200 OK, 267B, 2ms]
+  ✓  C-076 read-back: GET /api/products?search=<name> → none body[*].name == "HW06-C C-076 setup <run id>" (assumption)
+
+↳ C-076 read-back 2
+  ┌
+  │ 'X-Student-Id:', '23120046', '->', 'GET', 'http://loca
+  │ lhost:3000/api/products?search=HW06-C C-076 setup2 179
+  │ 6766612177'
+  └
+  GET http://localhost:3000/api/products?search=HW06-C C-076 setup2 1796766612177 [200 OK, 444B, 3ms]
+  ✓  C-076 read-back: GET /api/products?search=<name2> → some body[*].name == "HW06-C C-076 setup2 <run id>" (assumption)
+
+↳ C-081 setup create
+  ┌
+  │ 'X-Student-Id:', '23120046', '->', 'POST', 'http://loc
+  │ alhost:3000/api/products'
+  │ 'skip', 'C-081', 'gate'
+  └
+
+↳ C-081 setup find id
+  ┌
+  │ 'X-Student-Id:', '23120046', '->', 'GET', 'http://loca
+  │ lhost:3000/api/products?search=HW06-C C-081 setup 1796
+  │ 766612177'
+  │ 'skip', 'C-081', 'gate'
+  └
+
+↳ C-081 setup create 2
+  ┌
+  │ 'X-Student-Id:', '23120046', '->', 'POST', 'http://loc
+  │ alhost:3000/api/products'
+  │ 'skip', 'C-081', 'gate'
+  └
+
+↳ C-081 setup delete
+  ┌
+  │ 'X-Student-Id:', '23120046', '->', 'DELETE', 'http://l
+  │ ocalhost:3000/api/products/30'
+  │ 'skip', 'C-081', 'gate'
+  └
+
+↳ C-081 DELETE product deleted earlier (second delete)
+  ┌
+  │ 'X-Student-Id:', '23120046', '->', 'DELETE', 'http://l
+  │ ocalhost:3000/api/products/30'
+  │ 'skip', 'C-081', 'gate'
+  └
+
+↳ C-081 read-back 1
+  ┌
+  │ 'X-Student-Id:', '23120046', '->', 'GET', 'http://loca
+  │ lhost:3000/api/products?search=HW06-C C-081 setup 1796
+  │ 766612177'
+  │ 'skip', 'C-081', 'gate'
+  └
+
+↳ C-081 read-back 2
+  ┌
+  │ 'X-Student-Id:', '23120046', '->', 'GET', 'http://loca
+  │ lhost:3000/api/products?search=HW06-C C-081 setup2 179
+  │ 6766612177'
+  │ 'skip', 'C-081', 'gate'
+  └
+
+❏ Pool C – FR-15 Product management / FR-15 Main / FR-15 State transitions
+↳ C-082 setup create
+  ┌
+  │ 'X-Student-Id:', '23120046', '->', 'POST', 'http://loc
+  │ alhost:3000/api/products'
+  └
+  POST http://localhost:3000/api/products [200 OK, 304B, 5ms]
+  ✓  C-082 precondition: setup create status 2xx
+
+↳ C-082 setup find id
+  ┌
+  │ 'X-Student-Id:', '23120046', '->', 'GET', 'http://loca
+  │ lhost:3000/api/products?search=HW06-C C-082 setup 1796
+  │ 766612177'
+  └
+  GET http://localhost:3000/api/products?search=HW06-C C-082 setup 1796766612177 [200 OK, 443B, 2ms]
+  ✓  C-082 precondition: setup find id → body length == 1
+
+↳ C-082 setup update
+  ┌
+  │ 'X-Student-Id:', '23120046', '->', 'PUT', 'http://loca
+  │ lhost:3000/api/products/32'
+  └
+  PUT http://localhost:3000/api/products/32 [200 OK, 296B, 4ms]
+  ✓  C-082 precondition: setup update status 2xx
+
+↳ C-082 PUT second update (update → update)
+  ┌
+  │ 'X-Student-Id:', '23120046', '->', 'PUT', 'http://loca
+  │ lhost:3000/api/products/32'
+  └
+  PUT http://localhost:3000/api/products/32 [200 OK, 296B, 4ms]
+  ✓  C-082 status 2xx
+
+↳ C-082 read-back
+  ┌
+  │ 'X-Student-Id:', '23120046', '->', 'GET', 'http://loca
+  │ lhost:3000/api/products/32'
+  └
+  GET http://localhost:3000/api/products/32 [200 OK, 437B, 3ms]
+  ✓  C-082 read-back: GET /api/products/:id → body.name == "HW06-C C-082 <run id>" (assumption)
+  5. C-082 read-back: GET /api/products/:id → body.price == 100000 (assumption)
+  ✓  C-082 read-back: GET /api/products/:id → body.description == "HW06-C C-082 desc <run id>" (assumption)
+  ✓  C-082 read-back: GET /api/products/:id → body.imageUrl == "http://example.com/hw06-c.png" (assumption)
+  ✓  C-082 read-back: GET /api/products/:id → body.category_id == <category id> (assumption)
+
+↳ C-083 setup create
+  ┌
+  │ 'X-Student-Id:', '23120046', '->', 'POST', 'http://loc
+  │ alhost:3000/api/products'
+  │ 'skip', 'C-083', 'gate'
+  └
+
+↳ C-083 setup find id
+  ┌
+  │ 'X-Student-Id:', '23120046', '->', 'GET', 'http://loca
+  │ lhost:3000/api/products?search=HW06-C C-083 setup 1796
+  │ 766612177'
+  │ 'skip', 'C-083', 'gate'
+  └
+
+↳ C-083 setup update
+  ┌
+  │ 'X-Student-Id:', '23120046', '->', 'PUT', 'http://loca
+  │ lhost:3000/api/products/32'
+  │ 'skip', 'C-083', 'gate'
+  └
+
+↳ C-083 PUT refused (price 0) after an update keeps the updated values
+  ┌
+  │ 'X-Student-Id:', '23120046', '->', 'PUT', 'http://loca
+  │ lhost:3000/api/products/32'
+  │ 'skip', 'C-083', 'gate'
+  └
+
+↳ C-083 read-back
+  ┌
+  │ 'X-Student-Id:', '23120046', '->', 'GET', 'http://loca
+  │ lhost:3000/api/products/32'
+  │ 'skip', 'C-083', 'gate'
+  └
+
+↳ C-084 setup create
+  ┌
+  │ 'X-Student-Id:', '23120046', '->', 'POST', 'http://loc
+  │ alhost:3000/api/products'
+  └
+  POST http://localhost:3000/api/products [200 OK, 304B, 5ms]
+  ✓  C-084 precondition: setup create status 2xx
+
+↳ C-084 setup find id
+  ┌
+  │ 'X-Student-Id:', '23120046', '->', 'GET', 'http://loca
+  │ lhost:3000/api/products?search=HW06-C C-084 setup 1796
+  │ 766612177'
+  └
+  GET http://localhost:3000/api/products?search=HW06-C C-084 setup 1796766612177 [200 OK, 443B, 2ms]
+  ✓  C-084 precondition: setup find id → body length == 1
+
+↳ C-084 setup create 2
+  ┌
+  │ 'X-Student-Id:', '23120046', '->', 'POST', 'http://loc
+  │ alhost:3000/api/products'
+  └
+  POST http://localhost:3000/api/products [200 OK, 304B, 4ms]
+  ✓  C-084 precondition: setup create 2 status 2xx
+
+↳ C-084 setup update
+  ┌
+  │ 'X-Student-Id:', '23120046', '->', 'PUT', 'http://loca
+  │ lhost:3000/api/products/33'
+  └
+  PUT http://localhost:3000/api/products/33 [200 OK, 296B, 5ms]
+  ✓  C-084 precondition: setup update status 2xx
+
+↳ C-084 DELETE updated product, other product stays
+  ┌
+  │ 'X-Student-Id:', '23120046', '->', 'DELETE', 'http://l
+  │ ocalhost:3000/api/products/33'
+  └
+  DELETE http://localhost:3000/api/products/33 [200 OK, 296B, 4ms]
+  ✓  C-084 status 2xx
+
+↳ C-084 read-back 1
+  ┌
+  │ 'X-Student-Id:', '23120046', '->', 'GET', 'http://loca
+  │ lhost:3000/api/products?search=HW06-C C-084 1796766612
+  │ 177'
+  └
+  GET http://localhost:3000/api/products?search=HW06-C C-084 1796766612177 [200 OK, 267B, 2ms]
+  ✓  C-084 read-back: GET /api/products?search=<name> → none body[*].name == "HW06-C C-084 <run id>" (assumption)
+
+↳ C-084 read-back 2
+  ┌
+  │ 'X-Student-Id:', '23120046', '->', 'GET', 'http://loca
+  │ lhost:3000/api/products?search=HW06-C C-084 setup 1796
+  │ 766612177'
+  └
+  GET http://localhost:3000/api/products?search=HW06-C C-084 setup 1796766612177 [200 OK, 267B, 2ms]
+  ✓  C-084 read-back: GET /api/products?search=<name3> → none body[*].name == "HW06-C C-084 setup <run id>" (assumption)
+
+↳ C-084 read-back 3
+  ┌
+  │ 'X-Student-Id:', '23120046', '->', 'GET', 'http://loca
+  │ lhost:3000/api/products?search=HW06-C C-084 setup2 179
+  │ 6766612177'
+  └
+  GET http://localhost:3000/api/products?search=HW06-C C-084 setup2 1796766612177 [200 OK, 444B, 2ms]
+  ✓  C-084 read-back: GET /api/products?search=<name2> → some body[*].name == "HW06-C C-084 setup2 <run id>" (assumption)
+
+↳ C-085 setup create
+  ┌
+  │ 'X-Student-Id:', '23120046', '->', 'POST', 'http://loc
+  │ alhost:3000/api/products'
+  └
+  POST http://localhost:3000/api/products [200 OK, 304B, 4ms]
+  ✓  C-085 precondition: setup create status 2xx
+
+↳ C-085 setup find id
+  ┌
+  │ 'X-Student-Id:', '23120046', '->', 'GET', 'http://loca
+  │ lhost:3000/api/products?search=HW06-C C-085 setup 1796
+  │ 766612177'
+  └
+  GET http://localhost:3000/api/products?search=HW06-C C-085 setup 1796766612177 [200 OK, 443B, 2ms]
+  ✓  C-085 precondition: setup find id → body length == 1
+
+↳ C-085 setup delete
+  ┌
+  │ 'X-Student-Id:', '23120046', '->', 'DELETE', 'http://l
+  │ ocalhost:3000/api/products/35'
+  └
+  DELETE http://localhost:3000/api/products/35 [200 OK, 296B, 4ms]
+  ✓  C-085 precondition: setup delete status 2xx
+
+↳ C-085 POST same name as a deleted product
+  ┌
+  │ 'X-Student-Id:', '23120046', '->', 'POST', 'http://loc
+  │ alhost:3000/api/products'
+  └
+  POST http://localhost:3000/api/products [200 OK, 304B, 5ms]
+  ✓  C-085 status 2xx
+
+↳ C-085 read-back
+  ┌
+  │ 'X-Student-Id:', '23120046', '->', 'GET', 'http://loca
+  │ lhost:3000/api/products?search=HW06-C C-085 setup 1796
+  │ 766612177'
+  └
+  GET http://localhost:3000/api/products?search=HW06-C C-085 setup 1796766612177 [200 OK, 443B, 2ms]
+  ✓  C-085 read-back: GET /api/products?search=<name> → body length == 1
+  ✓  C-085 read-back: GET /api/products?search=<name> → some body[*].name == "HW06-C C-085 setup <run id>" (assumption)
+  ✓  C-085 read-back: GET /api/products?search=<name> → some body[*].price == 200000 (assumption)
+  ✓  C-085 read-back: GET /api/products?search=<name> → some body[*].category_id == <category id> (assumption)
+
+↳ C-086 setup create
+  ┌
+  │ 'X-Student-Id:', '23120046', '->', 'POST', 'http://loc
+  │ alhost:3000/api/products'
+  │ 'skip', 'C-086', 'gate'
+  └
+
+↳ C-086 setup find id
+  ┌
+  │ 'X-Student-Id:', '23120046', '->', 'GET', 'http://loca
+  │ lhost:3000/api/products?search=HW06-C C-086 setup 1796
+  │ 766612177'
+  │ 'skip', 'C-086', 'gate'
+  └
+
+↳ C-086 setup delete
+  ┌
+  │ 'X-Student-Id:', '23120046', '->', 'DELETE', 'http://l
+  │ ocalhost:3000/api/products/35'
+  │ 'skip', 'C-086', 'gate'
+  └
+
+↳ C-086 setup re-create
+  ┌
+  │ 'X-Student-Id:', '23120046', '->', 'POST', 'http://loc
+  │ alhost:3000/api/products'
+  │ 'skip', 'C-086', 'gate'
+  └
+
+↳ C-086 PUT deleted id while a new product has its name
+  ┌
+  │ 'X-Student-Id:', '23120046', '->', 'PUT', 'http://loca
+  │ lhost:3000/api/products/35'
+  │ 'skip', 'C-086', 'gate'
+  └
+
+↳ C-086 read-back 1
+  ┌
+  │ 'X-Student-Id:', '23120046', '->', 'GET', 'http://loca
+  │ lhost:3000/api/products?search=HW06-C C-086 1796766612
+  │ 177'
+  │ 'skip', 'C-086', 'gate'
+  └
+
+↳ C-086 read-back 2
+  ┌
+  │ 'X-Student-Id:', '23120046', '->', 'GET', 'http://loca
+  │ lhost:3000/api/products?search=HW06-C C-086 setup 1796
+  │ 766612177'
+  │ 'skip', 'C-086', 'gate'
+  └
+
+↳ C-087 setup create
+  ┌
+  │ 'X-Student-Id:', '23120046', '->', 'POST', 'http://loc
+  │ alhost:3000/api/products'
+  │ 'skip', 'C-087', 'gate'
+  └
+
+↳ C-087 setup find id
+  ┌
+  │ 'X-Student-Id:', '23120046', '->', 'GET', 'http://loca
+  │ lhost:3000/api/products?search=HW06-C C-087 setup 1796
+  │ 766612177'
+  │ 'skip', 'C-087', 'gate'
+  └
+
+↳ C-087 setup delete
+  ┌
+  │ 'X-Student-Id:', '23120046', '->', 'DELETE', 'http://l
+  │ ocalhost:3000/api/products/35'
+  │ 'skip', 'C-087', 'gate'
+  └
+
+↳ C-087 setup re-create
+  ┌
+  │ 'X-Student-Id:', '23120046', '->', 'POST', 'http://loc
+  │ alhost:3000/api/products'
+  │ 'skip', 'C-087', 'gate'
+  └
+
+↳ C-087 DELETE deleted id while a new product has its name
+  ┌
+  │ 'X-Student-Id:', '23120046', '->', 'DELETE', 'http://l
+  │ ocalhost:3000/api/products/35'
+  │ 'skip', 'C-087', 'gate'
+  └
+
+↳ C-087 read-back
+  ┌
+  │ 'X-Student-Id:', '23120046', '->', 'GET', 'http://loca
+  │ lhost:3000/api/products?search=HW06-C C-087 setup 1796
+  │ 766612177'
+  │ 'skip', 'C-087', 'gate'
+  └
+
+❏ Pool C – FR-15 Product management / FR-15 Main / FR-15 Security – exposure and HTML
+↳ C-107 POST HTML / script in name stored as sent
+  ┌
+  │ 'X-Student-Id:', '23120046', '->', 'POST', 'http://loc
+  │ alhost:3000/api/products'
+  └
+  POST http://localhost:3000/api/products [200 OK, 304B, 5ms]
+  ✓  C-107 status 2xx
+
+↳ C-107 read-back
+  ┌
+  │ 'X-Student-Id:', '23120046', '->', 'GET', 'http://loca
+  │ lhost:3000/api/products'
+  └
+  GET http://localhost:3000/api/products [200 OK, 7.47kB, 2ms]
+  ✓  C-107 read-back: GET /api/products → some body[*].name == "HW06-C C-107 <run id> <script>alert(1)</script>" (assumption)
+  ✓  C-107 read-back: GET /api/products → some body[*].description == "HW06-C C-107 desc <run id>" (assumption)
+
+↳ C-108 setup create
+  ┌
+  │ 'X-Student-Id:', '23120046', '->', 'POST', 'http://loc
+  │ alhost:3000/api/products'
+  └
+  POST http://localhost:3000/api/products [200 OK, 304B, 5ms]
+  ✓  C-108 precondition: setup create status 2xx
+
+↳ C-108 setup find id
+  ┌
+  │ 'X-Student-Id:', '23120046', '->', 'GET', 'http://loca
+  │ lhost:3000/api/products?search=HW06-C C-108 setup 1796
+  │ 766612177'
+  └
+  GET http://localhost:3000/api/products?search=HW06-C C-108 setup 1796766612177 [200 OK, 443B, 2ms]
+  ✓  C-108 precondition: setup find id → body length == 1
+
+↳ C-108 PUT HTML with event handler in description stored as sent
+  ┌
+  │ 'X-Student-Id:', '23120046', '->', 'PUT', 'http://loca
+  │ lhost:3000/api/products/38'
+  └
+  PUT http://localhost:3000/api/products/38 [200 OK, 296B, 4ms]
+  ✓  C-108 status 2xx
+
+↳ C-108 read-back
+  ┌
+  │ 'X-Student-Id:', '23120046', '->', 'GET', 'http://loca
+  │ lhost:3000/api/products/38'
+  └
+  GET http://localhost:3000/api/products/38 [200 OK, 466B, 2ms]
+  ✓  C-108 read-back: GET /api/products/:id → body.description == "HW06-C C-108 desc <run id> <img src=x onerror=alert(1)>" (assumption)
+  ✓  C-108 read-back: GET /api/products/:id → body.name == "HW06-C C-108 <run id>" (assumption)
+
+↳ C-109 POST response holds no password or token
+  ┌
+  │ 'X-Student-Id:', '23120046', '->', 'POST', 'http://loc
+  │ alhost:3000/api/products'
+  └
+  POST http://localhost:3000/api/products [200 OK, 304B, 4ms]
+  ✓  C-109 status 2xx
+  ✓  C-109 body.password absent (assumption)
+  ✓  C-109 body.token absent (assumption)
+
+↳ C-109 read-back 1
+  ┌
+  │ 'X-Student-Id:', '23120046', '->', 'GET', 'http://loca
+  │ lhost:3000/api/products?search=HW06-C C-109 1796766612
+  │ 177'
+  └
+  GET http://localhost:3000/api/products?search=HW06-C C-109 1796766612177 [200 OK, 437B, 2ms]
+  ✓  C-109 read-back: GET /api/products?search=<name> → some body[*].name == "HW06-C C-109 <run id>" (assumption)
+  ✓  C-109 precondition: read-back 2 id found (exactly one product with the name sent)
+
+↳ C-109 read-back 2
+  ┌
+  │ 'X-Student-Id:', '23120046', '->', 'GET', 'http://loca
+  │ lhost:3000/api/products/39'
+  └
+  GET http://localhost:3000/api/products/39 [200 OK, 435B, 2ms]
+  ✓  C-109 read-back: GET /api/products/:id → body.password absent (assumption)
+  ✓  C-109 read-back: GET /api/products/:id → body.token absent (assumption)
+
+↳ C-110 setup create
+  ┌
+  │ 'X-Student-Id:', '23120046', '->', 'POST', 'http://loc
+  │ alhost:3000/api/products'
+  └
+  POST http://localhost:3000/api/products [200 OK, 304B, 4ms]
+  ✓  C-110 precondition: setup create status 2xx
+
+↳ C-110 setup find id
+  ┌
+  │ 'X-Student-Id:', '23120046', '->', 'GET', 'http://loca
+  │ lhost:3000/api/products?search=HW06-C C-110 setup 1796
+  │ 766612177'
+  └
+  GET http://localhost:3000/api/products?search=HW06-C C-110 setup 1796766612177 [200 OK, 443B, 2ms]
+  ✓  C-110 precondition: setup find id → body length == 1
+
+↳ C-110 PUT response holds no password or token
+  ┌
+  │ 'X-Student-Id:', '23120046', '->', 'PUT', 'http://loca
+  │ lhost:3000/api/products/40'
+  └
+  PUT http://localhost:3000/api/products/40 [200 OK, 296B, 4ms]
+  ✓  C-110 status 2xx
+  ✓  C-110 body.password absent (assumption)
+  ✓  C-110 body.token absent (assumption)
+
+↳ C-110 read-back
+  ┌
+  │ 'X-Student-Id:', '23120046', '->', 'GET', 'http://loca
+  │ lhost:3000/api/products/40'
+  └
+  GET http://localhost:3000/api/products/40 [200 OK, 437B, 2ms]
+  ✓  C-110 read-back: GET /api/products/:id → body.name == "HW06-C C-110 <run id>" (assumption)
+  ✓  C-110 read-back: GET /api/products/:id → body.password absent (assumption)
+  ✓  C-110 read-back: GET /api/products/:id → body.token absent (assumption)
+
+↳ C-111 setup create
+  ┌
+  │ 'X-Student-Id:', '23120046', '->', 'POST', 'http://loc
+  │ alhost:3000/api/products'
+  └
+  POST http://localhost:3000/api/products [200 OK, 304B, 5ms]
+  ✓  C-111 precondition: setup create status 2xx
+
+↳ C-111 setup find id
+  ┌
+  │ 'X-Student-Id:', '23120046', '->', 'GET', 'http://loca
+  │ lhost:3000/api/products?search=HW06-C C-111 setup 1796
+  │ 766612177'
+  └
+  GET http://localhost:3000/api/products?search=HW06-C C-111 setup 1796766612177 [200 OK, 443B, 2ms]
+  ✓  C-111 precondition: setup find id → body length == 1
+
+↳ C-111 DELETE response holds no password or token
+  ┌
+  │ 'X-Student-Id:', '23120046', '->', 'DELETE', 'http://l
+  │ ocalhost:3000/api/products/41'
+  └
+  DELETE http://localhost:3000/api/products/41 [200 OK, 296B, 4ms]
+  ✓  C-111 status 2xx
+  ✓  C-111 body.password absent (assumption)
+  ✓  C-111 body.token absent (assumption)
+
+↳ C-111 read-back
+  ┌
+  │ 'X-Student-Id:', '23120046', '->', 'GET', 'http://loca
+  │ lhost:3000/api/products?search=HW06-C C-111 setup 1796
+  │ 766612177'
+  └
+  GET http://localhost:3000/api/products?search=HW06-C C-111 setup 1796766612177 [200 OK, 267B, 2ms]
+  ✓  C-111 read-back: GET /api/products?search=<name> → none body[*].name == "HW06-C C-111 setup <run id>" (assumption)
+
+❏ Pool C – FR-15 Product management / FR-15 Main / FR-15 Schema and errors
+↳ C-118 POST no body with Content-Type application/json
+  ┌
+  │ 'X-Student-Id:', '23120046', '->', 'POST', 'http://loc
+  │ alhost:3000/api/products'
+  │ 'skip', 'C-118', 'gate'
+  └
+
+↳ C-119 POST JSON body sent as text/plain
+  ┌
+  │ 'X-Student-Id:', '23120046', '->', 'POST', 'http://loc
+  │ alhost:3000/api/products'
+  │ 'skip', 'C-119', 'gate'
+  └
+
+↳ C-119 read-back
+  ┌
+  │ 'X-Student-Id:', '23120046', '->', 'GET', 'http://loca
+  │ lhost:3000/api/products'
+  │ 'skip', 'C-119', 'gate'
+  └
+
+↳ C-124 setup create
+  ┌
+  │ 'X-Student-Id:', '23120046', '->', 'POST', 'http://loc
+  │ alhost:3000/api/products'
+  │ 'skip', 'C-124', 'gate'
+  └
+
+↳ C-124 setup find id
+  ┌
+  │ 'X-Student-Id:', '23120046', '->', 'GET', 'http://loca
+  │ lhost:3000/api/products?search=HW06-C C-124 setup 1796
+  │ 766612177'
+  │ 'skip', 'C-124', 'gate'
+  └
+
+↳ C-124 PUT JSON body sent as text/plain
+  ┌
+  │ 'X-Student-Id:', '23120046', '->', 'PUT', 'http://loca
+  │ lhost:3000/api/products/41'
+  │ 'skip', 'C-124', 'gate'
+  └
+
+↳ C-124 read-back
+  ┌
+  │ 'X-Student-Id:', '23120046', '->', 'GET', 'http://loca
+  │ lhost:3000/api/products/41'
+  │ 'skip', 'C-124', 'gate'
+  └
+
+❏ Pool C – FR-15 Product management / FR-15 Main / FR-15 Added cases
+↳ C-125 setup guard
+  ┌
+  │ 'X-Student-Id:', '23120046', '->', 'GET', 'http://loca
+  │ lhost:3000/api/products?search=Áo thun polo nam 240gsm
+  │  (Bản giới hạn)'
+  └
+  GET http://localhost:3000/api/products?search=Áo thun polo nam 240gsm (Bản giới hạn) [200 OK, 267B, 2ms]
+  ✓  C-125 precondition: setup guard → body length == 0 (no product with this name before the case)
+
+↳ C-125 POST Vietnamese name with diacritics, brackets and unit
+  ┌
+  │ 'X-Student-Id:', '23120046', '->', 'POST', 'http://loc
+  │ alhost:3000/api/products'
+  └
+  POST http://localhost:3000/api/products [200 OK, 304B, 4ms]
+  ✓  C-125 status 2xx
+
+↳ C-125 read-back
+  ┌
+  │ 'X-Student-Id:', '23120046', '->', 'GET', 'http://loca
+  │ lhost:3000/api/products?search=Áo thun polo nam 240gsm
+  │  (Bản giới hạn)'
+  └
+  GET http://localhost:3000/api/products?search=Áo thun polo nam 240gsm (Bản giới hạn) [200 OK, 456B, 2ms]
+  ✓  C-125 read-back: GET /api/products?search=<name> → some body[*].name == "Áo thun polo nam 240gsm (Bản giới hạn)" (assumption)
+  ✓  C-125 read-back: GET /api/products?search=<name> → some body[*].price == 100000 (assumption)
+  ✓  C-125 read-back: GET /api/products?search=<name> → some body[*].category_id == <category id> (assumption)
+
+↳ C-126 POST name with spaces at both ends
+  ┌
+  │ 'X-Student-Id:', '23120046', '->', 'POST', 'http://loc
+  │ alhost:3000/api/products'
+  └
+  POST http://localhost:3000/api/products [200 OK, 304B, 9ms]
+  ✓  C-126 status 2xx
+  ✓  C-126 no internal detail
+
+↳ C-126 read-back
+  ┌
+  │ 'X-Student-Id:', '23120046', '->', 'GET', 'http://loca
+  │ lhost:3000/api/products?search=HW06-C C-126 Áo sơ mi t
+  │ rắng 1796766612177'
+  └
+  GET http://localhost:3000/api/products?search=HW06-C C-126 Áo sơ mi trắng 1796766612177 [200 OK, 459B, 3ms]
+  ✓  C-126 read-back: GET /api/products?search=<name> → body length == 1
+  ✓  C-126 read-back: GET /api/products?search=<name> → some body[*].description == "HW06-C C-126 desc <run id>" (assumption)
+  ✓  C-126 read-back: GET /api/products?search=<name> → some body[*].price == 100000 (assumption)
+  ✓  C-126 read-back: GET /api/products?search=<name> → some body[*].category_id == <category id> (assumption)
+
+↳ C-129 POST description wrong type (boolean)
+  ┌
+  │ 'X-Student-Id:', '23120046', '->', 'POST', 'http://loc
+  │ alhost:3000/api/products'
+  │ 'skip', 'C-129', 'gate'
+  └
+
+↳ C-129 read-back
+  ┌
+  │ 'X-Student-Id:', '23120046', '->', 'GET', 'http://loca
+  │ lhost:3000/api/products?search=HW06-C C-129 1796766612
+  │ 177'
+  │ 'skip', 'C-129', 'gate'
+  └
+
+↳ C-131 POST line feed inside name
+  ┌
+  │ 'X-Student-Id:', '23120046', '->', 'POST', 'http://loc
+  │ alhost:3000/api/products'
+  └
+  POST http://localhost:3000/api/products [200 OK, 304B, 5ms]
+  ✓  C-131 status 2xx
+  ✓  C-131 no internal detail
+
+↳ C-131 read-back
+  ┌
+  │ 'X-Student-Id:', '23120046', '->', 'GET', 'http://loca
+  │ lhost:3000/api/products'
+  └
+  GET http://localhost:3000/api/products [200 OK, 8.56kB, 3ms]
+  ✓  C-131 read-back: GET /api/products → some body[*].name == "HW06-C C-131 line1\nline2 <run id>" (assumption)
+  ✓  C-131 read-back: GET /api/products → some body[*].description == "HW06-C C-131 desc <run id>" (assumption)
+
+↳ C-132 POST carriage return and line feed inside description
+  ┌
+  │ 'X-Student-Id:', '23120046', '->', 'POST', 'http://loc
+  │ alhost:3000/api/products'
+  └
+  POST http://localhost:3000/api/products [200 OK, 304B, 4ms]
+  ✓  C-132 status 2xx
+  ✓  C-132 no internal detail
+
+↳ C-132 read-back
+  ┌
+  │ 'X-Student-Id:', '23120046', '->', 'GET', 'http://loca
+  │ lhost:3000/api/products'
+  └
+  GET http://localhost:3000/api/products [200 OK, 8.74kB, 3ms]
+  ✓  C-132 read-back: GET /api/products → some body[*].name == "HW06-C C-132 <run id>" (assumption)
+  ✓  C-132 read-back: GET /api/products → some body[*].description == "HW06-C C-132 desc line1\r\nline2 <run id>" (assumption)
+
+↳ C-133 setup create
+  ┌
+  │ 'X-Student-Id:', '23120046', '->', 'POST', 'http://loc
+  │ alhost:3000/api/products'
+  │ 'skip', 'C-133', 'gate'
+  └
+
+↳ C-133 setup find id
+  ┌
+  │ 'X-Student-Id:', '23120046', '->', 'GET', 'http://loca
+  │ lhost:3000/api/products?search=HW06-C C-133 setup 1796
+  │ 766612177'
+  │ 'skip', 'C-133', 'gate'
+  └
+
+↳ C-133 setup delete
+  ┌
+  │ 'X-Student-Id:', '23120046', '->', 'DELETE', 'http://l
+  │ ocalhost:3000/api/products/{{cSetupId}}'
+  │ 'skip', 'C-133', 'gate'
+  └
+
+↳ C-133 GET product deleted earlier
+  ┌
+  │ 'X-Student-Id:', '23120046', '->', 'GET', 'http://loca
+  │ lhost:3000/api/products/{{cSetupId}}'
+  │ 'skip', 'C-133', 'gate'
+  └
+
+❏ Pool C – FR-15 Product management / FR-15 Main / FR-15 Security – injection (last)
+↳ C-103 POST SQL metacharacters in name stored as data
+  ┌
+  │ 'X-Student-Id:', '23120046', '->', 'POST', 'http://loc
+  │ alhost:3000/api/products'
+  └
+  POST http://localhost:3000/api/products [200 OK, 304B, 5ms]
+  ✓  C-103 status 2xx
+
+↳ C-103 read-back
+  ┌
+  │ 'X-Student-Id:', '23120046', '->', 'GET', 'http://loca
+  │ lhost:3000/api/products'
+  └
+  GET http://localhost:3000/api/products [200 OK, 8.93kB, 3ms]
+  ✓  C-103 read-back: GET /api/products → some body[*].name == "HW06-C C-103 <run id> ' OR '1'='1' --" (assumption)
+  ✓  C-103 read-back: GET /api/products → some body[*].description == "HW06-C C-103 desc <run id>" (assumption)
+
+↳ C-112 POST SQL metacharacters in imageUrl stored as data
+  ┌
+  │ 'X-Student-Id:', '23120046', '->', 'POST', 'http://loc
+  │ alhost:3000/api/products'
+  └
+  POST http://localhost:3000/api/products [200 OK, 304B, 4ms]
+  ✓  C-112 status 2xx
+
+↳ C-112 read-back
+  ┌
+  │ 'X-Student-Id:', '23120046', '->', 'GET', 'http://loca
+  │ lhost:3000/api/products?search=HW06-C C-112 1796766612
+  │ 177'
+  └
+  GET http://localhost:3000/api/products?search=HW06-C C-112 1796766612177 [200 OK, 451B, 3ms]
+  ✓  C-112 read-back: GET /api/products?search=<name> → some body[*].name == "HW06-C C-112 <run id>" (assumption)
+  ✓  C-112 read-back: GET /api/products?search=<name> → some body[*].imageUrl == "http://example.com/hw06-c.png?q=' OR 1=1 --" (assumption)
+
+↳ C-104 setup create
+  ┌
+  │ 'X-Student-Id:', '23120046', '->', 'POST', 'http://loc
+  │ alhost:3000/api/products'
+  └
+  POST http://localhost:3000/api/products [200 OK, 304B, 4ms]
+  ✓  C-104 precondition: setup create status 2xx
+
+↳ C-104 POST stacked DROP TABLE in description stored as data
+  ┌
+  │ 'X-Student-Id:', '23120046', '->', 'POST', 'http://loc
+  │ alhost:3000/api/products'
+  └
+  POST http://localhost:3000/api/products [200 OK, 304B, 4ms]
+  ✓  C-104 status 2xx
+
+↳ C-104 read-back 1
+  ┌
+  │ 'X-Student-Id:', '23120046', '->', 'GET', 'http://loca
+  │ lhost:3000/api/products?search=HW06-C C-104 1796766612
+  │ 177'
+  └
+  GET http://localhost:3000/api/products?search=HW06-C C-104 1796766612177 [200 OK, 463B, 2ms]
+  ✓  C-104 read-back: GET /api/products?search=<name> → some body[*].name == "HW06-C C-104 <run id>" (assumption)
+  ✓  C-104 read-back: GET /api/products?search=<name> → some body[*].description == "HW06-C C-104 desc <run id>'; DROP TABLE products; --" (assumption)
+
+↳ C-104 read-back 2
+  ┌
+  │ 'X-Student-Id:', '23120046', '->', 'GET', 'http://loca
+  │ lhost:3000/api/products?search=HW06-C C-104 setup 1796
+  │ 766612177'
+  └
+  GET http://localhost:3000/api/products?search=HW06-C C-104 setup 1796766612177 [200 OK, 443B, 2ms]
+  ✓  C-104 read-back: GET /api/products?search=<name2> → some body[*].name == "HW06-C C-104 setup <run id>" (assumption)
+
+↳ C-105 setup create
+  ┌
+  │ 'X-Student-Id:', '23120046', '->', 'POST', 'http://loc
+  │ alhost:3000/api/products'
+  │ 'skip', 'C-105', 'gate'
+  └
+
+↳ C-105 setup find id
+  ┌
+  │ 'X-Student-Id:', '23120046', '->', 'GET', 'http://loca
+  │ lhost:3000/api/products?search=HW06-C C-105 setup 1796
+  │ 766612177'
+  │ 'skip', 'C-105', 'gate'
+  └
+
+↳ C-105 setup create 2
+  ┌
+  │ 'X-Student-Id:', '23120046', '->', 'POST', 'http://loc
+  │ alhost:3000/api/products'
+  │ 'skip', 'C-105', 'gate'
+  └
+
+↳ C-105 setup find id 2
+  ┌
+  │ 'X-Student-Id:', '23120046', '->', 'GET', 'http://loca
+  │ lhost:3000/api/products?search=HW06-C C-105 setup2 179
+  │ 6766612177'
+  │ 'skip', 'C-105', 'gate'
+  └
+
+↳ C-105 PUT SQL metacharacters in name, other product unchanged
+  ┌
+  │ 'X-Student-Id:', '23120046', '->', 'PUT', 'http://loca
+  │ lhost:3000/api/products/{{cSetupId}}'
+  │ 'skip', 'C-105', 'gate'
+  └
+
+↳ C-105 read-back 1
+  ┌
+  │ 'X-Student-Id:', '23120046', '->', 'GET', 'http://loca
+  │ lhost:3000/api/products/{{cSetupId}}'
+  │ 'skip', 'C-105', 'gate'
+  └
+
+↳ C-105 read-back 2
+  ┌
+  │ 'X-Student-Id:', '23120046', '->', 'GET', 'http://loca
+  │ lhost:3000/api/products/{{cSetup2Id}}'
+  │ 'skip', 'C-105', 'gate'
+  └
+
+↳ C-106 setup create
+  ┌
+  │ 'X-Student-Id:', '23120046', '->', 'POST', 'http://loc
+  │ alhost:3000/api/products'
+  └
+  POST http://localhost:3000/api/products [200 OK, 304B, 5ms]
+  ✓  C-106 precondition: setup create status 2xx
+
+↳ C-106 setup find id
+  ┌
+  │ 'X-Student-Id:', '23120046', '->', 'GET', 'http://loca
+  │ lhost:3000/api/products?search=HW06-C C-106 setup 1796
+  │ 766612177'
+  └
+  GET http://localhost:3000/api/products?search=HW06-C C-106 setup 1796766612177 [200 OK, 443B, 2ms]
+  ✓  C-106 precondition: setup find id → body length == 1
+
+↳ C-106 PUT SQL metacharacters in description stored as data
+  ┌
+  │ 'X-Student-Id:', '23120046', '->', 'PUT', 'http://loca
+  │ lhost:3000/api/products/50'
+  └
+  PUT http://localhost:3000/api/products/50 [200 OK, 296B, 4ms]
+  ✓  C-106 status 2xx
+
+↳ C-106 read-back
+  ┌
+  │ 'X-Student-Id:', '23120046', '->', 'GET', 'http://loca
+  │ lhost:3000/api/products/50'
+  └
+  GET http://localhost:3000/api/products/50 [200 OK, 451B, 2ms]
+  ✓  C-106 read-back: GET /api/products/:id → body.description == "HW06-C C-106 desc <run id> O'Brien'); --" (assumption)
+  ✓  C-106 read-back: GET /api/products/:id → body.name == "HW06-C C-106 <run id>" (assumption)
+
+↳ C-113 setup create
+  ┌
+  │ 'X-Student-Id:', '23120046', '->', 'POST', 'http://loc
+  │ alhost:3000/api/products'
+  │ 'skip', 'C-113', 'gate'
+  └
+
+↳ C-113 setup find id
+  ┌
+  │ 'X-Student-Id:', '23120046', '->', 'GET', 'http://loca
+  │ lhost:3000/api/products?search=HW06-C C-113 setup 1796
+  │ 766612177'
+  │ 'skip', 'C-113', 'gate'
+  └
+
+↳ C-113 setup create 2
+  ┌
+  │ 'X-Student-Id:', '23120046', '->', 'POST', 'http://loc
+  │ alhost:3000/api/products'
+  │ 'skip', 'C-113', 'gate'
+  └
+
+↳ C-113 setup find id 2
+  ┌
+  │ 'X-Student-Id:', '23120046', '->', 'GET', 'http://loca
+  │ lhost:3000/api/products?search=HW06-C C-113 setup2 179
+  │ 6766612177'
+  │ 'skip', 'C-113', 'gate'
+  └
+
+↳ C-113 PUT path id <setup id> OR 1=1
+  ┌
+  │ 'X-Student-Id:', '23120046', '->', 'PUT', 'http://loca
+  │ lhost:3000/api/products/50%20OR%201=1'
+  │ 'skip', 'C-113', 'gate'
+  └
+
+↳ C-113 read-back 1
+  ┌
+  │ 'X-Student-Id:', '23120046', '->', 'GET', 'http://loca
+  │ lhost:3000/api/products/50'
+  │ 'skip', 'C-113', 'gate'
+  └
+
+↳ C-113 read-back 2
+  ┌
+  │ 'X-Student-Id:', '23120046', '->', 'GET', 'http://loca
+  │ lhost:3000/api/products/{{cSetup2Id}}'
+  │ 'skip', 'C-113', 'gate'
+  └
+
+↳ C-113 read-back 3
+  ┌
+  │ 'X-Student-Id:', '23120046', '->', 'GET', 'http://loca
+  │ lhost:3000/api/products'
+  │ 'skip', 'C-113', 'gate'
+  └
+
+↳ C-114 setup create
+  ┌
+  │ 'X-Student-Id:', '23120046', '->', 'POST', 'http://loc
+  │ alhost:3000/api/products'
+  │ 'skip', 'C-114', 'gate'
+  └
+
+↳ C-114 setup find id
+  ┌
+  │ 'X-Student-Id:', '23120046', '->', 'GET', 'http://loca
+  │ lhost:3000/api/products?search=HW06-C C-114 setup 1796
+  │ 766612177'
+  │ 'skip', 'C-114', 'gate'
+  └
+
+↳ C-114 setup create 2
+  ┌
+  │ 'X-Student-Id:', '23120046', '->', 'POST', 'http://loc
+  │ alhost:3000/api/products'
+  │ 'skip', 'C-114', 'gate'
+  └
+
+↳ C-114 DELETE path id <setup id> OR 1=1
+  ┌
+  │ 'X-Student-Id:', '23120046', '->', 'DELETE', 'http://l
+  │ ocalhost:3000/api/products/50%20OR%201=1'
+  │ 'skip', 'C-114', 'gate'
+  └
+
+↳ C-114 read-back 1
+  ┌
+  │ 'X-Student-Id:', '23120046', '->', 'GET', 'http://loca
+  │ lhost:3000/api/products?search=HW06-C C-114 setup 1796
+  │ 766612177'
+  │ 'skip', 'C-114', 'gate'
+  └
+
+↳ C-114 read-back 2
+  ┌
+  │ 'X-Student-Id:', '23120046', '->', 'GET', 'http://loca
+  │ lhost:3000/api/products?search=HW06-C C-114 setup2 179
+  │ 6766612177'
+  │ 'skip', 'C-114', 'gate'
+  └
+
+┌─────────────────────────┬─────────────────┬─────────────────┐
+│                         │        executed │          failed │
+├─────────────────────────┼─────────────────┼─────────────────┤
+│              iterations │               1 │               0 │
+├─────────────────────────┼─────────────────┼─────────────────┤
+│                requests │             127 │               0 │
+├─────────────────────────┼─────────────────┼─────────────────┤
+│            test-scripts │             127 │               0 │
+├─────────────────────────┼─────────────────┼─────────────────┤
+│      prerequest-scripts │             280 │               0 │
+├─────────────────────────┼─────────────────┼─────────────────┤
+│              assertions │             227 │               5 │
+├─────────────────────────┴─────────────────┴─────────────────┤
+│ total run duration: 4.2s                                    │
+├─────────────────────────────────────────────────────────────┤
+│ total data received: 46.31kB (approx)                       │
+├─────────────────────────────────────────────────────────────┤
+│ average response time: 3ms [min: 2ms, max: 28ms, s.d.: 2ms] │
+└─────────────────────────────────────────────────────────────┘
+
+  #  failure         detail                                                                                              
+                                                                                                                         
+ 1.  AssertionError  C-036 read-back: GET /api/products/:id → body.price == 100000 (assumption)                          
+                     expected '100000' to deeply equal 100000                                                            
+                     at assertion:1 in test-script                                                                       
+                     inside "Pool C – FR-15 Product management / FR-15 Main / FR-15 Domain – PUT / C-036 read-back 1"    
+                                                                                                                         
+ 2.  AssertionError  C-041 read-back: GET /api/products/:id → body.price == 100000 (assumption)                          
+                     expected '100000' to deeply equal 100000                                                            
+                     at assertion:1 in test-script                                                                       
+                     inside "Pool C – FR-15 Product management / FR-15 Main / FR-15 Domain – PUT / C-041 read-back"      
+                                                                                                                         
+ 3.  AssertionError  C-049 read-back: GET /api/products/:id → body.price == 0.5 (assumption)                             
+                     expected '0.5' to deeply equal 0.5                                                                  
+                     at assertion:1 in test-script                                                                       
+                     inside "Pool C – FR-15 Product management / FR-15 Main / FR-15 Domain – PUT / C-049 read-back"      
+                                                                                                                         
+ 4.  AssertionError  C-062 read-back: GET /api/products/:id → body.price == 100000 (assumption)                          
+                     expected '100000' to deeply equal 100000                                                            
+                     at assertion:1 in test-script                                                                       
+                     inside "Pool C – FR-15 Product management / FR-15 Main / FR-15 Domain – PUT / C-062 read-back"      
+                                                                                                                         
+ 5.  AssertionError  C-082 read-back: GET /api/products/:id → body.price == 100000 (assumption)                          
+                     expected '100000' to deeply equal 100000                                                            
+                     at assertion:1 in test-script                                                                       
+                     inside "Pool C – FR-15 Product management / FR-15 Main / FR-15 State transitions / C-082 read-back" 
