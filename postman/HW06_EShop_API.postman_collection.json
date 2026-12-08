@@ -4764,7 +4764,7 @@
                     "exec": [
                       "let json; try { json = pm.response.json(); } catch (e) { json = null; }",
                       "const has = (k) => json !== null && typeof json === 'object' && Object.prototype.hasOwnProperty.call(json, k);",
-                      "pm.test('A-060 read-back: POST /api/login → body.token exists', () => {",
+                      "pm.test('A-060 read-back 1: POST /api/login → body.token exists', () => {",
                       "  pm.expect(has('token'), 'token key in the login body').to.equal(true);",
                       "});"
                     ]
@@ -4810,7 +4810,7 @@
                     "exec": [
                       "let json; try { json = pm.response.json(); } catch (e) { json = null; }",
                       "const has = (k) => json !== null && typeof json === 'object' && Object.prototype.hasOwnProperty.call(json, k);",
-                      "pm.test('A-060 read-back: POST /api/login → body.token exists', () => {",
+                      "pm.test('A-060 read-back 2: POST /api/login → body.token exists', () => {",
                       "  pm.expect(has('token'), 'token key in the login body').to.equal(true);",
                       "});"
                     ]
@@ -5507,7 +5507,7 @@
                     "exec": [
                       "let json; try { json = pm.response.json(); } catch (e) { json = null; }",
                       "const has = (k) => json !== null && typeof json === 'object' && Object.prototype.hasOwnProperty.call(json, k);",
-                      "pm.test('A-063 read-back: POST /api/login → body.token exists', () => {",
+                      "pm.test('A-063 read-back 1: POST /api/login → body.token exists', () => {",
                       "  pm.expect(has('token'), 'token key in the login body').to.equal(true);",
                       "});"
                     ]
@@ -5553,7 +5553,7 @@
                     "exec": [
                       "let json; try { json = pm.response.json(); } catch (e) { json = null; }",
                       "const has = (k) => json !== null && typeof json === 'object' && Object.prototype.hasOwnProperty.call(json, k);",
-                      "pm.test('A-063 read-back: POST /api/login → body.token exists', () => {",
+                      "pm.test('A-063 read-back 2: POST /api/login → body.token exists', () => {",
                       "  pm.expect(has('token'), 'token key in the login body').to.equal(true);",
                       "});"
                     ]
