@@ -86,11 +86,12 @@ def generated_only(folder):
 
 
 def body_keys(request_data):
-    m = re.search(r"body:\s*(\{.*\}|\[.*\])\s*$", request_data, re.S)
+    """Field names of the body in Request data; [] when there is no body; None when the body is not valid JSON."""
+    m = re.search(r"(?:^|;)\s*body:\s*(.*)$", request_data, re.S)
     if not m:
         return []
     try:
-        data = json.loads(m.group(1))
+        data = json.loads(m.group(1).strip())
     except json.JSONDecodeError:
         return None
     keys = []
