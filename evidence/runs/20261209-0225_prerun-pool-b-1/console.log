@@ -1,0 +1,248 @@
+newman
+
+Pool B pre-run probes
+
+❏ F-Setup
+↳ P8 marker F-Setup
+  ┌
+  │ 'P8 folder F-Setup starts, position', 1, 'order so far
+  │ ', '["F-Setup"]', '2026-12-08T19:26:00.159Z'
+  └
+  GET http://127.0.0.1:3998/p8-setup [200 OK, 472B, 38ms]
+  ✓  P8 first folder run is F-Setup (order F-Setup)
+
+↳ P9 expired token (B-028)
+  ┌
+  │ `Using "CryptoJS" is deprecated. Use "require('crypto-
+  │ js')" instead.`
+  │ 'P9 tokens built at', 1796757960, 'payload decoded fro
+  │ m base', '{"id":9999,"role":"user","iat":1796757960}'
+  │ 'P9 base', 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpZ
+  │ CI6OTk5OSwicm9sZSI6InVzZXIiLCJpYXQiOjE3OTY3NTc5NjB9.In
+  │ bR_tCINi0OjViKK0p5IgRXvpLwvz3TaX2iTDZD1pU'
+  │ 'P9 expired', 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.ey
+  │ JpZCI6OTk5OSwicm9sZSI6InVzZXIiLCJleHAiOjE3OTY3NTQzNjB9
+  │ .EhAc1ePlSoDPR5B8wdWi7QM1qJTz9zsXii3EsjNQChk'
+  │ 'P10 control', 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.e
+  │ yJpZCI6OTk5OSwicm9sZSI6InVzZXIiLCJleHAiOjE3OTY3NjE1NjB
+  │ 9.Tg9InLVq4jqXgs0Pygb5Z2VM2Pz1-4NfJG6NgNNDBv0'
+  │ 'P11 forged', 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.ey
+  │ JpZCI6OTk5OSwicm9sZSI6InVzZXIiLCJpYXQiOjE3OTY3NTc5NjB9
+  │ .AnbR_tCINi0OjViKK0p5IgRXvpLwvz3TaX2iTDZD1pU'
+  └
+  GET http://127.0.0.1:3998/p9 [200 OK, 629B, 6ms]
+  ┌
+  │ 'P9 listener', 'node-http', 'headers', '{"authorizatio
+  │ n":"Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpZC
+  │ I6OTk5OSwicm9sZSI6InVzZXIiLCJleHAiOjE3OTY3NTQzNjB9.EhA
+  │ c1ePlSoDPR5B8wdWi7QM1qJTz9zsXii3EsjNQChk","x-student-i
+  │ d":"probe","user-agent":"PostmanRuntime/7.39.1","accep
+  │ t":"*/*","cache-control":"no-cache","postman-token":"a
+  │ db65e31-e76b-4444-a6ee-32b0439edcee","host":"127.0.0.1
+  │ :3998","accept-encoding":"gzip, deflate, br","connecti
+  │ on":"keep-alive"}', 'bodyLength', 0
+  └
+  ✓  P9 token reached the listener with the Bearer scheme
+  ✓  P9 token has three parts
+
+↳ P10 control token (B-028)
+  GET http://127.0.0.1:3998/p10 [200 OK, 630B, 3ms]
+  ┌
+  │ 'P10 listener', 'node-http', 'headers', '{"authorizati
+  │ on":"Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpZ
+  │ CI6OTk5OSwicm9sZSI6InVzZXIiLCJleHAiOjE3OTY3NjE1NjB9.Tg
+  │ 9InLVq4jqXgs0Pygb5Z2VM2Pz1-4NfJG6NgNNDBv0","x-student-
+  │ id":"probe","user-agent":"PostmanRuntime/7.39.1","acce
+  │ pt":"*/*","cache-control":"no-cache","postman-token":"
+  │ e361d52f-f110-44c6-980d-c846678e3e7f","host":"127.0.0.
+  │ 1:3998","accept-encoding":"gzip, deflate, br","connect
+  │ ion":"keep-alive"}', 'bodyLength', 0
+  └
+  ✓  P10 token reached the listener with the Bearer scheme
+
+↳ P11 forged token (B-027)
+  GET http://127.0.0.1:3998/p11 [200 OK, 630B, 3ms]
+  ┌
+  │ 'P11 listener', 'node-http', 'headers', '{"authorizati
+  │ on":"Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpZ
+  │ CI6OTk5OSwicm9sZSI6InVzZXIiLCJpYXQiOjE3OTY3NTc5NjB9.An
+  │ bR_tCINi0OjViKK0p5IgRXvpLwvz3TaX2iTDZD1pU","x-student-
+  │ id":"probe","user-agent":"PostmanRuntime/7.39.1","acce
+  │ pt":"*/*","cache-control":"no-cache","postman-token":"
+  │ 7bfe5a62-689f-498f-97d2-63925ef7c8a6","host":"127.0.0.
+  │ 1:3998","accept-encoding":"gzip, deflate, br","connect
+  │ ion":"keep-alive"}', 'bodyLength', 0
+  └
+  ✓  P11 forged differs from base, three parts
+  ✓  P11 token reached the listener with the Bearer scheme
+
+↳ P11 base token, not forged (control of P11)
+  GET http://127.0.0.1:3998/p11-base [200 OK, 635B, 3ms]
+  ┌
+  │ 'P11-base listener', 'node-http', 'headers', '{"author
+  │ ization":"Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.
+  │ eyJpZCI6OTk5OSwicm9sZSI6InVzZXIiLCJpYXQiOjE3OTY3NTc5Nj
+  │ B9.InbR_tCINi0OjViKK0p5IgRXvpLwvz3TaX2iTDZD1pU","x-stu
+  │ dent-id":"probe","user-agent":"PostmanRuntime/7.39.1",
+  │ "accept":"*/*","cache-control":"no-cache","postman-tok
+  │ en":"2f88dfb6-2260-46c8-9028-725757f5a80b","host":"127
+  │ .0.0.1:3998","accept-encoding":"gzip, deflate, br","co
+  │ nnection":"keep-alive"}', 'bodyLength', 0
+  └
+  ✓  P11 base token reached the listener
+
+❏ F-Case
+↳ P8 marker F-Case
+  ┌
+  │ 'P8 folder F-Case starts, position', 2, 'order so far'
+  │ , '["F-Setup","F-Case"]', '2026-12-08T19:26:00.361Z'
+  └
+  GET http://127.0.0.1:3998/p8-case [200 OK, 471B, 3ms]
+  ✓  P8 first folder run is F-Setup (order F-Setup > F-Case)
+
+↳ P1 Bearer with an empty token (B-029)
+  POST http://127.0.0.1:3998/p1 [200 OK, 621B, 6ms]
+  ┌
+  │ 'P1 listener', 'node-http', 'headers', '{"authorizatio
+  │ n":"Bearer","content-type":"application/json","x-stude
+  │ nt-id":"probe","user-agent":"PostmanRuntime/7.39.1","a
+  │ ccept":"*/*","cache-control":"no-cache","postman-token
+  │ ":"d1832029-cb56-4ad6-85a0-8d1d3c6b0b91","host":"127.0
+  │ .0.1:3998","accept-encoding":"gzip, deflate, br","conn
+  │ ection":"keep-alive","content-length":"66"}', 'bodyLen
+  │ gth', 66
+  │ 'P1 authorization as parsed', '"Bearer"'
+  └
+  ✓  P1 node-http: authorization header present
+
+↳ P2 token without the scheme (B-030)
+  ┌
+  │ `Using "CryptoJS" is deprecated. Use "require('crypto-
+  │ js')" instead.`
+  │ 'P2 sample buyer token', 'eyJhbGciOiJIUzI1NiIsInR5cCI6
+  │ IkpXVCJ9.eyJpZCI6OTk5OSwicm9sZSI6InVzZXIiLCJpYXQiOjE3O
+  │ TY3NTc5NjB9.InbR_tCINi0OjViKK0p5IgRXvpLwvz3TaX2iTDZD1p
+  │ U'
+  └
+  POST http://127.0.0.1:3998/p2 [200 OK, 752B, 3ms]
+  ┌
+  │ 'P2 listener', 'node-http', 'headers', '{"authorizatio
+  │ n":"eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpZCI6OTk5O
+  │ Swicm9sZSI6InVzZXIiLCJpYXQiOjE3OTY3NTc5NjB9.InbR_tCINi
+  │ 0OjViKK0p5IgRXvpLwvz3TaX2iTDZD1pU","content-type":"app
+  │ lication/json","x-student-id":"probe","user-agent":"Po
+  │ stmanRuntime/7.39.1","accept":"*/*","cache-control":"n
+  │ o-cache","postman-token":"9105bc71-766b-43f0-ae00-4b1c
+  │ f7fba216","host":"127.0.0.1:3998","accept-encoding":"g
+  │ zip, deflate, br","connection":"keep-alive","content-l
+  │ ength":"66"}', 'bodyLength', 66
+  └
+  ✓  P2 authorization is the token alone, no scheme
+
+↳ P3 no Authorization header (B-025)
+  POST http://127.0.0.1:3998/p3 [200 OK, 596B, 4ms]
+  ┌
+  │ 'P3 listener', 'node-http', 'headers', '{"content-type
+  │ ":"application/json","x-student-id":"probe","user-agen
+  │ t":"PostmanRuntime/7.39.1","accept":"*/*","cache-contr
+  │ ol":"no-cache","postman-token":"b2b9d7bc-ff59-475a-9fd
+  │ 3-e3c49670e3ae","host":"127.0.0.1:3998","accept-encodi
+  │ ng":"gzip, deflate, br","connection":"keep-alive","con
+  │ tent-length":"66"}', 'bodyLength', 66
+  └
+  ✓  P3 no authorization header received
+
+↳ P4 JSON body as text/plain (B-041)
+  POST http://127.0.0.1:3998/p4 [200 OK, 621B, 3ms]
+  ┌
+  │ 'P4 listener', 'node-http', 'headers', '{"authorizatio
+  │ n":"Bearer probe","content-type":"text/plain","x-stude
+  │ nt-id":"probe","user-agent":"PostmanRuntime/7.39.1","a
+  │ ccept":"*/*","cache-control":"no-cache","postman-token
+  │ ":"baf56a90-4599-4b78-9800-a0f1310fd416","host":"127.0
+  │ .0.1:3998","accept-encoding":"gzip, deflate, br","conn
+  │ ection":"keep-alive","content-length":"66"}', 'bodyLen
+  │ gth', 66
+  └
+  ✓  P4 content-type is text/plain
+  ✓  P4 body unchanged
+
+↳ P5 literal 1e20 in a template body (B-045)
+  ┌
+  │ 'P5 template', '{"total_amount": 1e20, "shipping_addre
+  │ ss": "123 Le Loi, TP.HCM"}'
+  └
+  POST http://127.0.0.1:3998/p5 [200 OK, 625B, 2ms]
+  ┌
+  │ 'P5 listener', 'node-http', 'headers', '{"authorizatio
+  │ n":"Bearer probe","content-type":"application/json","x
+  │ -student-id":"probe","user-agent":"PostmanRuntime/7.39
+  │ .1","accept":"*/*","cache-control":"no-cache","postman
+  │ -token":"4c7befd0-97af-4cbf-b9c1-162ab47ce16a","host":
+  │ "127.0.0.1:3998","accept-encoding":"gzip, deflate, br"
+  │ ,"connection":"keep-alive","content-length":"64"}', 'b
+  │ odyLength', 64
+  │ 'P5 body received', '{"total_amount": 1e20, "shipping_
+  │ address": "123 Le Loi, TP.HCM"}'
+  └
+  ✓  P5 body holds the literal 1e20
+  ✓  P5 body unchanged
+
+↳ P6 backslash-n inside the address (B-048)
+  POST http://127.0.0.1:3998/p6 [200 OK, 628B, 2ms]
+  ┌
+  │ 'P6 listener', 'node-http', 'headers', '{"authorizatio
+  │ n":"Bearer probe","content-type":"application/json","x
+  │ -student-id":"probe","user-agent":"PostmanRuntime/7.39
+  │ .1","accept":"*/*","cache-control":"no-cache","postman
+  │ -token":"987579c1-d9e3-447a-b28b-47af3131456f","host":
+  │ "127.0.0.1:3998","accept-encoding":"gzip, deflate, br"
+  │ ,"connection":"keep-alive","content-length":"66"}', 'b
+  │ odyLength', 66
+  │ 'P6 body received', '"{\\"total_amount\\": 400000, \\"
+  │ shipping_address\\": \\"123 Le Loi\\\\nTP.HCM\\"}"'
+  └
+  ✓  P6 body holds backslash + n
+  ✓  P6 body holds no raw line feed
+  ✓  P6 body is valid JSON and the parsed address holds a line feed
+
+↳ P7 Vietnamese diacritics in the address (B-042)
+  POST http://127.0.0.1:3998/p7 [200 OK, 653B, 3ms]
+  ┌
+  │ 'P7 listener', 'node-http', 'headers', '{"authorizatio
+  │ n":"Bearer probe","content-type":"application/json","x
+  │ -student-id":"probe","user-agent":"PostmanRuntime/7.39
+  │ .1","accept":"*/*","cache-control":"no-cache","postman
+  │ -token":"ac7d67ba-a10f-498b-9139-909eb3fbec60","host":
+  │ "127.0.0.1:3998","accept-encoding":"gzip, deflate, br"
+  │ ,"connection":"keep-alive","content-length":"92"}', 'b
+  │ odyLength', 92
+  │ `Using "CryptoJS" is deprecated. Use "require('crypto-
+  │ js')" instead.`
+  │ 'P7 characters', 86, 'expected UTF-8 bytes', 92, 'rece
+  │ ived bodyLength', 92, 'body', '{"total_amount": 400000
+  │ , "shipping_address": "12/4A Lê Lợi, P. Bến Nghé, Q.1,
+  │  TP.HCM"}'
+  └
+  ✓  P7 bodyLength equals the UTF-8 byte length (92)
+  ✓  P7 body decodes back as UTF-8 unchanged
+
+┌─────────────────────────┬─────────────────┬─────────────────┐
+│                         │        executed │          failed │
+├─────────────────────────┼─────────────────┼─────────────────┤
+│              iterations │               1 │               0 │
+├─────────────────────────┼─────────────────┼─────────────────┤
+│                requests │              13 │               0 │
+├─────────────────────────┼─────────────────┼─────────────────┤
+│            test-scripts │              13 │               0 │
+├─────────────────────────┼─────────────────┼─────────────────┤
+│      prerequest-scripts │              20 │               0 │
+├─────────────────────────┼─────────────────┼─────────────────┤
+│              assertions │              20 │               0 │
+├─────────────────────────┴─────────────────┴─────────────────┤
+│ total run duration: 425ms                                   │
+├─────────────────────────────────────────────────────────────┤
+│ total data received: 5.94kB (approx)                        │
+├─────────────────────────────────────────────────────────────┤
+│ average response time: 6ms [min: 2ms, max: 38ms, s.d.: 9ms] │
+└─────────────────────────────────────────────────────────────┘

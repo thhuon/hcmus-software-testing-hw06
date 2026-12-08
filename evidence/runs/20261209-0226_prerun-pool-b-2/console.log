@@ -1,0 +1,350 @@
+newman
+
+Pool B pre-run probes
+
+❏ F-Setup
+↳ P8 marker F-Setup
+  ┌
+  │ 'P8 folder F-Setup starts, position', 1, 'order so far
+  │ ', '["F-Setup"]', '2026-12-08T19:26:14.063Z'
+  └
+  GET http://127.0.0.1:3998/p8-setup [200 OK, 1.42kB, 35ms]
+  ✓  P8 first folder run is F-Setup (order F-Setup)
+
+↳ P9 expired token (B-028)
+  ┌
+  │ `Using "CryptoJS" is deprecated. Use "require('crypto-
+  │ js')" instead.`
+  │ 'P9 tokens built at', 1796757974, 'payload decoded fro
+  │ m base', '{"id":9999,"role":"user","iat":1796757974}'
+  │ 'P9 base', 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpZ
+  │ CI6OTk5OSwicm9sZSI6InVzZXIiLCJpYXQiOjE3OTY3NTc5NzR9.Qa
+  │ 5clerzGeJ2JmntWoTC_jX0AQr1czxpKgEiTeeRJxw'
+  │ 'P9 expired', 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.ey
+  │ JpZCI6OTk5OSwicm9sZSI6InVzZXIiLCJleHAiOjE3OTY3NTQzNzR9
+  │ .dHCh9_qwG8wqdv2f3cEVod38vkyA1nmJSlYo9edLxc4'
+  │ 'P10 control', 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.e
+  │ yJpZCI6OTk5OSwicm9sZSI6InVzZXIiLCJleHAiOjE3OTY3NjE1NzR
+  │ 9.biV9IsgN3jVaNlGJRwJrLW2JHkKgO0aD8ypPAXRFHDQ'
+  │ 'P11 forged', 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.ey
+  │ JpZCI6OTk5OSwicm9sZSI6InVzZXIiLCJpYXQiOjE3OTY3NTc5NzR9
+  │ .Aa5clerzGeJ2JmntWoTC_jX0AQr1czxpKgEiTeeRJxw'
+  └
+  GET http://127.0.0.1:3998/p9 [200 OK, 2.09kB, 4ms]
+  ┌
+  │ 'P9 listener', 'raw', 'headers', '{"authorization":"Be
+  │ arer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpZCI6OTk5
+  │ OSwicm9sZSI6InVzZXIiLCJleHAiOjE3OTY3NTQzNzR9.dHCh9_qwG
+  │ 8wqdv2f3cEVod38vkyA1nmJSlYo9edLxc4","x-student-id":"pr
+  │ obe","user-agent":"PostmanRuntime/7.39.1","accept":"*/
+  │ *","cache-control":"no-cache","postman-token":"1f275d0
+  │ e-64b1-4d89-954d-20175114805a","host":"127.0.0.1:3998"
+  │ ,"accept-encoding":"gzip, deflate, br","connection":"k
+  │ eep-alive"}', 'bodyLength', 0
+  │ 'P9 raw header lines', '["Authorization: Bearer eyJhbG
+  │ ciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpZCI6OTk5OSwicm9sZSI
+  │ 6InVzZXIiLCJleHAiOjE3OTY3NTQzNzR9.dHCh9_qwG8wqdv2f3cEV
+  │ od38vkyA1nmJSlYo9edLxc4","X-Student-Id: probe","User-A
+  │ gent: PostmanRuntime/7.39.1","Accept: */*","Cache-Cont
+  │ rol: no-cache","Postman-Token: 1f275d0e-64b1-4d89-954d
+  │ -20175114805a","Host: 127.0.0.1:3998","Accept-Encoding
+  │ : gzip, deflate, br","Connection: keep-alive"]'
+  └
+  ✓  P9 token reached the listener with the Bearer scheme
+  ✓  P9 token has three parts
+
+↳ P10 control token (B-028)
+  GET http://127.0.0.1:3998/p10 [200 OK, 2.09kB, 3ms]
+  ┌
+  │ 'P10 listener', 'raw', 'headers', '{"authorization":"B
+  │ earer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpZCI6OTk
+  │ 5OSwicm9sZSI6InVzZXIiLCJleHAiOjE3OTY3NjE1NzR9.biV9IsgN
+  │ 3jVaNlGJRwJrLW2JHkKgO0aD8ypPAXRFHDQ","x-student-id":"p
+  │ robe","user-agent":"PostmanRuntime/7.39.1","accept":"*
+  │ /*","cache-control":"no-cache","postman-token":"2657c5
+  │ 60-6550-42c9-b41e-c3ff1546a016","host":"127.0.0.1:3998
+  │ ","accept-encoding":"gzip, deflate, br","connection":"
+  │ keep-alive"}', 'bodyLength', 0
+  │ 'P10 raw header lines', '["Authorization: Bearer eyJhb
+  │ GciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpZCI6OTk5OSwicm9sZS
+  │ I6InVzZXIiLCJleHAiOjE3OTY3NjE1NzR9.biV9IsgN3jVaNlGJRwJ
+  │ rLW2JHkKgO0aD8ypPAXRFHDQ","X-Student-Id: probe","User-
+  │ Agent: PostmanRuntime/7.39.1","Accept: */*","Cache-Con
+  │ trol: no-cache","Postman-Token: 2657c560-6550-42c9-b41
+  │ e-c3ff1546a016","Host: 127.0.0.1:3998","Accept-Encodin
+  │ g: gzip, deflate, br","Connection: keep-alive"]'
+  └
+  ✓  P10 token reached the listener with the Bearer scheme
+
+↳ P11 forged token (B-027)
+  GET http://127.0.0.1:3998/p11 [200 OK, 2.09kB, 4ms]
+  ┌
+  │ 'P11 listener', 'raw', 'headers', '{"authorization":"B
+  │ earer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpZCI6OTk
+  │ 5OSwicm9sZSI6InVzZXIiLCJpYXQiOjE3OTY3NTc5NzR9.Aa5clerz
+  │ GeJ2JmntWoTC_jX0AQr1czxpKgEiTeeRJxw","x-student-id":"p
+  │ robe","user-agent":"PostmanRuntime/7.39.1","accept":"*
+  │ /*","cache-control":"no-cache","postman-token":"9127f2
+  │ cd-5729-49a2-87c3-92c2f849ea59","host":"127.0.0.1:3998
+  │ ","accept-encoding":"gzip, deflate, br","connection":"
+  │ keep-alive"}', 'bodyLength', 0
+  │ 'P11 raw header lines', '["Authorization: Bearer eyJhb
+  │ GciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpZCI6OTk5OSwicm9sZS
+  │ I6InVzZXIiLCJpYXQiOjE3OTY3NTc5NzR9.Aa5clerzGeJ2JmntWoT
+  │ C_jX0AQr1czxpKgEiTeeRJxw","X-Student-Id: probe","User-
+  │ Agent: PostmanRuntime/7.39.1","Accept: */*","Cache-Con
+  │ trol: no-cache","Postman-Token: 9127f2cd-5729-49a2-87c
+  │ 3-92c2f849ea59","Host: 127.0.0.1:3998","Accept-Encodin
+  │ g: gzip, deflate, br","Connection: keep-alive"]'
+  └
+  ✓  P11 forged differs from base, three parts
+  ✓  P11 token reached the listener with the Bearer scheme
+
+↳ P11 base token, not forged (control of P11)
+  GET http://127.0.0.1:3998/p11-base [200 OK, 2.1kB, 4ms]
+  ┌
+  │ 'P11-base listener', 'raw', 'headers', '{"authorizatio
+  │ n":"Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpZC
+  │ I6OTk5OSwicm9sZSI6InVzZXIiLCJpYXQiOjE3OTY3NTc5NzR9.Qa5
+  │ clerzGeJ2JmntWoTC_jX0AQr1czxpKgEiTeeRJxw","x-student-i
+  │ d":"probe","user-agent":"PostmanRuntime/7.39.1","accep
+  │ t":"*/*","cache-control":"no-cache","postman-token":"8
+  │ 06e6f60-1826-4a54-8172-2b98e76ab764","host":"127.0.0.1
+  │ :3998","accept-encoding":"gzip, deflate, br","connecti
+  │ on":"keep-alive"}', 'bodyLength', 0
+  │ 'P11-base raw header lines', '["Authorization: Bearer 
+  │ eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpZCI6OTk5OSwic
+  │ m9sZSI6InVzZXIiLCJpYXQiOjE3OTY3NTc5NzR9.Qa5clerzGeJ2Jm
+  │ ntWoTC_jX0AQr1czxpKgEiTeeRJxw","X-Student-Id: probe","
+  │ User-Agent: PostmanRuntime/7.39.1","Accept: */*","Cach
+  │ e-Control: no-cache","Postman-Token: 806e6f60-1826-4a5
+  │ 4-8172-2b98e76ab764","Host: 127.0.0.1:3998","Accept-En
+  │ coding: gzip, deflate, br","Connection: keep-alive"]'
+  └
+  ✓  P11 base token reached the listener
+
+❏ F-Case
+↳ P8 marker F-Case
+  ┌
+  │ 'P8 folder F-Case starts, position', 2, 'order so far'
+  │ , '["F-Setup","F-Case"]', '2026-12-08T19:26:14.264Z'
+  └
+  GET http://127.0.0.1:3998/p8-case [200 OK, 1.42kB, 3ms]
+  ✓  P8 first folder run is F-Setup (order F-Setup > F-Case)
+
+↳ P1 Bearer with an empty token (B-029)
+  POST http://127.0.0.1:3998/p1 [200 OK, 2.03kB, 5ms]
+  ┌
+  │ 'P1 listener', 'raw', 'headers', '{"authorization":"Be
+  │ arer","content-type":"application/json","x-student-id"
+  │ :"probe","user-agent":"PostmanRuntime/7.39.1","accept"
+  │ :"*/*","cache-control":"no-cache","postman-token":"955
+  │ 58f33-c0a2-4690-9509-53a836d8a113","host":"127.0.0.1:3
+  │ 998","accept-encoding":"gzip, deflate, br","connection
+  │ ":"keep-alive","content-length":"66"}', 'bodyLength', 
+  │ 66
+  │ 'P1 raw header lines', '["Authorization: Bearer ","Con
+  │ tent-Type: application/json","X-Student-Id: probe","Us
+  │ er-Agent: PostmanRuntime/7.39.1","Accept: */*","Cache-
+  │ Control: no-cache","Postman-Token: 95558f33-c0a2-4690-
+  │ 9509-53a836d8a113","Host: 127.0.0.1:3998","Accept-Enco
+  │ ding: gzip, deflate, br","Connection: keep-alive","Con
+  │ tent-Length: 66"]'
+  │ 'P1 authorization as parsed', '"Bearer"'
+  │ 'P1 raw Authorization lines', '[{"name":"Authorization
+  │ ","rawValue":" Bearer ","lineHex":"417574686f72697a617
+  │ 4696f6e3a2042656172657220"}]'
+  └
+  ✓  P1 raw: exactly one Authorization line
+  ✓  P1 raw: value is Bearer plus one trailing space
+
+↳ P2 token without the scheme (B-030)
+  ┌
+  │ `Using "CryptoJS" is deprecated. Use "require('crypto-
+  │ js')" instead.`
+  │ 'P2 sample buyer token', 'eyJhbGciOiJIUzI1NiIsInR5cCI6
+  │ IkpXVCJ9.eyJpZCI6OTk5OSwicm9sZSI6InVzZXIiLCJpYXQiOjE3O
+  │ TY3NTc5NzR9.Qa5clerzGeJ2JmntWoTC_jX0AQr1czxpKgEiTeeRJx
+  │ w'
+  └
+  POST http://127.0.0.1:3998/p2 [200 OK, 2.55kB, 3ms]
+  ┌
+  │ 'P2 listener', 'raw', 'headers', '{"authorization":"ey
+  │ JhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpZCI6OTk5OSwicm9
+  │ sZSI6InVzZXIiLCJpYXQiOjE3OTY3NTc5NzR9.Qa5clerzGeJ2Jmnt
+  │ WoTC_jX0AQr1czxpKgEiTeeRJxw","content-type":"applicati
+  │ on/json","x-student-id":"probe","user-agent":"PostmanR
+  │ untime/7.39.1","accept":"*/*","cache-control":"no-cach
+  │ e","postman-token":"a3d7af9b-7bbf-4208-aa70-978b0afecd
+  │ 4d","host":"127.0.0.1:3998","accept-encoding":"gzip, d
+  │ eflate, br","connection":"keep-alive","content-length"
+  │ :"66"}', 'bodyLength', 66
+  │ 'P2 raw header lines', '["Authorization: eyJhbGciOiJIU
+  │ zI1NiIsInR5cCI6IkpXVCJ9.eyJpZCI6OTk5OSwicm9sZSI6InVzZX
+  │ IiLCJpYXQiOjE3OTY3NTc5NzR9.Qa5clerzGeJ2JmntWoTC_jX0AQr
+  │ 1czxpKgEiTeeRJxw","Content-Type: application/json","X-
+  │ Student-Id: probe","User-Agent: PostmanRuntime/7.39.1"
+  │ ,"Accept: */*","Cache-Control: no-cache","Postman-Toke
+  │ n: a3d7af9b-7bbf-4208-aa70-978b0afecd4d","Host: 127.0.
+  │ 0.1:3998","Accept-Encoding: gzip, deflate, br","Connec
+  │ tion: keep-alive","Content-Length: 66"]'
+  └
+  ✓  P2 authorization is the token alone, no scheme
+  ✓  P2 raw: exactly one Authorization line
+
+↳ P3 no Authorization header (B-025)
+  POST http://127.0.0.1:3998/p3 [200 OK, 1.9kB, 4ms]
+  ┌
+  │ 'P3 listener', 'raw', 'headers', '{"content-type":"app
+  │ lication/json","x-student-id":"probe","user-agent":"Po
+  │ stmanRuntime/7.39.1","accept":"*/*","cache-control":"n
+  │ o-cache","postman-token":"6d2cd46f-accb-4af4-9516-d2fb
+  │ 205cc475","host":"127.0.0.1:3998","accept-encoding":"g
+  │ zip, deflate, br","connection":"keep-alive","content-l
+  │ ength":"66"}', 'bodyLength', 66
+  │ 'P3 raw header lines', '["Content-Type: application/js
+  │ on","X-Student-Id: probe","User-Agent: PostmanRuntime/
+  │ 7.39.1","Accept: */*","Cache-Control: no-cache","Postm
+  │ an-Token: 6d2cd46f-accb-4af4-9516-d2fb205cc475","Host:
+  │  127.0.0.1:3998","Accept-Encoding: gzip, deflate, br",
+  │ "Connection: keep-alive","Content-Length: 66"]'
+  └
+  ✓  P3 no authorization header received
+  ✓  P3 raw: no Authorization line
+
+↳ P4 JSON body as text/plain (B-041)
+  POST http://127.0.0.1:3998/p4 [200 OK, 2.02kB, 4ms]
+  ┌
+  │ 'P4 listener', 'raw', 'headers', '{"authorization":"Be
+  │ arer probe","content-type":"text/plain","x-student-id"
+  │ :"probe","user-agent":"PostmanRuntime/7.39.1","accept"
+  │ :"*/*","cache-control":"no-cache","postman-token":"835
+  │ 7077b-eda7-4ae0-896b-8422b4083e68","host":"127.0.0.1:3
+  │ 998","accept-encoding":"gzip, deflate, br","connection
+  │ ":"keep-alive","content-length":"66"}', 'bodyLength', 
+  │ 66
+  │ 'P4 raw header lines', '["Authorization: Bearer probe"
+  │ ,"Content-Type: text/plain","X-Student-Id: probe","Use
+  │ r-Agent: PostmanRuntime/7.39.1","Accept: */*","Cache-C
+  │ ontrol: no-cache","Postman-Token: 8357077b-eda7-4ae0-8
+  │ 96b-8422b4083e68","Host: 127.0.0.1:3998","Accept-Encod
+  │ ing: gzip, deflate, br","Connection: keep-alive","Cont
+  │ ent-Length: 66"]'
+  └
+  ✓  P4 content-type is text/plain
+  ✓  P4 body unchanged
+  ✓  P4 raw: exactly one Content-Type line
+
+↳ P5 literal 1e20 in a template body (B-045)
+  ┌
+  │ 'P5 template', '{"total_amount": 1e20, "shipping_addre
+  │ ss": "123 Le Loi, TP.HCM"}'
+  └
+  POST http://127.0.0.1:3998/p5 [200 OK, 2.04kB, 3ms]
+  ┌
+  │ 'P5 listener', 'raw', 'headers', '{"authorization":"Be
+  │ arer probe","content-type":"application/json","x-stude
+  │ nt-id":"probe","user-agent":"PostmanRuntime/7.39.1","a
+  │ ccept":"*/*","cache-control":"no-cache","postman-token
+  │ ":"4eedcdb0-ae7c-4a37-b36d-18a7a891f8d4","host":"127.0
+  │ .0.1:3998","accept-encoding":"gzip, deflate, br","conn
+  │ ection":"keep-alive","content-length":"64"}', 'bodyLen
+  │ gth', 64
+  │ 'P5 raw header lines', '["Authorization: Bearer probe"
+  │ ,"Content-Type: application/json","X-Student-Id: probe
+  │ ","User-Agent: PostmanRuntime/7.39.1","Accept: */*","C
+  │ ache-Control: no-cache","Postman-Token: 4eedcdb0-ae7c-
+  │ 4a37-b36d-18a7a891f8d4","Host: 127.0.0.1:3998","Accept
+  │ -Encoding: gzip, deflate, br","Connection: keep-alive"
+  │ ,"Content-Length: 64"]'
+  │ 'P5 body received', '{"total_amount": 1e20, "shipping_
+  │ address": "123 Le Loi, TP.HCM"}'
+  └
+  ✓  P5 body holds the literal 1e20
+  ✓  P5 body unchanged
+
+↳ P6 backslash-n inside the address (B-048)
+  POST http://127.0.0.1:3998/p6 [200 OK, 2.05kB, 3ms]
+  ┌
+  │ 'P6 listener', 'raw', 'headers', '{"authorization":"Be
+  │ arer probe","content-type":"application/json","x-stude
+  │ nt-id":"probe","user-agent":"PostmanRuntime/7.39.1","a
+  │ ccept":"*/*","cache-control":"no-cache","postman-token
+  │ ":"60468ed0-c042-4adb-9211-e24963490744","host":"127.0
+  │ .0.1:3998","accept-encoding":"gzip, deflate, br","conn
+  │ ection":"keep-alive","content-length":"66"}', 'bodyLen
+  │ gth', 66
+  │ 'P6 raw header lines', '["Authorization: Bearer probe"
+  │ ,"Content-Type: application/json","X-Student-Id: probe
+  │ ","User-Agent: PostmanRuntime/7.39.1","Accept: */*","C
+  │ ache-Control: no-cache","Postman-Token: 60468ed0-c042-
+  │ 4adb-9211-e24963490744","Host: 127.0.0.1:3998","Accept
+  │ -Encoding: gzip, deflate, br","Connection: keep-alive"
+  │ ,"Content-Length: 66"]'
+  │ 'P6 body received', '"{\\"total_amount\\": 400000, \\"
+  │ shipping_address\\": \\"123 Le Loi\\\\nTP.HCM\\"}"'
+  └
+  ✓  P6 body holds backslash + n
+  ✓  P6 body holds no raw line feed
+  ✓  P6 body is valid JSON and the parsed address holds a line feed
+  ┌
+  │ 'P6 body hex', '7b22746f74616c5f616d6f756e74223a203430
+  │ 303030302c20227368697070696e675f61646472657373223a2022
+  │ 313233204c65204c6f695c6e54502e48434d227d'
+  └
+  ✓  P6 raw: bytes 5c 6e present, no 0a
+
+↳ P7 Vietnamese diacritics in the address (B-042)
+  POST http://127.0.0.1:3998/p7 [200 OK, 2.13kB, 3ms]
+  ┌
+  │ 'P7 listener', 'raw', 'headers', '{"authorization":"Be
+  │ arer probe","content-type":"application/json","x-stude
+  │ nt-id":"probe","user-agent":"PostmanRuntime/7.39.1","a
+  │ ccept":"*/*","cache-control":"no-cache","postman-token
+  │ ":"aae99423-b4df-4d51-97fe-2da80bc49575","host":"127.0
+  │ .0.1:3998","accept-encoding":"gzip, deflate, br","conn
+  │ ection":"keep-alive","content-length":"92"}', 'bodyLen
+  │ gth', 92
+  │ 'P7 raw header lines', '["Authorization: Bearer probe"
+  │ ,"Content-Type: application/json","X-Student-Id: probe
+  │ ","User-Agent: PostmanRuntime/7.39.1","Accept: */*","C
+  │ ache-Control: no-cache","Postman-Token: aae99423-b4df-
+  │ 4d51-97fe-2da80bc49575","Host: 127.0.0.1:3998","Accept
+  │ -Encoding: gzip, deflate, br","Connection: keep-alive"
+  │ ,"Content-Length: 92"]'
+  │ `Using "CryptoJS" is deprecated. Use "require('crypto-
+  │ js')" instead.`
+  │ 'P7 characters', 86, 'expected UTF-8 bytes', 92, 'rece
+  │ ived bodyLength', 92, 'body', '{"total_amount": 400000
+  │ , "shipping_address": "12/4A Lê Lợi, P. Bến Nghé, Q.1,
+  │  TP.HCM"}'
+  └
+  ✓  P7 bodyLength equals the UTF-8 byte length (92)
+  ✓  P7 body decodes back as UTF-8 unchanged
+  ┌
+  │ 'P7 body hex', '7b22746f74616c5f616d6f756e74223a203430
+  │ 303030302c20227368697070696e675f61646472657373223a2022
+  │ 31322f3441204cc3aa204ce1bba3692c20502e2042e1babf6e204e
+  │ 6768c3a92c20512e312c2054502e48434d227d'
+  └
+  ✓  P7 raw: Lê is 4c c3 aa
+
+┌─────────────────────────┬─────────────────┬─────────────────┐
+│                         │        executed │          failed │
+├─────────────────────────┼─────────────────┼─────────────────┤
+│              iterations │               1 │               0 │
+├─────────────────────────┼─────────────────┼─────────────────┤
+│                requests │              13 │               0 │
+├─────────────────────────┼─────────────────┼─────────────────┤
+│            test-scripts │              13 │               0 │
+├─────────────────────────┼─────────────────┼─────────────────┤
+│      prerequest-scripts │              20 │               0 │
+├─────────────────────────┼─────────────────┼─────────────────┤
+│              assertions │              26 │               0 │
+├─────────────────────────┴─────────────────┴─────────────────┤
+│ total run duration: 447ms                                   │
+├─────────────────────────────────────────────────────────────┤
+│ total data received: 24.73kB (approx)                       │
+├─────────────────────────────────────────────────────────────┤
+│ average response time: 6ms [min: 3ms, max: 35ms, s.d.: 8ms] │
+└─────────────────────────────────────────────────────────────┘

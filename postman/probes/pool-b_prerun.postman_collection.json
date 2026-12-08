@@ -1,0 +1,739 @@
+{
+ "info": {
+  "name": "Pool B pre-run probes",
+  "description": "Pre-run of the pool B requests (COLLECTION_DESIGN.md §9.6) against a local listener on 127.0.0.1:3998, never the system under test. Sample token payload { id: 9999, role: user }.",
+  "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+ },
+ "auth": {
+  "type": "noauth"
+ },
+ "event": [
+  {
+   "listen": "prerequest",
+   "script": {
+    "type": "text/javascript",
+    "exec": [
+     "pm.request.headers.upsert({ key: 'X-Student-Id', value: pm.variables.get('studentId') || 'probe' });"
+    ]
+   }
+  }
+ ],
+ "variable": [
+  {
+   "key": "echoUrl",
+   "value": "http://127.0.0.1:3998"
+  },
+  {
+   "key": "bJwtKey",
+   "value": "super_secret_key_that_should_not_be_here",
+   "description": "The system's hard-coded key (code-facts.md, JWT key row; server.js l. 9)"
+  },
+  {
+   "key": "p5Template",
+   "value": "{\"total_amount\": 1e20, \"shipping_address\": \"123 Le Loi, TP.HCM\"}"
+  },
+  {
+   "key": "p7Template",
+   "value": "{\"total_amount\": <CART_TOTAL>, \"shipping_address\": \"12/4A Lê Lợi, P. Bến Nghé, Q.1, TP.HCM\"}"
+  },
+  {
+   "key": "p8Order",
+   "value": ""
+  }
+ ],
+ "item": [
+  {
+   "name": "F-Setup",
+   "item": [
+    {
+     "name": "P8 marker F-Setup",
+     "request": {
+      "method": "GET",
+      "url": {
+       "raw": "{{echoUrl}}/p8-setup",
+       "host": [
+        "{{echoUrl}}"
+       ],
+       "path": [
+        "p8-setup"
+       ]
+      },
+      "header": [],
+      "auth": {
+       "type": "noauth"
+      }
+     },
+     "event": [
+      {
+       "listen": "prerequest",
+       "script": {
+        "type": "text/javascript",
+        "exec": [
+         "const o = JSON.parse(pm.collectionVariables.get('p8Order') || '[]'); o.push('F-Setup'); pm.collectionVariables.set('p8Order', JSON.stringify(o));",
+         "console.log('P8 folder F-Setup starts, position', o.length, 'order so far', JSON.stringify(o), new Date().toISOString());"
+        ]
+       }
+      },
+      {
+       "listen": "test",
+       "script": {
+        "type": "text/javascript",
+        "exec": [
+         "const o = JSON.parse(pm.collectionVariables.get('p8Order'));",
+         "pm.test('P8 first folder run is F-Setup (order ' + o.join(' > ') + ')', () => pm.expect(o[0]).to.eql('F-Setup'));"
+        ]
+       }
+      }
+     ]
+    },
+    {
+     "name": "P9 expired token (B-028)",
+     "request": {
+      "method": "GET",
+      "url": {
+       "raw": "{{echoUrl}}/p9",
+       "host": [
+        "{{echoUrl}}"
+       ],
+       "path": [
+        "p9"
+       ]
+      },
+      "header": [
+       {
+        "key": "Authorization",
+        "value": "Bearer {{bExpiredToken}}"
+       }
+      ],
+      "auth": {
+       "type": "noauth"
+      }
+     },
+     "event": [
+      {
+       "listen": "prerequest",
+       "script": {
+        "type": "text/javascript",
+        "exec": [
+         "const key = pm.collectionVariables.get('bJwtKey');",
+         "const b64url = wa => CryptoJS.enc.Base64.stringify(wa).replace(/=+$/, '').replace(/\\+/g, '-').replace(/\\//g, '_');",
+         "const enc = o => b64url(CryptoJS.enc.Utf8.parse(JSON.stringify(o)));",
+         "const sign = (h, p) => { const si = h + '.' + p; return si + '.' + b64url(CryptoJS.HmacSHA256(si, key)); };",
+         "const hdr = enc({ alg: 'HS256', typ: 'JWT' });",
+         "const now = Math.floor(Date.now() / 1000);",
+         "// sample buyer token in the format of a login token, payload { id, role, iat } (sample id 9999, role user: no login without the backend)",
+         "const base = sign(hdr, enc({ id: 9999, role: 'user', iat: now }));",
+         "pm.collectionVariables.set('bBuyerToken', base);",
+         "// B-028 as §9.5.1: id and role decoded from the middle part of bBuyerToken, exp now - 3600 s / now + 3600 s",
+         "let mid = base.split('.')[1].replace(/-/g, '+').replace(/_/g, '/'); while (mid.length % 4) mid += '=';",
+         "const pl = JSON.parse(CryptoJS.enc.Utf8.stringify(CryptoJS.enc.Base64.parse(mid)));",
+         "pm.collectionVariables.set('bExpiredToken', sign(hdr, enc({ id: pl.id, role: pl.role, exp: now - 3600 })));",
+         "pm.collectionVariables.set('bControlToken', sign(hdr, enc({ id: pl.id, role: pl.role, exp: now + 3600 })));",
+         "// B-027 as §9.5.1: first character of the signature replaced by A (B if it already is A)",
+         "const parts = base.split('.'); const c = parts[2][0] === 'A' ? 'B' : 'A';",
+         "pm.collectionVariables.set('bForgedToken', parts[0] + '.' + parts[1] + '.' + c + parts[2].slice(1));",
+         "pm.collectionVariables.set('p9BuiltAt', String(now));",
+         "console.log('P9 tokens built at', now, 'payload decoded from base', JSON.stringify(pl));",
+         "console.log('P9 base', base); console.log('P9 expired', pm.collectionVariables.get('bExpiredToken'));",
+         "console.log('P10 control', pm.collectionVariables.get('bControlToken')); console.log('P11 forged', pm.collectionVariables.get('bForgedToken'));"
+        ]
+       }
+      },
+      {
+       "listen": "test",
+       "script": {
+        "type": "text/javascript",
+        "exec": [
+         "const j = pm.response.json();",
+         "const kind = j.listener === 'raw' ? 'raw' : 'node-http';",
+         "console.log('P9 listener', kind, 'headers', JSON.stringify(j.headers), 'bodyLength', j.bodyLength);",
+         "if (kind === 'raw') console.log('P9 raw header lines', JSON.stringify(j.headerLines.map(h => h.name + ':' + h.rawValue)));",
+         "const lines = n => (j.headerLines || []).filter(h => h.name.toLowerCase() === n);",
+         "pm.test('P9 token reached the listener with the Bearer scheme', () => pm.expect(j.headers.authorization).to.eql('Bearer ' + pm.collectionVariables.get('bExpiredToken')));",
+         "pm.test('P9 token has three parts', () => pm.expect(pm.collectionVariables.get('bExpiredToken').split('.')).to.have.lengthOf(3));"
+        ]
+       }
+      }
+     ]
+    },
+    {
+     "name": "P10 control token (B-028)",
+     "request": {
+      "method": "GET",
+      "url": {
+       "raw": "{{echoUrl}}/p10",
+       "host": [
+        "{{echoUrl}}"
+       ],
+       "path": [
+        "p10"
+       ]
+      },
+      "header": [
+       {
+        "key": "Authorization",
+        "value": "Bearer {{bControlToken}}"
+       }
+      ],
+      "auth": {
+       "type": "noauth"
+      }
+     },
+     "event": [
+      {
+       "listen": "test",
+       "script": {
+        "type": "text/javascript",
+        "exec": [
+         "const j = pm.response.json();",
+         "const kind = j.listener === 'raw' ? 'raw' : 'node-http';",
+         "console.log('P10 listener', kind, 'headers', JSON.stringify(j.headers), 'bodyLength', j.bodyLength);",
+         "if (kind === 'raw') console.log('P10 raw header lines', JSON.stringify(j.headerLines.map(h => h.name + ':' + h.rawValue)));",
+         "const lines = n => (j.headerLines || []).filter(h => h.name.toLowerCase() === n);",
+         "pm.test('P10 token reached the listener with the Bearer scheme', () => pm.expect(j.headers.authorization).to.eql('Bearer ' + pm.collectionVariables.get('bControlToken')));"
+        ]
+       }
+      }
+     ]
+    },
+    {
+     "name": "P11 forged token (B-027)",
+     "request": {
+      "method": "GET",
+      "url": {
+       "raw": "{{echoUrl}}/p11",
+       "host": [
+        "{{echoUrl}}"
+       ],
+       "path": [
+        "p11"
+       ]
+      },
+      "header": [
+       {
+        "key": "Authorization",
+        "value": "Bearer {{bForgedToken}}"
+       }
+      ],
+      "auth": {
+       "type": "noauth"
+      }
+     },
+     "event": [
+      {
+       "listen": "test",
+       "script": {
+        "type": "text/javascript",
+        "exec": [
+         "const j = pm.response.json();",
+         "const kind = j.listener === 'raw' ? 'raw' : 'node-http';",
+         "console.log('P11 listener', kind, 'headers', JSON.stringify(j.headers), 'bodyLength', j.bodyLength);",
+         "if (kind === 'raw') console.log('P11 raw header lines', JSON.stringify(j.headerLines.map(h => h.name + ':' + h.rawValue)));",
+         "const lines = n => (j.headerLines || []).filter(h => h.name.toLowerCase() === n);",
+         "pm.test('P11 forged differs from base, three parts', () => { const f = pm.collectionVariables.get('bForgedToken'); pm.expect(f).to.not.eql(pm.collectionVariables.get('bBuyerToken')); pm.expect(f.split('.')).to.have.lengthOf(3); });",
+         "pm.test('P11 token reached the listener with the Bearer scheme', () => pm.expect(j.headers.authorization).to.eql('Bearer ' + pm.collectionVariables.get('bForgedToken')));"
+        ]
+       }
+      }
+     ]
+    },
+    {
+     "name": "P11 base token, not forged (control of P11)",
+     "request": {
+      "method": "GET",
+      "url": {
+       "raw": "{{echoUrl}}/p11-base",
+       "host": [
+        "{{echoUrl}}"
+       ],
+       "path": [
+        "p11-base"
+       ]
+      },
+      "header": [
+       {
+        "key": "Authorization",
+        "value": "Bearer {{bBuyerToken}}"
+       }
+      ],
+      "auth": {
+       "type": "noauth"
+      }
+     },
+     "event": [
+      {
+       "listen": "test",
+       "script": {
+        "type": "text/javascript",
+        "exec": [
+         "const j = pm.response.json();",
+         "const kind = j.listener === 'raw' ? 'raw' : 'node-http';",
+         "console.log('P11-base listener', kind, 'headers', JSON.stringify(j.headers), 'bodyLength', j.bodyLength);",
+         "if (kind === 'raw') console.log('P11-base raw header lines', JSON.stringify(j.headerLines.map(h => h.name + ':' + h.rawValue)));",
+         "const lines = n => (j.headerLines || []).filter(h => h.name.toLowerCase() === n);",
+         "pm.test('P11 base token reached the listener', () => pm.expect(j.headers.authorization).to.eql('Bearer ' + pm.collectionVariables.get('bBuyerToken')));"
+        ]
+       }
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "name": "F-Case",
+   "item": [
+    {
+     "name": "P8 marker F-Case",
+     "request": {
+      "method": "GET",
+      "url": {
+       "raw": "{{echoUrl}}/p8-case",
+       "host": [
+        "{{echoUrl}}"
+       ],
+       "path": [
+        "p8-case"
+       ]
+      },
+      "header": [],
+      "auth": {
+       "type": "noauth"
+      }
+     },
+     "event": [
+      {
+       "listen": "prerequest",
+       "script": {
+        "type": "text/javascript",
+        "exec": [
+         "const o = JSON.parse(pm.collectionVariables.get('p8Order') || '[]'); o.push('F-Case'); pm.collectionVariables.set('p8Order', JSON.stringify(o));",
+         "console.log('P8 folder F-Case starts, position', o.length, 'order so far', JSON.stringify(o), new Date().toISOString());"
+        ]
+       }
+      },
+      {
+       "listen": "test",
+       "script": {
+        "type": "text/javascript",
+        "exec": [
+         "const o = JSON.parse(pm.collectionVariables.get('p8Order'));",
+         "pm.test('P8 first folder run is F-Setup (order ' + o.join(' > ') + ')', () => pm.expect(o[0]).to.eql('F-Setup'));"
+        ]
+       }
+      }
+     ]
+    },
+    {
+     "name": "P1 Bearer with an empty token (B-029)",
+     "request": {
+      "method": "POST",
+      "url": {
+       "raw": "{{echoUrl}}/p1",
+       "host": [
+        "{{echoUrl}}"
+       ],
+       "path": [
+        "p1"
+       ]
+      },
+      "auth": {
+       "type": "noauth"
+      },
+      "header": [
+       {
+        "key": "Authorization",
+        "value": "Bearer "
+       },
+       {
+        "key": "Content-Type",
+        "value": "application/json"
+       }
+      ],
+      "body": {
+       "mode": "raw",
+       "raw": "{\"total_amount\": 400000, \"shipping_address\": \"123 Le Loi, TP.HCM\"}"
+      }
+     },
+     "event": [
+      {
+       "listen": "test",
+       "script": {
+        "type": "text/javascript",
+        "exec": [
+         "const j = pm.response.json();",
+         "const kind = j.listener === 'raw' ? 'raw' : 'node-http';",
+         "console.log('P1 listener', kind, 'headers', JSON.stringify(j.headers), 'bodyLength', j.bodyLength);",
+         "if (kind === 'raw') console.log('P1 raw header lines', JSON.stringify(j.headerLines.map(h => h.name + ':' + h.rawValue)));",
+         "const lines = n => (j.headerLines || []).filter(h => h.name.toLowerCase() === n);",
+         "console.log('P1 authorization as parsed', JSON.stringify(j.headers.authorization));",
+         "if (kind === 'raw') {",
+         "  const a = lines('authorization'); console.log('P1 raw Authorization lines', JSON.stringify(a));",
+         "  pm.test('P1 raw: exactly one Authorization line', () => pm.expect(a).to.have.lengthOf(1));",
+         "  pm.test('P1 raw: value is Bearer plus one trailing space', () => pm.expect(a[0] && a[0].rawValue).to.eql(' Bearer '));",
+         "} else {",
+         "  pm.test('P1 node-http: authorization header present', () => pm.expect(j.headers).to.have.property('authorization'));",
+         "}"
+        ]
+       }
+      }
+     ]
+    },
+    {
+     "name": "P2 token without the scheme (B-030)",
+     "request": {
+      "method": "POST",
+      "url": {
+       "raw": "{{echoUrl}}/p2",
+       "host": [
+        "{{echoUrl}}"
+       ],
+       "path": [
+        "p2"
+       ]
+      },
+      "auth": {
+       "type": "noauth"
+      },
+      "header": [
+       {
+        "key": "Authorization",
+        "value": "{{bBuyerToken}}"
+       },
+       {
+        "key": "Content-Type",
+        "value": "application/json"
+       }
+      ],
+      "body": {
+       "mode": "raw",
+       "raw": "{\"total_amount\": 400000, \"shipping_address\": \"123 Le Loi, TP.HCM\"}"
+      }
+     },
+     "event": [
+      {
+       "listen": "prerequest",
+       "script": {
+        "type": "text/javascript",
+        "exec": [
+         "const key = pm.collectionVariables.get('bJwtKey');",
+         "const b64url = wa => CryptoJS.enc.Base64.stringify(wa).replace(/=+$/, '').replace(/\\+/g, '-').replace(/\\//g, '_');",
+         "const enc = o => b64url(CryptoJS.enc.Utf8.parse(JSON.stringify(o)));",
+         "const sign = (h, p) => { const si = h + '.' + p; return si + '.' + b64url(CryptoJS.HmacSHA256(si, key)); };",
+         "const hdr = enc({ alg: 'HS256', typ: 'JWT' });",
+         "const now = Math.floor(Date.now() / 1000);",
+         "// sample buyer token in the format of a login token, payload { id, role, iat } (sample id 9999, role user: no login without the backend)",
+         "const base = sign(hdr, enc({ id: 9999, role: 'user', iat: now }));",
+         "pm.collectionVariables.set('bBuyerToken', base);",
+         "console.log('P2 sample buyer token', base);"
+        ]
+       }
+      },
+      {
+       "listen": "test",
+       "script": {
+        "type": "text/javascript",
+        "exec": [
+         "const j = pm.response.json();",
+         "const kind = j.listener === 'raw' ? 'raw' : 'node-http';",
+         "console.log('P2 listener', kind, 'headers', JSON.stringify(j.headers), 'bodyLength', j.bodyLength);",
+         "if (kind === 'raw') console.log('P2 raw header lines', JSON.stringify(j.headerLines.map(h => h.name + ':' + h.rawValue)));",
+         "const lines = n => (j.headerLines || []).filter(h => h.name.toLowerCase() === n);",
+         "const t = pm.collectionVariables.get('bBuyerToken');",
+         "pm.test('P2 authorization is the token alone, no scheme', () => pm.expect(j.headers.authorization).to.eql(t));",
+         "if (kind === 'raw') pm.test('P2 raw: exactly one Authorization line', () => pm.expect(lines('authorization')).to.have.lengthOf(1));"
+        ]
+       }
+      }
+     ]
+    },
+    {
+     "name": "P3 no Authorization header (B-025)",
+     "request": {
+      "method": "POST",
+      "url": {
+       "raw": "{{echoUrl}}/p3",
+       "host": [
+        "{{echoUrl}}"
+       ],
+       "path": [
+        "p3"
+       ]
+      },
+      "auth": {
+       "type": "noauth"
+      },
+      "header": [
+       {
+        "key": "Content-Type",
+        "value": "application/json"
+       }
+      ],
+      "body": {
+       "mode": "raw",
+       "raw": "{\"total_amount\": 400000, \"shipping_address\": \"123 Le Loi, TP.HCM\"}"
+      }
+     },
+     "event": [
+      {
+       "listen": "test",
+       "script": {
+        "type": "text/javascript",
+        "exec": [
+         "const j = pm.response.json();",
+         "const kind = j.listener === 'raw' ? 'raw' : 'node-http';",
+         "console.log('P3 listener', kind, 'headers', JSON.stringify(j.headers), 'bodyLength', j.bodyLength);",
+         "if (kind === 'raw') console.log('P3 raw header lines', JSON.stringify(j.headerLines.map(h => h.name + ':' + h.rawValue)));",
+         "const lines = n => (j.headerLines || []).filter(h => h.name.toLowerCase() === n);",
+         "pm.test('P3 no authorization header received', () => pm.expect(j.headers).to.not.have.property('authorization'));",
+         "if (kind === 'raw') pm.test('P3 raw: no Authorization line', () => pm.expect(lines('authorization')).to.have.lengthOf(0));"
+        ]
+       }
+      }
+     ]
+    },
+    {
+     "name": "P4 JSON body as text/plain (B-041)",
+     "request": {
+      "method": "POST",
+      "url": {
+       "raw": "{{echoUrl}}/p4",
+       "host": [
+        "{{echoUrl}}"
+       ],
+       "path": [
+        "p4"
+       ]
+      },
+      "auth": {
+       "type": "noauth"
+      },
+      "header": [
+       {
+        "key": "Authorization",
+        "value": "Bearer probe"
+       },
+       {
+        "key": "Content-Type",
+        "value": "text/plain"
+       }
+      ],
+      "body": {
+       "mode": "raw",
+       "raw": "{\"total_amount\": 400000, \"shipping_address\": \"123 Le Loi, TP.HCM\"}"
+      }
+     },
+     "protocolProfileBehavior": {
+      "disabledSystemHeaders": {
+       "content-type": true
+      }
+     },
+     "event": [
+      {
+       "listen": "test",
+       "script": {
+        "type": "text/javascript",
+        "exec": [
+         "const j = pm.response.json();",
+         "const kind = j.listener === 'raw' ? 'raw' : 'node-http';",
+         "console.log('P4 listener', kind, 'headers', JSON.stringify(j.headers), 'bodyLength', j.bodyLength);",
+         "if (kind === 'raw') console.log('P4 raw header lines', JSON.stringify(j.headerLines.map(h => h.name + ':' + h.rawValue)));",
+         "const lines = n => (j.headerLines || []).filter(h => h.name.toLowerCase() === n);",
+         "const sent = '{\"total_amount\": 400000, \"shipping_address\": \"123 Le Loi, TP.HCM\"}';",
+         "pm.test('P4 content-type is text/plain', () => pm.expect(j.headers['content-type']).to.eql('text/plain'));",
+         "pm.test('P4 body unchanged', () => pm.expect(j.body).to.eql(sent));",
+         "if (kind === 'raw') pm.test('P4 raw: exactly one Content-Type line', () => pm.expect(lines('content-type')).to.have.lengthOf(1));"
+        ]
+       }
+      }
+     ]
+    },
+    {
+     "name": "P5 literal 1e20 in a template body (B-045)",
+     "request": {
+      "method": "POST",
+      "url": {
+       "raw": "{{echoUrl}}/p5",
+       "host": [
+        "{{echoUrl}}"
+       ],
+       "path": [
+        "p5"
+       ]
+      },
+      "auth": {
+       "type": "noauth"
+      },
+      "header": [
+       {
+        "key": "Authorization",
+        "value": "Bearer probe"
+       },
+       {
+        "key": "Content-Type",
+        "value": "application/json"
+       }
+      ],
+      "body": {
+       "mode": "raw",
+       "raw": "{{bBody}}"
+      }
+     },
+     "event": [
+      {
+       "listen": "prerequest",
+       "script": {
+        "type": "text/javascript",
+        "exec": [
+         "// as a data row of §9.4: the body template is text; the marker <CART_TOTAL> is replaced as text (no JSON.stringify)",
+         "const tpl = pm.collectionVariables.get('p5Template');",
+         "pm.variables.set('bBody', tpl.replace('<CART_TOTAL>', String(400000)));",
+         "console.log('P5 template', tpl);"
+        ]
+       }
+      },
+      {
+       "listen": "test",
+       "script": {
+        "type": "text/javascript",
+        "exec": [
+         "const j = pm.response.json();",
+         "const kind = j.listener === 'raw' ? 'raw' : 'node-http';",
+         "console.log('P5 listener', kind, 'headers', JSON.stringify(j.headers), 'bodyLength', j.bodyLength);",
+         "if (kind === 'raw') console.log('P5 raw header lines', JSON.stringify(j.headerLines.map(h => h.name + ':' + h.rawValue)));",
+         "const lines = n => (j.headerLines || []).filter(h => h.name.toLowerCase() === n);",
+         "console.log('P5 body received', j.body);",
+         "pm.test('P5 body holds the literal 1e20', () => pm.expect(j.body).to.include('\"total_amount\": 1e20,'));",
+         "pm.test('P5 body unchanged', () => pm.expect(j.body).to.eql(pm.collectionVariables.get('p5Template')));"
+        ]
+       }
+      }
+     ]
+    },
+    {
+     "name": "P6 backslash-n inside the address (B-048)",
+     "request": {
+      "method": "POST",
+      "url": {
+       "raw": "{{echoUrl}}/p6",
+       "host": [
+        "{{echoUrl}}"
+       ],
+       "path": [
+        "p6"
+       ]
+      },
+      "auth": {
+       "type": "noauth"
+      },
+      "header": [
+       {
+        "key": "Authorization",
+        "value": "Bearer probe"
+       },
+       {
+        "key": "Content-Type",
+        "value": "application/json"
+       }
+      ],
+      "body": {
+       "mode": "raw",
+       "raw": "{\"total_amount\": {{bCartTotal}}, \"shipping_address\": \"123 Le Loi\\nTP.HCM\"}"
+      }
+     },
+     "event": [
+      {
+       "listen": "prerequest",
+       "script": {
+        "type": "text/javascript",
+        "exec": [
+         "pm.variables.set('bCartTotal', 400000);"
+        ]
+       }
+      },
+      {
+       "listen": "test",
+       "script": {
+        "type": "text/javascript",
+        "exec": [
+         "const j = pm.response.json();",
+         "const kind = j.listener === 'raw' ? 'raw' : 'node-http';",
+         "console.log('P6 listener', kind, 'headers', JSON.stringify(j.headers), 'bodyLength', j.bodyLength);",
+         "if (kind === 'raw') console.log('P6 raw header lines', JSON.stringify(j.headerLines.map(h => h.name + ':' + h.rawValue)));",
+         "const lines = n => (j.headerLines || []).filter(h => h.name.toLowerCase() === n);",
+         "console.log('P6 body received', JSON.stringify(j.body));",
+         "pm.test('P6 body holds backslash + n', () => pm.expect(j.body).to.include('Le Loi\\\\nTP.HCM'));",
+         "pm.test('P6 body holds no raw line feed', () => pm.expect(j.body.indexOf('\\n')).to.eql(-1));",
+         "pm.test('P6 body is valid JSON and the parsed address holds a line feed', () => pm.expect(JSON.parse(j.body).shipping_address).to.eql('123 Le Loi\\nTP.HCM'));",
+         "if (kind === 'raw') { console.log('P6 body hex', j.bodyHex); pm.test('P6 raw: bytes 5c 6e present, no 0a', () => { pm.expect(j.bodyHex).to.include('5c6e'); pm.expect(j.bodyHex.match(/../g)).to.not.include('0a'); }); }"
+        ]
+       }
+      }
+     ]
+    },
+    {
+     "name": "P7 Vietnamese diacritics in the address (B-042)",
+     "request": {
+      "method": "POST",
+      "url": {
+       "raw": "{{echoUrl}}/p7",
+       "host": [
+        "{{echoUrl}}"
+       ],
+       "path": [
+        "p7"
+       ]
+      },
+      "auth": {
+       "type": "noauth"
+      },
+      "header": [
+       {
+        "key": "Authorization",
+        "value": "Bearer probe"
+       },
+       {
+        "key": "Content-Type",
+        "value": "application/json"
+       }
+      ],
+      "body": {
+       "mode": "raw",
+       "raw": "{{bBody}}"
+      }
+     },
+     "event": [
+      {
+       "listen": "prerequest",
+       "script": {
+        "type": "text/javascript",
+        "exec": [
+         "const tpl = pm.collectionVariables.get('p7Template');",
+         "pm.variables.set('bBody', tpl.replace('<CART_TOTAL>', String(400000)));"
+        ]
+       }
+      },
+      {
+       "listen": "test",
+       "script": {
+        "type": "text/javascript",
+        "exec": [
+         "const j = pm.response.json();",
+         "const kind = j.listener === 'raw' ? 'raw' : 'node-http';",
+         "console.log('P7 listener', kind, 'headers', JSON.stringify(j.headers), 'bodyLength', j.bodyLength);",
+         "if (kind === 'raw') console.log('P7 raw header lines', JSON.stringify(j.headerLines.map(h => h.name + ':' + h.rawValue)));",
+         "const lines = n => (j.headerLines || []).filter(h => h.name.toLowerCase() === n);",
+         "const sent = pm.collectionVariables.get('p7Template').replace('<CART_TOTAL>', '400000');",
+         "const utf8Len = CryptoJS.enc.Utf8.parse(sent).sigBytes;",
+         "console.log('P7 characters', sent.length, 'expected UTF-8 bytes', utf8Len, 'received bodyLength', j.bodyLength, 'body', j.body);",
+         "pm.test('P7 bodyLength equals the UTF-8 byte length (' + utf8Len + ')', () => pm.expect(j.bodyLength).to.eql(utf8Len));",
+         "pm.test('P7 body decodes back as UTF-8 unchanged', () => pm.expect(j.body).to.eql(sent));",
+         "if (kind === 'raw') { console.log('P7 body hex', j.bodyHex); pm.test('P7 raw: Lê is 4c c3 aa', () => pm.expect(j.bodyHex).to.include('4cc3aa')); }"
+        ]
+       }
+      }
+     ]
+    }
+   ]
+  }
+ ]
+}

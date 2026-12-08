@@ -1,0 +1,2 @@
+node postman/probes/pool-b_token_check.js evidence/runs/20261209-0225_prerun-pool-b-1/report.json 
+working directory: /home/hg/source/software-testing/week06

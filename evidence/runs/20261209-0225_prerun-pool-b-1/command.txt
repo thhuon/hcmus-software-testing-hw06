@@ -1,0 +1,2 @@
+npx newman run postman/probes/pool-b_prerun.postman_collection.json --folder F-Case --folder F-Setup -r cli\,json --reporter-json-export evidence/runs/20261209-0225_prerun-pool-b-1/report.json 
+working directory: /home/hg/source/software-testing/week06

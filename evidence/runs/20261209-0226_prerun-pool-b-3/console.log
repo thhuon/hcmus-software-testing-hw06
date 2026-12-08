@@ -1,0 +1,20 @@
+report evidence/runs/20261209-0225_prerun-pool-b-1/report.json
+check time (s) 1796757983
+P9 expired header {"alg":"HS256","typ":"JWT"} payload {"id":9999,"role":"user","exp":1796754360} signature bytes 32
+P10 control header {"alg":"HS256","typ":"JWT"} payload {"id":9999,"role":"user","exp":1796761560} signature bytes 32
+P11 forged header {"alg":"HS256","typ":"JWT"} payload {"id":9999,"role":"user","iat":1796757960} signature bytes 32
+P11 base header {"alg":"HS256","typ":"JWT"} payload {"id":9999,"role":"user","iat":1796757960} signature bytes 32
+P9 verify {"ok":false,"name":"TokenExpiredError","message":"jwt expired"}
+P9 verify ignoring exp {"ok":true,"payload":{"id":9999,"role":"user","exp":1796754360}}
+P9 MET - expired token refused with TokenExpiredError
+P9 MET - signature and algorithm accepted when exp is ignored (the refusal comes from exp only)
+P9 MET - payload id 9999, role user, exp < check time
+P10 verify {"ok":true,"payload":{"id":9999,"role":"user","exp":1796761560}}
+P10 MET - control token verifies, exp > check time
+P11 verify forged {"ok":false,"name":"JsonWebTokenError","message":"invalid signature"}
+P11 verify base {"ok":true,"payload":{"id":9999,"role":"user","iat":1796757960}}
+P11 MET - unforged base token verifies
+P11 MET - decoded signature bytes of the forged token differ from the base
+P11 MET - forged token refused: JsonWebTokenError: invalid signature
+jsonwebtoken version 9.0.3
+ALL EXPECTATIONS MET
