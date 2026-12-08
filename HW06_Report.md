@@ -217,9 +217,29 @@ The audit also holds my decisions on the gaps of the specification (§2): the `[
 
 ### 7.1 `X-Student-Id` pre-request script
 
+The collection-level pre-request script sets the header on every request and logs it with the resolved URL ([postman/COLLECTION_DESIGN.md](postman/COLLECTION_DESIGN.md) §3):
+
+```js
+pm.request.headers.upsert({ key: 'X-Student-Id', value: pm.variables.get('studentId') });
+console.log('X-Student-Id:', pm.request.headers.get('X-Student-Id'),
+            '->', pm.request.method, pm.variables.replaceIn(pm.request.url.toString()));
+```
+
+Evidence (my own runs on host `hg`, `localhost:3000`): the terminal of each official Newman run ([pool A](evidence/x-student-id/newman-console-x-student-id.png), [pool B](evidence/x-student-id/pool-b-newman-console-x-student-id.png), [pool C](evidence/x-student-id/pool-c-newman-console-x-student-id.png)) and the Postman Console in the Postman app ([postman-07-console-x-student-id.png](evidence/postman/postman-07-console-x-student-id.png)). Every `console.log` of the official runs has one `X-Student-Id: 23120046` line per request (README of each evidence folder).
+
 ### 7.2 Postman features used
 
+Full list with evidence: [postman/POSTMAN_FEATURES.md](postman/POSTMAN_FEATURES.md). In short: a workspace, one collection with a folder per API and sub-folders per technique, collection, environment and local variables, collection- and request-level pre-request scripts, test scripts with read-backs, the Postman Console, the Collection Runner with a JSON data file (screenshots in [evidence/postman/](evidence/postman/)), seven data files, request settings for header control, Newman with the htmlextra reporter, and Newman in GitHub Actions. Monitor and mock server are not used: a monitor runs on the Postman cloud, which cannot reach `localhost`.
+
 ### 7.3 Newman report
+
+Every official run has its own evidence folder with `report.html` (htmlextra), `report.json`, `console.log`, `command.txt`, `environment.txt` (run by, hostname, system commit) and `results.md` (one row per case, built from `report.json` by `newman_results.py`):
+
+| API | Official run (by me) | HTML reports |
+| --- | --- | --- |
+| A – FR-03 | 08/12/2026 13:57 | [main](evidence/runs/20261208-1357_official-pool-a-main/report.html), [forgot-data](evidence/runs/20261208-1357_official-pool-a-forgot-data/report.html), [reset-data](evidence/runs/20261208-1357_official-pool-a-reset-data/report.html) |
+| B – FR-08 | 09/12/2026 03:31 | [main](evidence/runs/20261209-0331_official-pool-b-main/report.html), [accepted](evidence/runs/20261209-0331_official-pool-b-accepted/report.html), [rejected](evidence/runs/20261209-0331_official-pool-b-rejected/report.html) |
+| C – FR-15 | 09/12/2026 03:37 | [main](evidence/runs/20261209-0337_official-pool-c-main/report.html), [post](evidence/runs/20261209-0337_official-pool-c-post/report.html), [put](evidence/runs/20261209-0337_official-pool-c-put/report.html), [delete](evidence/runs/20261209-0337_official-pool-c-delete/report.html) |
 
 ## 8. CI/CD
 
