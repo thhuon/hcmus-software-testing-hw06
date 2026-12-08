@@ -11,7 +11,7 @@
 | Not given to the AI | Backend code (`eshop-sut/backend/`), `code-facts.md`, earlier bug reports (HW02–HW05 issues), `spec/eshop-openapi.yaml` and its audit |
 | AI tool | Claude Code (claude-opus-5-5): orchestrator + one sub-agent per sub-step or batch; briefs and outputs in `agent-runs/` |
 | Cases generated | 0 (target: ≥ 35, brief §6.1) |
-| Open markers | `[BLOCKED]` 0 · `[NEEDS_CONFIRMATION]` 0 open (12 raised in §1.1, all decided by the student on 08/12/2026: `02_audit.md` §2) · `[ASSUMPTION]` 0 open (6 raised in §1.1, all accepted: `02_audit.md` §2) |
+| Open markers | `[BLOCKED]` 0 · `[NEEDS_CONFIRMATION]` 3 open (§1.2 open questions 1–3; 12 raised in §1.1, all decided by the student on 08/12/2026: `02_audit.md` §2) · `[ASSUMPTION]` 2 open (§1.2 open questions 4–5; 6 raised in §1.1, all accepted: `02_audit.md` §2) |
 
 ## 1. Model and domain partitions
 
@@ -103,6 +103,62 @@ Decided, not reopened: the read-back of a new order may assert `total_amount` an
 
 | Input | Class | Valid? | Representative | Source |
 | --- | --- | --- | --- | --- |
+| Credential (`Authorization` header) | No `Authorization` header | No | The request sent without the header | [SRS] FR-08 l. 104; SEC-02 l. 279; [API] §4 l. 112 |
+| Credential | Malformed token | No | `Authorization: Bearer not-a-jwt` | [SRS] SEC-02 l. 279; `02_audit.md` §2 Q18 |
+| Credential | Forged token (signature changed) | No | The `token` returned by `POST /api/login` for the buyer, with one character of its third dot-separated part changed | [SRS] SEC-02 l. 279; `02_audit.md` §2 Q18 |
+| Credential | Expired token | No | An expired token of the buyer; how to obtain it is settled at the audit | [SRS] SEC-02 l. 279; `02_audit.md` §2 Q11 |
+| Credential | Valid user token | Yes | The `token` returned by `POST /api/login` for the buyer | [API] §1.2 l. 32; [SRS] FR-02 l. 43; FR-08 l. 104; `02_audit.md` §2 Q12 |
+| Credential | Valid admin token | Yes | The `token` returned by `POST /api/login` for `admin@eshop.com` / `Admin123!` | [SRS] §1 l. 23; `02_audit.md` §2 Q12 |
+| Body format | JSON object | Yes | `{"total_amount": 200000, "shipping_address": "123 Le Loi, TP.HCM"}` | [API] §4.3 l. 131–137 |
+| Body format | Not valid JSON | No | `{"total_amount": 200000, "shipping_address": "123 Le Loi, TP.HCM"` (closing brace missing; the fields themselves are valid) | [API] §4.3 l. 131 ("Body (JSON)") |
+| `total_amount` | Equal to the recomputed cart total; the stored total is the recomputed one | Yes | For a cart of 2 × P1: 2 × the catalogue price of P1 read with `GET /api/products/:id` | [API] §4.3 l. 134; [SRS] FR-08 l. 107; `02_audit.md` §2 Q14 |
+| `total_amount` | Different from the recomputed total; ignored: the stored total is still the recomputed one | Yes | `1` | [SRS] FR-08 l. 107; `02_audit.md` §2 Q1 |
+| `total_amount` | Missing; ignored: the stored total is still the recomputed one | Yes | `{"shipping_address": "123 Le Loi, TP.HCM"}` | `02_audit.md` §2 Q2 |
+| `total_amount` | `null`; ignored: the stored total is still the recomputed one | Yes | `"total_amount": null` | `02_audit.md` §2 Q2 |
+| `total_amount` | Wrong type (non-numeric string); ignored: the stored total is still the recomputed one | Yes | `"total_amount": "abc"` | `02_audit.md` §2 Q2 |
+| `total_amount` | Zero; ignored: the stored total is still the recomputed one | Yes | `0` | `02_audit.md` §2 Q2 |
+| `total_amount` | Negative; ignored: the stored total is still the recomputed one | Yes | `-200000` | `02_audit.md` §2 Q2 |
+| `shipping_address` | Non-empty string | Yes | `"123 Le Loi, TP.HCM"` | [API] §4.3 l. 135; `02_audit.md` §2 Q7 |
+| `shipping_address` | Non-empty string holding SQL metacharacters; handled as data | Yes | `"123 Le Loi' OR '1'='1"` | [SRS] SEC-05 l. 282; `02_audit.md` §2 Q7 |
+| `shipping_address` | Missing | No | `{"total_amount": 200000}` | `02_audit.md` §2 Q7 |
+| `shipping_address` | `null` | No | `"shipping_address": null` | `02_audit.md` §2 Q7 |
+| `shipping_address` | Wrong type (number) | No | `"shipping_address": 123` | `02_audit.md` §2 Q7 |
+| `shipping_address` | Empty string | No | `""` | `02_audit.md` §2 Q7 |
+| `shipping_address` | Whitespace only | No (recommended option of Open question 3) | `"   "` (three spaces) | `02_audit.md` §2 Q7; Open question 3 |
+| Other body fields | None besides `total_amount` and `shipping_address` | Yes | `{"total_amount": 200000, "shipping_address": "123 Le Loi, TP.HCM"}` | [API] §4.3 l. 133–136 |
+| Other body fields | An extra field not in [API] §4.3 (mass assignment); ignored: the new order still starts in `pending` | Yes (recommended option of Open question 2) | `"status": "delivered"` added to the valid body | [API] §4.3 l. 133–136; [SRS] FR-10 l. 143–156; `02_audit.md` §2 Q13; Open question 2 |
+| Cart empty or not | Empty | No | Setup: the buyer makes no `POST /api/cart` call | `02_audit.md` §2 Q3; [SRS] FR-08 l. 106 |
+| Cart empty or not | Not empty | Yes | Setup: any cart of the "Cart items" rows, for example 2 × P1 | [SRS] FR-08 l. 105; `02_audit.md` §2 Q3 |
+| Cart items | One item | Yes | Setup: one `POST /api/cart` with `{"id": <P1>, "name": <P1's name>, "price": <catalogue price of P1>, "quantity": 2}` | [API] §4.2 l. 117–127; [SRS] FR-08 l. 105, l. 107; `02_audit.md` §2 Q14 |
+| Cart items | Several items (different products) | Yes | Setup: two `POST /api/cart` calls, P1 with `"quantity": 1` and P2 with `"quantity": 3`, each with its catalogue price | [SRS] FR-07 l. 95, l. 99; `02_audit.md` §2 Q14 |
+| Cart items | The same product added twice | Yes | Setup: two `POST /api/cart` calls for P1 with `"quantity": 1` each; the cart holds one row with quantity 2 | [SRS] FR-07 l. 96; `02_audit.md` §2 Q14 |
+| Cart items | Client `price` different from the catalogue price; the stored total uses the catalogue price | Yes | Setup: one `POST /api/cart` with `{"id": <P1>, "name": <P1's name>, "price": 1, "quantity": 2}`; stored total = 2 × the catalogue price of P1, not 2 | [API] §4.2 l. 124; [SRS] FR-08 l. 107; `02_audit.md` §2 Q4 |
+| Cart owner | Only the token user has a non-empty cart | Yes | Setup: the buyer's cart holds 2 × P1; no other user is set up | `02_audit.md` §2 Q15 |
+| Cart owner | Another user also has a non-empty cart; checkout reads only the token user's cart | Yes | Setup: the buyer's cart holds 1 × P1; a second user (`buyerNN+1@example.com`, registered and logged in the same way) holds 3 × P2; checkout uses the buyer's token | `02_audit.md` §2 Q15, Q17; [SRS] FR-11 l. 166 |
+| Default shipping address (profile) | Not set | Yes | The buyer as registered: `POST /api/register` takes no address ([API] §1.1 l. 15–18), and setup makes no `PUT /api/users/me` call | [SRS] FR-04 l. 64; `02_audit.md` §2 Q7 |
+| Default shipping address (profile) | Set; never used in place of the body field (no fallback) | Yes | Setup: `PUT /api/users/me` with `{"name": "Buyer One", "shipping_address": "1 Nguyen Hue, TP.HCM", "phone": "0912345678"}`; checked with the body `shipping_address` missing | [SRS] FR-04 l. 64–65; [API] §2.2 l. 65–73; `02_audit.md` §2 Q7 |
+
+Names used in the table: **buyer** = a fresh user registered in setup for each case with `POST /api/register` (e-mail `buyerNN@example.com`, a password that meets [SRS] FR-01 l. 34), then logged in (`02_audit.md` §2 Q9, Q17). **P1**, **P2** = the `id` of the first and the second product returned by `GET /api/products` ([API] §3.1 l. 81); their catalogue prices are read with `GET /api/products/:id` ([API] §3.2 l. 85) (Open question 4).
+
+The credential classes are listed here; their cases are written in the security sub-step (§3).
+
+The support endpoints (`POST /api/login`, `POST /api/register`, `GET` / `POST /api/cart`, `GET /api/orders/my-orders`, `GET /api/orders/:id`, and `PUT /api/users/me`, `GET /api/products`, `GET /api/products/:id` used in setup) are setup and read-back only: no classes for them.
+
+No boundary rows: no source or decision states a range for `total_amount` (every value is ignored, `02_audit.md` §2 Q2) or a length for `shipping_address` (`02_audit.md` §2 Q7).
+
+Not classed:
+
+- Coupon code: no field in [API] §4.3 l. 133–136; no coupon in the checkout cases (`02_audit.md` §2 Q6).
+- Invalid cart items (quantity 0, negative or not an integer; unknown product `id`): pool B builds valid carts only; the cart endpoint's validation stays with FR-07 (`02_audit.md` §2 Q5).
+- Cart item `name`: no checkout rule reads it (the total is catalogue price × quantity, `02_audit.md` §2 Q4, Q14); setup sends the catalogue name.
+
+Open questions:
+
+1. `[NEEDS_CONFIRMATION]` Two more credential classes break the transport rule `Authorization: Bearer <token>` ([API] §4 l. 112; [SRS] FR-02 l. 43) but are not among the six credential classes of the brief: an empty token (`Authorization: Bearer` followed by one space and nothing else) and the buyer's valid token without the `Bearer` scheme (`Authorization: <token>`) – options: a) add both to the security sub-step's auth matrix / b) leave them out – recommended: a (both are cheap and sourced).
+2. `[NEEDS_CONFIRMATION]` What does checkout do with a body field that [API] §4.3 l. 133–136 does not list (`"status": "delivered"`)? No source says – options: a) accepted, the field is ignored: the new order still starts in `pending` (Q13) and belongs to the token user (Q15) / b) rejected with 4xx and no order created – recommended: a (same treatment as the client `total_amount`, Q1; no source states a rejection). The table's Valid? follows a.
+3. `[NEEDS_CONFIRMATION]` Is a whitespace-only `shipping_address` (`"   "`) empty? Q7 says "required non-empty string"; whether spaces are trimmed is not stated – options: a) treated as empty: rejected like `""` / b) a non-empty string: accepted – recommended: a (agent judgement: a blank address cannot be delivered). The table's Valid? follows a.
+4. `[ASSUMPTION]` P1 and P2 are taken from `GET /api/products` and their catalogue prices from `GET /api/products/:id`, reading the fields `name` and `price` of the product body ([API] §3.3 l. 94–95) and an id field that the product body does not name; the catalogue holds at least two products, otherwise setup adds them as admin with `POST /api/products` ([API] §3.3 l. 88) – reason: [API] §3.1–3.2 give no response shape and [SRS] §1 lists no seed products; the field names are confirmed at the audit, like Q9 – based on: [API] §3.1 l. 81, §3.2 l. 85, §3.3 l. 88–99.
+5. `[ASSUMPTION]` The cases of the `shipping_address` class with SQL metacharacters are written in the security sub-step with the credential cases – reason: the class tests a security requirement – based on: [SRS] SEC-05 l. 282; agent judgement.
 
 ### 1.3 Domain cases
 
