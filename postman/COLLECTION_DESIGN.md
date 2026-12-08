@@ -437,3 +437,16 @@ Checks made by the orchestrator on this draft, with what they show:
 | `pm.response.to.have.jsonSchema` in Newman 6.2.3 (A-066) | A probe run of Newman 6.2.3 against the local backend on 08/12/2026, test `schema` on `GET /api/products` | The assertion runs and passed. The probe's output was in the scratch folder and is not kept as evidence; the review run of the requests repeats it with evidence |
 | How `newman_results.py` groups the setup requests | Reading the script (`skills/api-test-automation/scripts/newman_results.py`, default `--id-pattern`) | A request or test whose name starts with the case ID (`A-001 setup …`, `A-001 precondition: …`) counts for that case: a failed setup makes the case fail, and the "First failure" column shows the precondition. This matches decision 4 option (a) |
 | File access of the sub-agent | Its run record `apis/pool-a/agent-runs/10_collection-design_output.md` | Only the permitted files were opened |
+
+## Pre-run results (08/12/2026)
+
+Evidence: `evidence/runs/20261208-1132_prerun-pool-a-1/` and `…-2/` (agent runs of `postman/probes/pool-a_prerun.postman_collection.json` against the local echo listener `postman/probes/echo_server.js`, not against the system under test).
+
+| `Not verified` point | Result | Consequence |
+| --- | --- | --- |
+| A-075: a JSON body with no `Content-Type` | `disabledSystemHeaders` works (P1); `pm.request.headers.remove` does not (P2: the header is still sent) | A-075 is automated with `protocolProfileBehavior.disabledSystemHeaders` (option a of decision 7) |
+| A-073: a 35 s `setTimeout` in a pre-request script | Awaited: 35027 ms (P4) | A-073 is automated with the wait (option a of decision 6) |
+| `pm.execution.setNextRequest` in Newman 6.2.3 | Loops as expected (P5) | The setup retries of decision 8 use it |
+| An empty raw body | 0 body bytes (P3) | A-002 and A-013 send no body as intended |
+| `--folder` on a nested folder | Selected and run (P6) | The `FR-03 …` sub-folders can be run by name |
+
