@@ -322,6 +322,7 @@ Write the cases the AI missed in [templates/extension.md](templates/extension.md
 
 - **The cases are the human's.** The agent may list coverage holes as hints: rows of the coverage table, rules or transitions with no case, OWASP classes the endpoint takes. The human writes or picks the cases, and the agent formats them.
 - **"Why the AI missed it"** uses the project's categories and is written by the human. The agent leaves it empty.
+- **An added case on an endpoint the generation file does not cover** (for example a read endpoint) needs that endpoint's rows of the coverage checklist. The generation file is locked, so they go into the extension file, in a table with the same columns (`Endpoint | Category | Checklist item | Cases | Not applicable / marker`); `check_cases.py` reads it with the final cases.
 
 ## Test case workbook
 

@@ -108,8 +108,12 @@ def body_keys(request_data):
     return keys
 
 
-def checklist_rows(folder):
+def checklist_rows(folder, with_extension=False):
+    """Coverage checklist rows of the generation file; with the final cases, also those of the extension
+    file (the rows of an endpoint that only a human-added case reaches: the generation file is locked)."""
     text = wb.one_file(folder, "generation", True)
+    if with_extension:
+        text += "\n" + (wb.one_file(folder, "extension", False) or "")
     rows = []
     for header, body in wb.tables(text):
         if wb.find_col(header, "checklist item") is None:
@@ -211,7 +215,7 @@ def main():
             warnings.append((", ".join(ids), "same endpoint, auth, request data and preconditions"))
 
     by_id = {c["ID"]: c for c in cases}
-    rows = checklist_rows(a.folder)
+    rows = checklist_rows(a.folder, with_extension=not a.generated_only)
     endpoints = list(OrderedDict((re.sub(r"\s+", " ", c["Endpoint"].strip("` ")), None) for c in cases
                                  if c.get("Endpoint")))
     matrix = {ep: {cat: [c["ID"] for c in cases if re.sub(r"\s+", " ", c.get("Endpoint", "").strip("` ")) == ep
