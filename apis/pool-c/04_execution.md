@@ -178,7 +178,7 @@ Result per case, one table per run, built by script from the official run's `res
 
 ## 3. Failure triage
 
-Verdicts are **proposals of the orchestrator**; the student decides them in the triage step. "Spec gap": the failing assertion rests only on an `[ASSUMPTION]` status code (`CLAUDE.md` › Source of truth; `02_audit.md` §2 row "`## 0` – status code mapping"), so it goes back to the audit, not to a bug report. Evidence lines are lines of the named official run's `console.log` (the numbered failure lines; two numbers when two assertions failed); the response bodies are in that run's `report.json`. Root causes are read in `eshop-sut/backend/server.js` (commit `85af3ba`) only to explain the failures; they change no expected result.
+Verdicts **confirmed by the student on 09/12/2026** (points below: all option a); before that they were the orchestrator's proposals. "Spec gap": the failing assertion rests only on an `[ASSUMPTION]` status code (`CLAUDE.md` › Source of truth; `02_audit.md` §2 row "`## 0` – status code mapping"), so it goes back to the audit, not to a bug report. Evidence lines are lines of the named official run's `console.log` (the numbered failure lines; two numbers when two assertions failed); the response bodies are in that run's `report.json`. Root causes are read in `eshop-sut/backend/server.js` (commit `85af3ba`) only to explain the failures; they change no expected result.
 
 **Candidate product defects:**
 
@@ -286,7 +286,7 @@ For the spec-gap rows, the code answers success whatever the path id or the row:
 
 Count by verdict (89 failed cases): product defect (1) 15, (2) 33, (3) 13, (4) 4, (4) + spec gap 2 (C-119, C-124), (5) 7; spec gap 15 (C-071..C-075, C-077..C-081, C-086, C-087, C-113, C-114, C-133: `200` where the assumed `400` / `404` was expected, read-backs passed); precondition not met 0 (no setup request failed: "Requests without a case ID … 0 failed" in each `results.md`, and no case's own setup request has a failed assertion); test defect 0; environment 0.
 
-**Points for the student (proposals):**
+**Points for the student** (decided 09/12/2026):
 
 | # | Point | Why the student decides | Options | Recommended |
 | --- | --- | --- | --- | --- |
@@ -296,6 +296,8 @@ Count by verdict (89 failed cases): product defect (1) 15, (2) 33, (3) 13, (4) 4
 | 4 | The `500` of C-119 and C-124 | The expected `400` is an `[ASSUMPTION]`; a `5xx` for a client request may itself be a finding | (a) part of report (4), as pool A's decision 2-a for A-075; (b) a spec-gap finding only | (a) |
 | 5 | C-116 and C-118: only the status test fails | The stored null rows are seen in `report.json`, not by an assertion of the case (§4) | (a) product defect (2) with the `report.json` rows as evidence; (b) spec gap, the failing assertion being the assumed `400` | (a) |
 | 6 | The 15 spec-gap findings (`200` for the assumed `400` / `404`) | Expected results are the student's | (a) keep the expected results; the cases keep failing and are reported as specification-gap findings, as pool A's decision 3-a; (b) change the audit | (a) |
+
+**Decisions (student, 09/12/2026, "từ mục 1 - 11 mình chọn a hết"):** points 1–6 option a. Login answer with the plain-text password (§5): a comment with this evidence on the BUG-06 issue of pool A, no new issue.
 
 ## 4. Passes and fails that do not reach their class
 
@@ -340,7 +342,7 @@ Seen in the responses of these runs while checking the triage; no pool C case as
 
 | Observation | Evidence | Rule |
 | --- | --- | --- |
-| The login answer of the setup returns the whole user record, with `password`, `reset_token`, `login_attempts`, `locked_until` | `main` `report.json`, response of `Pool C setup login admin` (`console.log` l. 6–11) | Already reported by pool A as BUG-06 (`apis/pool-a/04_execution.md` §5); the student decides whether to add this run as evidence on that issue |
+| The login answer of the setup returns the whole user record, with `password`, `reset_token`, `login_attempts`, `locked_until` | `main` `report.json`, response of `Pool C setup login admin` (`console.log` l. 6–11) | Already reported by pool A as BUG-06 (`apis/pool-a/04_execution.md` §5). **Reported as a comment on the BUG-06 issue** (student 09/12/2026) |
 | Rows with every field `null` (from C-116, C-118, C-121, C-123) are listed by `GET /api/products` to any caller | `post` `report.json`, full-list read-backs after iteration 25 (row 30); `main` `report.json`, `C-119 read-back` (row 62) | A consequence of defect (2), not a separate finding |
 | The error pages of defect (4) also name the tester's home directory (`/home/hg/source/software-testing/week06/eshop-sut/backend/…`) | `main` `report.json`, response of `C-119 POST JSON body sent as text/plain` | Part of defect (4) |
 | Newman prints `Using "CryptoJS" is deprecated. Use "require('crypto-js')" instead.` in the setup and token-building scripts; no test or script fails | `main` `console.log` l. 13–16 | Test tool, not the system (`postman/COLLECTION_DESIGN.md` §10.10 P9) |
