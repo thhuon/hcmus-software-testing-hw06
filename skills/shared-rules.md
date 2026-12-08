@@ -9,6 +9,8 @@ Every skill reads this file first. Its rules apply to every step, together with 
 - A documented fact beats an inference. The human must be able to check every fact by opening the cited place.
 - Facts include endpoints, field names, status codes, business rules, test data, context and tool behaviour.
 
+**Keep code facts out of what every agent loads.** The project's instructions that every agent loads automatically (for example `CLAUDE.md`) must hold no fact taken from the system's code or from running it: no seeding behaviour, defaults, messages or status codes seen in the code or in responses. Such facts go into a separate file that only the steps allowed to use the code read (from the audit step on). Otherwise a black-box step gets them without asking.
+
 **Never fill a gap silently.** When the sources do not state something the step needs, or state it unclearly, or contradict each other, mark it with one of these markers. Use the same marker in the files and in the reply.
 
 | Marker | Use it when | Write it as |

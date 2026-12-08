@@ -34,6 +34,7 @@ Reviewing a finished file (the human asks for a review instead of a step): score
 | M | The human's corrections from the last reply are applied | Every requested change is in the file, as its own commit; nothing rejected is still there |
 | M | Human-only content is left to the human | Verdicts and severities only as `(proposed)`; no result, observation, quote, score, screenshot or "why the AI missed it" the human did not give |
 | M | Every fact is sourced or marked | Each endpoint, field, status, rule and data value cites a source, or carries `[ASSUMPTION]`, `[NEEDS_CONFIRMATION]` or `[BLOCKED]` ([shared-rules.md](shared-rules.md) §1). Anything not checked is written as `Not verified: <what> – <why>` |
+| M | No code fact in always-loaded instructions | The project's always-loaded instructions hold no fact taken from the code or from runs; such facts are in the file read only from the audit step on ([shared-rules.md](shared-rules.md) §1) |
 | M | Every marker is raised | The reply's decision section lists every marker of the step, `[BLOCKED]` first, with its location |
 | M | Skill update proposals come from concrete defects | Section present (or "none"). Each proposal names the defect (file › item, review comment or evidence line) and the smallest change. No rewording, no speculative rules |
 | M | The loop limit is respected | At most two regenerations per step, each with new input. Open issues before and after each round are reported |
