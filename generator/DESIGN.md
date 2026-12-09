@@ -13,11 +13,11 @@ This file describes the generator this homework actually used: the six Generate 
 | Diagram | `diagram.png` (drawn by the student) |
 | Pseudocode | [`pseudocode.md`](pseudocode.md) |
 | Agent Skill (optional) | `skills/api-test-design/` (its Generate sub-steps, templates, `review-rubric.md`, `scripts/check_cases.py`, `scripts/build_test_cases_xlsx.py`), with `skills/shared-rules.md`, `orchestration-rules.md` and `skills/ai-session-logging/scripts/extract_subagent_run.py` |
-| Demo video (optional) | _TBD_ (the student's own recording) |
+| Demo video (optional) | Not made |
 
 ## 1. Design decisions
 
-**Proposed by the agent – the student confirms or changes each decision** (brief §7: "you make the design decisions"). Each row describes a choice that was applied in this homework; the student decides whether it stays the design.
+**Proposed by the agent, read and confirmed by the student on 09/12/2026** (brief §7: "you make the design decisions"). Each row describes a choice that was applied in this homework; the student decides whether it stays the design.
 
 | # | Decision | Why | Alternative rejected | Source |
 | ---: | --- | --- | --- | --- |
