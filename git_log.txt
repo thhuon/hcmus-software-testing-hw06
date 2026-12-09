@@ -1,0 +1,418 @@
+5b1b452 2026-12-09 08:01:55 +0700 thhuon [setup] Tick the submission checklist
+19ea7c3 2026-12-09 08:01:40 +0700 thhuon [report] Export the reports and forms to PDF
+cbe11c7 2026-12-09 08:00:09 +0700 thhuon [report] Mark the AI critique and the generator design as confirmed by the student
+9de748c 2026-12-09 08:00:09 +0700 thhuon [report] Confirm the self-assessed grade of 97
+2eb9319 2026-12-09 08:00:09 +0700 thhuon [forms] Record the student's review of the AI-02 rows and fill the summary, conclusion and disclosure
+c8648bb 2026-12-09 07:55:33 +0700 thhuon [forms] Fill the AI disclosure form
+b65d0d4 2026-12-09 07:55:33 +0700 thhuon [forms] Sign and date the AI forms
+404219b 2026-12-09 07:52:04 +0700 thhuon [report] Point the appendix to the AI audit report and the logs
+132b1c4 2026-12-09 07:51:55 +0700 thhuon [report] Add the AI critique to the report
+b9dc423 2026-12-09 07:51:43 +0700 thhuon [generator] Add the student's generator diagram and describe it in the design
+696bcde 2026-12-09 06:23:54 +0700 thhuon [forms] Add AI-02 row for the generator design, critique and self-assessment
+01483f0 2026-12-09 06:23:54 +0700 thhuon [report] Propose the self-assessed grades with their evidence
+f5820a0 2026-12-09 06:23:33 +0700 thhuon [report] Fill the test generator and Agent Skills section
+f95b246 2026-12-09 06:23:33 +0700 thhuon [generator] Describe the test generator design and its pseudocode
+f91d86b 2026-12-09 06:23:13 +0700 thhuon [report] Add the AI critique paragraph with its evidence table
+ac18f42 2026-12-09 06:19:44 +0700 thhuon [report] Fill the CI/CD section
+c1b722f 2026-12-09 06:19:24 +0700 thhuon [forms] Log Prompt052–Prompt073
+fea3a42 2026-12-09 06:13:36 +0700 thhuon [forms] Add AI-02 row for the Postman features and report section 7
+ad9163b 2026-12-09 06:13:36 +0700 thhuon [report] Fill the X-Student-Id, Postman features and Newman report sections
+aadd6cc 2026-12-09 06:13:36 +0700 thhuon [postman] List the Postman features used with their evidence
+2e25c30 2026-12-09 06:13:36 +0700 thhuon [postman] Add the student's Postman app screenshots
+218289b 2026-12-09 05:53:55 +0700 thhuon [ci] Add the student's screenshot of the one-failing sample run
+0753d7b 2026-12-09 05:48:46 +0700 thhuon [bugs] Update the Issues page screenshot with issues #1 to #15
+3933f96 2026-12-09 05:48:46 +0700 thhuon [ci] Add the student's screenshot of the all-passing sample run
+a4ad5f2 2026-12-09 05:24:13 +0700 thhuon [forms] Add AI-02 row for the CI of pools B and C
+92f56dc 2026-12-09 05:23:57 +0700 thhuon [ci] Record the two sample runs with pools B and C in the CI report
+12f1feb 2026-12-09 05:20:47 +0700 thhuon [ci] Put B-032 back in the known-defects list after the one-failing sample run
+7e9d14a 2026-12-09 05:17:36 +0700 thhuon [ci] Move B-032 into the gate as the sample run with one failing case
+546507b 2026-12-09 05:14:24 +0700 thhuon [ci] Run the pool B and C folders in the gate and known-defects groups
+34ea0b2 2026-12-09 05:14:12 +0700 thhuon [ci] Add the second local copy of the CI job, with the id-parity cases listed as known defects
+2caca7d 2026-12-09 04:54:55 +0700 thhuon [ci] Add the local copy of the CI job with pools B and C
+8b1b3ca 2026-12-09 04:47:26 +0700 thhuon [forms] Add AI-02 row for the pool B and C report sections
+ad7d13f 2026-12-09 04:47:26 +0700 thhuon [report] Add the pool B and C sections, bug rows and test summary rows
+2ed84a2 2026-12-09 04:23:19 +0700 thhuon [forms] Add the filed issues to the AI-02 rows of the pool B and C bug reports
+7ddcd00 2026-12-09 04:23:19 +0700 thhuon [report] Rebuild the workbook with the bug links of pools B and C
+0deaeb0 2026-12-09 04:23:19 +0700 thhuon [C-FR15][execute] Link the failed cases to BUG-04 and BUG-12 to BUG-15
+90b38d3 2026-12-09 04:23:19 +0700 thhuon [B-FR08][execute] Link the failed cases to BUG-04 and BUG-07 to BUG-11
+a4b7b45 2026-12-09 04:22:43 +0700 thhuon [B-FR08][C-FR15][bugs] Link BUG-07 to BUG-15 to issues #7 to #15 and the comments on #4 and #6
+f70da56 2026-12-09 04:21:23 +0700 thhuon [B-FR08][C-FR15][bugs] Record the student's severity decisions for BUG-07 to BUG-15
+63ae760 2026-12-09 04:12:18 +0700 thhuon [postman] Fix the server.js line of the even-id price in the batch R2 review
+86a4f0e 2026-12-09 04:12:09 +0700 thhuon [setup] Fix the server.js line of the even-id price in the code facts
+1f02966 2026-12-09 04:12:09 +0700 thhuon [forms] Add AI-02 rows for the pool B and C bug reports
+5900fcc 2026-12-09 04:11:35 +0700 thhuon [B-FR08][C-FR15][bugs] Draft BUG-07 to BUG-15 and the pool B and C evidence for BUG-04 and BUG-06
+56c70f9 2026-12-09 04:11:35 +0700 thhuon [C-FR15][bugs] Add report screenshots of the pool C bugs
+dadb661 2026-12-09 04:11:35 +0700 thhuon [B-FR08][bugs] Add report screenshots of the pool B bugs
+5e8b424 2026-12-09 03:59:09 +0700 thhuon [C-FR15][execute] Record the student's triage decisions
+c622b39 2026-12-09 03:59:09 +0700 thhuon [B-FR08][execute] Record the student's triage decisions
+ac3bd6e 2026-12-09 03:47:48 +0700 thhuon [forms] Add AI-02 rows for the official runs and triage of pools B and C
+db446ee 2026-12-09 03:47:27 +0700 thhuon [report] Rebuild the workbook with the official results of pools B and C
+5e5a0e8 2026-12-09 03:47:27 +0700 thhuon [C-FR15][execute] Add the results of the official run and the proposed failure triage
+a4f8614 2026-12-09 03:46:05 +0700 thhuon [B-FR08][execute] Add the results of the official run and the proposed failure triage
+ba96d03 2026-12-09 03:38:49 +0700 thhuon [C-FR15][execute] Add the terminal screenshots of the pool C official run
+91fa231 2026-12-09 03:38:49 +0700 thhuon [C-FR15][execute] Add official run of pool C
+1d0899e 2026-12-09 03:34:08 +0700 thhuon [B-FR08][execute] Add the terminal screenshots of the pool B official run
+b5b3522 2026-12-09 03:34:08 +0700 thhuon [B-FR08][execute] Add official run of pool B
+584d9bc 2026-12-09 03:29:57 +0700 thhuon [forms] Add the review decisions and full dev runs to the AI-02 rows of pools B and C
+2c0e2a4 2026-12-09 03:29:57 +0700 thhuon [postman] Record the request review decisions and the full dev runs of pools B and C
+a180713 2026-12-09 03:29:30 +0700 thhuon [C-FR15][execute] Add full dev run of pool C before the official run
+08cb515 2026-12-09 03:29:30 +0700 thhuon [C-FR15][execute] Check the name sent in the full-list read-back of C-071..C-074
+f0b84cd 2026-12-09 03:29:17 +0700 thhuon [B-FR08][execute] Add full dev run of pool B before the official run
+2d61753 2026-12-09 03:29:16 +0700 thhuon [B-FR08][execute] Check the cart and orders after the setup checkouts and decode the expired token sent
+2baae8e 2026-12-09 03:23:50 +0700 thhuon [C-FR15][audit] Check the name sent in the full-list read-back of C-071..C-074 and record the request review decisions
+7f0d549 2026-12-09 03:23:50 +0700 thhuon [B-FR08][audit] Record the request review decisions
+ce87b1c 2026-12-09 03:18:27 +0700 thhuon [forms] Add the request review to the AI-02 row of the pool C requests
+007f414 2026-12-09 03:18:23 +0700 thhuon [C-FR15][execute] Add the review of the pool C requests
+850250b 2026-12-09 03:09:52 +0700 thhuon [forms] Add batch R7 to the AI-02 row of the pool C requests
+ab4e77c 2026-12-09 03:09:52 +0700 thhuon [postman] Record the batch R7 review of the pool C requests
+897e7d1 2026-12-09 03:09:47 +0700 thhuon [C-FR15][execute] Write the data-driven requests of the PUT rejections (batch R7)
+4a17eb6 2026-12-09 03:06:39 +0700 thhuon [forms] Add the request review to the AI-02 row of the pool B requests
+35962ad 2026-12-09 03:06:29 +0700 thhuon [B-FR08][execute] Add the review of the pool B requests
+50a96e2 2026-12-09 03:05:44 +0700 thhuon [forms] Add batch R6 to the AI-02 row of the pool C requests
+3254cb4 2026-12-09 03:05:44 +0700 thhuon [postman] Record the batch R6 review of the pool C requests
+a45a814 2026-12-09 03:05:29 +0700 thhuon [C-FR15][execute] Write the data-driven requests of the POST rejections (batch R6)
+5b12e6f 2026-12-09 03:01:16 +0700 thhuon [forms] Add batch R5 to the AI-02 row of the pool C requests
+885ba89 2026-12-09 03:01:16 +0700 thhuon [postman] Record the batch R5 review of the pool C requests
+a2958e7 2026-12-09 03:01:12 +0700 thhuon [C-FR15][execute] Write the requests of the injection cases and the DELETE rejections (batch R5)
+e382fad 2026-12-09 02:58:33 +0700 thhuon [forms] Add batch R5 to the AI-02 row of the pool B requests
+4916648 2026-12-09 02:58:33 +0700 thhuon [postman] Record the batch R5 review of the pool B requests
+105e131 2026-12-09 02:58:17 +0700 thhuon [B-FR08][execute] Write the data-driven requests of the rejected checkout bodies (batch R5)
+cdcfbf9 2026-12-09 02:55:16 +0700 thhuon [forms] Add batch R4 to the AI-02 row of the pool C requests
+2dd7cc3 2026-12-09 02:55:16 +0700 thhuon [postman] Record the batch R4 review of the pool C requests
+c229ea9 2026-12-09 02:55:12 +0700 thhuon [C-FR15][execute] Write the requests of the exposure, schema and added cases (batch R4)
+3c187e3 2026-12-09 02:54:51 +0700 thhuon [forms] Add batch R4 to the AI-02 row of the pool B requests
+9b7d12c 2026-12-09 02:54:51 +0700 thhuon [postman] Record the batch R4 review of the pool B requests
+77e6a9c 2026-12-09 02:54:34 +0700 thhuon [B-FR08][execute] Write the data-driven requests of the accepted checkout bodies (batch R4)
+cadb8a4 2026-12-09 02:51:01 +0700 thhuon [forms] Add batch R3 to the AI-02 row of the pool B requests
+7b571a7 2026-12-09 02:51:01 +0700 thhuon [postman] Record the batch R3 review of the pool B requests
+68d53d4 2026-12-09 02:50:40 +0700 thhuon [B-FR08][execute] Write the requests of the object level, exposure, injection, schema and added cases (batch R3)
+5f1aa57 2026-12-09 02:50:17 +0700 thhuon [forms] Add batch R3 to the AI-02 row of the pool C requests
+3516f3b 2026-12-09 02:50:17 +0700 thhuon [postman] Record the batch R3 review of the pool C requests
+4297cbd 2026-12-09 02:50:00 +0700 thhuon [C-FR15][execute] Write the requests of the path id, product state and state transition cases (batch R3)
+1908276 2026-12-09 02:45:47 +0700 thhuon [forms] Add batch R2 to the AI-02 row of the pool B requests
+a0e05b7 2026-12-09 02:45:47 +0700 thhuon [postman] Record the batch R2 review of the pool B requests
+4bed5ae 2026-12-09 02:45:43 +0700 thhuon [B-FR08][execute] Write the requests of the state transition and auth matrix cases (batch R2)
+2a9f57e 2026-12-09 02:44:42 +0700 thhuon [forms] Add batch R2 to the AI-02 row of the pool C requests
+43eda14 2026-12-09 02:44:42 +0700 thhuon [postman] Record the batch R2 review of the pool C requests
+94bb4e8 2026-12-09 02:44:26 +0700 thhuon [C-FR15][execute] Write the requests of the PUT domain cases (batch R2)
+331f6ed 2026-12-09 02:39:47 +0700 thhuon [postman] Record the batch R1 review of the pool B and C requests
+82084b2 2026-12-09 02:39:28 +0700 thhuon [forms] Add AI-02 rows for the pool B and C requests
+c986b29 2026-12-09 02:39:06 +0700 thhuon [setup] Keep the collection variables in pool order when a pool part is written or staged
+b556725 2026-12-09 02:38:48 +0700 thhuon [C-FR15][execute] Write the requests of the setup and the POST domain cases (batch R1)
+85f6deb 2026-12-09 02:38:48 +0700 thhuon [B-FR08][execute] Write the requests of the setup and the cart, owner and address cases (batch R1)
+8fe282f 2026-12-09 02:31:39 +0700 thhuon [postman] Mark the pool B and C designs as decided and pre-run
+ff2ec37 2026-12-09 02:30:51 +0700 thhuon [forms] Add AI-02 rows for the pre-runs of pools B and C
+186cbee 2026-12-09 02:30:28 +0700 thhuon [postman] Fix the brief link in the pool B pre-run record
+8c35631 2026-12-09 02:30:18 +0700 thhuon [postman] Record the pre-run of the at-risk pool B cases
+00207a0 2026-12-09 02:27:52 +0700 thhuon [postman] Record the pre-run of the at-risk pool C cases
+631ac1a 2026-12-09 02:23:01 +0700 thhuon [setup] Add a script that changes and stages one pool's part of the shared collection
+e7f6ad1 2026-12-09 02:20:19 +0700 thhuon [postman] Bring the status line of the collection design up to date
+83ba9d8 2026-12-09 02:20:10 +0700 thhuon [postman] Record the student's decisions on the collection designs of pools B and C
+8321b48 2026-12-09 02:17:47 +0700 thhuon [forms] Add AI-02 rows for the collection designs of pools B and C
+f558c5b 2026-12-09 02:17:24 +0700 thhuon [postman] Add the collection design of pool C
+78ea22e 2026-12-09 02:17:21 +0700 thhuon [setup] Record the categories read-back shape for the collection design
+cb35ae1 2026-12-09 02:16:56 +0700 thhuon [postman] Add the collection design of pool B
+76a3dbb 2026-12-09 02:16:43 +0700 thhuon [B-FR08][extend] State the decided expected result in the Target of B-043 and B-048
+7b00996 2026-12-09 02:16:11 +0700 thhuon [setup] Record the JWT key, the seed products and two read-back shapes for the collection design
+75039e2 2026-12-09 02:06:06 +0700 thhuon [forms] Add AI-02 row for the coverage-row skill fix and record the confirmed labels
+93b1144 2026-12-09 02:05:49 +0700 thhuon [C-FR15][audit] Rebuild the test case workbook with the confirmed labels of pools B and C
+5f5a0b1 2026-12-09 02:05:45 +0700 thhuon [C-FR15][audit] Record the student's confirmation of the labels and the open audit points
+0967104 2026-12-09 02:05:45 +0700 thhuon [B-FR08][audit] Record the student's confirmation of the labels and the open audit points
+d8a529c 2026-12-09 02:05:20 +0700 thhuon [C-FR15][extend] Rebuild the test case workbook after the C-133 coverage fix
+0e4c591 2026-12-09 02:05:16 +0700 thhuon [C-FR15][extend] Add the coverage rows of GET /api/products/:id and clear the C-133 check markers
+74e1b5a 2026-12-09 02:04:50 +0700 thhuon [skill] Read the coverage rows of the extension file (C-133 left coverage errors no one could fix)
+8236462 2026-12-09 02:01:55 +0700 thhuon [forms] Record the pool C extension decisions and C-133 in AI-02
+5576ccf 2026-12-09 02:01:52 +0700 thhuon [C-FR15][extend] Rebuild the test case workbook with C-133
+67659d2 2026-12-09 02:01:48 +0700 thhuon [C-FR15][extend] Add the student's case C-133 with its open coverage check
+d21c7ef 2026-12-09 02:00:07 +0700 thhuon [forms] Log Prompt044–Prompt051 and number the AI-02 prompts
+d64d7a6 2026-12-09 01:58:34 +0700 thhuon [C-FR15][extend] Apply the student's decisions on the added cases
+a800718 2026-12-09 01:57:06 +0700 thhuon [forms] Add AI-02 row for the student's pool C cases and record the pool B decisions
+ec74353 2026-12-09 01:56:52 +0700 thhuon [C-FR15][extend] Rebuild the test case workbook with the student's pool C cases
+99b09f3 2026-12-09 01:56:47 +0700 thhuon [C-FR15][extend] Add the student's cases C-125 to C-132 in the case format
+4e839b4 2026-12-09 01:51:52 +0700 thhuon [B-FR08][extend] Apply the student's decisions on B-043 and B-048
+693c706 2026-12-09 01:49:18 +0700 thhuon [forms] Add AI-02 row for the student's pool B cases and the zip note
+06fd010 2026-12-09 01:49:04 +0700 thhuon [B-FR08][extend] Rebuild the test case workbook with the student's pool B cases
+925390b 2026-12-09 01:49:00 +0700 thhuon [B-FR08][extend] Add the student's cases B-042 to B-050 in the case format
+8c9766d 2026-12-09 01:44:05 +0700 thhuon [setup] Keep orchestration-rules.md out of the submission zip
+c8e96f9 2026-12-09 01:21:46 +0700 thhuon [forms] Add AI-02 row for the pool C audit
+b7aabf0 2026-12-09 01:21:32 +0700 thhuon [C-FR15][audit] Rebuild the test case workbook with the proposed labels of pools B and C
+7da385f 2026-12-09 01:21:28 +0700 thhuon [C-FR15][audit] Propose labels for C-101 to C-124 and count the labels
+f7db838 2026-12-09 01:16:22 +0700 thhuon [C-FR15][audit] Propose labels for C-076 to C-100
+c3d0292 2026-12-09 01:12:30 +0700 thhuon [forms] Add AI-02 row for the pool B audit
+429e0cd 2026-12-09 01:11:55 +0700 thhuon [B-FR08][audit] Propose labels for B-021 to B-041 and count the labels
+16e7edd 2026-12-09 01:11:33 +0700 thhuon [C-FR15][audit] Propose labels for C-051 to C-075
+3c5cd6a 2026-12-09 01:08:05 +0700 thhuon [C-FR15][audit] Propose labels for C-026 to C-050
+dbd092e 2026-12-09 01:06:02 +0700 thhuon [B-FR08][audit] Name the list shape and the order id field of the read-backs
+401e219 2026-12-09 01:06:02 +0700 thhuon [setup] Record the read-back shapes of the cart, orders and products
+7ff10b6 2026-12-09 01:05:45 +0700 thhuon [B-FR08][audit] Propose labels for B-001 to B-020
+241fd78 2026-12-09 01:04:35 +0700 thhuon [C-FR15][audit] Propose labels for C-001 to C-025
+d560a6f 2026-12-09 01:00:34 +0700 thhuon [forms] Add AI-02 row for the two skill fixes from the pool B and C generation
+4e12183 2026-12-09 01:00:10 +0700 thhuon [skill] Add a read-back form with another user's token (B-019 and B-033 could not name it)
+a09f19c 2026-12-09 00:59:47 +0700 thhuon [skill] Require placeholders in a read-back path without spaces (batches 1.3.a and 1.3.g of pool C failed on them)
+96f3693 2026-12-09 00:59:28 +0700 thhuon [C-FR15][audit] Record the student's decisions on the open markers of the cases
+961adc4 2026-12-09 00:59:28 +0700 thhuon [B-FR08][audit] Record the student's decisions on the open markers of the cases
+5f81985 2026-12-09 00:59:28 +0700 thhuon [setup] Record the JWT facts that the expired-token cases need
+fc8a9b5 2026-12-09 00:51:30 +0700 thhuon [forms] Add AI-02 rows for the pool C case sub-steps and the workbook rebuild
+62aedfb 2026-12-09 00:51:00 +0700 thhuon [B-FR08][generate] Rebuild the test case workbook with the generated cases of pools B and C
+b8ebe4e 2026-12-09 00:50:49 +0700 thhuon [C-FR15][generate] Write error-handling cases C-115 to C-124 and the coverage tables
+2211d84 2026-12-09 00:43:34 +0700 thhuon [C-FR15][generate] Write security cases C-103 to C-114 for injection and data exposure
+d4c4dbe 2026-12-09 00:37:56 +0700 thhuon [C-FR15][generate] Write the auth matrix cases C-088 to C-102
+5fa3b63 2026-12-09 00:35:04 +0700 thhuon [C-FR15][generate] Write the state transition model and cases C-082 to C-087
+7c8c3dd 2026-12-09 00:31:15 +0700 thhuon [forms] Add AI-02 rows for the pool B case sub-steps and record the class table decisions
+6470185 2026-12-09 00:30:22 +0700 thhuon [C-FR15][generate] Note that a placeholder in a read-back path has no space
+1fbe905 2026-12-09 00:30:11 +0700 thhuon [C-FR15][generate] Write domain cases C-071 to C-081 for the path id and the product state
+0a967ae 2026-12-09 00:29:18 +0700 thhuon [B-FR08][generate] Write error-handling cases B-038 to B-041 and the coverage tables
+c311361 2026-12-09 00:26:59 +0700 thhuon [C-FR15][generate] Write domain cases C-058 to C-070 for description, imageUrl, an extra field and left-out fields on update
+e4c0f95 2026-12-09 00:24:27 +0700 thhuon [B-FR08][generate] Write security cases B-025 to B-037
+dbbf3c0 2026-12-09 00:23:45 +0700 thhuon [C-FR15][generate] Write domain cases C-046 to C-057 for price and category_id on update
+203fcb8 2026-12-09 00:21:12 +0700 thhuon [C-FR15][generate] Write domain cases C-036 to C-045 for the name on update
+62633f1 2026-12-09 00:18:47 +0700 thhuon [B-FR08][generate] Write the state transition model and cases B-021 to B-024
+68e0bc1 2026-12-09 00:18:14 +0700 thhuon [C-FR15][generate] Write domain cases C-026 to C-035 for description, imageUrl and an extra field
+62f90b3 2026-12-09 00:14:39 +0700 thhuon [C-FR15][generate] Write domain cases C-012 to C-025 for price and category_id
+d100759 2026-12-09 00:14:19 +0700 thhuon [B-FR08][generate] Write domain cases B-014 to B-020 for the cart, the cart owner and the default address
+5542d5f 2026-12-09 00:12:04 +0700 thhuon [C-FR15][generate] Write domain cases C-001 to C-011 for the product name
+fc9b9d1 2026-12-09 00:11:10 +0700 thhuon [B-FR08][generate] Write domain cases B-001 to B-013 for the body of checkout
+225a929 2026-12-09 00:08:07 +0700 thhuon [C-FR15][generate] Set the test accounts, status codes and assertions shared by the case batches
+09a3008 2026-12-09 00:08:06 +0700 thhuon [B-FR08][generate] Set the test accounts, status codes and assertions shared by the case batches
+56e74fd 2026-12-09 00:05:58 +0700 thhuon [C-FR15][audit] Record the student's decisions on the open questions of the class table
+17224d6 2026-12-09 00:05:58 +0700 thhuon [B-FR08][audit] Record the student's decisions on the open questions of the class table
+ea2f2d7 2026-12-08 23:57:08 +0700 thhuon [forms] Add AI-02 rows for the pool B and pool C class tables and record the model decisions
+fb23771 2026-12-08 23:56:41 +0700 thhuon [spec] Link the PUT body wording fix to its commit
+5c8a2d6 2026-12-08 23:56:37 +0700 thhuon [spec] Reword the x-source texts of the PUT body of products
+bc9b5e6 2026-12-08 23:56:21 +0700 thhuon [B-FR08][generate] Write the equivalence classes and boundaries of checkout
+03ed2a8 2026-12-08 23:55:51 +0700 thhuon [C-FR15][generate] Write the equivalence classes and boundaries of the three endpoints
+a711e2f 2026-12-08 23:50:52 +0700 thhuon [spec] Record the student's decisions on the unused schemas and the PUT body wording
+d29bde6 2026-12-08 23:50:30 +0700 thhuon [C-FR15][audit] Record the student's decisions on the open questions of the model
+3608656 2026-12-08 23:50:26 +0700 thhuon [B-FR08][audit] Record the student's decisions on the open questions of the model
+298ea5f 2026-12-08 16:50:59 +0700 thhuon [forms] Add AI-02 rows for the pool B and pool C models and record the OpenAPI audit decisions
+f229f64 2026-12-08 16:50:26 +0700 thhuon [B-FR08][generate] Model the inputs and outputs of checkout
+b3c2d1d 2026-12-08 16:49:21 +0700 thhuon [spec] Link the pool C audit fixes to their commit
+51a1a73 2026-12-08 16:49:18 +0700 thhuon [spec] Apply the confirmed pool C fixes of the OpenAPI audit
+2e50b3e 2026-12-08 16:47:39 +0700 thhuon [C-FR15][generate] Model the inputs and outputs of product management
+d3c425b 2026-12-08 16:45:07 +0700 thhuon [spec] Link the pool B audit fixes to their commit
+9a9754c 2026-12-08 16:44:39 +0700 thhuon [spec] Apply the confirmed pool B fixes of the OpenAPI audit
+bb68dd8 2026-12-08 16:41:54 +0700 thhuon [spec] Record the student's decisions on the pool C audit
+3934619 2026-12-08 16:41:35 +0700 thhuon [spec] Record the student's decisions on the pool B audit
+4d1155d 2026-12-08 16:40:57 +0700 thhuon [C-FR15][generate] Set up the pool C files from the skill templates
+08fca9c 2026-12-08 16:40:57 +0700 thhuon [B-FR08][generate] Set up the pool B files from the skill templates
+bcc7349 2026-12-08 15:49:01 +0700 thhuon [forms] Add AI-02 rows for the pool B and pool C OpenAPI audits
+41fc3d7 2026-12-08 15:48:23 +0700 thhuon [spec] Add the audit of the pool C elements of the OpenAPI file
+af05fd2 2026-12-08 15:47:09 +0700 thhuon [spec] Add the audit of the pool B elements of the OpenAPI file
+0b12f42 2026-12-08 15:37:14 +0700 thhuon [forms] Update AI-02 row for the single orchestrator of pools B and C
+6b6800a 2026-12-08 15:37:06 +0700 thhuon [setup] Run pools B and C from one orchestrator session
+228d81c 2026-12-08 15:04:13 +0700 thhuon [forms] Add AI-02 row for the parallel-session setup
+9a621f3 2026-12-08 15:04:00 +0700 thhuon [setup] Add rules for the parallel sessions of pools B and C
+e17d70f 2026-12-08 15:03:57 +0700 thhuon [setup] Add a lock script for the shared backend
+3937d78 2026-12-08 15:03:00 +0700 thhuon [forms] Log Prompt021–Prompt043 and number the AI-02 prompts
+67facb1 2026-12-08 14:59:41 +0700 thhuon [forms] Update AI-02 row for the filed pool A issues
+0811273 2026-12-08 14:59:30 +0700 thhuon [report] Point the bug section to the filed issues
+297b701 2026-12-08 14:59:27 +0700 thhuon [A-FR03][execute] Rebuild test case workbook with issue links
+a0c351c 2026-12-08 14:59:23 +0700 thhuon [A-FR03][execute] Link the triage rows to issues #1 to #6
+c0391de 2026-12-08 14:59:20 +0700 thhuon [A-FR03][bugs] Link BUG-01 to BUG-06 to issues #1 to #6
+1fe97b0 2026-12-08 14:57:07 +0700 thhuon [forms] Update AI-02 row for the bug screenshots and issue drafts
+2e47fa6 2026-12-08 14:56:17 +0700 thhuon [A-FR03][bugs] Add report screenshots of the six bugs
+4c57b30 2026-12-08 14:52:51 +0700 thhuon [A-FR03][bugs] Record the student's severity and tracker decisions
+b164b00 2026-12-08 14:29:37 +0700 thhuon [forms] Add AI-02 rows for the pool A bug report and test report
+0a80444 2026-12-08 14:29:33 +0700 thhuon [report] Add pool A sections, bug table and test summary row
+58ccda2 2026-12-08 14:28:30 +0700 thhuon [A-FR03][execute] Rebuild test case workbook with bug links
+b8ef602 2026-12-08 14:28:27 +0700 thhuon [A-FR03][execute] Link the failed cases to their bug IDs
+18a4a87 2026-12-08 14:28:23 +0700 thhuon [A-FR03][bugs] Draft BUG-01 to BUG-06 from the pool A run
+2b1e115 2026-12-08 14:24:42 +0700 thhuon [forms] Add AI-02 row for the CI workflow
+20a479a 2026-12-08 14:24:25 +0700 thhuon [ci] Record the check runs of the workflow
+ef9bc57 2026-12-08 14:22:11 +0700 thhuon [ci] Check out the system under test by its full commit SHA
+fe64423 2026-12-08 14:21:21 +0700 thhuon [forms] Add the brief and run record of the CI workflow sub-agent
+ebab180 2026-12-08 14:21:12 +0700 thhuon [postman] Note the CI group selection in the collection design
+d2720c6 2026-12-08 14:20:52 +0700 thhuon [ci] Add local checks of the CI groups
+5ec7b3f 2026-12-08 14:20:48 +0700 thhuon [ci] Describe the pipeline configuration
+f681d0d 2026-12-08 14:20:45 +0700 thhuon [ci] Add GitHub Actions workflow for the API tests
+b34dc9f 2026-12-08 14:20:41 +0700 thhuon [postman] Add CI group skip logic and the CI environment
+7cc6915 2026-12-08 14:11:58 +0700 thhuon [setup] Record the CI decisions for known-defect cases and timing
+7ed0530 2026-12-08 14:08:56 +0700 thhuon [forms] Update AI-02 row for the confirmed triage of pool A
+ae1a439 2026-12-08 14:08:47 +0700 thhuon [A-FR03][execute] Record the student's triage decisions
+e5330e0 2026-12-08 14:07:33 +0700 thhuon [forms] Add AI-02 row for the pool A execution results
+45e1f31 2026-12-08 14:07:17 +0700 thhuon [A-FR03][execute] Rebuild test case workbook with execution results
+c957ecd 2026-12-08 14:07:13 +0700 thhuon [A-FR03][execute] Record official run results and proposed triage
+f49dc63 2026-12-08 14:05:23 +0700 thhuon [forms] Update AI-02 row for the official rerun of pool A
+8f477c7 2026-12-08 14:05:14 +0700 thhuon [setup] Take the X-Student-Id screenshot from the Newman terminal
+1209211 2026-12-08 14:04:58 +0700 thhuon [A-FR03][execute] Add official rerun of pool A and mark the first run superseded
+422f22b 2026-12-08 14:04:54 +0700 thhuon [A-FR03][execute] Add the student's terminal screenshots of the official run
+ff6a1c6 2026-12-08 13:54:48 +0700 thhuon [forms] Update AI-02 row for the first official run of pool A
+29a6dc8 2026-12-08 13:54:38 +0700 thhuon [A-FR03][execute] Add official run of pool A stopped by a backend outage
+200171f 2026-12-08 13:30:58 +0700 thhuon [forms] Update AI-02 row for the full dev run of pool A
+c24b670 2026-12-08 13:30:37 +0700 thhuon [A-FR03][execute] Add full dev run of pool A before the official run
+73b460a 2026-12-08 13:26:52 +0700 thhuon [A-FR03][audit] Rebuild the workbook after the A-055 correction
+8a12345 2026-12-08 13:26:48 +0700 thhuon [A-FR03][execute] Name the A-055 assumption test after its corrected line
+d1a82d0 2026-12-08 13:26:45 +0700 thhuon [A-FR03][audit] Split the joined OTP line of A-055 and record the request review decisions
+7236427 2026-12-08 13:26:12 +0700 thhuon [A-FR03][execute] Number the two read-back tests of A-060 and A-063
+3080726 2026-12-08 13:26:09 +0700 thhuon [A-FR03][execute] Widen the no-internal-detail patterns of the pool A requests
+67f45e7 2026-12-08 13:10:32 +0700 thhuon [forms] Add the request review to the AI-02 row of the pool A requests
+0bca325 2026-12-08 13:10:16 +0700 thhuon [A-FR03][execute] Add the review of the pool A requests
+c29d51e 2026-12-08 13:10:12 +0700 thhuon [A-FR03][execute] Make the A-055 assumption test fail when resetToken is missing
+1acd17c 2026-12-08 13:02:22 +0700 thhuon [forms] Add AI-02 rows for the newman_results fixes and the A-055 split
+bc78cf7 2026-12-08 13:01:56 +0700 thhuon [A-FR03][execute] Split the joined OTP test of A-055 into a format test and an assumption test
+51f2043 2026-12-08 13:01:15 +0700 thhuon [skill] Find the console line of each data row in newman_results.py
+b54eca6 2026-12-08 12:54:34 +0700 thhuon [forms] Add batch R6 to the AI-02 row of the pool A requests
+7770ef1 2026-12-08 12:54:17 +0700 thhuon [A-FR03][execute] Add the dev run evidence of batch R6 and its header listener
+aee9d4b 2026-12-08 12:54:13 +0700 thhuon [A-FR03][execute] Write the requests of schema, added, lockout and no-Content-Type cases (batch R6)
+841fc36 2026-12-08 12:47:25 +0700 thhuon [forms] Add batch R5 to the AI-02 row of the pool A requests
+afdfeb4 2026-12-08 12:38:11 +0700 thhuon [A-FR03][execute] Add the dev run evidence of batch R5
+2660467 2026-12-08 12:38:08 +0700 thhuon [A-FR03][execute] Write the requests of the security cases (batch R5)
+191eab3 2026-12-08 12:34:45 +0700 thhuon [forms] Add batch R4 to the AI-02 row of the pool A requests
+9595096 2026-12-08 12:34:14 +0700 thhuon [A-FR03][execute] Add the dev run evidence of batch R4
+2b4e893 2026-12-08 12:34:10 +0700 thhuon [A-FR03][execute] Write the requests of the state transition cases (batch R4)
+2923404 2026-12-08 12:31:03 +0700 thhuon [forms] Add batch R3 to the AI-02 row of the pool A requests
+469e201 2026-12-08 12:30:58 +0700 thhuon [A-FR03][execute] Add the dev run evidence of batch R3
+a684ea3 2026-12-08 12:30:54 +0700 thhuon [A-FR03][execute] Write the data-driven reset-password rejections (batch R3)
+cda5c1f 2026-12-08 12:27:01 +0700 thhuon [forms] Add batch R2 to the AI-02 row of the pool A requests
+b187234 2026-12-08 12:26:30 +0700 thhuon [A-FR03][execute] Add the dev run evidence of batch R2
+73ec92e 2026-12-08 12:26:27 +0700 thhuon [A-FR03][execute] Write the requests of the reset-password domain cases (batch R2)
+9423b0d 2026-12-08 12:22:56 +0700 thhuon [forms] Record the precondition change and the console line fix in AI-02
+ac57bd3 2026-12-08 12:22:22 +0700 thhuon [A-FR03][execute] Add the dev rerun of the forgot-password folder
+6c083ff 2026-12-08 12:21:56 +0700 thhuon [skill] Find requests inside folders in the console log of newman_results.py
+afbff7a 2026-12-08 12:21:52 +0700 thhuon [postman] Check only that an OTP exists in setup preconditions
+ccbf352 2026-12-08 11:39:39 +0700 thhuon [forms] Add AI-02 row for the pool A request batches
+3183bec 2026-12-08 11:39:24 +0700 thhuon [A-FR03][execute] Add the dev run evidence of batch R1
+db7d89f 2026-12-08 11:39:20 +0700 thhuon [A-FR03][execute] Write the requests of forgot-password and its data-driven rejections (batch R1)
+2a3ad55 2026-12-08 11:34:53 +0700 thhuon [forms] Add AI-02 row for the pre-run probes and record the design decisions
+3c5d8af 2026-12-08 11:33:28 +0700 thhuon [postman] Record the pre-run results in the collection design
+31a7f1c 2026-12-08 11:33:24 +0700 thhuon [postman] Add the pre-run probes of the pool A requests and their evidence
+9cf2b3d 2026-12-08 11:31:46 +0700 thhuon [postman] Record the student's decisions on the collection design
+6b340c7 2026-12-08 11:21:58 +0700 thhuon [forms] Add AI-02 row for the pool A collection design
+57d13d6 2026-12-08 11:21:46 +0700 thhuon [postman] Propose the collection design for pool A
+1116085 2026-12-08 11:12:33 +0700 thhuon [setup] Verify the database reset in the code and note a seed password observation
+08ab96a 2026-12-08 11:10:56 +0700 thhuon [forms] Add AI-02 rows for the reviewed added cases and the workbook
+3557765 2026-12-08 11:10:43 +0700 thhuon [setup] Point the workbook build to the skill script
+030394d 2026-12-08 11:10:39 +0700 thhuon [A-FR03][extend] Build the test case workbook with the pool A cases
+20622f0 2026-12-08 11:10:19 +0700 thhuon [A-FR03][extend] Apply the student's decisions to the added cases
+699be35 2026-12-08 11:04:41 +0700 thhuon [forms] Record the student's added cases in AI-02
+f0127bf 2026-12-08 11:04:32 +0700 thhuon [A-FR03][extend] Add the student's cases A-070..A-076 in the case format
+8f9c350 2026-12-08 11:03:34 +0700 thhuon [A-FR03][audit] Record the security finding decisions and the reopened decisions
+3f002c6 2026-12-08 10:52:17 +0700 thhuon [forms] Add AI-02 row for the pool A coverage hints
+a9ecb49 2026-12-08 10:52:14 +0700 thhuon [A-FR03][extend] List coverage hints for the student's added cases
+d490679 2026-12-08 10:47:38 +0700 thhuon [forms] Record the confirmed pool A labels in AI-02
+10cd442 2026-12-08 10:47:27 +0700 thhuon [A-FR03][audit] Record the student's label decisions and confirm the labels
+6e33a27 2026-12-08 10:43:05 +0700 thhuon [forms] Add AI-02 row for the pool A audit proposals
+f116af3 2026-12-08 10:43:02 +0700 thhuon [A-FR03][audit] Propose labels for A-047..A-069 and count the labels
+7ead4da 2026-12-08 10:37:43 +0700 thhuon [A-FR03][audit] Propose labels for A-024..A-046
+d67c0bb 2026-12-08 10:34:50 +0700 thhuon [A-FR03][audit] Propose labels for A-001..A-023
+a7f08ff 2026-12-08 10:31:40 +0700 thhuon [forms] Add AI-02 row for the check_cases fixes and the case review decisions
+3aeda5a 2026-12-08 10:30:33 +0700 thhuon [skill] Say how to cite a decided point in the Source column
+ee10654 2026-12-08 10:30:30 +0700 thhuon [skill] Count only case-shaped IDs in the coverage checklist of check_cases.py
+6c7d782 2026-12-08 10:30:07 +0700 thhuon [skill] Keep letter case when check_cases.py looks for duplicate cases
+d8913c9 2026-12-08 10:30:04 +0700 thhuon [skill] Warn on every body that is not valid JSON in check_cases.py
+8cbec2e 2026-12-08 10:29:41 +0700 thhuon [A-FR03][audit] Record the student's decisions on the case review
+258fa22 2026-12-08 10:17:05 +0700 thhuon [forms] Add AI-02 row for the pool A schema cases and coverage
+8dd3ac9 2026-12-08 10:16:52 +0700 thhuon [A-FR03][generate] Write the schema and error cases and the coverage tables
+902abc0 2026-12-08 10:11:36 +0700 thhuon [forms] Add AI-02 row for the pool A security cases
+b2c7aca 2026-12-08 10:10:48 +0700 thhuon [A-FR03][generate] Write the security cases
+ba44589 2026-12-08 10:05:12 +0700 thhuon [forms] Add AI-02 row for the pool A state transitions
+9a978f8 2026-12-08 10:04:12 +0700 thhuon [A-FR03][generate] Add the rule for citing decided points to the shared conventions
+d7407fb 2026-12-08 10:04:09 +0700 thhuon [A-FR03][generate] Write the state transition model and cases
+10d95c1 2026-12-08 09:59:37 +0700 thhuon [forms] Add batch 1.3.e to the AI-02 row of the domain cases
+c375c3f 2026-12-08 09:58:45 +0700 thhuon [A-FR03][generate] Write the domain cases of the OTP state (batch 1.3.e)
+0fda508 2026-12-08 09:57:14 +0700 thhuon [forms] Add batch 1.3.d to the AI-02 row of the domain cases
+5991d9a 2026-12-08 09:56:46 +0700 thhuon [A-FR03][generate] Write the domain cases of newPassword (batch 1.3.d)
+6cc3550 2026-12-08 09:54:58 +0700 thhuon [forms] Add batch 1.3.c to the AI-02 row of the domain cases
+2472745 2026-12-08 09:54:35 +0700 thhuon [A-FR03][generate] Write the domain cases of resetToken (batch 1.3.c)
+26c11e4 2026-12-08 09:52:39 +0700 thhuon [forms] Add batch 1.3.b to the AI-02 row of the domain cases
+73b9902 2026-12-08 09:52:09 +0700 thhuon [A-FR03][generate] Write the domain cases of reset-password body and e-mail (batch 1.3.b)
+96a51d3 2026-12-08 09:49:34 +0700 thhuon [forms] Add AI-02 row for the pool A domain case batches
+a757ee6 2026-12-08 09:49:20 +0700 thhuon [A-FR03][generate] Write the domain cases of forgot-password (batch 1.3.a)
+a10143d 2026-12-08 09:47:22 +0700 thhuon [forms] Record the class table decisions in AI-02
+964b112 2026-12-08 09:46:27 +0700 thhuon [A-FR03][generate] Set the test accounts, status codes and assertions shared by the case batches
+419aa3b 2026-12-08 09:45:32 +0700 thhuon [spec] Record that the Spectral lint run is blocked and waits for the student
+d04d4a1 2026-12-08 09:45:08 +0700 thhuon [setup] Record the issue tracker decision
+8076723 2026-12-08 09:45:04 +0700 thhuon [A-FR03][audit] Record the student's decisions on the class table
+8865ce6 2026-12-08 09:41:11 +0700 thhuon [forms] Add AI-02 row for the pool A classes and boundaries
+b34f0e8 2026-12-08 09:40:57 +0700 thhuon [A-FR03][generate] Write the equivalence classes and boundaries of the two endpoints
+7d66bfb 2026-12-08 09:36:01 +0700 thhuon [forms] Record the model decisions and the two skill fixes in AI-02
+033a683 2026-12-08 09:35:46 +0700 thhuon [A-FR03][audit] Record the student's decisions on the open questions of the model
+46ac10e 2026-12-08 09:35:23 +0700 thhuon [setup] Record the case ID scheme, commit format and tool decisions
+7215a4e 2026-12-08 09:35:06 +0700 thhuon [setup] Move the facts taken from the code out of CLAUDE.md
+a08213f 2026-12-08 09:34:53 +0700 thhuon [skill] Keep code facts out of the instructions every agent loads
+f4d2c20 2026-12-08 09:34:44 +0700 thhuon [skill] Renumber the test design rubric criteria
+8b71135 2026-12-08 09:34:35 +0700 thhuon [skill] Keep the generation file header up to date after every sub-step
+b2726c1 2026-12-08 09:24:31 +0700 thhuon [forms] Record the drafting and pause decisions in AI-02
+d6aff5b 2026-12-08 09:24:27 +0700 thhuon [setup] Record who drafts the critique and the grades, and the case pause points
+f1bf0b1 2026-12-08 02:53:14 +0700 thhuon [forms] Add AI-02 row for sub-agent logging and the orchestration flow
+979a60d 2026-12-08 02:52:55 +0700 thhuon [setup] Record the orchestration rules, sub-agent logging and human-owned items
+7348ba9 2026-12-08 02:52:41 +0700 thhuon [setup] Extend the orchestration rules to review, test runs, documents and bug reporting
+de8082b 2026-12-08 02:51:48 +0700 thhuon [A-FR03][generate] Re-record the model sub-agent run with its tool calls
+7e144c3 2026-12-08 02:51:41 +0700 thhuon [skill] Add sub-agent run records to the ai-session-logging skill
+627ce86 2026-12-08 02:51:02 +0700 thhuon [setup] Add the orchestration rules for test case design
+f650562 2026-12-08 02:47:41 +0700 thhuon [forms] Add AI-02 row for the pool A model
+0bab6b3 2026-12-08 02:47:27 +0700 thhuon [A-FR03][generate] Model the inputs and outputs of forgot and reset password
+73db5be 2026-12-08 02:42:46 +0700 thhuon [A-FR03][generate] Set up the pool A files from the skill templates
+7e1c9d2 2026-12-08 02:42:15 +0700 thhuon [forms] Log Prompt003–Prompt020 and link them in AI-02
+b78b565 2026-12-08 02:40:59 +0700 thhuon [forms] Add AI-02 row for the skill fixes from the student's review
+3d3b80f 2026-12-08 02:38:52 +0700 thhuon [skill] Add boundary values by data type, including string length
+9a2febc 2026-12-08 02:38:38 +0700 thhuon [skill] Add assertion forms for lists, search and filters
+46ccc1f 2026-12-08 02:38:17 +0700 thhuon [skill] Keep the Auth column to the credential role and move transport to the model
+ac855f3 2026-12-08 02:38:05 +0700 thhuon [skill] List errors of blocked cases apart in check_cases.py
+7d39ee4 2026-12-08 02:37:45 +0700 thhuon [skill] Fix the order of self-check, commit and lock for generated cases
+b3c180a 2026-12-08 02:37:17 +0700 thhuon [skill] Add a fixed reply section for the raw self-check and run output
+d0dcb14 2026-12-08 02:36:52 +0700 thhuon [skill] Add partial and per-batch modes to check_cases.py
+133e758 2026-12-08 02:36:03 +0700 thhuon [skill] Split the domain step into model, classes and batched cases
+058e3e4 2026-12-08 01:15:11 +0700 thhuon [forms] Record the source of truth decisions in AI-02
+67d86bb 2026-12-08 01:15:07 +0700 thhuon [setup] Correct the date and scope of the status code check
+4b94491 2026-12-08 01:14:47 +0700 thhuon [spec] Record that the OpenAPI file is a reading aid, not a source of truth
+a41041b 2026-12-08 01:14:43 +0700 thhuon [setup] Record the source of truth and the three decisions of the student
+c2569d9 2026-12-08 01:14:27 +0700 thhuon [skill] Add the source of truth for each kind of fact
+0a3f838 2026-12-08 00:56:35 +0700 thhuon [forms] Log the two OpenAPI review prompts of 07/12
+76f72b4 2026-12-08 00:45:38 +0700 thhuon [forms] Add AI-02 row for the skill rules on markers, evidence and self-verification
+5a3a104 2026-12-08 00:43:36 +0700 thhuon [setup] Set the evidence folder for every run
+8cfd12d 2026-12-08 00:43:26 +0700 thhuon [skill] List the shared rules and the new scripts in the skill index
+6bbb08d 2026-12-08 00:43:12 +0700 thhuon [skill] Add the self-verification step and check_cases.py to the test design skill
+0c88f9d 2026-12-08 00:41:32 +0700 thhuon [skill] Add the per-endpoint coverage checklist to the test design skill
+61796af 2026-12-08 00:41:02 +0700 thhuon [skill] Fix the test case format so each column maps to an automated request
+c4a5ae4 2026-12-08 00:39:13 +0700 thhuon [skill] Add defect-based skill update proposals and the regeneration loop limit
+b87c825 2026-12-08 00:38:47 +0700 thhuon [skill] Add the real-run plan and the evidence folder for every run
+fdc0aed 2026-12-08 00:37:15 +0700 thhuon [skill] Add the shared rule for facts, assumptions and missing information
+1d64441 2026-12-07 15:31:08 +0700 thhuon [forms] Correct the prompt time of the skills row in AI-02
+e06a2a1 2026-12-07 15:30:58 +0700 thhuon [forms] Add AI-02 row for the five skills
+8c7c708 2026-12-07 15:30:38 +0700 thhuon [setup] Align the generation sub-steps with the api-test-design skill
+a9ea7e2 2026-12-07 15:30:25 +0700 thhuon [setup] Point the project profile to the approved skills
+8b7583a 2026-12-07 15:26:37 +0700 thhuon [skill] Add the ai-session-logging skill
+7ce73dd 2026-12-07 15:25:45 +0700 thhuon [skill] Add the git-commit-conventions skill
+210e305 2026-12-07 15:25:34 +0700 thhuon [skill] Add the automation-bug-reporting skill with API evidence
+6aebd93 2026-12-07 15:24:44 +0700 thhuon [skill] Add the api-test-automation skill
+323b8c6 2026-12-07 15:21:41 +0700 thhuon [skill] Add the api-test-design skill
+75a3082 2026-12-07 15:19:02 +0700 thhuon [skill] Rewrite the skill index and sources without project names
+9d88785 2026-12-07 12:02:31 +0700 thhuon [skill] Add the shared skill rules, sources and review rubric
+f9126f4 2026-12-07 11:12:12 +0700 thhuon [forms] Add AI-02 row for the OpenAPI audit of pool A
+e1768be 2026-12-07 11:11:52 +0700 thhuon [setup] Plan the test data shared by the three pools
+c72a0cd 2026-12-07 11:11:43 +0700 thhuon [spec] Add the audit of the pool A elements of the OpenAPI file
+72e6e66 2026-12-07 11:11:05 +0700 thhuon [spec] List the x-risk extension in the description
+3ee3e83 2026-12-07 11:10:43 +0700 thhuon [spec] Note the SEC-07 risk of returning the OTP in the response
+5a5ada8 2026-12-07 11:10:39 +0700 thhuon [spec] Turn the unregistered e-mail response of forgot-password into a spec gap
+3a6510c 2026-12-07 11:10:27 +0700 thhuon [setup] Keep the OpenAPI file out of the generation steps
+c06e5cf 2026-12-07 10:29:59 +0700 thhuon [forms] Record the final API choice in AI-02
+a955402 2026-12-07 10:29:49 +0700 thhuon [setup] Remove the group feature selection sheet after the final choice
+0d0152d 2026-12-06 22:18:23 +0700 thhuon [forms] Add AI-02 row for the OpenAPI description
+05f08ea 2026-12-06 22:18:15 +0700 thhuon [spec] Add the OpenAPI description of the three APIs as generated
+867a15f 2026-12-06 22:16:27 +0700 thhuon [setup] Record the three selected APIs
+4ad0f97 2026-12-06 22:08:47 +0700 thhuon [forms] Add AI-02 row for the feature check against the brief
+06fb959 2026-12-06 22:08:43 +0700 thhuon [setup] Record the feature check against the brief in the plan
+cce14ba 2026-12-06 22:08:39 +0700 thhuon [setup] Add the group feature selection sheet
+92fae69 2026-12-06 22:01:07 +0700 thhuon [forms] Record the lecture slides in AI-02
+a8b9e82 2026-12-06 22:00:58 +0700 thhuon [setup] Add the API testing lecture to the project profile
+c399269 2026-12-06 22:00:55 +0700 thhuon [setup] Ignore the API testing lecture slides
+bcd8735 2026-12-06 21:51:24 +0700 thhuon [forms] Add AI-02 row for the Newman install and the backend smoke test
+e8acba6 2026-12-06 21:51:12 +0700 thhuon [setup] Mark the Newman install and the backend smoke test as done
+ea59825 2026-12-06 21:51:02 +0700 thhuon [setup] Record the Newman version and the pre-request logging note
+5867019 2026-12-06 21:50:17 +0700 thhuon [setup] Add Newman and the htmlextra reporter
+2e68399 2026-12-06 21:44:08 +0700 thhuon [forms] Add AI-02 row for the brief, project profile and folder skeleton
+83aea11 2026-12-06 21:43:11 +0700 thhuon [forms] Add AI-02, AI-03, AI-05 forms and the prompt log
+1c27c17 2026-12-06 21:42:31 +0700 thhuon [report] Add AI critique skeleton
+6771891 2026-12-06 21:42:27 +0700 thhuon [report] Add main report skeleton
+22fabef 2026-12-06 21:42:23 +0700 thhuon [report] Add README with test summary and self-assessment tables
+c302e9e 2026-12-06 21:42:00 +0700 thhuon [setup] Add evidence, Newman report and test case folders
+26ae554 2026-12-06 21:41:57 +0700 thhuon [setup] Add bug report skeleton
+425ee25 2026-12-06 21:41:52 +0700 thhuon [setup] Add test generator design skeleton
+b8802ad 2026-12-06 21:41:48 +0700 thhuon [setup] Add CI/CD report skeleton
+41c5858 2026-12-06 21:41:29 +0700 thhuon [setup] Add Postman environment and feature list
+085299f 2026-12-06 21:41:19 +0700 thhuon [setup] Add working files for the three API pipelines
+3ee12d2 2026-12-06 21:41:04 +0700 thhuon [setup] Add work plan
+c98f4b9 2026-12-06 21:40:24 +0700 thhuon [setup] Add project profile for the testing skills
+921308d 2026-12-06 21:39:22 +0700 thhuon [setup] Limit the Newman default output rule to the root folder
+d028ede 2026-12-06 21:39:15 +0700 thhuon [setup] Add ignore rules
