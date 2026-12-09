@@ -42,7 +42,15 @@ This file describes the generator this homework actually used: the six Generate 
 
 ![Generator diagram](diagram.png)
 
-The diagram is drawn by the student (brief §11); the agent provides no diagram. The list below describes the components and the arrows in words only, so the student can draw it.
+The diagram is drawn by the student (brief §11, Excalidraw, 09/12/2026); the agent drew nothing. What it shows, left to right:
+
+- **Input (black box, no code read):** the SRS with the API specification, and the student's decisions.
+- **Claude skills** enforce the rules on the **orchestrator agent**, which breaks the work into sub-agent tasks and manages the human-review batches.
+- **Pools run in parallel** (pool A, B, C); inside each pool one sub-agent per sub-step (model, equivalence classes and boundaries, domain batches, …, the same workflow in every pool). The pools of this homework ran as pool A first, then B and C in parallel, with at most one running sub-agent per pool, so the sub-steps of one pool run one after another.
+- **Validation loop:** `check_cases.py` checks the format and the coverage of each batch; the sub-agent fixes and retries at most twice, then marks `[BLOCKED]`.
+- **Human review**, then **approve / adjust** back to the orchestrator.
+
+The lists below give the same flow in more detail (the outputs of §2.1 item 7 and 13, and the review points of item 12: after the model, after the class table, after the last case sub-step, or earlier on `[BLOCKED]`).
 
 ### 2.1 Components
 
