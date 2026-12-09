@@ -7216,3 +7216,573 @@ Tôi đề xuất làm theo thứ tự **1 → 2 → 3 → 5 → 6**, rồi tớ
 - **Used in:** evidence/postman/postman-01..10.png; postman/POSTMAN_FEATURES.md; HW06_Report.md §7 (AI-02 #53)
 
 ---
+
+## Prompt074 – Claude Code (claude-opus-5-5)
+
+- **Prompt sent:** 00:58 09/12/2026
+- **Output received:** 00:58 09/12/2026 (UNFINISHED – run the skill again after this turn to complete)
+- **Feature / step:** Pools B and C – orchestration
+- **Purpose:** Continue with the proposed next steps (the turn was interrupted by the student, so its output is partial)
+- **Prompt (verbatim):**
+
+```text
+tiếp tục
+```
+
+- **AI output (verbatim):**
+
+```text
+Câu "tiếp tục" mình hiểu là đi tiếp sang bước audit. Bạn chưa trả lời 7 câu hỏi mở và 2 đề xuất sửa skill, nên mình sẽ **không tự coi là đã duyệt**:
+- 7 câu hỏi được đưa vào audit dưới dạng "(proposed)", chờ bạn chốt.
+- Skill chưa sửa.
+
+Trước tiên mình xem pool A đã chạy audit thế nào:
+Bash Read pool A audit briefs
+```
+
+- **Used in:** not used (interrupted; the work went on in Prompt048)
+
+---
+
+## Prompt075 – Claude Code (claude-opus-5-5)
+
+- **Prompt sent:** 06:17 09/12/2026
+- **Output received:** 06:24 09/12/2026
+- **Feature / step:** Prompt log; report CI/CD; generator design; AI Critique; self-assessment
+- **Purpose:** Approve the order of the remaining work and log the session's prompts
+- **Prompt (verbatim):**
+
+```text
+đồng ý, làm theo thứ tự bạn đề xuất đi
+/logging-ai-prompts
+```
+
+- **AI output (verbatim):**
+
+```text
+Skill
+Bash Preview prompts to be logged from this session
+Bash Append the new prompts to the log
+Bash See the field layout of a new entry and an older one
+Bash Read an earlier entry's filled fields
+Bash List the AI-02 'logged later' references
+Bash Fill the TODO fields of the 22 new entries
+Bash Replace AI-02 'logged later' references with prompt numbers
+Bash Check how earlier entries link sub-agent run records
+Bash List the field names used across log entries
+Bash List brief numbers for pools B and C
+Bash Link run records in log entries and commit the log
+Bash Read the logging skill's review rubric
+Đã ghi prompt log. Tôi làm tiếp mục 2 (report §8 CI/CD).
+Bash Fill report §8 CI/CD and commit
+Mục 2 đã xong (ac18f42). Giờ sang mục 3: thiết kế bộ sinh test. Tôi xem lại `generator/DESIGN.md` hiện có.
+Bash Read the current generator design file
+Bash Write the generator design brief
+Agent Draft AI test generator design
+Bash Check the current AI Critique file
+Bash Write the AI critique brief
+Agent Draft the AI critique
+Prompt log đã xong và đã commit (c1b722f). Mục 2 (report §8 CI/CD) cũng đã xong (ac18f42).
+
+**Kết quả ghi log:**
+- Thêm **Prompt052–Prompt073**: 22 prompt của phiên này, từ 01:58 đến 06:12 ngày 09/12. Nội dung prompt và output là bản nguyên văn do script trích từ transcript. Tôi đã điền các trường Feature / step, Purpose và Used in; các prompt điều phối có thêm link tới brief và run record của sub-agent.
+- Trong AI-02, các chỗ "(logged later)" đã được thay bằng số prompt thật (Prompt053, 055, 057, 059–063, 073). Còn một chỗ "prompt 08/12 15:01 (logged later)" ở dòng #22, thuộc phiên làm việc khác nên tôi để nguyên.
+- Script bỏ qua 2 lượt chưa hoàn tất:
+  - lượt "tiếp tục" lúc 00:58, lúc đó bạn đã dừng giữa chừng;
+  - lượt hiện tại lúc 06:17. Lượt này sẽ được ghi khi chạy lại skill vào cuối phiên.
+
+**Tự đánh giá theo rubric của skill:**
+
+| ID | Score | Evidence | Action |
+| --- | --- | --- | --- |
+| LOG-1 | 2 | `--list` ra 22 prompt, ghi đủ 22 (Prompt052–073); 2 lượt chưa xong được nêu ở trên | – |
+| LOG-2 | 2 | Đúng phiên của transcript `87a5de8a…`, các prompt HW06 ngày 09/12 | – |
+| LOG-3 | 2 | Nội dung do script ghi, không sửa tay | – |
+| LOG-4 | 2 | Giờ dạng `HH:MM dd/mm/yyyy` theo UTC+7, giờ gửi ≤ giờ nhận | – |
+| LOG-5 | 2 | Số tiếp nối sau Prompt051, không đánh số lại | – |
+| LOG-6 | 2 | Hai lượt chưa xong được bỏ qua và báo ở trên | Chạy lại skill cuối phiên |
+| LOG-12 | N/A | Không có prompt nào bạn dặn không ghi log | – |
+| LOG-7 | 2 | Không còn trường `** TODO` (kiểm bằng `grep`) | – |
+| LOG-8 | 2 | Không yêu cầu ảnh chụp phiên làm việc | – |
+| LOG-9 | N/A | Chỉ dùng Claude Code | – |
+| LOG-10 | 2 | Chỉ đọc transcript qua `extract_prompts.py` | – |
+| LOG-11 | 2 | Đã commit `[forms] Log Prompt052–Prompt073` và push. Repo này commit ngay, theo quy ước của bạn | Nếu bạn sửa log, commit riêng: `[forms] <nội dung sửa>` |
+
+**Gate:** các tiêu chí M đều đạt 2.
+
+---
+
+**Đang chạy song song** (mục 3 và mục 5):
+- Một sub-agent viết nháp `generator/DESIGN.md` và `generator/pseudocode.md` cho bộ sinh test (brief §7). Các quyết định thiết kế được ghi là "đề xuất, chờ bạn xác nhận". Phần thành phần và luồng dữ liệu được mô tả **bằng chữ** để bạn tự vẽ `diagram.png`; tôi không vẽ sơ đồ.
+- Một sub-agent viết nháp AI Critique (200–300 từ, ngôi thứ nhất). Mỗi ý có kèm Artifact / case / bug làm bằng chứng; bạn sẽ viết lại bằng lời của mình.
+
+Khi hai bản nháp xong, tôi sẽ review rồi gửi bạn. Sau đó tôi soạn bảng tự đánh giá (mục 6).
+Bash Verify two claims of the critique draft
+Bash Extract run record and inspect critique draft
+Bash Put the critique draft into AI_Critique.md and commit
+Bash Review the generator design drafts
+Bash Commit generator design and fill report §10
+Bản nháp thiết kế bộ sinh test và AI Critique đã xong và đã commit. Giờ tôi soạn bảng tự đánh giá (mục 6).
+Bash Propose self-assessment and add AI-02 row #54
+Tôi đã làm xong các mục 1–6 theo thứ tự đã thống nhất. Tất cả đã commit và push. Phần còn lại cần bạn tự làm, rồi tới bước đóng gói nộp bài.
+
+| # | Việc | Kết quả |
+| --- | --- | --- |
+| 1 | Prompt log | Thêm Prompt052–073; các chỗ "(logged later)" trong AI-02 đã thay bằng số prompt (c1b722f) |
+| 2 | Report §8 CI/CD | Tóm tắt pipeline, 2 nhóm gate / known-defects, 2 lần chạy mẫu kèm link và ảnh (ac18f42) |
+| 3 | Thiết kế bộ sinh test | `generator/DESIGN.md` gồm 16 quyết định thiết kế, 14 thành phần và 17 luồng dữ liệu mô tả bằng chữ, 9 giới hạn. Kèm `generator/pseudocode.md` và report §10 (f95b246, f5820a0) |
+| 5 | AI Critique | Đoạn nháp 289 từ trong `AI_Critique.md`, kèm bảng bằng chứng 18 dòng (f91d86b) |
+| 6 | Tự đánh giá | README §4 đề xuất **30 / 30 / 29 / 8 = 97**, mỗi mục có lý do (01483f0) |
+
+Đã thêm dòng AI-02 #54. Hai ý trong AI Critique tôi đã kiểm lại với file gốc: dòng audit B-031 và quyết định Q8 của pool A.
+
+**Phần bạn cần làm:**
+1. **Vẽ sơ đồ bộ sinh test** `generator/diagram.png` (thêm file nguồn nếu có, ví dụ draw.io). Brief §11 yêu cầu bạn tự vẽ. `generator/DESIGN.md` §2.1 và §2.2 liệt kê sẵn 14 thành phần và 17 mũi tên để bạn vẽ theo.
+2. **Đọc và sửa các quyết định thiết kế** ở `DESIGN.md` §1. Đây đang là đề xuất của tôi; brief §7 yêu cầu bạn tự đưa ra quyết định thiết kế.
+3. **Viết lại AI Critique bằng lời của bạn** (200–300 từ). Bảng bằng chứng bên dưới giúp bạn kiểm từng ý. Viết xong thì tôi chép vào report §12.
+4. **Chốt điểm tự đánh giá.** Tôi đề xuất trừ 1 điểm ở API 3, vì C-066..C-070 chưa tự động hóa, và trừ 2 điểm ở Agent Skills, vì chưa có sơ đồ và video demo. Có thể nâng lại nếu bạn vẽ sơ đồ hoặc quay video (tùy chọn). Điểm chốt sẽ nằm trong tên file zip.
+5. **Các form AI-03, AI-05** và cột "Bản SV sửa" của AI-02.
+
+**Bước đóng gói** (tôi chuẩn bị sau khi bạn xong các việc trên):
+- Xóa các file `*.vi.md` và tài liệu môn học khỏi repo.
+- Xuất PDF cho report, AI Critique và AI-02.
+- Tạo `git_log.txt`.
+- Đóng zip `23120046_HW06_AI_API_<điểm>.zip`, không kèm `orchestration-rules.md`.
+- Cuối cùng, bạn chuyển repo sang **Public** và nộp lên Moodle.
+```
+
+- **Used in:** prompt_log.md (Prompt052–Prompt073); AI-02; HW06_Report.md §8, §10; generator/DESIGN.md, generator/pseudocode.md; AI_Critique.md; README.md §4 (AI-02 #54)
+
+---
+
+## Prompt076 – Claude Code (claude-opus-5-5)
+
+- **Prompt sent:** 06:47 09/12/2026
+- **Output received:** 06:47 09/12/2026
+- **Feature / step:** Generator – diagram requirements
+- **Purpose:** Ask what the generator diagram must show and which criteria of the brief it must meet
+- **Prompt (verbatim):**
+
+```text
+sơ đồ cần thể hiện được điều gì và cần có các tiêu chí đáp ứng được yêu cầu đề bài là igf
+```
+
+- **AI output (verbatim):**
+
+````text
+Bash Read the components and arrows of the design
+**Đề bài yêu cầu gì về sơ đồ:**
+
+| Nguồn | Yêu cầu |
+| --- | --- |
+| §7 | Thiết kế một bộ sinh test API **dùng AI**: "given the API specification, it produces test cases automatically". Nộp **sơ đồ tự vẽ** và **pseudocode** |
+| §7 (chú thích) | "Self-drawn" nghĩa là **bạn tự đưa ra các quyết định thiết kế**. Dùng công cụ vẽ nào cũng được, nhưng **bản thân sơ đồ không được do AI tạo** |
+| §11 | Sơ đồ là một trong 3 thứ TA kiểm tra chống gian lận, cùng với ảnh `X-Student-Id` và output Newman |
+| §14 | Định dạng nộp: "PNG / Mermaid + `.md` / `.py`" |
+| §15 | Tiêu chí 4 "Agent Skills (AI-driven test generator)" chiếm 10 điểm |
+| §13 | Có thể bị gọi vấn đáp 5–7 phút, nên bạn phải giải thích được sơ đồ |
+
+**Thông điệp chính sơ đồ cần thể hiện:** đầu vào là **đặc tả API** (cùng SRS và SEC-01–07), đi qua một **quy trình AI có nhiều bước, có kiểm tra**, đầu ra là **các test case**. Người xem phải thấy ngay vì sao đây là quy trình được dẫn dắt từng bước có kiểm soát, chứ không phải gõ "một prompt chung chung".
+
+**Checklist tự kiểm (đủ hết là đạt):**
+1. **Đầu vào rõ ràng:** `api_specification.md`, SRS (FR-xx, SEC-01–07), các quyết định của bạn.
+2. **Đầu vào bị loại trừ** (nên vẽ tách riêng, không có mũi tên đi vào): code backend, bug report cũ, file OpenAPI. Điều này cho thấy thiết kế black-box có chủ ý.
+3. **Các bước sinh theo thứ tự** (cốt lõi của "AI-driven"): mô hình input/output → lớp tương đương và biên → case domain theo lô → chuyển trạng thái → bảo mật → schema và bảng độ phủ.
+4. **Vai trò của AI:** orchestrator giao từng bước cho một sub-agent, kèm brief, theo quy tắc trong Agent Skill `api-test-design`.
+5. **Vòng kiểm tra tự động:** `check_cases.py` sau mỗi lô, sửa tối đa 2 lần, sau đó gắn `[BLOCKED]`. Đây là điểm khác biệt về chất lượng.
+6. **Điểm dừng cho người:** bạn duyệt sau bước mô hình, sau bảng lớp, và sau khi sinh xong (hoặc sớm hơn khi có `[BLOCKED]`).
+7. **Đầu ra:** file case `01_generation.md` theo định dạng 12 cột, bảng độ phủ, log tự kiểm, workbook Excel.
+8. **Bước sau (ngoài bộ sinh):** audit và bổ sung case do bạn làm. Vẽ mờ hoặc nét đứt để phân biệt.
+9. *(Nên có)* Chú thích kiểu nét: mũi tên dữ liệu, vòng lặp, hình người cho bước con người duyệt.
+
+**Gợi ý bố cục**, chia 3 vùng từ trái sang phải. Bạn không cần đủ 14 khối như trong `DESIGN.md`; gộp còn khoảng 8–10 khối cho dễ đọc:
+
+```
+[ĐẦU VÀO]                [BỘ SINH (AI)]                                   [ĐẦU RA]
+Đặc tả API ─┐       ┌─ Orchestrator ── brief ──► Sub-agent (1 bước/lô) ─┐
+SRS, SEC ───┼──────►│        ▲                          │               ├──► 01_generation.md
+Quyết định ─┘       │   Agent Skill (thứ tự bước,       ▼               │    + bảng độ phủ
+                    │   định dạng, quy tắc)       check_cases.py ⟲ ≤2   ├──► Workbook Excel
+(Code, bug cũ,      │                                   │               │
+ OpenAPI: loại trừ) └── 👤 Bạn duyệt ở 3 điểm dừng ◄────┘               └──► (sau đó: 👤 audit, extend)
+```
+
+Sơ đồ trên chỉ minh họa bố cục bằng chữ; bạn tự vẽ bản thật theo cách hiểu của mình.
+
+**Công cụ:**
+- draw.io / diagrams.net (lưu `.drawio` làm file nguồn và xuất `diagram.png`), Excalidraw, hoặc vẽ tay rồi chụp ảnh đều được.
+- Nếu dùng **Mermaid**, bạn phải tự viết code Mermaid. Nếu AI viết thì vi phạm §11.
+
+Đặt file vào `generator/diagram.png` (và `generator/diagram.drawio` nếu có), rồi báo tôi. Tôi sẽ kiểm theo checklist trên, commit, và đối chiếu lại `DESIGN.md` §2 với đúng những gì bạn vẽ. Nếu bạn gộp hay bỏ khối nào, tôi sửa phần chữ cho khớp với sơ đồ, vì sơ đồ của bạn là bản chính.
+````
+
+- **Used in:** not used (answer in chat: checklist for the diagram)
+
+---
+
+## Prompt077 – Claude Code (claude-opus-5-5)
+
+- **Prompt sent:** 07:12 09/12/2026
+- **Output received:** 07:12 09/12/2026
+- **Feature / step:** Generator – diagram, parallel pools
+- **Purpose:** Ask whether the sub-agents run one after another or in parallel
+- **Prompt (verbatim):**
+
+```text
+các subagent làm việc tuần tự chứu ko phải song song nhau hả? mình quan sát thấy orchestrator agent điều phối các agent làm việc song song mà
+```
+
+- **AI output (verbatim):**
+
+```text
+Cả hai đều đúng, tùy bạn nhìn ở mức nào:
+
+**Trong cùng một pool: tuần tự.**
+- Mỗi pool chỉ có **tối đa một sub-agent chạy tại một thời điểm** (`CLAUDE.md` › Parallel sessions).
+- Các bước phải nối tiếp nhau vì bước sau đọc kết quả đã commit của bước trước. Ví dụ, lô case domain cần bảng lớp đã được bạn duyệt; lô R2 viết request trên collection đã có lô R1.
+- Pool A chạy một mình trước, nên các sub-agent của pool A chạy hoàn toàn tuần tự.
+
+**Giữa các pool: song song.** Đây là điều bạn quan sát được:
+- Pool B và pool C chạy cùng lúc, **mỗi pool một luồng**. Ví dụ, sub-agent lô R3 của B và lô R3 của C chạy đồng thời, orchestrator review bên nào xong trước.
+- Một vài việc không phụ thuộc nhau cũng chạy song song, như bản nháp thiết kế bộ sinh test và AI Critique.
+
+**Những chỗ phải xếp hàng dù chạy song song** (cơ chế chống đụng nhau):
+
+| Tài nguyên dùng chung | Cách xử lý |
+| --- | --- |
+| Backend (1 cổng, 1 database, mỗi lần khởi động là seed lại) | `scripts/with_backend.sh` có khóa: một bên chạy Newman thì bên kia chờ |
+| Collection Postman (một file JSON chung) | `scripts/collection_pool.py put` có khóa, mỗi pool chỉ sửa folder và biến của mình |
+| File Markdown chung (bug report, report, AI-02…) | Sub-agent viết nháp ra file tạm, orchestrator gộp lại |
+
+**Gợi ý cho sơ đồ:** vẽ orchestrator ở giữa, phát ra **hai làn song song** (Pool B, Pool C). Trong mỗi làn, các bước nối tiếp nhau (mô hình → lớp → các lô → …), và ghi chú "tối đa 1 sub-agent/pool". Bên dưới hai làn có các tài nguyên dùng chung kèm biểu tượng khóa. Cách vẽ này đúng với những gì đã chạy, và cũng là điểm thiết kế bạn giải thích được khi vấn đáp.
+
+Lưu ý: `generator/DESIGN.md` hiện chỉ mô tả luồng của **một** API, chưa nói tới việc chạy song song nhiều pool. Nếu bạn vẽ hai làn song song, tôi sẽ thêm vào `DESIGN.md` một mục về chạy song song (khóa backend, khóa collection, gộp file chung) cho khớp với sơ đồ.
+```
+
+- **Used in:** not used (answer in chat)
+
+---
+
+## Prompt078 – Claude Code (claude-opus-5-5)
+
+- **Prompt sent:** 07:25 09/12/2026
+- **Output received:** 07:25 09/12/2026
+- **Feature / step:** Generator – diagram, first draft
+- **Purpose:** Ask how to show parallel pools and sequential sub-agents on the drawing
+- **Prompt (verbatim):**
+
+```text
+mình đã vẽ song, mình cần thêm câu các pool chạy song song, còn các subagent cùng 1  pool thì tuần tự nhưng chưa biết trình bày như thế nào trên sơ đồ cho đúng
+[1 image(s) attached]
+```
+
+- **AI output (verbatim):**
+
+```text
+Cách đúng là dùng **làn song song (swimlane)** cho các pool, và **mũi tên nối tiếp** cho các sub-agent bên trong mỗi làn. Bạn có thể vẽ như sau (đây chỉ là gợi ý bố cục, bạn tự vẽ):
+
+**1. Song song giữa các pool: các làn đặt cạnh nhau.**
+- Thay khung nét đứt đang có bằng **2–3 khung đứng cạnh nhau**, mỗi khung là một làn: `Pool B – FR-08`, `Pool C – FR-15` (và `Pool A – FR-03` nếu muốn).
+- Từ orchestrator, vẽ một **thanh ngang đậm (fork bar)** rồi tách ra một mũi tên đi vào **mỗi** làn. Trong sơ đồ hoạt động UML, ký hiệu này có nghĩa là "các nhánh chạy song song".
+- Cuối các làn có thể vẽ thêm một thanh ngang thứ hai (join bar) để gom về, trước khi tới "human review".
+- Ghi một nhãn ngắn cạnh thanh fork, ví dụ: *"pools run in parallel"*.
+
+**2. Tuần tự trong một pool: mũi tên nối các khung theo thứ tự.**
+- Trong sơ đồ hiện tại, 4 khung `subagent 1…n` nằm trong một khung mà **không có mũi tên nối nhau**. Người xem sẽ không biết chúng chạy cùng lúc hay lần lượt.
+- Trong mỗi làn, xếp các khung theo chiều dọc và nối bằng **mũi tên liền**: `model → equivalence & boundary → domain (lô 1…k) → states → security → schema & coverage`.
+- Ghi chú ở đầu mỗi làn: *"≤ 1 sub-agent running per pool (sequential)"*.
+
+**3. Thêm các chi tiết cho khớp với cách đã chạy:**
+- **Khóa tài nguyên chung:** một khung nằm dưới các làn, ví dụ `shared: backend (lock), collection (lock)`. Vẽ mũi tên nét đứt từ mỗi làn xuống khung này, ghi nhãn *"wait for lock"*. Nhờ vậy người xem hiểu vì sao chạy song song mà không đụng nhau.
+- **Thứ tự thực tế của bài này:** pool A chạy trước, một mình; sau đó B và C chạy song song. Nếu muốn vẽ đúng, có thể để làn A ở trước thanh fork, hoặc ghi chú *"Pool A first; B ∥ C"*.
+- **Human review:** vẽ mũi tên từ **trong** làn (sau bước model và sau bảng class) sang `human review`, rồi mũi tên quay về orchestrator. Như vậy thể hiện được các điểm dừng giữa chừng, không chỉ duyệt một lần ở cuối.
+
+**Theo checklist lần trước, sơ đồ hiện còn thiếu:**
+- **đầu vào** (đặc tả API, SRS, SEC) ở bên trái mũi tên vàng;
+- **đầu ra** (`01_generation.md`, bảng độ phủ, workbook);
+- **vòng tự kiểm** `check_cases.py` ⟲ sửa tối đa 2 lần, có thể vẽ là một mũi tên vòng nhỏ cạnh mỗi khung sub-agent;
+- **đầu vào bị loại trừ** (code, bug cũ, OpenAPI), vẽ tách riêng, không có mũi tên.
+
+Vẽ xong bạn gửi ảnh, tôi sẽ kiểm lại theo checklist. Sau đó tôi cập nhật `generator/DESIGN.md` cho khớp với sơ đồ, gồm thêm mục chạy song song nhiều pool và các khóa tài nguyên.
+```
+
+- **Used in:** not used (drawing advice in chat)
+
+---
+
+## Prompt079 – Claude Code (claude-opus-5-5)
+
+- **Prompt sent:** 07:45 09/12/2026
+- **Output received:** 07:45 09/12/2026
+- **Feature / step:** Generator – diagram, second draft
+- **Purpose:** Ask the agent to check the redrawn diagram
+- **Prompt (verbatim):**
+
+```text
+mình đã vẽ lại sơ đồ, check giúp mình
+[1 image(s) attached]
+```
+
+- **AI output (verbatim):**
+
+```text
+Sơ đồ đã đủ khung chính: đầu vào black-box, Claude skills, orchestrator, các làn pool, vòng kiểm tra, người duyệt, vòng approve/adjust. Còn vài điểm cần sửa, xếp theo mức độ quan trọng:
+
+**Cần sửa (để đúng yêu cầu và đúng với cách đã chạy):**
+
+1. **Chưa thể hiện tuần tự trong pool.** Đây là điểm bạn muốn vẽ, nhưng các khung `subagent 1 → 2 → 3 → n` vẫn **không có mũi tên nối**, nên người xem không biết chúng chạy lần lượt. Hãy thêm mũi tên ↓ giữa các khung trong mỗi pool. Ở đầu khung pool A, thêm nhãn: *"sequential – ≤ 1 sub-agent running per pool"*.
+2. **Thiếu đầu ra.** Đề §7 yêu cầu "produces test cases", nhưng sơ đồ chưa có khung kết quả. Thêm một khung, ví dụ sau human review hoặc bên phải, với nội dung: `01_generation.md (test cases, 12-column format) + coverage table + Excel workbook`.
+3. **Nội dung khung human review chưa đúng.** Bạn **không** duyệt sau mỗi lô. Orchestrator mới là bên review mỗi lô. Bạn duyệt ở các điểm dừng: *"after model, after class table, after all case batches; early on [BLOCKED]"*. Có thể thêm một dòng nhỏ trong orchestrator: *"reviews every batch"*.
+4. **Mũi tên đầu vào đang đi qua Claude skills.** Hiện tại input → Claude skills → orchestrator, nghĩa là dữ liệu đi xuyên qua skill. Thực tế skill là **luật**: nó "enforce" lên orchestrator và sub-agent, còn dữ liệu đi thẳng vào orchestrator. Nên vẽ input → orchestrator, và để Claude skills đứng riêng với mũi tên "enforce" chỉ vào orchestrator (và vào khung pools).
+
+**Nên sửa (cho rõ hơn, dễ trả lời khi vấn đáp):**
+
+5. **Vòng sửa lỗi chưa có mũi tên quay lại.** Khung `check_cases.py` ghi "retries 2 times", nhưng không có mũi tên từ check quay về sub-agent. Thêm một mũi tên nhỏ quay ngược về khung pools, ghi *"fix (≤ 2)"*.
+6. **"auto-fix" dễ hiểu nhầm** là script tự sửa. Thực tế script chỉ kiểm tra, còn sub-agent mới sửa. Nên ghi *"checks format & coverage; sub-agent fixes"*.
+7. **Tên khung "validation loop & shared resources"** nhưng bên trong không có tài nguyên chung nào. Có hai cách:
+   - đổi tên thành *"validation & review"*; hoặc
+   - thêm một khung nhỏ *"shared resources (locks): backend, collection"*. Nếu chọn cách này, nên ghi chú khung đó thuộc giai đoạn chạy test, không thuộc giai đoạn sinh case.
+8. **Đầu vào:** "SRS + spec" và "API specification" bị trùng ý. Nên ghi `SRS (FR-xx, SEC-01–07)`, `API specification`, `human decisions`. Nếu còn chỗ, liệt kê những gì bị loại trừ: *"excluded: code, old bug reports, OpenAPI"*.
+9. *(Tùy chọn)* Để đúng thứ tự thực tế, ghi chú *"pool A ran first; B ∥ C"*.
+
+**Lỗi chính tả:** "validiation" → "validation"; "after every batches" → sửa theo điểm 3; "is the same as every pool" → "is the same in every pool".
+
+Sửa xong, bạn xuất **PNG** và lưu file nguồn (ví dụ `.excalidraw`), rồi đặt vào:
+- `generator/diagram.png`
+- `generator/diagram.excalidraw`
+
+Hoặc báo tôi đường dẫn ảnh, tôi sẽ chép vào. Sau đó tôi kiểm lại một lần, cập nhật `generator/DESIGN.md` §2 cho khớp đúng các khối bạn vẽ, rồi commit.
+```
+
+- **Used in:** not used (review in chat)
+
+---
+
+## Prompt080 – Claude Code (claude-opus-5-5)
+
+- **Prompt sent:** 07:50 09/12/2026
+- **Output received:** 07:52 09/12/2026 (UNFINISHED – run the skill again after this turn to complete)
+- **Feature / step:** Generator – final diagram; submission
+- **Purpose:** Hand over the final diagram and ask to finish and submit (the turn was interrupted by the student during the PDF export)
+- **Prompt (verbatim):**
+
+```text
+xong, hoàn chỉnh và nộp đi, lấy ảnh png ở folder screenshots
+[1 image(s) attached]
+```
+
+- **AI output (verbatim):**
+
+```text
+Bash Find the diagram PNG and check PDF tools and forms
+Read /home/hg/Pictures/Screenshots/Screenshot From 2026-12-09 07-49-44.png
+Bash Save diagram, check markdown module and repo size
+Bash Measure tracked size by folder and evidence type
+Bash Learn how earlier homework zips were split
+Sơ đồ đã được lưu thành `generator/diagram.png`. Giờ tôi cập nhật phần chữ cho khớp sơ đồ, rồi chuẩn bị PDF và file zip theo cách đã làm ở HW05.
+Bash Find how earlier PDFs were exported
+Bash Check how HW05 PDFs were produced
+Bash Look for a markdown renderer already installed
+Bash Create a scratch venv with the markdown package
+Bash Install markdown and show the error
+Bash Diagnose venv creation and npm availability
+Đang dựng công cụ chuyển Markdown sang PDF (dùng `marked` và Chrome headless, giống cách làm PDF ở HW05).
+Bash Install marked in scratch and test a table
+Bash Describe the diagram in DESIGN.md and commit it
+Bash Locate the critique paragraph lines
+Bash Put the critique paragraph in report §12
+Bash Fill appendix and list ignored local files
+Giờ tôi xuất PDF (report, AI Critique, AI-02, AI-03, AI-05, README, prompt log), giống bộ PDF của HW05.
+Bash Convert the Markdown documents to PDF with Chrome
+```
+
+- **Used in:** generator/diagram.png; generator/DESIGN.md §2; HW06_Report.md §12, §13
+
+---
+
+## Prompt081 – Claude Code (claude-opus-5-5)
+
+- **Prompt sent:** 07:52 09/12/2026
+- **Output received:** 07:53 09/12/2026
+- **Feature / step:** Forms – AI-03
+- **Purpose:** Fill the empty parts of the AI disclosure form for the student's review
+- **Prompt (verbatim):**
+
+```text
+check lại docs AI-03 có mục chưa điền, dựa vào kết quả làm việc hãy điển vào phần đó rồi mình sẽ review
+```
+
+- **AI output (verbatim):**
+
+```text
+Bash Check what the interrupted PDF command left behind
+Bash See the student's uncommitted edits to the forms
+Read /home/hg/source/software-testing/week06/AI-03_AI_Disclosure_Form.md
+Bash Read how HW05's AI-03 was filled
+Bash Read the rest of HW05's AI-03 and early HW06 prompts
+Bash Read HW05 §5 style and list HW06 prompts' first lines
+Đang điền AI-03. Tôi lấy nguyên văn 3 prompt quan trọng từ `prompt_log.md` và đối chiếu cách điền form của HW05.
+Bash Extract verbatim text of candidate key prompts
+Bash Fill the empty sections of AI-03
+Bash Check whether earlier weeks' AI-03 forms were filled
+Bash Count filled parts of earlier weeks' AI-03 forms
+Tôi đã điền xong `AI-03_AI_Disclosure_Form.md`, **chưa commit** để bạn đọc lại trước. Tôi cũng **chưa xuất PDF**; từ giờ chỉ xuất khi bạn yêu cầu.
+
+Trước khi bạn dừng, lệnh xuất PDF đã kịp tạo 3 file chưa commit trong `pdf/`: `HW06_Report.pdf`, `AI_Critique.pdf`, `AI-02_AI_Audit_Report.pdf`. Các file này đã cũ so với nội dung hiện tại. Lúc bạn yêu cầu xuất, tôi sẽ tạo lại; còn nếu bạn muốn bỏ ngay thì tôi xóa.
+
+**Các bài trước không bị để trống.** Form AI-03 của HW02–HW05 đều đã điền đủ:
+
+| Bài | Chỗ "[Điền khi gần nộp]" | Dòng bảng §4 | Prompt dán ở §3 | Ý ở §5 |
+| --- | ---: | ---: | ---: | ---: |
+| HW02 | 0 | 11 | 3 | 5 |
+| HW03 | 0 | 10 | 3 | 5 |
+| HW04 | 0 | 10 | 3 | 6 |
+| HW05 | 0 | 10 | 3 | 8 |
+
+HW06 còn trống vì form này được lập từ đầu bài (06/12), với các mục ghi "[Điền khi gần nộp]", và đến giờ mới tới lúc điền.
+
+**Những gì tôi đã điền**, theo cách điền của HW05:
+- **Ngày:** 06/12/2026 – 09/12/2026 (cả ở mục 1 và ở dòng trích dẫn §6).
+- **§2 Giai đoạn dùng AI:** tick outline, viết nháp, phản hồi, sửa chữa, code, phân tích dữ liệu, khác. **Không** tick thiết kế đồ hoạ, vì sơ đồ do bạn tự vẽ. Mỗi mục có một dòng giải thích.
+- **§3 Prompt chính:** dán nguyên văn 3 prompt lấy từ `prompt_log.md`:
+  - **Prompt044**: giao orchestrator điều phối pool B và C song song;
+  - **Prompt050**: các case bạn tự thêm cho pool B;
+  - **Prompt060**: quyết định phân loại lỗi.
+- **§4 Bảng AI đóng góp / Tôi tự làm:** 12 dòng, từ chọn API, skill, sinh case, audit, case tự thêm, Postman/Newman, bug, CI, bộ sinh test, báo cáo, AI Critique đến chính form này. Câu "AI KHÔNG đóng góp vào" có bổ sung: các lần chạy Newman chính thức, ảnh Postman và GitHub, các case tự thêm, các quyết định phân loại lỗi và severity.
+- **§5 Cách rà soát:** 7 ý: mỗi bước một prompt và một commit kèm điểm dừng, mọi giá trị có nguồn, sinh test hộp đen, kiểm bằng script, chạy thật, kiểm trùng bug, log trích bằng script.
+
+Ngày ký và chữ ký bạn đã điền thì tôi giữ nguyên. Hai file AI-02 và AI-05 có chỉnh sửa của bạn chưa commit, tôi không đụng vào.
+
+Bạn đọc xong thì báo, tôi sẽ commit: phần tôi điền một commit, phần bạn sửa một commit riêng.
+```
+
+- **Used in:** AI-03_AI_Disclosure_Form.md (§1 date, §2–§6)
+
+---
+
+## Prompt082 – Claude Code (claude-opus-5-5)
+
+- **Prompt sent:** 07:55 09/12/2026
+- **Output received:** 08:02 09/12/2026 (UNFINISHED – run the skill again after this turn to complete)
+- **Feature / step:** Submission – commits, PDF, remaining work
+- **Purpose:** Commit the forms, export every report to PDF and finish the submission (the turn was interrupted by the student during the zip check)
+- **Prompt (verbatim):**
+
+```text
+đã đọc xong AI-03, commit cả các file báo cáo khác, sau đó xuất pdf toàn bộ các file báo cáo
+hoàn thiện các công vịệc còn lại để nộp bài
+```
+
+- **AI output (verbatim):**
+
+```text
+Bash See all uncommitted changes before committing
+Bash Commit the student's signatures, then the AI-03 fill
+Bash Scan the deliverables for leftover placeholders
+Bash Compare AI-02 column 5 with HW05 and see AI-02 structure
+Bash Read AI-02 summary, conclusion and disclosure sections
+Bash Read HW05's filled AI-02 sections 4–6 and the instructions
+Bash Count AI-02 verdicts and unreviewed rows
+AskUserQuestion
+Đã nhận quyết định của bạn: điền giúp cột 5 của AI-02, chốt điểm 97, giữ nguyên các bản nháp. Tôi cập nhật các file theo đó.
+Bash Fill AI-02 column 5, summary, conclusion and disclosure
+Bash Finalize README grades and statuses
+Bash Commit AI-02, README, critique and design updates
+Đã commit các cập nhật cuối (AI-02, điểm 97, trạng thái các bản nháp). Giờ tôi xuất PDF cho toàn bộ các file báo cáo.
+Bash Export every report document to PDF
+Bash Check PDF page counts and render a sample page
+Read /tmp/claude-1000/s/535116457231/scratchpad/rep-02.png
+Bash Fix table wrapping and re-export the PDFs
+Bash Render a page of the AI-02 PDF
+Read /tmp/claude-1000/s/535116457231/scratchpad/ai02-05.png
+Bash Adjust wrapping rules and re-export all PDFs
+Read /tmp/claude-1000/s/535116457231/scratchpad/ai02b-05.png
+Read /tmp/claude-1000/s/535116457231/scratchpad/rep3-02.png
+PDF đã ổn: các bảng nằm gọn trong trang và có số trang. Tôi commit PDF, tạo `git_log.txt` rồi đóng gói zip.
+Bash Commit PDFs and check zip and git_log rules
+Bash Update PLAN checklist and add git_log.txt
+Bash Build the two submission zip parts in scratch
+Bash Retry building the zips and verify exclusions
+Bash Check reports folder and README links before zipping
+Bash Fix README links, re-export README PDF, refresh git log
+Đang đóng gói lại 2 file zip từ trạng thái cuối của repo.
+Bash Rebuild the zip parts and verify their contents
+```
+
+- **Used in:** AI-02 (column 5, §4–§6); README.md §4 (grade 97); pdf/; PLAN.md; git_log.txt; 23120046_HW06_AI_API_097_part1.zip, _part2.zip
+
+---
+
+## Prompt083 – Claude Code (claude-opus-5-5)
+
+- **Prompt sent:** 08:02 09/12/2026
+- **Output received:** 08:03 09/12/2026
+- **Feature / step:** Submission – zip contents
+- **Purpose:** Make sure the zip does not contain the EShop source
+- **Prompt (verbatim):**
+
+```text
+ko nộp source của eshop
+```
+
+- **AI output (verbatim):**
+
+```text
+Bash Check the zips contain no EShop source
+Bash Show which zip entry matched server.js
+Hai file zip **không chứa source của EShop**. Tôi đã kiểm tra lại:
+- `eshop-sut/` bị git-ignore (`.gitignore` dòng 17) và không có file nào trong repo (`git ls-files`: 0). Zip chỉ lấy file từ repo, nên không có mã nguồn EShop.
+- Không có `node_modules`. Không có `server.js`, `database.js` hay `api_specification.md` của EShop.
+- File duy nhất khớp khi tìm "server.js" là `postman/probes/echo_server.js`. Đây là listener nhỏ do agent viết cho bước chạy thử, không phải code của EShop.
+- Báo cáo chỉ trích dẫn đường dẫn và số dòng kiểu `eshop-sut/backend/server.js l. 297`, không kèm file.
+
+**Đã xong để nộp:**
+
+| | Nội dung |
+| --- | --- |
+| `23120046_HW06_AI_API_097_part1.zip` (14,6 MB) | Report, README, các form AI, AI Critique, prompt log, `pdf/` (12 PDF), `apis/`, test case Excel, Postman collection và dữ liệu, CI, bộ sinh test và sơ đồ, bug report và ảnh, skills, `git_log.txt`. Không có `orchestration-rules.md` |
+| `23120046_HW06_AI_API_097_part2.zip` (4,9 MB) | `evidence/runs/` của 10 lần chạy Newman chính thức (report HTML/JSON, console, results). Các lần chạy dev và chạy cục bộ bản sao CI chỉ nằm trên repo |
+
+Cả hai file nằm trong `week06/`. Chúng bị git-ignore nên không bị đẩy lên repo.
+
+Trong lượt này đã commit và push:
+- điền giúp cột 5 của AI-02, kèm §4–§6;
+- điểm tự đánh giá 97;
+- 12 PDF;
+- README trỏ tới các báo cáo Newman chính thức;
+- `git_log.txt`;
+- checklist trong `PLAN.md`.
+
+**Còn lại bạn tự làm:**
+1. Chuyển repo `thhuon/hcmus-software-testing-hw06` sang **Public** (Settings → General → Danger Zone → Change visibility). Khi đó link issue, ảnh nhúng trong issue và link các lần chạy CI mới mở được.
+2. Nộp 2 file zip lên Moodle.
+3. *(Tùy chọn)* Chạy lại `/logging-ai-prompts` để ghi nốt các prompt của lượt hiện tại vào prompt log. Nếu ghi thêm, tôi sẽ cập nhật `git_log.txt` và đóng lại zip.
+```
+
+- **Used in:** not used (check in chat: no eshop-sut file in either zip part)
+
+---
+
+## Prompt084 – Claude Code (claude-opus-5-5)
+
+- **Prompt sent:** 08:03 09/12/2026
+- **Output received:** 08:03 09/12/2026 (UNFINISHED – run the skill again after this turn to complete)
+- **Feature / step:** Prompt log
+- **Purpose:** Log the last prompts of the session
+- **Prompt (verbatim):**
+
+```text
+/logging-ai-prompts
+```
+
+- **AI output (verbatim):**
+
+```text
+Bash Preview the prompts not yet logged
+Bash Preview including interrupted turns
+Bash Append the remaining prompts, marking interrupted ones
+```
+
+- **Used in:** prompt_log.md (Prompt074–Prompt084)
+
+---
