@@ -1,3 +1,6 @@
+dd21af0 2026-12-09 08:02:30 +0700 thhuon [report] Export the updated README to PDF
+c60387a 2026-12-09 08:02:29 +0700 thhuon [report] Point the README to the Newman reports of the official runs
+c7389a0 2026-12-09 08:01:55 +0700 thhuon [report] Add the git commit log
 5b1b452 2026-12-09 08:01:55 +0700 thhuon [setup] Tick the submission checklist
 19ea7c3 2026-12-09 08:01:40 +0700 thhuon [report] Export the reports and forms to PDF
 cbe11c7 2026-12-09 08:00:09 +0700 thhuon [report] Mark the AI critique and the generator design as confirmed by the student
