@@ -79,8 +79,8 @@ Chữ ký
 | Lớp / Khoá: | CQ2023/3 |
 | Môn học: | CS423 / CSC13003 – Kiểm chứng Phần mềm |
 | Giảng viên: | ThS. Lâm Quang Vũ |
-| Ngày: | |
-| Chữ ký: | |
+| Ngày: | 9/12/2026 |
+| Chữ ký: | Hồ Thùy Hương |
 
 Tham khảo
 
