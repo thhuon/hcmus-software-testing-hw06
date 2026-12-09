@@ -1,3 +1,6 @@
+2f1a6e6 2026-12-09 08:04:16 +0700 thhuon [forms] Export the updated prompt log and AI-02 to PDF
+06e6d62 2026-12-09 08:04:13 +0700 thhuon [forms] Log Prompt074–Prompt084
+9043e83 2026-12-09 08:02:30 +0700 thhuon [report] Update the git commit log
 dd21af0 2026-12-09 08:02:30 +0700 thhuon [report] Export the updated README to PDF
 c60387a 2026-12-09 08:02:29 +0700 thhuon [report] Point the README to the Newman reports of the official runs
 c7389a0 2026-12-09 08:01:55 +0700 thhuon [report] Add the git commit log
