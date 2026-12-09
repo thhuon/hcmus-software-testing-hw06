@@ -7,7 +7,7 @@
 
 | Sinh viên | MSSV | Bài tập | Tên file nộp |
 | --- | --- | --- | --- |
-| HỒ THÙY HƯƠNG | 23120046 | HW06-AI (cá nhân) | `23120046_HW06_AI_API_<điểm>.zip` |
+| HỒ THÙY HƯƠNG | 23120046 | HW06-AI (cá nhân) | `23120046_HW06_AI_API_097_part1.zip` + `_part2.zip` (`evidence/runs/` của các lần chạy chính thức) |
 
 ## 0. Nguyên tắc sắp việc
 
@@ -78,9 +78,10 @@ Mục tiêu: **≥ 35 test case AI sinh / API** (đề §6.1) + ≥ 5 test case 
 - [ ] `test-cases/HW06_Test_Cases.xlsx` (sinh bằng script) + test summary.
 - [ ] README: bảng tự đánh giá + test summary (số API; test case sinh, thêm, chạy, pass, fail; số bug).
 - [ ] Ảnh trang GitHub Issues (`bugs/screenshots/`).
-- [ ] **Dọn trước khi nộp**: xóa các bản tiếng Việt, đề bài, tài liệu môn học khỏi repo và zip.
-- [ ] Không đưa `orchestration-rules.md` vào zip nộp bài (SV 09/12/2026; file vẫn giữ trong repo).
-- [ ] PDF (`pdf/`: report, AI-02, AI Critique, …), `git_log.txt`, repo **PUBLIC**, zip `23120046_HW06_AI_API_<điểm>.zip`.
+- [x] **Dọn trước khi nộp** (09/12): các bản tiếng Việt, đề bài, tài liệu môn học không có trong repo (git-ignored) và không đưa vào zip.
+- [x] Không đưa `orchestration-rules.md` vào zip nộp bài (SV 09/12/2026; file vẫn giữ trong repo).
+- [x] PDF (`pdf/`: report, README, AI-02, AI-03, AI-05, AI Critique, bug report, CI report, Postman features, thiết kế bộ sinh test, prompt log), `git_log.txt`, zip `23120046_HW06_AI_API_097_part1.zip` + `_part2.zip` (09/12).
+- [ ] Repo **PUBLIC** và nộp Moodle (SV).
 
 ## 7. Đối chiếu danh mục nộp (đề §14)
 
