@@ -30,7 +30,7 @@ Chosen in the group allocation sheet (`HW06_Chon_feature_Nhom.xlsx`); no other m
 | **Total (3 APIs)** | **234** | **195 / 0 / 39** | **24** | **252** | **82** | **170** | **15** |
 
 - Test cases (Excel): [test-cases/HW06_Test_Cases.xlsx](test-cases/)
-- Newman HTML report: [reports/newman/](reports/newman/) · Postman features used: [postman/POSTMAN_FEATURES.md](postman/POSTMAN_FEATURES.md)
+- Newman HTML reports of the official runs: `evidence/runs/<YYYYMMDD-HHMM>_official-pool-<a|b|c>-<run>/report.html` (list in [HW06_Report.md](HW06_Report.md) §7.3) · Postman features used: [postman/POSTMAN_FEATURES.md](postman/POSTMAN_FEATURES.md)
 - CI/CD report: [ci/CI_REPORT.md](ci/CI_REPORT.md)
 - Bugs: [bugs/BUG_REPORT.md](bugs/BUG_REPORT.md)
 - Main report: [HW06_Report.md](HW06_Report.md) · PDF: [pdf/](pdf/)
@@ -68,11 +68,12 @@ Chosen in the group allocation sheet (`HW06_Chon_feature_Nhom.xlsx`); no other m
 | `apis/pool-{a,b,c}/` | Per API: AI generation (verbatim), audit, cases the AI missed, execution |
 | `test-cases/` | Excel test cases and test summary |
 | `postman/` | Postman collection, environment, data files, list of Postman features used |
-| `reports/newman/` | Newman HTML reports |
 | `.github/workflows/`, `ci/` | CI pipeline and CI/CD report |
 | `generator/` | AI test-generator design: self-drawn diagram, pseudocode |
 | `bugs/` | Bug report and GitHub Issues screenshots |
-| `evidence/` | `X-Student-Id` console screenshot, Newman run output, Postman feature screenshots |
+| `evidence/` | `X-Student-Id` terminal screenshots (`x-student-id/`), Postman app screenshots (`postman/`); `runs/`: one folder per Newman run with `report.html`, `report.json`, `console.log`, `results.md` (the official runs are in zip part 2; the agent's dev and CI-copy runs only in the repository) |
 | `skills/` | Agent Skills |
 | `AI-02_AI_Audit_Report.md`, `AI-03_AI_Disclosure_Form.md`, `AI-05_AI_Privacy_Checklist.md`, `AI_Critique.md`, `prompt_log.md` | AI forms, critique and prompt log |
 | `git_log.txt` | Git commit log |
+| `spec/` | Optional OpenAPI file (AI-written) and its audit |
+| `scripts/` | Helper scripts (backend lock, shared collection) |
