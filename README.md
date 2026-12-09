@@ -39,21 +39,21 @@ Chosen in the group allocation sheet (`HW06_Chon_feature_Nhom.xlsx`); no other m
 
 - Design, self-drawn diagram and pseudocode: [generator/DESIGN.md](generator/DESIGN.md)
 - Agent Skills: [skills/](skills/)
-- Demo video: _TBD_
+- Demo video: not made (optional, brief §7)
 
 ## 4. Self-assessment
 
 | No. | Criteria | Grade | Self-Assessed Grade |
 | ---: | --- | ---: | ---: |
-| 1 | API 1 — full pipeline (generate + audit + extend + execute + bugs) | 30 | 30 (proposed) |
-| 2 | API 2 — full pipeline (same criteria) | 30 | 30 (proposed) |
-| 3 | API 3 — full pipeline (same criteria) | 30 | 29 (proposed) |
-| 4 | Agent Skills (AI-driven test generator) | 10 | 8 (proposed) |
-| | **Total** | **100** | **97 (proposed)** |
+| 1 | API 1 — full pipeline (generate + audit + extend + execute + bugs) | 30 | 30 |
+| 2 | API 2 — full pipeline (same criteria) | 30 | 30 |
+| 3 | API 3 — full pipeline (same criteria) | 30 | 29 |
+| 4 | Agent Skills (AI-driven test generator) | 10 | 8 |
+| | **Total** | **100** | **97** |
 
-<!-- Proposed by the agent on 09/12/2026 with the evidence below; the student decides each grade (CLAUDE.md › Orchestration). -->
+<!-- Proposed by the agent on 09/12/2026 with the evidence below; confirmed by the student on 09/12/2026 (97). -->
 
-| No. | Evidence | Why not full (proposed) |
+| No. | Evidence | Why not full |
 | --- | --- | --- |
 | 1 | Pool A – FR-03: 69 AI cases (≥ 35) generated step by step, 69 audited (63 / 0 / 6), 6 added with "why the AI missed it", 74 executed by me with Newman (39 / 35), 6 bugs filed (#1–#6) | – (A-043 not automated, `[BLOCKED]` with its reason) |
 | 2 | Pool B – FR-08: 41 AI cases, 41 audited (29 / 0 / 12), 9 added, 50 executed (4 / 46), 5 bugs filed (#7–#11) plus evidence comments on #4 and #6 | – |
